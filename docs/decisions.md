@@ -1,0 +1,765 @@
+# Provider Portal: Decisions to Make
+
+**Team:** Provider Portal (PP)
+**Target level:** Medium
+**Prepared:** 22 Nov 2026
+**Status:** All open, for team discussion
+
+Each item below has three parts:
+
+- **What we're deciding:** the question in plain words.
+- **Requirement source:** the requirement ID, document and page, with a close paraphrase. Check the PDF for exact wording.
+- **Options:** each one's good and bad points.
+- **Recommendation:** our suggested choice.
+
+"Decide with" says who has to agree.
+
+**Short names used:**
+
+| Name | Meaning |
+|---|---|
+| CP | Customer Portal team |
+| PP | Our team |
+| API | The fixed list of requests one system can send to the other |
+| Contract | The shared `api-contract` document |
+
+---
+
+## A. Money and Payments
+
+### D01. Which two countries we serve
+
+**What we're deciding:** The course says each squad picks two countries in its sub-region. This choice affects which currency we charge in and which payment provider works.
+
+> **Requirement source** (close paraphrase; check exact wording at the page given):
+> - **§1 Purpose** (Common Req p.2): Each squad gets a sub-region and must choose at least two countries in it where providers offer rooms.
+> - **§1 Purpose** (PP SRS p.2): Each squad must select two countries to provide room booking services.
+
+| Option | Good | Bad |
+|---|---|---|
+| Vietnam + another country | Matches the examples in the SRS (Hanoi, Saigon). Easy demo data for the team. | PayPal does not normally support Vietnamese dong, so prices would have to be in USD. |
+| Two countries PayPal supports in local currency (e.g. Thailand + Malaysia, Singapore + Philippines) | Real local prices. Fewer currency questions. | Less familiar cities and demo data. |
+| Any two countries, all prices in USD | Simplest. One currency everywhere. Membership ($100) and PMS ($200) are already in USD. | Prices look less realistic to a local customer. |
+
+**Recommendation:** Vietnam plus one neighbour, with every price in USD. This keeps the SRS examples, avoids currency conversion, and works with any payment provider.
+
+**Decide with:** CP
+
+---
+
+### D02. Which payment provider (test mode)
+
+**What we're deciding:** Money moves twice:
+
+1. **Collect:** the customer pays the provider when booking.
+2. **Send back:** on cancellation, the provider sends the money back as a **separate new payment** to the customer. Using the original payment's "refund" button is not allowed.
+
+Our own systems keep track of which return payment belongs to which booking, so we don't need any special matching feature from the payment provider. Both steps must happen in a third-party payment **test environment** (sandbox), with real statuses and failure reasons.
+
+> **Requirement source** (close paraphrase; check exact wording at the page given):
+> - **PP-MONEY-M01** (PP SRS p.9): Direct customer-to-provider payment through a third-party payment sandbox; CP sends the booking only after payment succeeds.
+> - **PP-MONEY-M02** (PP SRS p.9): On cancelling a paid booking, the provider sends a separate sandbox payout/transfer from its payment account to the customer. It is not the original payment's refund operation. Balances and live banks not required.
+> - **PP-MONEY-M03** (PP SRS p.9): Report the actual return-payment status (pending, failed, succeeded) and the payment provider's failure cause when available.
+> - **CP-MONEY-M01** (CP SRS p.12): CP starts payment in a third-party gateway sandbox (Stripe or PayPal given as examples).
+> - **CP-MONEY-M03** (CP SRS p.12): Says PP will "trigger a refund". The PP SRS is stricter (not a refund), so we follow PP and note this in the contract.
+
+**The test every option must pass:**
+
+| Step | What the provider needs | Why it's hard |
+|---|---|---|
+| Collect | We hold a merchant account at the provider | Easy. Every gateway does this. |
+| Send back | **The customer holds an account at the provider that can receive money**, and the sandbox can simulate sending to it | Hard. With most gateways the customer is just a card or bank number for one payment, and the only way back is a refund. |
+
+| Option | Collect | Send back | Good | Bad |
+|---|---|---|---|---|
+| **PayPal for both** | ✅ Sandbox checkout | ✅ "Payouts" sends to any PayPal email in the sandbox | Both steps are real sandbox payments with real statuses and failure reasons. One account setup, one set of keys. Customers only give an email, no bank details. | No Vietnamese dong in normal use, so prices are in USD. Payouts must be switched on for the test seller account. |
+| VietQR (via SePay) to collect, PayPal to send back | ✅ SePay test mode fakes a QR scan and notifies our server | ✅ via PayPal | Local QR checkout in VND, which looks good for Vietnam. | Two gateways to build and explain. Only covers Vietnam, so the second country needs another way to pay. SePay must reach our server from the internet, which needs a tunnel on our local network. |
+| Stripe to collect, PayPal to send back | ✅ Stripe test checkout, supports VND | ✅ via PayPal | Polished checkout. Supports VND. | Two gateways to build and explain. The assessor may ask why money collected in Stripe comes back through PayPal. |
+| VietQR for both | ✅ | ❌ No sandbox for sending. The receptionist would transfer real money by hand, or we fake the status ourselves. | Very local. Customers know it. | Fails the "sandbox payout with real status and failure cause" evidence. Real money if done by hand. We'd store customers' bank account numbers. |
+| Stripe for both | ✅ | ❌ Can only send to registered Stripe business accounts (Connect), or refund the card | Very good documentation. | Every customer must be registered as a Stripe business account. Too heavy. |
+| VNPay for both | ✅ | ❌ Refund only, and limited in the test environment | Local. VND. | Can't send a new payment to the customer. |
+
+**Recommendation:** PayPal for both. It's the only single provider that passes both steps in a sandbox. If the team really wants a local checkout, VietQR to collect plus PayPal to send back is the only mixed option that still meets every requirement, at the cost of a second integration.
+
+**Test this week** (one person, about an afternoon):
+
+1. Pay $10 from a test buyer to a test seller.
+2. Send $10 back with Payouts.
+3. Note the reference number of each step.
+
+**Decide with:** CP. They run the checkout, so both teams must agree on how the customer pays.
+
+### D03. Who calculates the booking price
+
+**What we're deciding:** PP sets the price per night. The **total** the customer pays is worked out from it: nights × price per night × number of rooms, minus any Premium discount. CP charges that total *before* PP sees the booking, so we need to decide who works it out and how PP knows it was right.
+
+Example: $50 × 3 nights × 2 rooms = $300, minus 10% Premium = **$270**.
+
+> **Requirement source** (close paraphrase; check exact wording at the page given):
+> - **PP-DISCOUNT-S02** (PP SRS p.12): PP gets membership/order info from CP and provides the room-policy info needed for booking/payment. Teams document the calculation, eligibility timing and effect of policy changes on existing bookings.
+> - **PP-MONEY-M01** (PP SRS p.9): PP accepts the successful payment reference, then reserves the booking for receptionist review.
+
+In every option the booking request **includes the total charged**, and PP **saves** it with the PayPal reference.
+
+| Option | How it works | Good | Bad |
+|---|---|---|---|
+| **A. PP gives a price quote** | CP asks PP for a quote. PP calculates $270, saves it as quote Q-123 and **holds the rooms for 15 minutes** (see D04), then returns it. CP charges $270 and sends the booking with Q-123 and the total. PP checks the amount paid equals the quote. | Formula written **once**, in the system that owns rooms and discounts. Price locked and rooms held during checkout, so neither a discount change nor another customer can spoil the payment. CP only shows and charges PP's number. Rounding is PP's alone. | One extra request before payment. One extra table (quotes). |
+| **B. CP calculates, PP checks** | CP gets price per night and discount from PP (room details), calculates $270 and charges it. CP sends the booking with the total. PP recalculates and rejects if it doesn't match. | No extra request or table. CP has full control of its checkout. The formula is short. | Formula written **twice**: both teams must match exactly, including rounding, and the contract must spell it out. If the receptionist changes a discount during checkout, totals differ: PP rejects and must send the money back (D04). Rooms aren't held during checkout unless we add a separate "hold" request, which removes B's main advantage. |
+| C. CP calculates, PP trusts it | Like B, but PP just saves CP's total without checking. | Least work. | A wrong total goes into the provider's account unnoticed. Weak against the SRS evidence that the selected discount is honoured. Not recommended. |
+
+**Recommendation:** Option A (quote). Option B is a fair alternative if both teams prefer it. If we pick B, the contract must state the exact formula and rounding (e.g. round the final total to whole cents, half up). Option C is ruled out.
+
+With A, the separate "get discount policy" request (DISCOUNT-01) is no longer needed. Room details can still show the discount for display.
+
+**Decide with:** CP
+
+---
+
+### D04. Stopping customers paying for a room that's gone
+
+**What we're deciding:** CP sends the booking only after payment succeeds. Without protection, two customers could be in checkout for the last room at the same time, both pay, and one has paid for nothing. How do we stop that, and what happens in the rare case it still occurs?
+
+> **Requirement source** (close paraphrase; check exact wording at the page given):
+> - **PP-MONEY-M01** (PP SRS p.9): CP sends the booking order only after payment succeeds.
+> - **PP-BOOK-S02** (PP SRS p.9): *Pending bookings* reserve rooms with no automatic expiry. A short checkout hold is a different thing: it is not a booking.
+> - **BOOK-01** (API contract v0.2): Contract lists 'payment succeeds but reservation fails' as an open integration decision.
+
+| Option | Good | Bad |
+|---|---|---|
+| **Hold the rooms for 15 minutes when the quote is made (D03 option A); booking only after payment** | The customer almost never pays for a room that's gone. A hold isn't a booking order, so the SRS order ("booking only after payment") is kept. No extra request: the quote *is* the hold. Expired holds simply stop counting, so no clean-up job is needed. | Abandoned checkouts block rooms for up to 15 minutes. We need a limit so one customer can't hold everything. |
+| No hold; if the room is gone after payment, send the money back | Simplest. | Happens whenever two people book the last room at once. The customer sees "paid, then refunded". Poor experience. |
+| Manual fix by the receptionist | No code. | Money stuck until someone notices. Looks bad in the demo. |
+
+**Recommendation:** Hold the rooms when the quote is made.
+
+- **Hold length:** 15 minutes. Agree with CP; PayPal checkout fits easily.
+- **Limit:** a customer can have at most one active hold per room.
+- **The booking:** it turns the hold into a pending booking. Pending bookings never expire (PP-BOOK-S02).
+- **Rare fallback:** the customer pays after the hold expired and the room is gone, or a system error. PP sends the money back straight away, reusing the cancellation code, and replies "room not available" with the return-payment reference so CP can tell the customer exactly what happened.
+
+**Decide with:** CP
+
+---
+
+### D05. How PP finds out if the money-back payment worked
+
+**What we're deciding:** After PP sends money back, PayPal takes a moment to confirm success or failure. PP has to learn the result and tell CP.
+
+> **Requirement source** (close paraphrase; check exact wording at the page given):
+> - **PP-MONEY-M03** (PP SRS p.9): Report actual booking and payout status to CP; distinguish pending, failed and successful payouts; report the payment provider's failure cause when available.
+
+| Option | Good | Bad |
+|---|---|---|
+| **PP checks PayPal every minute until done** | Works on our own machines with no public web address. Simple. | Up to about a minute's delay. |
+| PayPal calls PP when done | Instant. | PayPal needs to reach our server from the internet. Our demo machines are on a local network, so it won't work without extra tunnelling tools. |
+
+**Recommendation:** PP checks every minute and stops once the payment is final (succeeded or failed).
+
+**Decide with:** PP only
+
+---
+
+### D06. Cancellation rules
+
+**What we're deciding:** Who can cancel, up to when, and how much money goes back.
+
+> **Requirement source** (close paraphrase; check exact wording at the page given):
+> - **§2.6 intro** (PP SRS p.8): A customer or the receptionist may cancel; only the receptionist approves.
+> - **PP-MONEY-M02** (PP SRS p.9): Cancelling a paid booking cancels the reservation and triggers the separate payout to the customer.
+
+| Option | Good | Bad |
+|---|---|---|
+| **Full amount back, until the day before check-in, customer or receptionist** | Simple to build and explain. Easy to demo. | Not how real hotels work. |
+| Partial amount depending on how close to check-in | More realistic. | Extra rules and tests for no marks. The SRS doesn't ask for it. |
+| Receptionist can cancel any time, customer only while still pending | Protects the provider. | Confusing for customers. More states to show. |
+
+**Recommendation:** Full amount back. The customer can cancel until the day before check-in, and the receptionist can cancel any time before check-in. We record who cancelled.
+
+**Decide with:** CP
+
+---
+
+### D07. Discount rules
+
+**What we're deciding:** What kinds of discount packages exist, and what happens to existing bookings when a package changes.
+
+> **Requirement source** (close paraphrase; check exact wording at the page given):
+> - **PP-DISCOUNT-S01** (PP SRS p.12): Receptionist defines multiple discount packages and selects which applies to each room; it benefits Premium customers and lasts until the program is cancelled.
+> - **PP-DISCOUNT-S02** (PP SRS p.12): Teams document calculation, eligibility timing and effect of changing/cancelling policies on existing bookings.
+
+| Option | Good | Bad |
+|---|---|---|
+| **Percentage only; bookings keep the price they were quoted** | Simplest. No surprises for customers who already booked. | Can't do "$20 off". |
+| Percentage or fixed amount | More flexible. | Two calculation paths and more tests, for no extra marks. |
+| Existing bookings follow the new discount | Always "current". | Paid amounts would no longer match. Breaks payment checks. |
+
+**Recommendation:** Percentage only. One package per room at a time. A booking keeps the price from its quote. Cancelling a package affects new quotes only.
+
+**Decide with:** CP (they show the price)
+
+---
+
+## B. Search and Rooms
+
+### D08. How branches appear in search
+
+**What we're deciding:** A provider can have several branches (properties) in different cities (PP-ROOM-S01). The contract currently treats a provider as being in one city. Search by city and "top two in the event city" both need to know which branch is meant.
+
+> **Requirement source** (close paraphrase; check exact wording at the page given):
+> - **PP-ROOM-S01** (PP SRS p.6): A provider can create multiple branches; each branch is a property at an address whose city and country are in the squad's sub-region.
+> - **PP-EVENT-S02** (PP SRS p.13): Return the two most highly rated providers in the city of the favourited event.
+
+| Option | Good | Bad |
+|---|---|---|
+| **Each search result is one branch** (shows provider name and branch address) | Correct city every time. Rooms come from the right building. Event top-two is clear. | The same provider can appear twice if it has two branches in one city. |
+| Each search result is one provider, with a list of its branches | Fewer rows. | Harder to show prices, rooms and availability per branch. CP's screen gets complicated. |
+
+**Recommendation:** One result per branch. "Show rooms" asks for the rooms of that branch, not the whole provider.
+
+**Decide with:** CP
+
+---
+
+### D09. One shared list of fixed values
+
+**What we're deciding:** Amenities, bed types, provider types, countries and cities must be spelled identically in both systems. They already disagree:
+
+- **Room amenities (PP-ROOM-S06):** Free Wifi, Kitchen, Washing Machine, Pets Allowed.
+- **Search services (PP-SEARCH-S01 and CP-SEARCH-S02):** Free WiFi, Private Bathroom, Air-conditioning, Facilities for Disabled Guests.
+
+> **Requirement source** (close paraphrase; check exact wording at the page given):
+> - **PP-ROOM-S06** (PP SRS p.7): Amenities: Free Wifi, Kitchen, Washing Machine, Pets Allowed. Provider categories: Resort, Hotel, Motel/Hostel, Home Stay.
+> - **PP-SEARCH-S01** (PP SRS p.7): Services filter on at least 4 values, e.g. Free WiFi, Private Bathroom, Air-conditioning, Facilities for Disabled Guests.
+> - **CP-SEARCH-S01** (CP SRS p.7): Room types: Bunk Bed, Single/Twin Bed, Double Bed.
+> - **PP-ROOM-M01** (PP SRS p.7): Use the domain's fixed classifications, not a free-form tag list.
+
+| Option | Good | Bad |
+|---|---|---|
+| **One fixed list in the contract, using short codes** (e.g. `FREE_WIFI`, `DOUBLE`, `HOTEL`) | No spelling mismatches. Display text can change freely. | Both teams must load the same list into their databases. |
+| Free text typed by providers | Flexible. | "Wifi", "WiFi" and "Free Wi-Fi" won't match. Search breaks. The SRS says not to invent free-form tags (PP-ROOM-M01). |
+
+**Recommendation:** One fixed list in the contract:
+
+- **Amenities:** all 7 distinct values combined. Free WiFi appears in both lists, so it counts once.
+- **Bed types:** Bunk, Single/Twin, Double.
+- **Provider types:** Resort, Hotel, Motel/Hostel, Homestay.
+- **Cities:** a fixed list per country, each with an ID, so an event in "Việt Trì" matches rooms in "Viet Tri".
+
+**Decide with:** CP
+
+---
+
+### D10. How search filters combine
+
+**What we're deciding:** The SRS says filters combine with "OR", but its own example behaves like "AND": "Single Bed Free WiFi Homestay" returns Homestays that have Single Bed *and* Free WiFi. We need one clear rule.
+
+> **Requirement source** (close paraphrase; check exact wording at the page given):
+> - **PP-SEARCH-M01** (PP SRS p.8): Multi-field full-text search combined with room and service filters using OR semantics. Example: searching 'Single Bed Free WiFi Homestay' returns all Homestay providers offering Single Bed and Free WiFi.
+
+| Option | Good | Bad |
+|---|---|---|
+| **OR inside a group, AND between groups** (e.g. Hotel OR Resort, AND has WiFi) | Matches the SRS example. Matches how booking sites behave. | We have to explain why "OR" in the SRS isn't a plain OR. |
+| Pure OR everywhere | Literal reading of the SRS. | Huge, useless result lists. Contradicts the SRS example. |
+| Pure AND everywhere | Precise. | Selecting Hotel and Resort together returns nothing. |
+
+**Recommendation:** OR inside a group, AND between groups. Typed words are matched against name, city, description, amenities and types. Write five worked examples into the contract so nobody argues later.
+
+**Decide with:** CP
+
+---
+
+### D11. How "available rooms" is worked out
+
+**What we're deciding:** A room listing has a quantity (e.g. 5 Deluxe rooms). We need a rule for how many are free on given dates, counting bookings and the short checkout holds from D04.
+
+> **Requirement source** (close paraphrase; check exact wording at the page given):
+> - **§2.4 intro** (PP SRS p.6): Teams define date/capacity rules and booking-related edit/delete restrictions.
+> - **PP-BOOK-S02** (PP SRS p.9): Reserve the requested rooms while pending approval, with no automatic expiry; rooms ≤ adults + children.
+
+| Option | Good | Bad |
+|---|---|---|
+| **Quantity minus bookings and unexpired holds that overlap the dates** (pending and confirmed bookings both count) | Correct. Prevents double-booking. Pending bookings keep their rooms, as the SRS requires. Expired holds drop out on their own. | Needs a careful database query. |
+| Quantity minus all active bookings, ignoring dates | Very simple. | A booking in March blocks rooms in December. Wrong. |
+| One row per room per night | Fast to check. | Many rows to create and maintain. Too much for this project. |
+
+**Recommendation:** Available = quantity − overlapping pending and confirmed bookings − overlapping unexpired holds.
+
+- **Check-out day:** counts as free. A guest leaving on the 12th doesn't block someone arriving on the 12th.
+- **Two checkouts at once:** PP checks availability and creates the hold in one step, locking that room for a moment, so two checkouts can't both take the last room.
+- **Where the data lives:** holds and bookings sit in the same database (the booking shard for that country, see E06), so one query and one lock cover both.
+
+**Decide with:** PP only (CP should know the rule)
+
+---
+
+### D12. Loading more search results
+
+**What we're deciding:** Results must load in chunks as the customer scrolls (PP-SEARCH-M02). How does CP ask for "the next chunk"?
+
+> **Requirement source** (close paraphrase; check exact wording at the page given):
+> - **PP-SEARCH-M02** (PP SRS p.8): Lazy load matching providers; the team chooses the interaction and retrieval technique.
+
+| Option | Good | Bad |
+|---|---|---|
+| **PP returns a "next page" token; CP sends it back** | CP doesn't care how PP pages. PP can change later without breaking CP. | Slightly more work for PP. |
+| Page numbers (page 1, 2, 3) | Very easy. | Results can shift or repeat if new rooms are added mid-scroll. |
+
+**Recommendation:** A "next page" token, 20 results per chunk, at most 50. Inside PP the token can simply hold the page number, which is the easy version.
+
+**Decide with:** CP
+
+---
+
+## C. Ratings and Reviews
+
+### D13. How PP gets rating numbers
+
+**What we're deciding:** CP owns all reviews and works out the averages. PP needs ratings in three places:
+
+- every search result;
+- picking the top two providers for an event;
+- the provider's own statistics page.
+
+The contract only lets PP ask for one provider at a time.
+
+> **Requirement source** (close paraphrase; check exact wording at the page given):
+> - **PP-RATING-S01** (PP SRS p.11): Retrieve and display CP's Overall statistics and comments; use partner-calculated results, don't recalculate in PP.
+> - **PP-SEARCH-S02** (PP SRS p.8): Provider summaries returned to CP include rating.
+> - **§2.7 intro** (PP SRS p.11): Rating displays need no real-time updates.
+> - **BE-M08** (Common Req p.10): Use Redis caching; state what is cached, how it's accessed, and its expiry/invalidation.
+
+| Option | Good | Bad |
+|---|---|---|
+| **PP asks CP for many providers at once, and keeps a copy for 10 minutes** | One request per search page instead of 20. Fast. Keeping a short-lived copy covers the course's caching requirement (BE-M08). The SRS says ratings don't need to be live. | Ratings can be up to 10 minutes old. |
+| PP asks CP once per provider, every time | Always fresh. | 20 requests per search page. Slow. If CP is down, search breaks. |
+| CP adds ratings to the results itself | PP never needs ratings for search. | PP still needs ratings for the event top-two, so we need option 1 anyway. |
+
+**Recommendation:** Ask for many at once and keep the copy for 10 minutes. CP adds one new request: "give me average and count for these provider IDs". Keep the existing single-provider request for PP's detailed statistics page.
+
+**Decide with:** CP
+
+---
+
+### D14. Review comments in search results
+
+**What we're deciding:** PP-SEARCH-S02 mentions returning "comments" in search. Comments belong to CP.
+
+> **Requirement source** (close paraphrase; check exact wording at the page given):
+> - **PP-SEARCH-S02** (PP SRS p.8): Return provider summaries/details incl. quantity, icon, services, rating, comments and room types; don't disclose unrelated private account data.
+
+| Option | Good | Bad |
+|---|---|---|
+| **Drop comments from PP's search results** | No pointless round trip (CP → PP → CP). Less data. | We need to explain this in the contract. |
+| PP fetches comments from CP and sends them back to CP | Literal reading of the SRS. | Wasteful. Slower. Two copies of the same data. |
+
+**Recommendation:** Drop them. CP already has the comments and shows them itself. Note the reason in the contract.
+
+**Decide with:** CP
+
+---
+
+### D15. Checking if a customer may write a review
+
+**What we're deciding:** A customer may review a provider from the first day of a booked stay. PP holds the bookings. How does CP check?
+
+> **Requirement source** (close paraphrase; check exact wording at the page given):
+> - **PP-BOOK-S01** (PP SRS p.9): Supply provider and booking-period info needed to establish review eligibility.
+> - **§2.7 intro** (PP SRS p.11): A customer may review from the first day of the booked stay, using PP's booking eligibility info.
+
+| Option | Good | Bad |
+|---|---|---|
+| **CP asks PP for the customer's bookings (filtered by provider) and checks itself** | One request covers both this and CP's "my bookings" page. CP owns reviews, so the rule lives with CP. | CP must code the rule: confirmed and check-in date reached. |
+| A dedicated "is this customer eligible?" request (current REVIEW-01) | Very clear. | An extra request that only does one thing. CP still needs a booking list anyway. |
+
+**Recommendation:** The booking list. Add a request for a customer's bookings that CP can filter by provider. Remove REVIEW-01. Rule: the booking is confirmed and today (in the property's time zone) is on or after check-in.
+
+**Decide with:** CP
+
+---
+
+### D16. Rating statistics: what exactly CP returns
+
+**What we're deciding:** At Medium, PP must show Overall, Service, Friendliness and Room scores, plus how many reviewers picked each preset feedback option, both as a count and as a percentage. We need fixed definitions.
+
+> **Requirement source** (close paraphrase; check exact wording at the page given):
+> - **PP-RATING-M01** (PP SRS p.11): Show Service, Friendliness and Room stats plus count/percentage per preset option; star groups 1–2, 3, 4–5 with two options each; customers pick zero, one or both. PP must use CP's results, not compute them.
+> - **§2.7 intro** (PP SRS p.11): Teams define statistical measures and percentage denominators.
+
+| Question | Options | Recommendation |
+|---|---|---|
+| Rounding of averages | 1 decimal / 2 decimals | 1 decimal (4.5) |
+| Percentage of a preset option is out of… | all reviews / only reviews that gave that subcategory a score in that star group | Only reviews in that star group. The option is only offered there, so dividing by all reviews would understate it. |
+| Labels for preset options | CP sends only an ID / CP sends ID and text | ID and text. Otherwise PP can't display "The food is delicious". |
+| Star breakdown for Overall | Average only / average plus count of 1★ to 5★ | Average plus counts. Cheap to add and gives a nicer statistics page. |
+| Deleted (archived) reviews | Included / excluded | Excluded |
+
+**Decide with:** CP
+
+---
+
+## D. Bookings
+
+### D17. How CP shows "my bookings"
+
+**What we're deciding:** CP must show bookings in three groups: Pending and Active, Not Reviewed, Past. PP owns the bookings.
+
+> **Requirement source** (close paraphrase; check exact wording at the page given):
+> - **CP-BOOK-S02 (2nd)** (CP SRS p.11): CP shows bookings in three groups: Pending and Active, Not Reviewed, Past.
+
+| Option | Good | Bad |
+|---|---|---|
+| **CP asks PP for the customer's booking list when needed** | Always correct. One source of truth. | CP depends on PP being up for that page. |
+| CP keeps its own copy, updated by PP's notifications | Works if PP is down. | Two copies can drift apart. Extra code on CP. |
+
+**Recommendation:** CP asks PP when needed. This is the same request as in D15.
+
+**Decide with:** CP
+
+---
+
+### D18. What a booking looks like when shared
+
+**What we're deciding:** CP gets booking details in three places:
+
+- the reply when a booking is made;
+- when it looks a booking up;
+- when PP notifies it of a change.
+
+Right now each uses a different set of fields, and none include what CP needs for the confirmation email (provider name, room name, address, amount).
+
+> **Requirement source** (close paraphrase; check exact wording at the page given):
+> - **PP-MONEY-S01** (PP SRS p.9): Notify CP when a room is booked or cancelled and return the outcomes CP needs for its confirmation email.
+> - **PP-MONEY-M03** (PP SRS p.9): Preserve the original payment and return-payout references after cancellation.
+
+| Option | Good | Bad |
+|---|---|---|
+| **One shared "booking details" shape used everywhere** | Learn it once. Fewer bugs. Has everything for the email. | Slightly larger messages. |
+| Different shapes per request (current draft) | Each is minimal. | Missing fields. Three shapes to keep in sync. |
+
+**Recommendation:** One shape: booking ID, status, who cancelled, provider name, branch address, room name, dates, rooms, guests, amount paid, discount, payment reference, money-back status and reference, failure reason, and last updated.
+
+**Decide with:** CP
+
+---
+
+### D19. Sending the same booking twice
+
+**What we're deciding:** If CP's request times out, CP will retry. PP must not create two bookings or accept one payment twice.
+
+> **Requirement source** (close paraphrase; check exact wording at the page given):
+> - **§1 Purpose** (Common Req p.2): Teams document unspecified details, including failure behaviour, in design and API contract.
+> - **BOOK-01 / BOOK-04** (API contract v0.2): Requests carry a unique requestId; duplicate notifications must not cause duplicate processing.
+
+| Option | Good | Bad |
+|---|---|---|
+| **Database blocks duplicate request IDs and duplicate payment references** | The database guarantees it, even under heavy load. Little code. | We need to decide what to reply to a duplicate. |
+| PP checks in code before saving | Flexible. | Two requests at the same moment can both pass the check. |
+
+**Recommendation:** Let the database block duplicates. Same request sent again → reply with the original booking. Same request ID with different details → reject with "conflict".
+
+**Decide with:** CP (they need to know to reuse the request ID on retry)
+
+---
+
+### D20. How PP tells CP about booking changes
+
+**What we're deciding:** When the receptionist approves or cancels, or a money-back payment finishes, PP calls CP. What if CP is down at that moment?
+
+> **Requirement source** (close paraphrase; check exact wording at the page given):
+> - **PP-MONEY-M03** (PP SRS p.9): Report actual confirmation/cancellation and payout status to CP for display and real-time cancellation notification.
+> - **BOOK-04** (API contract v0.2): Delivery/retry mechanism for notifications still to be agreed.
+
+| Option | Good | Bad |
+|---|---|---|
+| **PP saves each message first, then keeps retrying until CP says "got it"** | No lost messages, even if CP restarts during the demo. | A small extra table and a background retry job. |
+| Send once and hope | Simplest. | One network hiccup and the customer never sees the cancellation. Risky in a live demo. |
+
+**Recommendation:** Save, then retry with growing gaps (10s, 30s, 1 min… up to 10 tries). Every message carries a unique ID so CP can ignore repeats.
+
+**Decide with:** CP
+
+---
+
+## E. Connecting the Two Systems
+
+### D21. How each system proves who it is
+
+**What we're deciding:** The course requires that only the real partner system can use our requests (INT-M03). How does PP know a request really came from CP, and the other way round?
+
+> **Requirement source** (close paraphrase; check exact wording at the page given):
+> - **INT-M03** (Common Req p.14): Authenticate and authorise partner API access; allow only the trusted partner and reject untrusted systems.
+
+| Option | Good | Bad |
+|---|---|---|
+| **Each system signs a short-lived pass with its own secret key; the other side checks it with a matching public key** | Strong. Nothing secret is shared between teams. Passes expire in about a minute, so a stolen one is quickly useless. Uses the same token library we already need for login. | About a day to set up and test on both sides. |
+| A shared password sent with every request | Fastest to build. | Never expires. If leaked, it works forever. Weak to defend in the interview. |
+| A "login endpoint" for systems that hands out passes | Common in industry. | Each team builds and runs one more endpoint for the other. |
+
+**Recommendation:** Signed short-lived passes. Each pass says who sent it, who it's for, what it's allowed to do, and when it expires. The live notification connection (D23) uses the same pass.
+
+**Decide with:** CP
+
+---
+
+### D22. Secure connections between our machines
+
+**What we're deciding:** The contract says all traffic uses HTTPS (encrypted). Our machines are on a local network without real web addresses, so normal free certificates won't work.
+
+> **Requirement source** (close paraphrase; check exact wording at the page given):
+> - **§7.1** (API contract v0.2): Contract proposes HTTPS for all service-to-service traffic.
+> - **DEP-M01** (Common Req p.13): Subsystems run on separate networked machines and talk over the network.
+
+| Option | Good | Bad |
+|---|---|---|
+| **A small front-door server (e.g. Caddy or Nginx) with our own certificate on each machine** | Encrypted. Can be shown in the demo. One setup per machine. | Each machine must be told to trust our certificate. |
+| Plain HTTP on the local network, HTTPS only "in theory" | No setup. | Contradicts our own contract. Easy for the assessor to challenge. |
+
+**Recommendation:** Front-door server with our own certificate, set up in Docker alongside the apps. If time runs out, plain HTTP inside the network is the fallback, and we say so honestly in the contract.
+
+**Decide with:** CP
+
+---
+
+### D23. Live event recommendations
+
+**What we're deciding:** When a Premium customer saves a favourite event, CP tells PP the event and city. PP must answer with the top two providers through a live connection, not a normal request (PP-EVENT-M01). We need to decide who runs the connection and how messages are matched.
+
+> **Requirement source** (close paraphrase; check exact wording at the page given):
+> - **PP-EVENT-M01** (PP SRS p.14): Respond to CP through a real-time socket message with the two most highly rated providers in the event's city.
+> - **ARCH-D05** (Common Req p.4): Diagrams name the communication channel: REST, Socket or Kafka.
+
+| Option | Good | Bad |
+|---|---|---|
+| **CP sends a normal request; PP replies "accepted" with a request ID, then pushes the answer over a live connection that PP runs (current draft)** | Follows the SRS wording most literally. Works with Spring's official live-connection tool (WebSocket with STOMP messaging). | Two channels. Each message carries the request ID so CP can match it (simple). |
+| CP sends the event over the live connection and PP replies to that exact message | One channel. | Needs Socket.IO's "reply to this message" feature, and Spring has no official Socket.IO support (see A11 in entities-architecture.md). |
+| CP runs the live connection; PP connects to it | CP already runs live updates for its own website. | PP has to keep a connection open to CP. Ownership is muddled. |
+
+**Recommendation:** Option 1. PP runs the connection using Spring's WebSocket with STOMP, and CP connects with its pass (D21) using a STOMP client. PP sends no customer details. CP decides which customers see the notification.
+
+**Decide with:** CP
+
+---
+
+### D24. Top-two rules for events
+
+**What we're deciding:** Edge cases when picking "the two most highly rated providers in the event's city".
+
+> **Requirement source** (close paraphrase; check exact wording at the page given):
+> - **PP-EVENT-S02** (PP SRS p.13): Two most highly rated providers in the event's city; for each: price per night, logo URL, type, name, overall rating.
+
+| Question | Recommendation |
+|---|---|
+| Tie in rating | The provider with more reviews wins. If still tied, the older provider wins. |
+| Fewer than two providers in the city | Send what we have (0, 1 or 2). CP shows "no suggestions yet" when there are none. |
+| Providers with no reviews | Rank them last. Use them only to fill an empty slot. |
+| "Price per night" | Cheapest room at that branch |
+| Provider vs branch | Per branch in that city (see D08) |
+
+**Decide with:** CP
+
+---
+
+### D25. Membership check (keep or remove MEMBER-01)
+
+**What we're deciding:** The contract has PP calling CP to check whether a customer is Premium. CP already sends the membership with the quote and booking, and CP owns membership.
+
+> **Requirement source** (close paraphrase; check exact wording at the page given):
+> - **PP-DISCOUNT-S02** (PP SRS p.12): Obtain relevant customer membership/order info from CP.
+> - **§2.6 intro** (PP SRS p.8): CP supplies customer, membership and selected-room details.
+
+| Option | Good | Bad |
+|---|---|---|
+| **Remove the check; trust what CP sends** | CP is the owner and is already proven by its signed pass (D21), so asking again proves nothing new. One fewer request. | We must explain this reasoning in the contract. |
+| Keep the check | Looks "extra safe". | An extra network call on every quote. If CP is down, bookings fail. |
+
+**Recommendation:** Remove it, and write the reason in the contract. The "don't trust IDs in the request" warning applies to website users, not to the partner system proving itself.
+
+**Decide with:** CP
+
+---
+
+### D26. Error replies
+
+**What we're deciding:** One standard shape for "something went wrong" and an agreed list of error names.
+
+> **Requirement source** (close paraphrase; check exact wording at the page given):
+> - **CP-MONEY-M01** (CP SRS p.12): Failed transactions are reported to the user with the exact error cause.
+> - **PP-REG Medium evidence** (PP SRS p.3): Invalid values are rejected with clear feedback in the UI and in direct backend requests.
+
+| Option | Good | Bad |
+|---|---|---|
+| **Fixed error names plus a list of which fields were wrong** | CP can show clear messages (required by the Medium validation rules). Easy to test. | We need to agree on the list now. |
+| Free-text messages only | Fast. | CP can't react reliably. Messages vary. |
+
+**Recommendation:** Fixed names. PP's starting list:
+
+| Error name | Meaning |
+|---|---|
+| `VALIDATION_FAILED` | Something in the request is missing or wrong (with a list of the fields) |
+| `ROOM_NOT_AVAILABLE` | Not enough free rooms for those dates |
+| `QUANTITY_EXCEEDS_GUESTS` | More rooms requested than adults + children |
+| `QUOTE_EXPIRED` | The price quote is older than 15 minutes |
+| `PAYMENT_NOT_VERIFIED` | PP can't confirm the payment with PayPal |
+| `PAYMENT_AMOUNT_MISMATCH` | Amount paid doesn't match the quote |
+| `PAYMENT_ALREADY_USED` | That payment is already attached to a booking |
+| `BOOKING_NOT_CANCELLABLE` | Too late, or already cancelled |
+| `DUPLICATE_REQUEST_CONFLICT` | Same request ID sent with different details |
+
+**Decide with:** CP
+
+---
+
+## F. Our Own Design
+
+### D27. How we split booking data (required "sharding")
+
+**What we're deciding:** Medium requires us to split our main data, bookings, across separate database parts and only search the relevant part (BE-M07). What do we split by?
+
+> **Requirement source** (close paraphrase; check exact wording at the page given):
+> - **BE-M07** (Common Req p.10): Shard Primary Resource data and run queries against the relevant shards.
+> - **§2.6 title** (PP SRS p.8): Reservations are PP's Primary Resource.
+
+| Option | Good | Bad |
+|---|---|---|
+| **By branch country** | Two countries means two parts, which is easy to explain. Search by city only touches one part. The receptionist's lists only touch their country. | A customer's bookings across both countries need two lookups (only two, so acceptable). |
+| By customer | A customer's bookings sit together. | The receptionist's lists and inventory checks touch every part. Bad for our main users. |
+| By provider | A provider's data sits together. | Uneven: big providers make one part much larger. Search by city touches many parts. |
+
+**Recommendation:** By branch country. This is also a good concrete example for the Milestone 1 "advantages and limitations" question.
+
+**Decide with:** PP only
+
+---
+
+### D28. What we keep a short-term copy of
+
+**What we're deciding:** Medium requires caching: keeping short-lived copies of data to avoid repeating work (BE-M08). We need to say what, for how long, and when to throw it away.
+
+> **Requirement source** (close paraphrase; check exact wording at the page given):
+> - **BE-M08** (Common Req p.10): Redis caching to cut repeated retrieval/computation; identify cached data, access path, and expiry/invalidation.
+
+| What | How long | Thrown away when |
+|---|---|---|
+| Ratings from CP (D13) | 10 minutes | Time runs out |
+| Search results for the same filters | 1 minute | Any room or booking change in that city |
+| Fixed lists (D09) | Until restart | Never changes at runtime |
+
+**Recommendation:** Start with ratings only. That one is clearly justified. Add search caching only if search is visibly slow.
+
+**Decide with:** PP only
+
+---
+
+### D29. Dates and time zones
+
+**What we're deciding:** Check-in, check-out and "first day of stay" depend on whose clock we use.
+
+> **Requirement source** (close paraphrase; check exact wording at the page given):
+> - **§2.7 intro** (PP SRS p.11): Review allowed from the first day of the booked stay.
+> - **§1 Purpose** (Common Req p.2): Teams document unspecified implementation details in design and contract.
+
+| Option | Good | Bad |
+|---|---|---|
+| **Stay dates are plain dates in the property's local time; everything else is stored in universal time** | "Check-in 10 Dec" means 10 Dec at the hotel, which is what everyone expects. Review eligibility is correct. | Each branch must store its time zone. |
+| Everything in universal time | One rule. | A Vietnam stay could start at 5pm on the previous day. Confusing. |
+
+**Recommendation:** Property-local dates for stays, universal time for everything else.
+
+**Decide with:** CP
+
+---
+
+## G. Process
+
+### D30. Contract version and deadline
+
+**What we're deciding:** The contract was due Friday 20 Nov, 18:00. Version 0.2 is dated that day. All the changes above will alter it.
+
+> **Requirement source** (close paraphrase; check exact wording at the page given):
+> - **TW-S06** (Common Req p.7): Document every API supplied to the partner (endpoint, protocol, description, request/response) in a separate repo by Friday of Week N−2.
+> - **TW-M01** (Common Req p.8): At Medium, document JSON request/response structures with field data types.
+
+| Option | Good | Bad |
+|---|---|---|
+| **Keep v0.2 as submitted; publish v0.3 with a change list** | Shows on-time submission and a clear history. Assessors like visible change tracking. | None. |
+| Overwrite v0.2 | Tidier. | Hides what was submitted on time. Risky for marks. |
+
+**Recommendation:** v0.3 with a change list. Also fill in the team leads and record "Frontend: Medium".
+
+**Decide with:** CP
+
+---
+
+### D31. Shared property system with another squad (PMS)
+
+**What we're deciding:** PP-PMS-S01 (a basic-level requirement) needs the provider's $200/year subscription. Its evidence also mentions "matches the two-squad contract". It's unclear whether Medium needs a real partner squad.
+
+> **Requirement source** (close paraphrase; check exact wording at the page given):
+> - **PP-PMS-S01** (PP SRS p.13): Support the $200 annual PMS subscription via the selected payment integration; persist and show status and period on the profile. Evidence: unentitled access rejected; shared fields/operations match the two-squad contract.
+> - **PP-PMS-S02** (PP SRS p.13): Cross-platform operations only while subscribed (listed under Ultimo).
+
+| Option | Good | Bad |
+|---|---|---|
+| **Ask the lecturer this week** | No guessing. | Must wait for an answer. |
+| Build the subscription only, skip the partner squad | Less work. | Might lose marks if a partner squad is expected. |
+| Find a partner squad now | Safe either way. | Lots of extra coordination. |
+
+**Recommendation:** Ask the lecturer now. Build the $200 subscription payment either way. It reuses the PayPal setup from D02.
+
+**Decide with:** Lecturer
+
+---
+
+## Summary of Recommendations
+
+| # | Decision | Recommendation | Decide with |
+|---|---|---|---|
+| D01 | Countries | Vietnam + neighbour, USD prices | CP |
+| D02 | Payment provider | PayPal for both collect and send back (test this week) | CP |
+| D03 | Who calculates price | PP quote that also holds rooms (A); CP calculates + PP checks (B) is the fallback | CP |
+| D04 | Paid but room gone | Hold rooms 15 min at quote; money back only as rare fallback | CP |
+| D05 | Money-back status | PP checks PayPal every minute | PP |
+| D06 | Cancellation | Full refund until day before check-in | CP |
+| D07 | Discounts | Percentage only, locked at quote | CP |
+| D08 | Branches in search | One result per branch | CP |
+| D09 | Fixed lists | Shared codes in the contract | CP |
+| D10 | Filters | OR inside group, AND between | CP |
+| D11 | Availability | Quantity minus overlapping bookings and unexpired holds | PP |
+| D12 | Loading more | "Next page" token, 20 per chunk | CP |
+| D13 | Ratings for PP | Ask for many at once, keep 10 min | CP |
+| D14 | Comments in search | Drop | CP |
+| D15 | Review check | Use booking list; remove REVIEW-01 | CP |
+| D16 | Rating stats rules | 1 decimal; % within star group; send labels | CP |
+| D17 | My bookings | CP asks PP when needed | CP |
+| D18 | Booking shape | One shared shape | CP |
+| D19 | Duplicates | Database blocks them | CP |
+| D20 | Change notices | Save, then retry | CP |
+| D21 | System identity | Signed short-lived passes | CP |
+| D22 | Encryption | Front-door server with own certificate | CP |
+| D23 | Live events | Normal request, then push over STOMP; PP runs connection | CP |
+| D24 | Top-two rules | Tie → more reviews; send 0–2 | CP |
+| D25 | Membership check | Remove MEMBER-01 | CP |
+| D26 | Errors | Fixed error names | CP |
+| D27 | Data split | By branch country | PP |
+| D28 | Short-term copies | Ratings only to start | PP |
+| D29 | Dates | Property-local stay dates | CP |
+| D30 | Contract | Publish v0.3 with change list | CP |
+| D31 | PMS | Ask lecturer | Lecturer |
+
+## Sources
+
+- PayPal currency codes: <https://developer.paypal.com/api/rest/reference/currency-codes/>
+- PayPal limited-release currencies (where VND appears): <https://developer.paypal.com/limited-release/presentment-currency/reference/presentment-currency-codes>
+- PayPal Payouts setup and sandbox: <https://developer.paypal.com/payouts/use-payouts/set-up> and <https://developer.paypal.com/docs/payouts/standard/integrate-api>
+- Stripe payouts only to registered business accounts: <https://docs.stripe.com/connect/payouts> and <https://docs.stripe.com/connect/separate-charges-and-transfers>
+- VNPay test-environment refund limits: <https://vnpay.js.org/en/refund>
+- SePay test mode (VietQR, simulated incoming transfers): <https://developer.sepay.vn/en/tien-ich-khac/test-mode> and <https://developer.sepay.vn/en/tien-ich-khac/test-mode/mo-phong-giao-dich>
+- VietQR API test callback: <https://api.vietqr.vn/en/v1/vietqr-payment-apis/calling-the-api-test-callback>
+- Socket.IO acknowledgements and timeouts: <https://socket.io/docs/v4/server-api> and <https://socket.io/docs/v4/changelog/4.6.0>
+- Course documents: `CommonRequirements_v1.0.pdf`, `ProviderPortalSRS_v1.0.pdf`, `CustomerPortalSRS_v1.0.pdf`, `api-contract` v0.2
+
+## Open Questions
+
+- Our exact sub-region, which limits D01.
+- Whether Payouts is enabled on a fresh PayPal sandbox business account (test for D02).
+- The lecturer's answer on PMS scope (D31).

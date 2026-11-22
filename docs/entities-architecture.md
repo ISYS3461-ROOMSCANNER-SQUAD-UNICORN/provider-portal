@@ -29,6 +29,10 @@ Each item has three parts:
 
 A first draft to argue about. Items marked * are explained in the decisions below.
 
+**Diagram:** [diagrams/entities-erd.drawio](diagrams/entities-erd.drawio) (open in draw.io to edit). Preview:
+
+![Entity diagram draft](diagrams/entities-erd.drawio.png)
+
 | Entity | What it holds | Key fields | Where it lives |
 |---|---|---|---|
 | **ProviderAccount** | Login identity, one per provider | email, phone (code + number), country of residence, company name, address, password (hashed), activated?, created | Main database |

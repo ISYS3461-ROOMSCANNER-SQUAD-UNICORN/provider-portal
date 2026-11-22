@@ -1,0 +1,136 @@
+<mxfile>
+  <diagram id="autolayout" name="Page-1">
+    <mxGraphModel dx="800" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="group_0" value="Owned by CP (not stored by PP)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#d79b00;fontColor=#d79b00;verticalAlign=top;fontStyle=2;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="786" y="996" width="208" height="118" as="geometry" />
+        </mxCell>
+        <mxCell id="group_1" value="Main database (one)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#6c8ebf;fontColor=#6c8ebf;verticalAlign=top;fontStyle=2;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="516" y="6" width="1238" height="768" as="geometry" />
+        </mxCell>
+        <mxCell id="group_2" value="Booking shard (one per country: US, CA)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#82b366;fontColor=#82b366;verticalAlign=top;fontStyle=2;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="36" y="786" width="728" height="418" as="geometry" />
+        </mxCell>
+        <mxCell id="country" value="&lt;b&gt;country&lt;/b&gt;&lt;br&gt;PK code: CHAR(2)&lt;br&gt;name: TEXT" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="group_1">
+          <mxGeometry x="1054" y="224" width="160" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="city" value="&lt;b&gt;city&lt;/b&gt;&lt;br&gt;PK id: TEXT&lt;br&gt;FK country_code: CHAR(2)&lt;br&gt;name: TEXT&lt;br&gt;time_zone: TEXT" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="group_1">
+          <mxGeometry x="794" y="74" width="200" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="provider_account" value="&lt;b&gt;provider_account&lt;/b&gt;&lt;br&gt;PK id: UUID&lt;br&gt;email: TEXT&lt;br&gt;phone_code: TEXT&lt;br&gt;phone_number: TEXT&lt;br&gt;FK residence_country: CHAR(2)&lt;br&gt;company_name: TEXT&lt;br&gt;address: TEXT&lt;br&gt;password_hash: TEXT&lt;br&gt;activated: BOOLEAN&lt;br&gt;created_at: TIMESTAMPTZ" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="group_1">
+          <mxGeometry x="774" y="264" width="240" height="230" as="geometry" />
+        </mxCell>
+        <mxCell id="provider_profile" value="&lt;b&gt;provider_profile&lt;/b&gt;&lt;br&gt;PK account_id: UUID&lt;br&gt;category: TEXT&lt;br&gt;logo_path: TEXT&lt;br&gt;description: TEXT" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="group_1">
+          <mxGeometry x="544" y="634" width="170" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="activation_token" value="&lt;b&gt;activation_token&lt;/b&gt;&lt;br&gt;PK token: TEXT&lt;br&gt;FK account_id: UUID&lt;br&gt;expires_at: TIMESTAMPTZ&lt;br&gt;used: BOOLEAN" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="group_1">
+          <mxGeometry x="534" y="514" width="200" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="branch" value="&lt;b&gt;branch&lt;/b&gt;&lt;br&gt;PK id: UUID&lt;br&gt;FK provider_id: UUID&lt;br&gt;name: TEXT&lt;br&gt;address: TEXT&lt;br&gt;FK city_id: TEXT" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="group_1">
+          <mxGeometry x="544" y="24" width="170" height="130" as="geometry" />
+        </mxCell>
+        <mxCell id="discount_package" value="&lt;b&gt;discount_package&lt;/b&gt;&lt;br&gt;PK id: UUID&lt;br&gt;FK provider_id: UUID&lt;br&gt;name: TEXT&lt;br&gt;percent: INT&lt;br&gt;active: BOOLEAN&lt;br&gt;cancelled_at: TIMESTAMPTZ" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="group_1">
+          <mxGeometry x="524" y="344" width="210" height="150" as="geometry" />
+        </mxCell>
+        <mxCell id="room_listing" value="&lt;b&gt;room_listing&lt;/b&gt;&lt;br&gt;PK id: UUID&lt;br&gt;FK branch_id: UUID&lt;br&gt;name: TEXT&lt;br&gt;bed_type: TEXT&lt;br&gt;quantity: INT&lt;br&gt;price_cents: BIGINT&lt;br&gt;currency: CHAR(3)&lt;br&gt;max_guests: INT&lt;br&gt;description: TEXT&lt;br&gt;FK discount_package_id: UUID" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="group_1">
+          <mxGeometry x="264" y="384" width="230" height="230" as="geometry" />
+        </mxCell>
+        <mxCell id="room_image" value="&lt;b&gt;room_image&lt;/b&gt;&lt;br&gt;PK id: UUID&lt;br&gt;FK room_id: UUID&lt;br&gt;file_path: TEXT&lt;br&gt;sort_order: INT" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="group_1">
+          <mxGeometry x="44" y="444" width="160" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="amenity" value="&lt;b&gt;amenity&lt;/b&gt;&lt;br&gt;PK code: TEXT&lt;br&gt;label: TEXT" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="group_1">
+          <mxGeometry x="294" y="294" width="160" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="room_amenity" value="&lt;b&gt;room_amenity&lt;/b&gt;&lt;br&gt;PK room_id: UUID&lt;br&gt;PK amenity_code: TEXT" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="group_1">
+          <mxGeometry x="34" y="324" width="180" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="archived_room_listing" value="&lt;b&gt;archived_room_listing&lt;/b&gt;&lt;br&gt;PK id: UUID&lt;br&gt;FK branch_id: UUID&lt;br&gt;name: TEXT&lt;br&gt;bed_type: TEXT&lt;br&gt;quantity: INT&lt;br&gt;price_cents: BIGINT&lt;br&gt;currency: CHAR(3)&lt;br&gt;archived_at: TIMESTAMPTZ" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="group_1">
+          <mxGeometry x="274" y="24" width="200" height="190" as="geometry" />
+        </mxCell>
+        <mxCell id="pms_subscription" value="&lt;b&gt;pms_subscription&lt;/b&gt;&lt;br&gt;PK id: UUID&lt;br&gt;FK provider_id: UUID&lt;br&gt;starts_on: DATE&lt;br&gt;ends_on: DATE&lt;br&gt;payment_ref: TEXT&lt;br&gt;status: TEXT" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="group_1">
+          <mxGeometry x="544" y="174" width="170" height="150" as="geometry" />
+        </mxCell>
+        <mxCell id="outgoing_message" value="&lt;b&gt;outgoing_message&lt;/b&gt;&lt;br&gt;PK id: UUID&lt;br&gt;type: TEXT&lt;br&gt;payload: JSONB&lt;br&gt;tries: INT&lt;br&gt;next_try_at: TIMESTAMPTZ&lt;br&gt;sent: BOOLEAN" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="group_1">
+          <mxGeometry x="24" y="124" width="200" height="150" as="geometry" />
+        </mxCell>
+        <mxCell id="price_quote" value="&lt;b&gt;price_quote&lt;/b&gt;&lt;br&gt;PK id: TEXT&lt;br&gt;ref customer_id: TEXT (CP)&lt;br&gt;ref room_id: UUID (main DB)&lt;br&gt;branch_id: UUID&lt;br&gt;check_in: DATE&lt;br&gt;check_out: DATE&lt;br&gt;rooms: INT&lt;br&gt;guests: INT&lt;br&gt;membership: TEXT&lt;br&gt;total_cents: BIGINT&lt;br&gt;currency: CHAR(3)&lt;br&gt;discount_percent: INT&lt;br&gt;expires_at: TIMESTAMPTZ&lt;br&gt;used: BOOLEAN" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="group_2">
+          <mxGeometry x="504" y="24" width="200" height="310" as="geometry" />
+        </mxCell>
+        <mxCell id="booking" value="&lt;b&gt;booking&lt;/b&gt;&lt;br&gt;PK id: TEXT&lt;br&gt;FK quote_id: TEXT&lt;br&gt;ref customer_id: TEXT (CP)&lt;br&gt;ref room_id: UUID (main DB)&lt;br&gt;branch_id: UUID&lt;br&gt;room_name_copy: TEXT&lt;br&gt;check_in: DATE&lt;br&gt;check_out: DATE&lt;br&gt;rooms: INT&lt;br&gt;adults: INT&lt;br&gt;children: INT&lt;br&gt;status: TEXT&lt;br&gt;cancelled_by: TEXT&lt;br&gt;payment_ref: TEXT&lt;br&gt;amount_cents: BIGINT&lt;br&gt;currency: CHAR(3)&lt;br&gt;archived: BOOLEAN" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="group_2">
+          <mxGeometry x="304" y="24" width="170" height="370" as="geometry" />
+        </mxCell>
+        <mxCell id="return_payout" value="&lt;b&gt;return_payout&lt;/b&gt;&lt;br&gt;PK id: UUID&lt;br&gt;FK booking_id: TEXT&lt;br&gt;paypal_ref: TEXT&lt;br&gt;amount_cents: BIGINT&lt;br&gt;currency: CHAR(3)&lt;br&gt;status: TEXT&lt;br&gt;failure_reason: TEXT" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="group_2">
+          <mxGeometry x="24" y="124" width="170" height="170" as="geometry" />
+        </mxCell>
+        <mxCell id="customer" value="&lt;b&gt;customer&lt;/b&gt;&lt;br&gt;PK id: TEXT&lt;br&gt;membership: TEXT" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fillColor=#f5f5f5;strokeColor=#999999;dashed=1;" vertex="1" parent="group_0">
+          <mxGeometry x="24" y="24" width="160" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="legend" value="&lt;b&gt;Legend&lt;/b&gt;&lt;br&gt;Solid line = real foreign key&lt;br&gt;Dashed grey line = &amp;#x27;ref&amp;#x27;: ID only, other database, no foreign key&lt;br&gt;Crow&amp;#x27;s foot = many side&lt;br&gt;Green tables exist once per country (US, CA)" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="0" y="650" width="300" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="e0" value="" style="edgeStyle=orthogonalEdgeStyle;html=1;rounded=0;fontSize=11;labelBackgroundColor=#ffffff;startArrow=ERmany;startFill=0;endArrow=ERone;endFill=0;" edge="1" parent="1" source="city" target="country">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1410" y="220" /><mxPoint x="1410" y="250" /><mxPoint x="1410" y="250" /><mxPoint x="1410" y="250" /><mxPoint x="1550" y="250" /></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="e1" value="" style="edgeStyle=orthogonalEdgeStyle;html=1;rounded=0;fontSize=11;labelBackgroundColor=#ffffff;startArrow=ERmany;startFill=0;endArrow=ERone;endFill=0;" edge="1" parent="1" source="provider_account" target="country">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1530" y="280" /><mxPoint x="1550" y="280" /></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="e2" value="" style="edgeStyle=orthogonalEdgeStyle;html=1;rounded=0;fontSize=11;labelBackgroundColor=#ffffff;startArrow=ERone;startFill=0;endArrow=ERone;endFill=0;" edge="1" parent="1" source="provider_profile" target="provider_account">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1320" y="700" /><mxPoint x="1450" y="700" /><mxPoint x="1450" y="700" /><mxPoint x="1450" y="700" /><mxPoint x="1450" y="520" /></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="e3" value="" style="edgeStyle=orthogonalEdgeStyle;html=1;rounded=0;fontSize=11;labelBackgroundColor=#ffffff;startArrow=ERmany;startFill=0;endArrow=ERone;endFill=0;" edge="1" parent="1" source="activation_token" target="provider_account">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1310" y="570" /><mxPoint x="1370" y="570" /><mxPoint x="1370" y="570" /><mxPoint x="1370" y="570" /><mxPoint x="1370" y="520" /></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="e4" value="" style="edgeStyle=orthogonalEdgeStyle;html=1;rounded=0;fontSize=11;labelBackgroundColor=#ffffff;startArrow=ERmany;startFill=0;endArrow=ERone;endFill=0;" edge="1" parent="1" source="branch" target="provider_account">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1270" y="130" /><mxPoint x="1300" y="130" /><mxPoint x="1300" y="130" /><mxPoint x="1300" y="130" /><mxPoint x="1300" y="260" /></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="e5" value="" style="edgeStyle=orthogonalEdgeStyle;html=1;rounded=0;fontSize=11;labelBackgroundColor=#ffffff;startArrow=ERmany;startFill=0;endArrow=ERone;endFill=0;" edge="1" parent="1" source="branch" target="city">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1230" y="110" /><mxPoint x="1300" y="110" /></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="e6" value="" style="edgeStyle=orthogonalEdgeStyle;html=1;rounded=0;fontSize=11;labelBackgroundColor=#ffffff;startArrow=ERmany;startFill=0;endArrow=ERone;endFill=0;" edge="1" parent="1" source="discount_package" target="provider_account">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1250" y="420" /><mxPoint x="1280" y="420" /></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="e7" value="" style="edgeStyle=orthogonalEdgeStyle;html=1;rounded=0;fontSize=11;labelBackgroundColor=#ffffff;startArrow=ERmany;startFill=0;endArrow=ERone;endFill=0;" edge="1" parent="1" source="room_listing" target="branch">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1000" y="280" /><mxPoint x="1000" y="120" /><mxPoint x="1000" y="120" /><mxPoint x="1000" y="120" /><mxPoint x="1050" y="120" /></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="e8" value="" style="edgeStyle=orthogonalEdgeStyle;html=1;rounded=0;fontSize=11;labelBackgroundColor=#ffffff;startArrow=ERmany;startFill=0;endArrow=ERone;endFill=0;" edge="1" parent="1" source="room_listing" target="discount_package">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1010" y="440" /><mxPoint x="1030" y="440" /></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="e9" value="" style="edgeStyle=orthogonalEdgeStyle;html=1;rounded=0;fontSize=11;labelBackgroundColor=#ffffff;startArrow=ERmany;startFill=0;endArrow=ERone;endFill=0;" edge="1" parent="1" source="room_image" target="room_listing">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="720" y="510" /><mxPoint x="770" y="510" /></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="e10" value="" style="edgeStyle=orthogonalEdgeStyle;html=1;rounded=0;fontSize=11;labelBackgroundColor=#ffffff;startArrow=ERmany;startFill=0;endArrow=ERone;endFill=0;" edge="1" parent="1" source="room_amenity" target="room_listing">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="730" y="400" /><mxPoint x="770" y="400" /></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="e11" value="" style="edgeStyle=orthogonalEdgeStyle;html=1;rounded=0;fontSize=11;labelBackgroundColor=#ffffff;startArrow=ERmany;startFill=0;endArrow=ERone;endFill=0;" edge="1" parent="1" source="room_amenity" target="amenity">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="730" y="350" /><mxPoint x="800" y="350" /></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="e12" value="" style="edgeStyle=orthogonalEdgeStyle;html=1;rounded=0;fontSize=11;labelBackgroundColor=#ffffff;startArrow=ERmany;startFill=0;endArrow=ERone;endFill=0;" edge="1" parent="1" source="archived_room_listing" target="branch">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="990" y="80" /><mxPoint x="1050" y="80" /></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="e13" value="" style="edgeStyle=orthogonalEdgeStyle;html=1;rounded=0;fontSize=11;labelBackgroundColor=#ffffff;startArrow=ERmany;startFill=0;endArrow=ERone;endFill=0;" edge="1" parent="1" source="pms_subscription" target="provider_account">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1230" y="300" /><mxPoint x="1280" y="300" /></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="e14" value="" style="edgeStyle=orthogonalEdgeStyle;html=1;rounded=0;fontSize=11;labelBackgroundColor=#ffffff;startArrow=ERmany;startFill=0;endArrow=ERone;endFill=0;dashed=1;strokeColor=#999999;" edge="1" parent="1" source="price_quote" target="customer">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="740" y="1060" /><mxPoint x="800" y="1060" /></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="e15" value="" style="edgeStyle=orthogonalEdgeStyle;html=1;rounded=0;fontSize=11;labelBackgroundColor=#ffffff;startArrow=ERmany;startFill=0;endArrow=ERone;endFill=0;dashed=1;strokeColor=#999999;" edge="1" parent="1" source="price_quote" target="room_listing">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="740" y="710" /><mxPoint x="740" y="600" /><mxPoint x="740" y="600" /><mxPoint x="740" y="600" /><mxPoint x="770" y="600" /></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="e16" value="" style="edgeStyle=orthogonalEdgeStyle;html=1;rounded=0;fontSize=11;labelBackgroundColor=#ffffff;startArrow=ERmany;startFill=0;endArrow=ERone;endFill=0;" edge="1" parent="1" source="booking" target="price_quote">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="510" y="960" /><mxPoint x="530" y="960" /></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="e17" value="" style="edgeStyle=orthogonalEdgeStyle;html=1;rounded=0;fontSize=11;labelBackgroundColor=#ffffff;startArrow=ERmany;startFill=0;endArrow=ERone;endFill=0;dashed=1;strokeColor=#999999;" edge="1" parent="1" source="booking" target="customer">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="640" y="1150" /><mxPoint x="890" y="1150" /><mxPoint x="890" y="1150" /><mxPoint x="890" y="1150" /><mxPoint x="890" y="1100" /></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="e18" value="" style="edgeStyle=orthogonalEdgeStyle;html=1;rounded=0;fontSize=11;labelBackgroundColor=#ffffff;startArrow=ERmany;startFill=0;endArrow=ERone;endFill=0;dashed=1;strokeColor=#999999;" edge="1" parent="1" source="booking" target="room_listing">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="420" y="700" /><mxPoint x="420" y="580" /><mxPoint x="420" y="580" /><mxPoint x="420" y="580" /><mxPoint x="770" y="580" /></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="e19" value="" style="edgeStyle=orthogonalEdgeStyle;html=1;rounded=0;fontSize=11;labelBackgroundColor=#ffffff;startArrow=ERmany;startFill=0;endArrow=ERone;endFill=0;" edge="1" parent="1" source="return_payout" target="booking">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="240" y="990" /><mxPoint x="320" y="990" /></Array></mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

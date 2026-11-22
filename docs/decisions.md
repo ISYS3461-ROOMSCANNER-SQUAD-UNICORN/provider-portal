@@ -3,7 +3,7 @@
 **Team:** Provider Portal (PP)
 **Target level:** Medium
 **Prepared:** 22 Nov 2026
-**Status:** All open, for team discussion
+**Status:** PP team decided 29 of 31 on 22 Nov 2026 (D08 and D16 still pending). Items marked "Decide with: CP" still need CP's agreement.
 
 Each item below has three parts:
 
@@ -42,6 +42,8 @@ Each item below has three parts:
 | Any two countries, all prices in USD | Simplest. One currency everywhere. Membership ($100) and PMS ($200) are already in USD. | Prices look less realistic to a local customer. |
 
 **Recommendation:** Vietnam plus one neighbour, with every price in USD. This keeps the SRS examples, avoids currency conversion, and works with any payment provider.
+
+**✅ PP team decision (22 Nov 2026):** USA + Canada. All prices in USD, as recommended (PayPal also supports CAD if we later want local Canadian prices).
 
 **Decide with:** CP
 
@@ -87,7 +89,11 @@ Our own systems keep track of which return payment belongs to which booking, so 
 2. Send $10 back with Payouts.
 3. Note the reference number of each step.
 
+**✅ PP team decision (22 Nov 2026):** As recommended: PayPal for both collecting and sending money back.
+
 **Decide with:** CP. They run the checkout, so both teams must agree on how the customer pays.
+
+---
 
 ### D03. Who calculates the booking price
 
@@ -110,6 +116,8 @@ In every option the booking request **includes the total charged**, and PP **sav
 **Recommendation:** Option A (quote). Option B is a fair alternative if both teams prefer it. If we pick B, the contract must state the exact formula and rounding (e.g. round the final total to whole cents, half up). Option C is ruled out.
 
 With A, the separate "get discount policy" request (DISCOUNT-01) is no longer needed. Room details can still show the discount for display.
+
+**✅ PP team decision (22 Nov 2026):** As recommended: PP quote that also holds the rooms (option A).
 
 **Decide with:** CP
 
@@ -137,6 +145,8 @@ With A, the separate "get discount policy" request (DISCOUNT-01) is no longer ne
 - **The booking:** it turns the hold into a pending booking. Pending bookings never expire (PP-BOOK-S02).
 - **Rare fallback:** the customer pays after the hold expired and the room is gone, or a system error. PP sends the money back straight away, reusing the cancellation code, and replies "room not available" with the return-payment reference so CP can tell the customer exactly what happened.
 
+**✅ PP team decision (22 Nov 2026):** As recommended: hold rooms for 15 minutes at quote time; money back only as the rare fallback.
+
 **Decide with:** CP
 
 ---
@@ -154,6 +164,8 @@ With A, the separate "get discount policy" request (DISCOUNT-01) is no longer ne
 | PayPal calls PP when done | Instant. | PayPal needs to reach our server from the internet. Our demo machines are on a local network, so it won't work without extra tunnelling tools. |
 
 **Recommendation:** PP checks every minute and stops once the payment is final (succeeded or failed).
+
+**✅ PP team decision (22 Nov 2026):** PayPal webhook. We deploy on public servers (D22), so PayPal can call PP directly when a payout succeeds or fails. PP checks PayPal's signature on every notice before trusting it. Suggested safety net: if a payout is still pending after 10 minutes, PP asks PayPal once.
 
 **Decide with:** PP only
 
@@ -175,6 +187,8 @@ With A, the separate "get discount policy" request (DISCOUNT-01) is no longer ne
 
 **Recommendation:** Full amount back. The customer can cancel until the day before check-in, and the receptionist can cancel any time before check-in. We record who cancelled.
 
+**✅ PP team decision (22 Nov 2026):** As recommended: full amount back. Customer can cancel until the day before check-in, receptionist any time before check-in. We record who cancelled.
+
 **Decide with:** CP
 
 ---
@@ -194,6 +208,8 @@ With A, the separate "get discount policy" request (DISCOUNT-01) is no longer ne
 | Existing bookings follow the new discount | Always "current". | Paid amounts would no longer match. Breaks payment checks. |
 
 **Recommendation:** Percentage only. One package per room at a time. A booking keeps the price from its quote. Cancelling a package affects new quotes only.
+
+**✅ PP team decision (22 Nov 2026):** As recommended: percentage only, locked at quote time.
 
 **Decide with:** CP (they show the price)
 
@@ -215,6 +231,8 @@ With A, the separate "get discount policy" request (DISCOUNT-01) is no longer ne
 | Each search result is one provider, with a list of its branches | Fewer rows. | Harder to show prices, rooms and availability per branch. CP's screen gets complicated. |
 
 **Recommendation:** One result per branch. "Show rooms" asks for the rooms of that branch, not the whole provider.
+
+**⏳ PP team decision:** Pending. Needs more discussion before we decide.
 
 **Decide with:** CP
 
@@ -245,6 +263,8 @@ With A, the separate "get discount policy" request (DISCOUNT-01) is no longer ne
 - **Provider types:** Resort, Hotel, Motel/Hostel, Homestay.
 - **Cities:** a fixed list per country, each with an ID, so an event in "Việt Trì" matches rooms in "Viet Tri".
 
+**✅ PP team decision (22 Nov 2026):** As recommended.
+
 **Decide with:** CP
 
 ---
@@ -264,31 +284,46 @@ With A, the separate "get discount policy" request (DISCOUNT-01) is no longer ne
 
 **Recommendation:** OR inside a group, AND between groups. Typed words are matched against name, city, description, amenities and types. Write five worked examples into the contract so nobody argues later.
 
+**✅ PP team decision (22 Nov 2026):** As recommended.
+
 **Decide with:** CP
 
 ---
 
 ### D11. How "available rooms" is worked out
 
-**What we're deciding:** A room listing has a quantity (e.g. 5 Deluxe rooms). We need a rule for how many are free on given dates, counting bookings and the short checkout holds from D04.
+**What we're deciding:** A listing has a number of rooms (e.g. 5 Deluxe). How many are still free for the dates a customer picks?
 
 > **Requirement source** (close paraphrase; check exact wording at the page given):
 > - **§2.4 intro** (PP SRS p.6): Teams define date/capacity rules and booking-related edit/delete restrictions.
 > - **PP-BOOK-S02** (PP SRS p.9): Reserve the requested rooms while pending approval, with no automatic expiry; rooms ≤ adults + children.
 
+**Rule:** Free rooms = total rooms − rooms already taken on any of those nights.
+
+A room is "taken" by:
+- a **pending** booking (waiting for the receptionist), or
+- a **confirmed** booking, or
+- a **checkout hold** that hasn't expired yet (the 15-minute hold from D04).
+
+Cancelled and rejected bookings and expired holds don't count.
+
+**Example:** 5 Deluxe rooms. One booking 10–12 Mar (2 rooms), one hold 11–13 Mar (1 room).
+- Search 11–12 Mar → 5 − 2 − 1 = **2 free**.
+- Search 12–14 Mar → 5 − 1 = **4 free** (the first guest leaves on the 12th, so that night is free).
+
 | Option | Good | Bad |
 |---|---|---|
-| **Quantity minus bookings and unexpired holds that overlap the dates** (pending and confirmed bookings both count) | Correct. Prevents double-booking. Pending bookings keep their rooms, as the SRS requires. Expired holds drop out on their own. | Needs a careful database query. |
-| Quantity minus all active bookings, ignoring dates | Very simple. | A booking in March blocks rooms in December. Wrong. |
-| One row per room per night | Fast to check. | Many rows to create and maintain. Too much for this project. |
+| **Count overlapping bookings and holds (the rule above)** | Correct. Simple to explain. No extra tables. | Needs one careful date query. |
+| Ignore dates, count all active bookings | Simplest. | A March booking blocks December. Wrong. |
+| Keep a row for every room for every night | Fast to check. | Lots of rows to create and keep in step. Too much for us. |
 
-**Recommendation:** Available = quantity − overlapping pending and confirmed bookings − overlapping unexpired holds.
+**Recommendation:** The rule above. Two small details:
+- **Leaving day is free.** Someone checking out on the 12th doesn't block someone checking in on the 12th.
+- **Last room, two customers at once:** PP checks and creates the hold in one step while briefly locking that listing, so only one of them gets it.
 
-- **Check-out day:** counts as free. A guest leaving on the 12th doesn't block someone arriving on the 12th.
-- **Two checkouts at once:** PP checks availability and creates the hold in one step, locking that room for a moment, so two checkouts can't both take the last room.
-- **Where the data lives:** holds and bookings sit in the same database (the booking shard for that country, see E06), so one query and one lock cover both.
+**✅ PP team decision (22 Nov 2026):** As recommended.
 
-**Decide with:** PP only (CP should know the rule)
+**Decide with:** PP only (tell CP the rule)
 
 ---
 
@@ -305,6 +340,8 @@ With A, the separate "get discount policy" request (DISCOUNT-01) is no longer ne
 | Page numbers (page 1, 2, 3) | Very easy. | Results can shift or repeat if new rooms are added mid-scroll. |
 
 **Recommendation:** A "next page" token, 20 results per chunk, at most 50. Inside PP the token can simply hold the page number, which is the easy version.
+
+**✅ PP team decision (22 Nov 2026):** As recommended.
 
 **Decide with:** CP
 
@@ -336,6 +373,8 @@ The contract only lets PP ask for one provider at a time.
 
 **Recommendation:** Ask for many at once and keep the copy for 10 minutes. CP adds one new request: "give me average and count for these provider IDs". Keep the existing single-provider request for PP's detailed statistics page.
 
+**✅ PP team decision (22 Nov 2026):** As recommended.
+
 **Decide with:** CP
 
 ---
@@ -353,6 +392,8 @@ The contract only lets PP ask for one provider at a time.
 | PP fetches comments from CP and sends them back to CP | Literal reading of the SRS. | Wasteful. Slower. Two copies of the same data. |
 
 **Recommendation:** Drop them. CP already has the comments and shows them itself. Note the reason in the contract.
+
+**✅ PP team decision (22 Nov 2026):** As recommended.
 
 **Decide with:** CP
 
@@ -373,25 +414,99 @@ The contract only lets PP ask for one provider at a time.
 
 **Recommendation:** The booking list. Add a request for a customer's bookings that CP can filter by provider. Remove REVIEW-01. Rule: the booking is confirmed and today (in the property's time zone) is on or after check-in.
 
+**✅ PP team decision (22 Nov 2026):** As recommended.
+
 **Decide with:** CP
 
 ---
 
 ### D16. Rating statistics: what exactly CP returns
 
-**What we're deciding:** At Medium, PP must show Overall, Service, Friendliness and Room scores, plus how many reviewers picked each preset feedback option, both as a count and as a percentage. We need fixed definitions.
+**What we're deciding:** CP stores the reviews. PP shows the provider a stats page built from numbers CP sends. Both sides must agree on what those numbers mean.
 
 > **Requirement source** (close paraphrase; check exact wording at the page given):
+> - **PP-RATING-S01** (PP SRS p.11): Show CP's Overall statistics for the provider. Overall is entered on its own 1–5 scale and has no preset options.
 > - **PP-RATING-M01** (PP SRS p.11): Show Service, Friendliness and Room stats plus count/percentage per preset option; star groups 1–2, 3, 4–5 with two options each; customers pick zero, one or both. PP must use CP's results, not compute them.
+> - **CP-RATING-M03** (CP SRS): CP calculates the stats, e.g. "60% of customers chose 'The food is delicious'".
 > - **§2.7 intro** (PP SRS p.11): Teams define statistical measures and percentage denominators.
 
-| Question | Options | Recommendation |
+**How a review works (from the SRS):**
+- **Overall:** 1–5 stars, typed in by the customer on its own. It is *not* the average of the other three. No ready-made comments.
+- **Service, Friendliness, Room:** 1–5 stars each. Based on the stars, the customer sees two ready-made comments for that group (1–2★, 3★ or 4–5★) and can tick none, one or both.
+
+Example comments for **Room** (CP picks the real wording):
+
+| Stars given | Comment A | Comment B |
 |---|---|---|
-| Rounding of averages | 1 decimal / 2 decimals | 1 decimal (4.5) |
-| Percentage of a preset option is out of… | all reviews / only reviews that gave that subcategory a score in that star group | Only reviews in that star group. The option is only offered there, so dividing by all reviews would understate it. |
-| Labels for preset options | CP sends only an ID / CP sends ID and text | ID and text. Otherwise PP can't display "The food is delicious". |
-| Star breakdown for Overall | Average only / average plus count of 1★ to 5★ | Average plus counts. Cheap to add and gives a nicer statistics page. |
-| Deleted (archived) reviews | Included / excluded | Excluded |
+| 1–2★ | "Dirty bathroom" | "Noisy" |
+| 3★ | "Okay for the price" | "Small room" |
+| 4–5★ | "Very clean" | "Great view" |
+
+**What PP shows:** average stars for Overall, Service, Friendliness and Room, plus, for each ready-made comment, how many people ticked it and what percentage that is.
+
+**Rules to agree**
+
+| Question | Choices | Pick |
+|---|---|---|
+| Decimals on averages | 1 or 2 | **1**, rounded half up (3.75 → 3.8) |
+| Decimals on percentages | whole number or 1 decimal | **Whole number** (2 of 3 → 67%) |
+| Percentage is out of… | all reviews, or only reviews that could see that comment | **Only reviews that could see it** (see example below) |
+| Comment text | CP sends an ID only, or ID + text | **ID + text**, so PP can display it |
+| Extra for Overall | average only, or average + how many 1★…5★ | **Average + counts.** Cheap, nicer page. |
+| Deleted reviews | count them or not | **Don't count** |
+| Which reviews count | per branch, or whole provider | **Whole provider**, all branches together (matches D08) |
+| No data | send 0, or send "nothing" (null) | **Null**, so PP shows "No ratings yet" instead of a fake 0.0 |
+
+**Worked example:** a provider has 5 reviews (plus 1 deleted one that doesn't count).
+
+| Review | Overall | Service | Friendliness | Room | Room comments ticked |
+|---|---|---|---|---|---|
+| R1 | 5 | 5 | 4 | 5 | "Very clean", "Great view" |
+| R2 | 4 | 4 | 5 | 4 | "Very clean" |
+| R3 | 3 | 3 | 3 | 2 | "Dirty bathroom" |
+| R4 | 5 | 5 | 5 | 5 | none |
+| R5 | 2 | 1 | 2 | 2 | "Dirty bathroom", "Noisy" |
+| ~~R6~~ | ~~1~~ | ~~1~~ | ~~1~~ | ~~1~~ | deleted, ignored |
+
+What CP sends, and PP shows:
+- **Averages:** Overall 3.8 · Service 3.6 · Friendliness 3.8 · Room 3.6. (If R6 counted, Overall would wrongly drop to 3.3.)
+- **Overall counts:** 5★ ×2, 4★ ×1, 3★ ×1, 2★ ×1, 1★ ×0.
+- **Room comments:**
+
+| Group | Reviews in group | Comment | Ticked | % |
+|---|---|---|---|---|
+| 4–5★ | 3 (R1, R2, R4) | "Very clean" | 2 | 67% |
+| | | "Great view" | 1 | 33% |
+| 3★ | 0 | "Okay for the price" | 0 | — (no data) |
+| | | "Small room" | 0 | — (no data) |
+| 1–2★ | 2 (R3, R5) | "Dirty bathroom" | 2 | 100% |
+| | | "Noisy" | 1 | 50% |
+
+Things this example shows:
+- **Why "out of reviews that could see it":** "Very clean" is 2 of 3 = 67%. Out of all 5 reviews it would be 40%, which looks worse than it is, because R3 and R5 never saw that comment.
+- **Percentages in one group can add up past 100%:** the 1–2★ group shows 100% + 50%, because a customer can tick both. That's correct, not a bug.
+- **Empty group:** nobody gave Room 3★, so there's nothing to divide by. CP sends null and PP shows "—", not 0% and not an error.
+- **Ticking nothing still counts:** R4 is in the 4–5★ group (3 reviews) even though it ticked no comments.
+
+Suggested shape for one subcategory (exact names go in the contract):
+
+```json
+{
+  "subcategory": "ROOM",
+  "average": 3.6,
+  "reviewCount": 5,
+  "groups": [
+    { "starGroup": "4-5", "reviewCount": 3, "options": [
+      { "id": "room-clean", "label": "Very clean", "count": 2, "percent": 67 },
+      { "id": "room-view",  "label": "Great view", "count": 1, "percent": 33 } ] },
+    { "starGroup": "3", "reviewCount": 0, "options": [
+      { "id": "room-ok",    "label": "Okay for the price", "count": 0, "percent": null },
+      { "id": "room-small", "label": "Small room",         "count": 0, "percent": null } ] }
+  ]
+}
+```
+
+**⏳ PP team decision:** Pending. Needs more discussion before we decide.
 
 **Decide with:** CP
 
@@ -412,6 +527,8 @@ The contract only lets PP ask for one provider at a time.
 | CP keeps its own copy, updated by PP's notifications | Works if PP is down. | Two copies can drift apart. Extra code on CP. |
 
 **Recommendation:** CP asks PP when needed. This is the same request as in D15.
+
+**✅ PP team decision (22 Nov 2026):** As recommended.
 
 **Decide with:** CP
 
@@ -438,6 +555,8 @@ Right now each uses a different set of fields, and none include what CP needs fo
 
 **Recommendation:** One shape: booking ID, status, who cancelled, provider name, branch address, room name, dates, rooms, guests, amount paid, discount, payment reference, money-back status and reference, failure reason, and last updated.
 
+**✅ PP team decision (22 Nov 2026):** As recommended.
+
 **Decide with:** CP
 
 ---
@@ -457,6 +576,8 @@ Right now each uses a different set of fields, and none include what CP needs fo
 
 **Recommendation:** Let the database block duplicates. Same request sent again → reply with the original booking. Same request ID with different details → reject with "conflict".
 
+**✅ PP team decision (22 Nov 2026):** As recommended.
+
 **Decide with:** CP (they need to know to reuse the request ID on retry)
 
 ---
@@ -475,6 +596,8 @@ Right now each uses a different set of fields, and none include what CP needs fo
 | Send once and hope | Simplest. | One network hiccup and the customer never sees the cancellation. Risky in a live demo. |
 
 **Recommendation:** Save, then retry with growing gaps (10s, 30s, 1 min… up to 10 tries). Every message carries a unique ID so CP can ignore repeats.
+
+**✅ PP team decision (22 Nov 2026):** As recommended.
 
 **Decide with:** CP
 
@@ -497,6 +620,8 @@ Right now each uses a different set of fields, and none include what CP needs fo
 
 **Recommendation:** Signed short-lived passes. Each pass says who sent it, who it's for, what it's allowed to do, and when it expires. The live notification connection (D23) uses the same pass.
 
+**✅ PP team decision (22 Nov 2026):** As recommended.
+
 **Decide with:** CP
 
 ---
@@ -515,6 +640,8 @@ Right now each uses a different set of fields, and none include what CP needs fo
 | Plain HTTP on the local network, HTTPS only "in theory" | No setup. | Contradicts our own contract. Easy for the assessor to challenge. |
 
 **Recommendation:** Front-door server with our own certificate, set up in Docker alongside the apps. If time runs out, plain HTTP inside the network is the fallback, and we say so honestly in the contract.
+
+**✅ PP team decision (22 Nov 2026):** Deploy on public servers with real web addresses. The front-door server (e.g. Caddy) gets free, trusted certificates automatically, so no machine has to be told to trust our own certificate. This also makes the PayPal webhook in D05 possible.
 
 **Decide with:** CP
 
@@ -536,6 +663,8 @@ Right now each uses a different set of fields, and none include what CP needs fo
 
 **Recommendation:** Option 1. PP runs the connection using Spring's WebSocket with STOMP, and CP connects with its pass (D21) using a STOMP client. PP sends no customer details. CP decides which customers see the notification.
 
+**✅ PP team decision (22 Nov 2026):** As recommended.
+
 **Decide with:** CP
 
 ---
@@ -555,6 +684,8 @@ Right now each uses a different set of fields, and none include what CP needs fo
 | "Price per night" | Cheapest room at that branch |
 | Provider vs branch | Per branch in that city (see D08) |
 
+**✅ PP team decision (22 Nov 2026):** As recommended.
+
 **Decide with:** CP
 
 ---
@@ -573,6 +704,8 @@ Right now each uses a different set of fields, and none include what CP needs fo
 | Keep the check | Looks "extra safe". | An extra network call on every quote. If CP is down, bookings fail. |
 
 **Recommendation:** Remove it, and write the reason in the contract. The "don't trust IDs in the request" warning applies to website users, not to the partner system proving itself.
+
+**✅ PP team decision (22 Nov 2026):** As recommended.
 
 **Decide with:** CP
 
@@ -605,6 +738,8 @@ Right now each uses a different set of fields, and none include what CP needs fo
 | `BOOKING_NOT_CANCELLABLE` | Too late, or already cancelled |
 | `DUPLICATE_REQUEST_CONFLICT` | Same request ID sent with different details |
 
+**✅ PP team decision (22 Nov 2026):** As recommended.
+
 **Decide with:** CP
 
 ---
@@ -627,6 +762,8 @@ Right now each uses a different set of fields, and none include what CP needs fo
 
 **Recommendation:** By branch country. This is also a good concrete example for the Milestone 1 "advantages and limitations" question.
 
+**✅ PP team decision (22 Nov 2026):** As recommended.
+
 **Decide with:** PP only
 
 ---
@@ -646,6 +783,8 @@ Right now each uses a different set of fields, and none include what CP needs fo
 
 **Recommendation:** Start with ratings only. That one is clearly justified. Add search caching only if search is visibly slow.
 
+**✅ PP team decision (22 Nov 2026):** As recommended.
+
 **Decide with:** PP only
 
 ---
@@ -661,9 +800,11 @@ Right now each uses a different set of fields, and none include what CP needs fo
 | Option | Good | Bad |
 |---|---|---|
 | **Stay dates are plain dates in the property's local time; everything else is stored in universal time** | "Check-in 10 Dec" means 10 Dec at the hotel, which is what everyone expects. Review eligibility is correct. | Each branch must store its time zone. |
-| Everything in universal time | One rule. | A Vietnam stay could start at 5pm on the previous day. Confusing. |
+| Everything in universal time | One rule. | A 9pm booking in Vancouver is already the next day in universal time. Confusing, and the US and Canada span several time zones. |
 
 **Recommendation:** Property-local dates for stays, universal time for everything else.
+
+**✅ PP team decision (22 Nov 2026):** As recommended.
 
 **Decide with:** CP
 
@@ -686,6 +827,8 @@ Right now each uses a different set of fields, and none include what CP needs fo
 
 **Recommendation:** v0.3 with a change list. Also fill in the team leads and record "Frontend: Medium".
 
+**✅ PP team decision (22 Nov 2026):** As recommended.
+
 **Decide with:** CP
 
 ---
@@ -706,50 +849,53 @@ Right now each uses a different set of fields, and none include what CP needs fo
 
 **Recommendation:** Ask the lecturer now. Build the $200 subscription payment either way. It reuses the PayPal setup from D02.
 
+**✅ PP team decision (22 Nov 2026):** As recommended.
+
 **Decide with:** Lecturer
 
 ---
 
 ## Summary of Recommendations
 
-| # | Decision | Recommendation | Decide with |
-|---|---|---|---|
-| D01 | Countries | Vietnam + neighbour, USD prices | CP |
-| D02 | Payment provider | PayPal for both collect and send back (test this week) | CP |
-| D03 | Who calculates price | PP quote that also holds rooms (A); CP calculates + PP checks (B) is the fallback | CP |
-| D04 | Paid but room gone | Hold rooms 15 min at quote; money back only as rare fallback | CP |
-| D05 | Money-back status | PP checks PayPal every minute | PP |
-| D06 | Cancellation | Full refund until day before check-in | CP |
-| D07 | Discounts | Percentage only, locked at quote | CP |
-| D08 | Branches in search | One result per branch | CP |
-| D09 | Fixed lists | Shared codes in the contract | CP |
-| D10 | Filters | OR inside group, AND between | CP |
-| D11 | Availability | Quantity minus overlapping bookings and unexpired holds | PP |
-| D12 | Loading more | "Next page" token, 20 per chunk | CP |
-| D13 | Ratings for PP | Ask for many at once, keep 10 min | CP |
-| D14 | Comments in search | Drop | CP |
-| D15 | Review check | Use booking list; remove REVIEW-01 | CP |
-| D16 | Rating stats rules | 1 decimal; % within star group; send labels | CP |
-| D17 | My bookings | CP asks PP when needed | CP |
-| D18 | Booking shape | One shared shape | CP |
-| D19 | Duplicates | Database blocks them | CP |
-| D20 | Change notices | Save, then retry | CP |
-| D21 | System identity | Signed short-lived passes | CP |
-| D22 | Encryption | Front-door server with own certificate | CP |
-| D23 | Live events | Normal request, then push over STOMP; PP runs connection | CP |
-| D24 | Top-two rules | Tie → more reviews; send 0–2 | CP |
-| D25 | Membership check | Remove MEMBER-01 | CP |
-| D26 | Errors | Fixed error names | CP |
-| D27 | Data split | By branch country | PP |
-| D28 | Short-term copies | Ratings only to start | PP |
-| D29 | Dates | Property-local stay dates | CP |
-| D30 | Contract | Publish v0.3 with change list | CP |
-| D31 | PMS | Ask lecturer | Lecturer |
+| # | Decision | Recommendation | Decide with | PP team decision |
+|---|---|---|---|---|
+| D01 | Countries | Vietnam + neighbour, USD prices | CP | ✅ USA + Canada, USD prices |
+| D02 | Payment provider | PayPal for both collect and send back (test this week) | CP | ✅ As recommended |
+| D03 | Who calculates price | PP quote that also holds rooms (A); CP calculates + PP checks (B) is the fallback | CP | ✅ As recommended |
+| D04 | Paid but room gone | Hold rooms 15 min at quote; money back only as rare fallback | CP | ✅ As recommended |
+| D05 | Money-back status | PP checks PayPal every minute | PP | ✅ Webhook (public deploy, see D22) |
+| D06 | Cancellation | Full refund until day before check-in | CP | ✅ As recommended |
+| D07 | Discounts | Percentage only, locked at quote | CP | ✅ As recommended |
+| D08 | Branches in search | One result per branch | CP | ⏳ Pending |
+| D09 | Fixed lists | Shared codes in the contract | CP | ✅ As recommended |
+| D10 | Filters | OR inside group, AND between | CP | ✅ As recommended |
+| D11 | Availability | Quantity minus overlapping bookings and unexpired holds | PP | ✅ As recommended |
+| D12 | Loading more | "Next page" token, 20 per chunk | CP | ✅ As recommended |
+| D13 | Ratings for PP | Ask for many at once, keep 10 min | CP | ✅ As recommended |
+| D14 | Comments in search | Drop | CP | ✅ As recommended |
+| D15 | Review check | Use booking list; remove REVIEW-01 | CP | ✅ As recommended |
+| D16 | Rating stats rules | 1 decimal; % of reviews that saw the comment; send text | CP | ⏳ Pending |
+| D17 | My bookings | CP asks PP when needed | CP | ✅ As recommended |
+| D18 | Booking shape | One shared shape | CP | ✅ As recommended |
+| D19 | Duplicates | Database blocks them | CP | ✅ As recommended |
+| D20 | Change notices | Save, then retry | CP | ✅ As recommended |
+| D21 | System identity | Signed short-lived passes | CP | ✅ As recommended |
+| D22 | Encryption | Front-door server with own certificate | CP | ✅ Public servers, free trusted certificates |
+| D23 | Live events | Normal request, then push over STOMP; PP runs connection | CP | ✅ As recommended |
+| D24 | Top-two rules | Tie → more reviews; send 0–2 | CP | ✅ As recommended |
+| D25 | Membership check | Remove MEMBER-01 | CP | ✅ As recommended |
+| D26 | Errors | Fixed error names | CP | ✅ As recommended |
+| D27 | Data split | By branch country | PP | ✅ As recommended |
+| D28 | Short-term copies | Ratings only to start | PP | ✅ As recommended |
+| D29 | Dates | Property-local stay dates | CP | ✅ As recommended |
+| D30 | Contract | Publish v0.3 with change list | CP | ✅ As recommended |
+| D31 | PMS | Ask lecturer | Lecturer | ✅ As recommended |
 
 ## Sources
 
 - PayPal currency codes: <https://developer.paypal.com/api/rest/reference/currency-codes/>
 - PayPal limited-release currencies (where VND appears): <https://developer.paypal.com/limited-release/presentment-currency/reference/presentment-currency-codes>
+- PayPal webhooks and signature check: <https://developer.paypal.com/api/rest/webhooks/>
 - PayPal Payouts setup and sandbox: <https://developer.paypal.com/payouts/use-payouts/set-up> and <https://developer.paypal.com/docs/payouts/standard/integrate-api>
 - Stripe payouts only to registered business accounts: <https://docs.stripe.com/connect/payouts> and <https://docs.stripe.com/connect/separate-charges-and-transfers>
 - VNPay test-environment refund limits: <https://vnpay.js.org/en/refund>
@@ -760,6 +906,6 @@ Right now each uses a different set of fields, and none include what CP needs fo
 
 ## Open Questions
 
-- Our exact sub-region, which limits D01.
+- Confirm USA + Canada is inside our assigned sub-region (D01).
 - Whether Payouts is enabled on a fresh PayPal sandbox business account (test for D02).
 - The lecturer's answer on PMS scope (D31).

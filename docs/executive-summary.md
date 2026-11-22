@@ -30,18 +30,20 @@ The GitHub board, stand-up minutes and contribution records are graded throughou
 
 [decisions.md](decisions.md) gives each item below in full, with its options, trade-offs and our recommendation.
 
+**Status (22 Nov 2026):** the PP team decided 29 of 31 items. D08 (branches in search) and D16 (rating stats) are still pending. Items shared with CP still need CP's agreement.
+
 [entities-architecture.md](entities-architecture.md) covers the data model and system design: the starting entity list, entity decisions and architecture decisions.
 
 [stretch-goals.md](stretch-goals.md) lists small step-ups beyond Medium that are worth considering once Medium is safe, and the Ultimo items we deliberately skip.
 
 ### Blocking (decide first)
 
-- **Two service countries.** This decision drives currency, the payment provider and the shard key.
+- **Two service countries.** ✅ USA + Canada, all prices in USD. This also gives us two shards: one for the US, one for Canada.
 - **Payment provider.** We recommend the PayPal sandbox:
   - The Orders API captures payment into the provider's account.
   - The Payouts API sends the customer's money back on cancellation, as the separate payout that PP-MONEY-M02 requires.
   - Stripe would need every customer set up as a Connect account.
-  - PayPal does not support VND, so we either price in USD or pick countries whose currencies PayPal supports.
+  - PayPal supports both USD and CAD, so currency is no longer a blocker.
   - Before M1, confirm that Payouts is enabled on our sandbox business account.
 - **Pricing ownership.** We propose that PP owns pricing through a new `POST /bookings/quote` endpoint:
   - It returns `quoteId`, the total, the discount breakdown and the payee.
@@ -87,9 +89,9 @@ The GitHub board, stand-up minutes and contribution records are graded throughou
 
 - **Reservation shard key (BE-M07).** We propose branch country: two shards, and a search by city hits only one.
 - **Partner auth (INT-M03).** We propose each backend signs a short-lived JWT with its own private key and the receiver verifies it with the partner's public key. The same token authenticates the socket handshake.
-- **HTTPS between LAN machines.** Choose a reverse proxy and certificate approach.
+- **HTTPS.** ✅ Deploy on public servers. The front-door server gets free, trusted certificates automatically (D22).
 - **Socket for event recommendations.** Decide who hosts the server: PP as host with CP as client, or a Socket.IO ack that replaces the EVENT-01/02 pair.
-- **Payout status updates.** Webhooks need a public URL, so PP should poll PayPal on a schedule instead.
+- **Payout status updates.** ✅ PayPal webhook to our public server, with PayPal's signature checked on every notice (D05).
 - **Delivery and retry for BOOK-04 notifications.** We propose an outbox table on PP with retries, and CP de-duplicating on `eventId`.
 
 ### Process and scope

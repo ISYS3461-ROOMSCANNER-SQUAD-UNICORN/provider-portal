@@ -213,6 +213,8 @@ This is the one step-up where *timing* matters more than effort.
 
 ### S08. PayPal webhook for payout status
 
+**Status:** ✅ Moved into D05. The team chose to deploy publicly and use the webhook, so this is now core work, not a stretch goal. Kept below for the record.
+
 **What we're deciding:** Use PayPal's webhook (instant notice) on top of checking PayPal ourselves (D05).
 
 > **Requirement source** (close paraphrase; check exact wording at the page given):
@@ -289,7 +291,7 @@ This is the one step-up where *timing* matters more than effort.
 | S05 | Headless UI components | 2–3 days if early | Decide before frontend build | High (timing) |
 | S06 | Refresh tokens | 1–2 days | Only if S01 says partial counts | Low |
 | S07 | Google sign-in | 3–4 days | Only if ahead and S01 says yes | Low |
-| S08 | PayPal webhook | 1–2 days | Skip | Low |
+| S08 | PayPal webhook | — | Moved to D05 (core work) | — |
 | S09 | Live receptionist updates | 1–2 days | Skip unless spare time | Low |
 | S10 | Skip list | n/a | Agree as a team | Low |
 

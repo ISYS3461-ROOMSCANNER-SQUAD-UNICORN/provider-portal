@@ -213,7 +213,7 @@ A first draft to argue about. Items marked * are explained in the decisions belo
 
 | Option | Good | Bad |
 |---|---|---|
-| **Random unique IDs (UUIDs), with a country prefix on bookings** (e.g. `VN-3f2a…`) | Never collide across shards. Hard to guess. From the prefix PP knows which shard to look in, with no lookup. | Long and ugly in URLs. |
+| **Random unique IDs (UUIDs), with a country prefix on bookings** (e.g. `US-3f2a…`) | Never collide across shards. Hard to guess. From the prefix PP knows which shard to look in, with no lookup. | Long and ugly in URLs. |
 | Counting numbers per shard | Short. | Duplicates across shards. Easy to guess other people's bookings. |
 | Counting numbers from one central counter | Short, no duplicates. | Every booking waits on one central counter. Defeats the point of splitting. |
 
@@ -308,7 +308,7 @@ A first draft to argue about. Items marked * are explained in the decisions belo
 
 | Option | Good | Bad |
 |---|---|---|
-| **Two separate PostgreSQL databases (one per country). The Booking module's data layer picks the right one** | Clearly real sharding, easy to show the assessor (two containers, two databases). Simple rule: `VN-` booking → Vietnam database. | Our code must handle picking the database. Listing a customer's bookings across both countries means asking both and merging. |
+| **Two separate PostgreSQL databases (one per country). The Booking module's data layer picks the right one** | Clearly real sharding, easy to show the assessor (two containers, two databases). Simple rule: `US-` booking → US database, `CA-` → Canada database. | Our code must handle picking the database. Listing a customer's bookings across both countries means asking both and merging. |
 | One database with the table split into partitions | PostgreSQL does it automatically. | It's still one database, so an assessor may say it's not sharding. Risky. |
 | A sharding add-on (e.g. Citus) | Automatic. | Extra technology to learn and deploy. Overkill. |
 

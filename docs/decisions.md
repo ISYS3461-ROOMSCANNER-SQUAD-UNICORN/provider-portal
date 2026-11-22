@@ -263,7 +263,7 @@ With A, the separate "get discount policy" request (DISCOUNT-01) is no longer ne
 - **Provider types:** Resort, Hotel, Motel/Hostel, Homestay.
 - **Cities:** a fixed list per country, each with an ID, so an event in "Việt Trì" matches rooms in "Viet Tri".
 
-**✅ PP team decision (22 Nov 2026):** As recommended.
+**✅ PP team decision (22 Nov 2026):** As recommended: Shared codes in the contract.
 
 **Decide with:** CP
 
@@ -284,7 +284,7 @@ With A, the separate "get discount policy" request (DISCOUNT-01) is no longer ne
 
 **Recommendation:** OR inside a group, AND between groups. Typed words are matched against name, city, description, amenities and types. Write five worked examples into the contract so nobody argues later.
 
-**✅ PP team decision (22 Nov 2026):** As recommended.
+**✅ PP team decision (22 Nov 2026):** As recommended: OR inside group, AND between.
 
 **Decide with:** CP
 
@@ -321,7 +321,7 @@ Cancelled and rejected bookings and expired holds don't count.
 - **Leaving day is free.** Someone checking out on the 12th doesn't block someone checking in on the 12th.
 - **Last room, two customers at once:** PP checks and creates the hold in one step while briefly locking that listing, so only one of them gets it.
 
-**✅ PP team decision (22 Nov 2026):** As recommended.
+**✅ PP team decision (22 Nov 2026):** As recommended: Quantity minus overlapping bookings and unexpired holds.
 
 **Decide with:** PP only (tell CP the rule)
 
@@ -341,7 +341,7 @@ Cancelled and rejected bookings and expired holds don't count.
 
 **Recommendation:** A "next page" token, 20 results per chunk, at most 50. Inside PP the token can simply hold the page number, which is the easy version.
 
-**✅ PP team decision (22 Nov 2026):** As recommended.
+**✅ PP team decision (22 Nov 2026):** As recommended: "Next page" token, 20 per chunk.
 
 **Decide with:** CP
 
@@ -373,7 +373,7 @@ The contract only lets PP ask for one provider at a time.
 
 **Recommendation:** Ask for many at once and keep the copy for 10 minutes. CP adds one new request: "give me average and count for these provider IDs". Keep the existing single-provider request for PP's detailed statistics page.
 
-**✅ PP team decision (22 Nov 2026):** As recommended.
+**✅ PP team decision (22 Nov 2026):** As recommended: Ask for many at once, keep 10 min.
 
 **Decide with:** CP
 
@@ -393,7 +393,7 @@ The contract only lets PP ask for one provider at a time.
 
 **Recommendation:** Drop them. CP already has the comments and shows them itself. Note the reason in the contract.
 
-**✅ PP team decision (22 Nov 2026):** As recommended.
+**✅ PP team decision (22 Nov 2026):** As recommended: Drop.
 
 **Decide with:** CP
 
@@ -414,7 +414,7 @@ The contract only lets PP ask for one provider at a time.
 
 **Recommendation:** The booking list. Add a request for a customer's bookings that CP can filter by provider. Remove REVIEW-01. Rule: the booking is confirmed and today (in the property's time zone) is on or after check-in.
 
-**✅ PP team decision (22 Nov 2026):** As recommended.
+**✅ PP team decision (22 Nov 2026):** As recommended: Use booking list; remove REVIEW-01.
 
 **Decide with:** CP
 
@@ -528,7 +528,7 @@ Suggested shape for one subcategory (exact names go in the contract):
 
 **Recommendation:** CP asks PP when needed. This is the same request as in D15.
 
-**✅ PP team decision (22 Nov 2026):** As recommended.
+**✅ PP team decision (22 Nov 2026):** As recommended: CP asks PP when needed.
 
 **Decide with:** CP
 
@@ -555,7 +555,7 @@ Right now each uses a different set of fields, and none include what CP needs fo
 
 **Recommendation:** One shape: booking ID, status, who cancelled, provider name, branch address, room name, dates, rooms, guests, amount paid, discount, payment reference, money-back status and reference, failure reason, and last updated.
 
-**✅ PP team decision (22 Nov 2026):** As recommended.
+**✅ PP team decision (22 Nov 2026):** As recommended: One shared shape.
 
 **Decide with:** CP
 
@@ -576,7 +576,7 @@ Right now each uses a different set of fields, and none include what CP needs fo
 
 **Recommendation:** Let the database block duplicates. Same request sent again → reply with the original booking. Same request ID with different details → reject with "conflict".
 
-**✅ PP team decision (22 Nov 2026):** As recommended.
+**✅ PP team decision (22 Nov 2026):** As recommended: Database blocks them.
 
 **Decide with:** CP (they need to know to reuse the request ID on retry)
 
@@ -597,7 +597,7 @@ Right now each uses a different set of fields, and none include what CP needs fo
 
 **Recommendation:** Save, then retry with growing gaps (10s, 30s, 1 min… up to 10 tries). Every message carries a unique ID so CP can ignore repeats.
 
-**✅ PP team decision (22 Nov 2026):** As recommended.
+**✅ PP team decision (22 Nov 2026):** As recommended: Save, then retry.
 
 **Decide with:** CP
 
@@ -620,7 +620,7 @@ Right now each uses a different set of fields, and none include what CP needs fo
 
 **Recommendation:** Signed short-lived passes. Each pass says who sent it, who it's for, what it's allowed to do, and when it expires. The live notification connection (D23) uses the same pass.
 
-**✅ PP team decision (22 Nov 2026):** As recommended.
+**✅ PP team decision (22 Nov 2026):** As recommended: Signed short-lived passes.
 
 **Decide with:** CP
 
@@ -663,7 +663,7 @@ Right now each uses a different set of fields, and none include what CP needs fo
 
 **Recommendation:** Option 1. PP runs the connection using Spring's WebSocket with STOMP, and CP connects with its pass (D21) using a STOMP client. PP sends no customer details. CP decides which customers see the notification.
 
-**✅ PP team decision (22 Nov 2026):** As recommended.
+**✅ PP team decision (22 Nov 2026):** As recommended: Normal request, then push over STOMP; PP runs connection.
 
 **Decide with:** CP
 
@@ -684,7 +684,7 @@ Right now each uses a different set of fields, and none include what CP needs fo
 | "Price per night" | Cheapest room at that branch |
 | Provider vs branch | Per branch in that city (see D08) |
 
-**✅ PP team decision (22 Nov 2026):** As recommended.
+**✅ PP team decision (22 Nov 2026):** As recommended: Tie → more reviews; send 0–2.
 
 **Decide with:** CP
 
@@ -705,7 +705,7 @@ Right now each uses a different set of fields, and none include what CP needs fo
 
 **Recommendation:** Remove it, and write the reason in the contract. The "don't trust IDs in the request" warning applies to website users, not to the partner system proving itself.
 
-**✅ PP team decision (22 Nov 2026):** As recommended.
+**✅ PP team decision (22 Nov 2026):** As recommended: Remove MEMBER-01.
 
 **Decide with:** CP
 
@@ -738,7 +738,7 @@ Right now each uses a different set of fields, and none include what CP needs fo
 | `BOOKING_NOT_CANCELLABLE` | Too late, or already cancelled |
 | `DUPLICATE_REQUEST_CONFLICT` | Same request ID sent with different details |
 
-**✅ PP team decision (22 Nov 2026):** As recommended.
+**✅ PP team decision (22 Nov 2026):** As recommended: Fixed error names.
 
 **Decide with:** CP
 
@@ -762,7 +762,7 @@ Right now each uses a different set of fields, and none include what CP needs fo
 
 **Recommendation:** By branch country. This is also a good concrete example for the Milestone 1 "advantages and limitations" question.
 
-**✅ PP team decision (22 Nov 2026):** As recommended.
+**✅ PP team decision (22 Nov 2026):** As recommended: By branch country.
 
 **Decide with:** PP only
 
@@ -783,7 +783,7 @@ Right now each uses a different set of fields, and none include what CP needs fo
 
 **Recommendation:** Start with ratings only. That one is clearly justified. Add search caching only if search is visibly slow.
 
-**✅ PP team decision (22 Nov 2026):** As recommended.
+**✅ PP team decision (22 Nov 2026):** As recommended: Ratings only to start.
 
 **Decide with:** PP only
 
@@ -804,7 +804,7 @@ Right now each uses a different set of fields, and none include what CP needs fo
 
 **Recommendation:** Property-local dates for stays, universal time for everything else.
 
-**✅ PP team decision (22 Nov 2026):** As recommended.
+**✅ PP team decision (22 Nov 2026):** As recommended: Property-local stay dates.
 
 **Decide with:** CP
 
@@ -827,7 +827,7 @@ Right now each uses a different set of fields, and none include what CP needs fo
 
 **Recommendation:** v0.3 with a change list. Also fill in the team leads and record "Frontend: Medium".
 
-**✅ PP team decision (22 Nov 2026):** As recommended.
+**✅ PP team decision (22 Nov 2026):** As recommended: Publish v0.3 with change list.
 
 **Decide with:** CP
 
@@ -849,7 +849,7 @@ Right now each uses a different set of fields, and none include what CP needs fo
 
 **Recommendation:** Ask the lecturer now. Build the $200 subscription payment either way. It reuses the PayPal setup from D02.
 
-**✅ PP team decision (22 Nov 2026):** As recommended.
+**✅ PP team decision (22 Nov 2026):** As recommended: Ask lecturer.
 
 **Decide with:** Lecturer
 

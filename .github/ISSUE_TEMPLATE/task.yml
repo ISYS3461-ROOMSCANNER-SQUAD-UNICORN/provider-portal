@@ -6,8 +6,10 @@ body:
   - type: markdown
     attributes:
       value: |
-        Before moving to **Sprint Backlog**, set on the board: **Assignees**, **Target date** (deadline), **Estimate (hrs)**, **Priority**.
-        Before moving to **Review**, set **Assigned Reviewer** (GitHub username).
+        **Scrum master:** before moving to **Sprint Backlog**, set on the board: **Assignees**, **Target date**, **Estimate (hrs)**, **Priority**.
+        **Assignee:** to start, either run `gh issue develop <ticket number> --checkout` in your terminal, or open this issue and click **Development → Create a branch**. Both link the branch to this ticket automatically.
+        Full steps, and what to do about bugs, blockers and big features: [docs/team-workflow.md](https://github.com/ISYS3461-ROOMSCANNER-SQUAD-UNICORN/provider-portal/blob/main/docs/team-workflow.md).
+        Before moving to **Review**, set **Assigned Reviewer** on the board.
 
   - type: textarea
     id: summary
@@ -21,14 +23,14 @@ body:
     id: requirements
     attributes:
       label: Requirement IDs
-      description: SRS / common requirement IDs covered, e.g. PP-BOOK-S01, PP-MONEY-M02, BE-M07.
+      description: Which requirements this covers, e.g. PP-BOOK-S01, PP-MONEY-M02, BE-M07.
       placeholder: PP-XXX-M01
 
   - type: textarea
     id: acceptance
     attributes:
       label: Acceptance criteria
-      description: Observable conditions that prove the task works (use SRS "Required evidence").
+      description: What must be true for this to count as done. Use the "Required evidence" from the SRS where there is one.
       value: |
         - [ ]
     validations:
@@ -38,18 +40,34 @@ body:
     id: dod
     attributes:
       label: Definition of Done
-      description: Tick each item as it is completed. Do not move to Done until all applicable items are ticked.
+      description: The assignee ticks each item when it's done. Don't move the card to Done until every item that applies is ticked.
       options:
-        - label: Implementation / deliverable complete
-        - label: Tests written and passing (or manual test steps recorded)
-        - label: Reviewer assigned and review completed
-        - label: Reviewer feedback addressed (summarise below in a comment)
-        - label: Integrated in Staging and partner interaction verified (if applicable)
-        - label: Included in Docker deployment and verified (Milestone 2 only)
-        - label: Documentation / API contract updated (if applicable)
+        - label: The work is finished
+        - label: Tests written and passing (or manual test steps written down)
+        - label: Reviewer checked the work and left feedback
+        - label: Reviewer feedback fixed
+        - label: Works in Staging, including with CP (if needed)
+        - label: Works in the Docker deployment (Milestone 2 only)
+        - label: Docs or API contract updated (if needed)
+        - label: Completion report posted as a comment (format below)
+
+  - type: textarea
+    id: report_format
+    attributes:
+      label: Completion report (copy this into a comment when you finish)
+      description: Leave this box as it is. When the work is done, copy it into a new comment and fill it in. Don't edit the ticket itself.
+      value: |
+        ## Completion report
+        **What I did:** 2–4 lines on how you built it, and the main files or parts you changed.
+        **Pull request:** #
+        **How to check it:** steps or a screenshot showing the acceptance criteria are met.
+        **Problems I hit:** what slowed you down and how you solved it (or "none").
+        **Reviewer feedback and what I changed:** one line per point.
+        **Notes for later:** known limits, things left out, new tickets made.
+        **Time spent:** ~ hrs (estimate was ~ hrs)
 
   - type: textarea
     id: notes
     attributes:
       label: Notes
-      description: Links, design decisions, partner (CP) dependencies, blockers.
+      description: Links, design choices, anything we need from CP.

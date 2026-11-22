@@ -34,6 +34,8 @@ The GitHub board, stand-up minutes and contribution records are graded throughou
 
 [entities-architecture.md](entities-architecture.md) covers the data model and system design: the starting entity list, entity decisions and architecture decisions.
 
+[team-workflow.md](team-workflow.md) explains how we work day to day: board stages, branches, pull requests, bugs, blockers and splitting big features.
+
 [stretch-goals.md](stretch-goals.md) lists small step-ups beyond Medium that are worth considering once Medium is safe, and the Ultimo items we deliberately skip.
 
 ### Blocking (decide first)

@@ -65,7 +65,7 @@ Anything not raised by then is treated as agreed. Until a change is agreed, both
 
 - Every request carries a short-lived signed pass saying who sent it, who it's for, what it allows and when it expires.
 - Both portals run on public servers with real web addresses and free trusted HTTPS certificates.
-- PP tells you when a booking is approved, rejected or cancelled. If you're down, PP retries for a while. Each notice has a unique ID so you can ignore repeats.
+- PP tells you when a booking is approved or cancelled (a receptionist turning down a pending booking counts as a cancellation), and when the money-back payout succeeds or fails, with the reason if it fails. If you're down, PP retries for a while. Each notice has a unique ID so you can ignore repeats.
 - Event suggestions: you send the event and city as a normal request. PP replies "accepted", then sends the top two over the live connection. You connect with your pass.
 - Every error reply uses a fixed error name from the contract.
 - Check-in and check-out are plain dates in the property's local time.

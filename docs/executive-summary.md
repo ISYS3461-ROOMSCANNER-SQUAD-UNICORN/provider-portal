@@ -30,11 +30,15 @@ The GitHub board, stand-up minutes and contribution records are graded throughou
 
 [decisions.md](decisions.md) gives each item below in full, with its options, trade-offs and our recommendation.
 
-**Status (22 Nov 2026):** the PP team decided 29 of 31 items. D08 (branches in search) and D16 (rating stats) are still pending. Items shared with CP still need CP's agreement.
+**Status (22 Nov 2026):** the PP team decided 29 of 31 items. D08 (branches in search) and D16 (rating stats) are still pending. Items shared with CP were sent to them as final on 26 Nov 2026. D08 and D16 are due 28 Nov 2026.
 
 [entities-architecture.md](entities-architecture.md) covers the data model and system design: the starting entity list, entity decisions and architecture decisions.
 
 [team-workflow.md](team-workflow.md) explains how we work day to day: board stages, branches, pull requests, bugs, blockers and splitting big features.
+
+[entities-rationale.md](entities-rationale.md) is the source of truth for the data model: why each table and field exists, what it buys and what it costs.
+
+[team-agenda.md](team-agenda.md) is the agenda for the Milestone 1 handoff session.
 
 [stretch-goals.md](stretch-goals.md) lists small step-ups beyond Medium that are worth considering once Medium is safe, and the Ultimo items we deliberately skip.
 

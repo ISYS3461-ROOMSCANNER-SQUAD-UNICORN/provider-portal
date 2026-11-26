@@ -3,7 +3,7 @@
 **Team:** Provider Portal (PP)
 **Target level:** Medium (modular backend, modular frontend components, multiple machines, Docker)
 **Prepared:** 22 Nov 2026
-**Status:** For brainstorm session. Nothing decided yet.
+**Status:** Brainstorm record. The entity list in Part 1 is **replaced by [entities-rationale.md](entities-rationale.md)**, which is the source of truth for the data model. Parts 2 and 3 remain the reasoning behind E01–E11 and A01–A19.
 
 This doc covers how we store our data and how we build the system. For decisions we must agree with CP (payments, contract, search rules), see [decisions.md](decisions.md).
 

@@ -3,7 +3,7 @@
 **Team:** Provider Portal (PP)
 **Target level:** Medium
 **Prepared:** 22 Nov 2026
-**Status:** PP team decided 29 of 31 on 22 Nov 2026 (D08 and D16 still pending). Items marked "Decide with: CP" still need CP's agreement.
+**Status:** PP team decided 29 of 31 on 22 Nov 2026 (D08 and D16 still pending, due 28 Nov 2026). Decided items marked "Decide with: CP" were sent to CP as final on 26 Nov 2026; CP follows them unless they raise a problem.
 
 Each item below has three parts:
 

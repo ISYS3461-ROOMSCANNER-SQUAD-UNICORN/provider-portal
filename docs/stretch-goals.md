@@ -3,7 +3,7 @@
 **Team:** Provider Portal (PP)
 **Base target:** Medium across the board
 **Prepared:** 22 Nov 2026
-**Status:** For team discussion. Nothing is committed beyond Medium.
+**Status:** ✅ Decided 26 Nov 2026: we take **every stretch goal except S05 (headless UI)**. S08 is already core work (D05). Still start each one only after its Medium work is done.
 
 This doc lists small step-ups above Medium (Ultimo items, plus a few ungraded extras) that we might add once Medium is safe. For the core decisions, see [decisions.md](decisions.md). For data and system design, see [entities-architecture.md](entities-architecture.md).
 

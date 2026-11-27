@@ -88,11 +88,12 @@ The data model is group work. [entities-rationale.md](entities-rationale.md) is 
 2. **Where data lives (§2).** Main database, two booking databases (USA, Canada), two Redis, file volume. Why the split is by branch country.
 3. **Who owns which table (§3).**
 4. **Table by table (§4, §5).** The slice owner reads out the "why it exists" line and anything under "not stored, on purpose". The others try to break it.
-5. **Changes from the first draft (§9).** Thirteen changes. The four biggest:
+5. **Changes from the first draft (§9).** Sixteen changes. The biggest:
    - notices to CP moved into the booking databases;
    - the discount link is its own table;
    - new tables for refresh tokens and job locks;
-   - new table for the provider's PayPal account (the quote must say who CP pays).
+   - new table for the provider's PayPal account (the quote must say who CP pays);
+   - from your review on 27 Nov: the activation link is two fields on the account instead of a table, and a payout links to its quote so a customer can be paid back even when the booking failed.
 
 **Decide:**
 

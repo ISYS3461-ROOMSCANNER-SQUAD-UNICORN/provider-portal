@@ -79,7 +79,6 @@
 
 ![ER diagram](diagrams/entities-erd.drawio.png)
 
-> **[PLACEHOLDER: confirm entities-erd.drawio.png has been redrawn to match entities-rationale.md §9 (12 changes from the first draft, e.g. `room_discount`, `refresh_token`, `shedlock`, `outgoing_message` moved to the booking databases).]**
 
 ### 3.1 The eight design rules
 
@@ -101,7 +100,7 @@
 | Main database (PostgreSQL) | Accounts, profiles, places, branches, rooms, amenities, discounts, PMS subscription, job locks | Small, read-heavy, needed by search. One copy. |
 | Booking database: USA (PostgreSQL) | Quotes, bookings, return payouts, outgoing notices for US branches | BE-M07, D27 |
 | Booking database: Canada (PostgreSQL) | The same four tables for Canadian branches | BE-M07, D27 |
-| Redis: login | Revoked token IDs, failed-login counters, lockouts | PP-LOGIN-M04 asks for a dedicated instance (A07) |
+| Redis: login | Token blacklist, failed-login counters, lockouts, Google sign-in state | PP-LOGIN-M04 asks for a dedicated instance (A07) |
 | Redis: cache | Rating summaries from CP, kept 10 minutes | BE-M08, D13, D28. Flushing it never logs anyone out. |
 | File volume | Logo and room image files. The database stores only the path. | A09 |
 
@@ -120,7 +119,7 @@ One short paragraph each: purpose, then the one choice worth defending. Field ta
 **Auth module (main database)**
 
 - **`provider_account`**: the login identity, one per provider (PP-REG-S01). *Choice:* login data is kept apart from the public profile, so the password hash is never loaded to show a profile (E01, BE-M05). No role column, because there is one role.
-- **`activation_token`**: the email activation link (PP-REG-S03). *Choice:* we store a hash of the token in its own table, so a database leak cannot activate accounts and a resend keeps history.
+- **Activation link** (two fields on `provider_account`): the email activation link (PP-REG-S03). *Choice:* not its own table. An account has one live link at a time and nothing needs a history, so a resend overwrites the link and activating clears it. We store a hash, so a database leak cannot activate accounts.
 - **`refresh_token`** (S06): long-lived session token (PP-LOGIN-U02). *Choice:* PostgreSQL, not Redis, so sessions survive a Redis restart. Each token works once.
 
 **Profile module (main database)**
@@ -144,15 +143,15 @@ One short paragraph each: purpose, then the one choice worth defending. Field ta
 
 **Payment module (main database)**
 
-- **`provider_payment_account`**: the provider's PayPal (test) account, one per provider (PP-MONEY-M01). *Choice:* its own table owned by Payment, so money details stay out of the public profile. The quote reads the payee from here.
+- **`provider_payment_account`**: the provider's PayPal account, one per provider (PP-MONEY-M01). *Choice:* filled by **Connect with PayPal**, not typed, so a typo can never send customers' money to a stranger; the quote names PayPal's merchant ID as the payee. Its own table owned by Payment, so money details stay out of the public profile.
 - **`pms_subscription`**: one row per $200 yearly purchase (PP-PMS-S01). *Choice:* "expired" is not a stored status. It is `period_end < today`, so no job has to flip it.
 
 **Booking module (one copy per booking database)**
 
 - **`price_quote`**: the locked price and the 15-minute room hold (D03, D04). *Choice:* it lives next to bookings, so "is the room free?" is one query under one lock (R3, E06).
 - **`booking`**: the reservation, our Primary Resource (PP SRS §2.6, PP-BOOK-S01). *Choice:* it copies provider, branch and room names and the price at sale time (R4), and three unique fields stop double booking by retry (D19).
-- **`return_payout`**: one row per attempt to send money back (PP-MONEY-M02/M03, E08). *Choice:* owned by Booking, not Payment, because it must be saved in the same transaction as the cancellation.
-- **`outgoing_message`**: notices waiting to go to CP (D20). *Choice:* it sits in the booking database so the notice and the change it reports are saved together or not at all (R3).
+- **`return_payout`**: one row per attempt to send money back (PP-MONEY-M02/M03, E08). *Choice:* every payout links to its quote, and the booking link is optional, so the same table covers a cancellation and a booking that failed after payment (D04). Owned by Booking, not Payment, because it must be saved in the same transaction as the cancellation.
+- **`outgoing_message`**: notices waiting to go to CP (D20). *Choice:* it sits in the booking database so the notice and the change it reports are saved together or not at all (R3). It links to the quote, so payout news still reaches CP when no booking was made.
 
 **Common (main database)**
 
@@ -180,7 +179,7 @@ Not enforced by the database: links between the main database and the booking da
 
 | PP SRS feature group | Entities | Outside PostgreSQL |
 |---|---|---|
-| 2.1 Registration | `provider_account`, `activation_token`, `country` | Email service |
+| 2.1 Registration | `provider_account` (incl. activation link), `country` | Email service |
 | 2.2 Login and sessions | `provider_account`, `refresh_token` | Redis: login; Google (S07) |
 | 2.3 Profile | `provider_profile`, `provider_account` | File volume |
 | 2.4 Rooms, images, classification | `branch`, `city`, `room_listing`, `room_image`, `amenity`, `room_amenity`, `archived_room_listing`; `booking` for workflow lists | File volume |
@@ -244,14 +243,14 @@ Same application, different checks. A partner pass never works on a website path
 
 | Question | Answer |
 |---|---|
-| What is cached | Rating summaries (average and review count) per provider, as CP calculated them |
+| What is cached | Rating summaries per provider (`rating:{providerId}`) and the full statistics for the ratings page (`rating-stats:{providerId}`), as CP calculated them |
 | Where | Redis: cache (separate from Redis: login, A07) |
 | Access path | Search or Event asks the Rating module. Rating looks in Redis. For any provider not found, it sends one batch request to CP (RATING-02), stores the answers and returns them. |
 | Expiry | 10 minutes, by time only |
 | Invalidation | None before expiry. The SRS says ratings need no real-time update (PP SRS §2.7). |
 | Not cached | Search results. We add that only if search is visibly slow (D28). |
 
-`[PLACEHOLDER: cache key format, and whether the detailed statistics page (RATING-01) is also cached. Not stated in the docs.]`
+Every Redis key, with its expiry, owner and the failure behaviour of each Redis instance (including the token blacklist in Redis: login), is listed in [entities-rationale.md §2.1](entities-rationale.md#21-redis-keys).
 
 ### 4.6 Frontend structure (FE-L01–L05, FE-M01–M03, A12–A14)
 
@@ -341,7 +340,7 @@ Each trace names: frontend part → backend module → data store → partner or
 
 1. The receptionist fills in the registration form (`features/auth` UI → hook → service).
 2. **Auth** checks the password, email and phone rules and rejects duplicates (PP-REG-M01–M03, PP-REG-S02).
-3. Auth saves `provider_account` with status `PENDING_ACTIVATION` and an `activation_token` row holding the token's hash, valid 24 hours (main database).
+3. Auth saves `provider_account` with status `PENDING_ACTIVATION`, the hash of the activation token and an expiry 24 hours ahead (main database).
 4. Auth sends the activation email through the email service (PP-REG-S03, A10).
 5. `[CHECK]` The docs do not say when the `provider_profile` row is created (at registration, or on first profile save).
 6. The receptionist opens the link. Auth finds the hash, marks the token used and sets the account `ACTIVE`.
@@ -381,7 +380,7 @@ Each trace names: frontend part → backend module → data store → partner or
 1. CP calls BOOK-00 with room, dates, room quantity, guests, customer ID and membership tier (D03, D25).
 2. **Booking** asks **Property** for the room's price, names and country, and **Discount** for the package on that room.
 3. Booking picks the booking database for that country. In one transaction it takes the per-room lock, counts bookings and live holds, and saves `price_quote` with the totals and `expires_at` = now + 15 minutes (D04, D11). It checks rooms ≤ adults + children (PP-BOOK-S02).
-4. Booking returns the quote ID, the total, the discount breakdown and the payee. The payee is the provider's PayPal account, read from `provider_payment_account` through the Payment module.
+4. Booking returns the quote ID, the total, the discount breakdown and the payee: the provider's PayPal merchant ID, read from `provider_payment_account` through the Payment module (connected earlier with Connect with PayPal).
 5. CP runs the PayPal sandbox checkout for exactly that total (D02).
 6. CP calls BOOK-01 with the quote ID, request ID, PayPal payment reference, customer contact fields and payout email.
 7. Booking reads the prefix of the quote ID and opens the right database. **Payment** confirms the payment with **PayPal** and that the amount equals the quote total (D03; errors `PAYMENT_NOT_VERIFIED`, `PAYMENT_AMOUNT_MISMATCH`, D26).
@@ -544,7 +543,7 @@ All REST paths are relative to `/partner/v1`, over HTTPS (D22), with a signed pa
 | 3 | **D14 risk:** CP's reading of PP-SEARCH-S02 ("comments" in search) matches the SRS literally. A marker may count dropped comments as missing. | SEARCH-01, RATING-02. If we give in, comments ride in the rating cache; still no table. | Team / CP |
 | 4 | **Lockout length** (PP-LOGIN-M02 asks us to document it). Proposal: 15 minutes, in Redis. Recovery policy also needed. | Trace (a) step 8 | Team |
 | 5 | **D24 last tie-break:** "older provider" or "lower price" | EVENT-02 | Team / CP |
-| 6 | **Provider's PayPal payee account**: resolved, see `provider_payment_account` in entities-rationale.md §4.14. Known limit: return payouts are sent with one platform test account acting for the provider. | Trace (d) step 4; PP-MONEY-M01 | Team to confirm |
+| 6 | **Provider's PayPal payee account**: resolved. Connected through Log in with PayPal and stored as `provider_payment_account` (entities-rationale.md §4.14). Tested on staging only, with sandbox credentials. Known limit: return payouts are sent from one platform sandbox account acting for the provider. | Trace (d) step 4; PP-MONEY-M01 | S5 to confirm the sign-in scope `[CHECK]` |
 | 7 | **Live messages with two backend copies** (S04 with D23 and S09) | Trace (f) step 9; trace (d) step 10 | `[CHECK]` Team |
 | 8 | **Who supplies availability to Search** (Booking's interface is not in Search's listed calls) | Trace (c) step 4; module table in 4.1 | `[CHECK]` Team |
 | 9 | **Receptionist "reject":** D11 mentions rejected bookings, but the status list is only `PENDING`, `CONFIRMED`, `CANCELLED`. We assume reject = cancel by receptionist, with a payout. | Trace (e) | `[CHECK]` Team |

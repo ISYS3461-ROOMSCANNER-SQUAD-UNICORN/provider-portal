@@ -56,8 +56,8 @@ These eight rules explain most of the choices below. Use them in the interview.
 | **Main database** (PostgreSQL) | Accounts, profiles, places, branches, rooms, amenities, discounts, payment account, PMS subscription, job locks | Read-heavy, small, needed by search. One copy. |
 | **Booking database: USA** (PostgreSQL) | Quotes, bookings, return payouts and outgoing notices for branches in the USA | BE-M07: shard the Primary Resource. D27: split by branch country. |
 | **Booking database: Canada** (PostgreSQL) | Same tables, for branches in Canada | Same. |
-| **Redis: login** (dedicated) | Revoked token IDs, failed-login counters, lockouts | PP-LOGIN-M04 says "dedicated Redis instance". |
-| **Redis: cache** | Rating summaries from CP, kept 10 minutes | BE-M08, D13, D28. Flushing it must never log anyone out. |
+| **Redis: login** (dedicated) | Token blacklist, failed-login counters, lockouts, Google sign-in state (§2.1) | PP-LOGIN-M04 says "dedicated Redis instance". |
+| **Redis: cache** | Rating summaries and statistics from CP, kept 10 minutes (§2.1) | BE-M08, D13, D28. Flushing it must never log anyone out. |
 | **File volume** | Logo and room image files | A09. The database stores only the path. |
 
 **Why the shard key is the branch's country (D27):**
@@ -69,6 +69,43 @@ These eight rules explain most of the choices below. Use them in the interview.
 - **Rejected: by provider.** A provider's bookings would sit together, but routing needs a lookup table and the split would be uneven.
 - **Rejected: by customer.** PP does not own customers, and the receptionist's lists (our most common read) would hit every database.
 
+### 2.1 Redis Keys
+
+Redis holds what is short-lived, checked often, or safe to lose (R6). It is not on the ER diagram, so this is its schema. Keys are named `area:id`.
+
+**Redis: login** (dedicated, PP-LOGIN-M04). Owned by Auth.
+
+| Key | Value | Expires | Written by / when | Read by / when | Why |
+|---|---|---|---|---|---|
+| `revoked:{tokenId}` | `1` | When the access token would have expired (at most 15 min) | Auth, on logout | Auth, on **every** logged-in request | The **blacklist**. Access tokens are not stored (§4.5), so a logged-out one can only be stopped by listing it. PP-LOGIN-M03/M04. |
+| `login-fail:{accountId}` | Count of failed logins | 60 s from the first failure | Auth, on each wrong password | Auth, on each login attempt | PP-LOGIN-M02: 5 failures in 60 seconds. Keyed by **account**, so email and phone attempts add up together. Failures for an email or phone with no account are not counted. |
+| `lockout:{accountId}` | `1` | 15 min (proposal, see §10) | Auth, on the 5th failure | Auth, before checking the password | PP-LOGIN-M02 asks us to document the lockout length and recovery: the account unlocks by itself when the key expires. |
+| `oauth-state:{state}` | Where to return after Google sign-in | 10 min | Auth, when sending the user to Google | Auth, when Google sends the user back | Google sign-in (S07) must check that the reply matches a request we started. Kept here, not in the backend's memory, so either backend copy can finish the sign-in (R8, S04). |
+
+**Redis: cache.** Owned by Rating, except the PayPal key, owned by Payment.
+
+| Key | Value | Expires | Written by / when | Read by / when | Why |
+|---|---|---|---|---|---|
+| `rating:{providerId}` | Overall rating and review count (JSON) | 10 min | Rating, after one batch request to CP (RATING-02) for every provider it didn't have | Search and Event, through Rating | BE-M08, D13, D28. A search page or an event top-two needs ratings for many providers; asking CP once per provider would be slow. Providers with no reviews are cached too (`null`, 0), so we don't keep asking. |
+| `rating-stats:{providerId}` | Full statistics for the receptionist's ratings page (JSON) | 10 min | Rating, after RATING-01 | Rating, when the ratings page opens | Same reason. PP-RATING-S01/M01 need no real-time updates, so 10 minutes old is acceptable. |
+| `paypal-connect-state:{state}` | Which provider started "Connect PayPal" | 10 min | Payment, when sending the receptionist to PayPal | Payment, when PayPal sends them back | Checks PayPal's reply matches a request we started (§4.14). Kept in Redis so either backend copy can finish it (R8). Losing it only means "please try again". |
+
+**Live messages between backend copies** (S04 with D23 and S09): Redis publish/subscribe on the cache instance, channels `live:event-suggestions` and `live:bookings:{providerId}`. Nothing is stored: a message reaches whichever backend copy holds the browser's or CP's live connection, then disappears. Still a proposal (§10).
+
+**How the two instances are set up differently:**
+
+| | Redis: login | Redis: cache |
+|---|---|---|
+| **When full** | Never drops keys (refuse new writes instead). Dropping a `revoked:` key would bring a logged-out token back to life. | Drops the least recently used keys. Losing a cached rating only costs one more call to CP. |
+| **Saved to disk** | Yes (append-only file), so a restart keeps the blacklist and lockouts. | No. An empty cache after a restart is fine. |
+| **If it is down** | Logged-in requests and logins are refused with "temporarily unavailable" (503). We cannot check the blacklist, so we do not guess. Wrong passwords still get the normal "wrong details" error when it is up. | Ratings are fetched from CP directly (slower). If CP is also down, search still answers, with rating `null` (§10). |
+
+- **Buys:** each key has one owner, one job and an expiry, so nothing in Redis needs cleaning up by hand. The blacklist is checked in memory on every request, which is fast.
+- **Costs:** Redis: login is a single point of failure for logging in. That is the price of checking every token (PP-LOGIN-M03/M04); a second copy is out of scope at Medium.
+- **No invalidation on change:** CP does not tell us when ratings change (no real-time requirement), so cached ratings simply expire after 10 minutes. This is the "expiry or invalidation behaviour" BE-M08 asks us to state.
+- **Not cached, on purpose:** search results (D28). They depend on dates, filters and live availability, so a cached page would often be wrong; the spreadsheet's optional search-cache ticket is not needed for BE-M08.
+- **Not in Redis, on purpose:** refresh tokens (PostgreSQL, §4.5: a flush would sign everyone out) and quote holds (PostgreSQL, §5.1: must be locked together with bookings).
+
 ---
 
 ## 3. Module Ownership
@@ -77,7 +114,7 @@ Each table has one owner (R2). Other modules call the owner's external service i
 
 | Module | Owns | Database |
 |---|---|---|
-| **Auth** | `provider_account`, `activation_token`, `refresh_token` | Main |
+| **Auth** | `provider_account`, `refresh_token` | Main |
 | **Profile** | `provider_profile` | Main |
 | **Property** | `country`, `city`, `branch`, `room_listing`, `room_image`, `amenity`, `room_amenity`, `archived_room_listing` | Main |
 | **Discount** | `discount_package`, `room_discount` | Main |
@@ -91,6 +128,10 @@ Each table has one owner (R2). Other modules call the owner's external service i
 **Three ownership choices worth defending:**
 
 - **`return_payout` belongs to Booking, not Payment.** It must be written in the same transaction as the booking's cancellation (R3), and only Booking's data layer knows about shards (A03). Payment is the PayPal gateway: it sends money and receives PayPal's notices, then tells Booking the result through Booking's interface.
+- **Discount stays its own module (team review, 27 Nov).** We considered removing it: the room-to-package link would move to Property and `discount_package` to Booking. It would save one call (`getActiveDiscount(roomId)`), but:
+  - a package belongs to the provider, and a provider can have branches in both countries, so there is no single booking database to hold it;
+  - Property would point at a Booking table while Booking already reads Property, a loop between modules that the Spring Modulith check rejects (BE-M03/M04);
+  - discounts are their own SRS feature group (2.8), and BE-M01 asks for a module per feature group.
 - **`room_discount` belongs to Discount, not Property.** "Which package applies to which room" is a discount fact (PP-DISCOUNT-S01). Putting a `discount_package_id` column on the room would make Property's table carry Discount's data.
 - **Search owns no tables.** It would otherwise need a second copy of room data to keep in step.
 
@@ -125,7 +166,7 @@ Each table has one owner (R2). Other modules call the owner's external service i
 | `id` | UUID, key | Stable ID shared with CP in the contract. | D09 |
 | `country_code` | → `country` | Which service country. Gives a branch its country, and so its booking database. | D27 |
 | `name` | text | Display and search. | PP-SEARCH-S01 |
-| `time_zone` | text (e.g. `America/Vancouver`) | Tells us what "today" is at the property. Needed for "cancel until the day before check-in" and "review from the first day of the stay". | D06, D29, §2.7 |
+| `time_zone` | text (e.g. `America/Vancouver`) | Tells us what "today" is at the property. Needed for "cancel until the day before check-in" and "review from the first day of the stay". | D06, D29, SRS §2.7 |
 
 - **Buys:** no "NYC" vs "New York" mismatches; one place to learn a branch's country and time zone.
 - **Costs:** we seed about 20 cities per country and must share the list with CP.
@@ -147,8 +188,11 @@ Each table has one owner (R2). Other modules call the owner's external service i
 | `auth_provider` | enum `LOCAL`, `GOOGLE` | Which way this account signs in. | PP-REG-U01 (S07) |
 | `google_subject` | text, unique, optional | Google's permanent ID for the user. Email can change at Google; this cannot. | PP-LOGIN-U01 (S07) |
 | `status` | enum `PENDING_ACTIVATION`, `ACTIVE` | Password login only after activation. | PP-REG-S03 |
+| `activation_token_hash` | text, unique, optional | Hash of the link in the activation email. We store a hash, not the token, so a database leak cannot activate accounts. Empty once activated, and always empty for Google accounts. | PP-REG-S03 |
+| `activation_expires_at` | timestamp, optional | The link stops working after 24 hours. | PP-REG-S03 |
 | `created_at`, `updated_at` | timestamp | Audit and support. | R1 (minimal audit) |
 
+- **Activation link:** resending overwrites both activation fields, which kills the old link. Activating sets `status = ACTIVE` and clears both, so a link works once. An account only ever has one live link, so two fields are enough (see 4.4).
 - **Buys:** login code touches one narrow table; the password hash is never loaded when showing a profile.
 - **Costs:** a join to show the profile page.
 - **Not stored, on purpose:**
@@ -157,22 +201,20 @@ Each table has one owner (R2). Other modules call the owner's external service i
   - **Half-finished Google accounts.** After Google sign-in we hold Google's answer in a short signed pass while the user fills in the missing fields (phone, country, company, address), and create the row only when the form is complete (PP-REG-U02). So every row is always complete and no field needs to be optional "just for SSO".
 - **Rejected: one wide table with profile fields** (E01). Mixes secrets with public data.
 - **Rejected: a separate `sso_identity` table.** We support exactly one SSO provider (PP-REG-U01), so two columns do the job.
+- **Google sign-in rules (S07):**
+  - Google accounts are saved with `status = ACTIVE` straight away. Google has already confirmed the email, and PP-REG-U02 says no activation email is needed.
+  - They are found by `google_subject`, not email: a person can change their Gmail address, but Google's ID for them never changes.
+  - They never get a password (PP-REG-U02). `password_hash` stays empty, password login is refused with "use Continue with Google", and the profile page offers no "set a password" option (PP-PROFILE-S01).
+  - **Email already used by a password account:** Google sign-in is refused with "This email is registered with a password. Log in with your password." We do not link the two automatically: that would quietly add a second way into someone's account, and each account keeps exactly one way in (PP-REG-U01). The reverse case, registering with a password using an email a Google account already has, is rejected as a duplicate email (PP-REG-S02).
 
-### 4.4 `activation_token`
+### 4.4 Activation link: two fields, not a table
 
-**Why it exists:** PP-REG-S03 (activation email; no password login until activated).
+**Changed 27 Nov (team review).** The first version had an `activation_token` table. It is now two fields on `provider_account` (4.3).
 
-| Field | Type | Why it's there | Source |
-|---|---|---|---|
-| `id` | UUID, key | Row identity. | |
-| `account_id` | → `provider_account` | Whose activation. | PP-REG-S03 |
-| `token_hash` | text, unique | We store a hash, not the token. A database leak cannot be used to activate accounts. | Security |
-| `expires_at` | timestamp | Links stop working (24 hours). | Security |
-| `used_at` | timestamp, optional | A link works once. | Security |
-
-- **Buys:** resend is "add a row"; old links die naturally.
-- **Costs:** one small table.
-- **Rejected: columns on the account.** A resend would overwrite the previous link and lose the history.
+- **Why:** PP-REG-S03 only asks that a link activates the account once and expires. Nothing asks for a history of links, and an account has at most one live link at a time. A table for it broke R1.
+- **Buys:** one fewer table and join; a resend automatically kills the previous link.
+- **Costs:** two fields on the login table that only matter before activation.
+- **Rejected: a separate table.** Its only extra was a history of old links, which no requirement needs.
 - **Rejected: Redis.** A Redis restart would strand every unactivated account.
 
 ### 4.5 `refresh_token` (stretch S06)
@@ -182,25 +224,27 @@ Each table has one owner (R2). Other modules call the owner's external service i
 | Field | Type | Why it's there | Source |
 |---|---|---|---|
 | `id` | UUID, key | Row identity. | |
-| `account_id` | → `provider_account` | Whose session. Lets "log out everywhere" revoke all rows. | PP-LOGIN-M03 |
-| `token_hash` | text, unique | Hash only, as with activation. | Security |
+| `account_id` | → `provider_account` | Whose session. If a used refresh token shows up again (someone copied it), all of the account's rows are revoked. | PP-LOGIN-M03 |
+| `token_hash` | text, unique | Hash only, as with the activation link. | Security |
 | `expires_at` | timestamp | Longer life (7 days). | PP-LOGIN-U02 |
 | `revoked_at` | timestamp, optional | Set on logout and each time the token is swapped for a new one. | PP-LOGIN-M03 |
 | `created_at` | timestamp | Audit. | |
 
 - **Buys:** sessions survive a Redis restart; each refresh token works once, so a stolen one is noticed.
+- **Log out** affects this device only: its access token goes on the Redis blacklist (§2.1) and its refresh row is revoked. Other devices stay logged in.
+- **No "log out everywhere".** No requirement asks for it (R1). When a stolen refresh token is detected, revoking all the account's refresh rows is enough: the other devices' access tokens stop working within 15 minutes.
 - **Costs:** one database read per refresh (every 15 minutes per user, not per request); a nightly clean-up of expired rows.
 - **Rejected: Redis only.** Simpler, but flushing Redis would sign everyone out, and the SRS reserves the dedicated Redis for revocation checks.
 - **Access tokens are not stored.** They are encrypted passes (JWE) checked by key. Only the IDs of revoked ones sit in Redis until they would have expired anyway (PP-LOGIN-M03/M04).
 
 ### 4.6 `provider_profile`
 
-**Why it exists:** §2.3 (public profile, four categories); PP-PROFILE-M01 (logo); §2.1 (property details are outside the registration form).
+**Why it exists:** SRS §2.3 (public profile, four categories); PP-PROFILE-M01 (logo); SRS §2.1 (property details are outside the registration form).
 
 | Field | Type | Why it's there | Source |
 |---|---|---|---|
-| `account_id` | key, → `provider_account` | One profile per account. Sharing the key enforces "exactly one". | §2.1 |
-| `category` | enum `RESORT`, `HOTEL`, `MOTEL_HOSTEL`, `HOMESTAY` | Search filter and display. | §2.3, PP-ROOM-S06, PP-SEARCH-S01 |
+| `account_id` | key, → `provider_account` | One profile per account. Sharing the key enforces "exactly one". | SRS §2.1 |
+| `category` | enum `RESORT`, `HOTEL`, `MOTEL_HOSTEL`, `HOMESTAY` | Search filter and display. | SRS §2.3, PP-ROOM-S06, PP-SEARCH-S01 |
 | `description` | text, optional | Public text shown to customers. | PP-SEARCH-S02 |
 | `logo_path` | text, optional | Path of the resized logo (256×256). | PP-PROFILE-M01, PP-EVENT-S02 |
 | `updated_at` | timestamp | Audit. | |
@@ -251,6 +295,7 @@ Each table has one owner (R2). Other modules call the owner's external service i
   - **Discount.** Lives in `room_discount`, owned by Discount.
   - **Maximum guests.** The SRS rule is only `rooms ≤ adults + children` (PP-BOOK-S02). No requirement, no field (R1).
 - **Rejected: one row per physical room.** More screens and logic with no requirement behind them.
+- **Rejected: a per-date availability table** (room, date, rooms booked), suggested in team review. It is a second copy of what bookings and holds already say, so every booking, cancellation, hold and quantity edit would have to keep it in step. Rooms are in the main database and bookings in the booking databases, so the counter and the bookings could not be saved in one transaction (R3), which is how double-booking creeps in. Counting bookings and live holds under the per-room lock (D11, §7) is always correct. If date-range search ever gets slow, the fix is a cache, not a stored copy.
 
 ### 4.9 `room_image`
 
@@ -352,16 +397,35 @@ Each table has one owner (R2). Other modules call the owner's external service i
 
 **Why it exists:** PP-MONEY-M01 is a **direct customer-to-provider** payment, so CP must be told who to pay. The quote returns the payee (D03). PP-MONEY-M02 has the provider pay the customer back "from its payment account".
 
+**How the account gets here: "Connect with PayPal"** (decided 27 Nov). The receptionist never types a PayPal email; PayPal tells us which account it is.
+
+1. On the profile page the receptionist clicks **Connect PayPal**.
+2. We send them to PayPal's sign-in page (Log in with PayPal), with a one-time `state` value saved in Redis (§2.1).
+3. They sign in to PayPal and agree to share their account details.
+4. PayPal sends them back to our public address with a one-time code. We check the `state`, swap the code for PayPal's answer, and read the account's merchant ID and email.
+5. We save the row. The profile shows "PayPal connected: name@example.com" and a **Disconnect** button.
+
 | Field | Type | Why it's there | Source |
 |---|---|---|---|
 | `provider_id` | key, → `provider_account` | One payment account per provider. | PP-MONEY-M01 |
-| `paypal_email` | text | The provider's PayPal (test) business account. Returned in the quote as the payee; CP's payment goes straight to it. | PP-MONEY-M01, D02, D03 |
-| `created_at`, `updated_at` | timestamp | Audit. | |
+| `paypal_merchant_id` | text, unique | PayPal's permanent ID for the account. **Sent in the quote as the payee**, so CP's payment goes straight to it. Never changes, unlike an email. Unique, so one PayPal account cannot be connected to two providers by mistake. | PP-MONEY-M01, D03 |
+| `paypal_email` | text | The account's email **as PayPal reports it**. Shown to the receptionist so they can see which account is connected. Not used for payment. | PP-MONEY-M01 |
+| `connected_at`, `updated_at` | timestamp | When it was connected and last re-connected. | |
 
-- **Buys:** each provider is paid directly, as the SRS requires. Without this the quote has no payee to return.
-- **Costs:** a provider with no row cannot be booked. Search hides such providers, and the receptionist sees "add your PayPal account" on the profile page.
+- **Buys:**
+  - No typos: a mistyped email that belongs to a stranger would silently send customers' money to them, and nobody would notice. PayPal confirms the account instead.
+  - The payee is PayPal's ID, which matches the `payeeMerchantId` CP already proposed in contract v0.3.
+  - We store no PayPal passwords or tokens. The PayPal answer is used once to read the account, then thrown away.
+- **Costs:**
+  - One more sign-in flow to build (two pages and one redirect).
+  - PayPal must be able to send the user back to us, so the return address must be our public HTTPS address (D22). **It is tested on staging only, with the PayPal sandbox app's credentials** kept in environment variables. For local development, seed data adds a ready-made row with a sandbox merchant ID.
+  - A provider with no row cannot be booked. Search hides them, and the profile page shows "Connect PayPal to receive bookings".
+- **Disconnect:** deletes the row. Existing bookings are unaffected: they were already paid.
 - **Why its own table, not a profile column:** it is Payment's data (R2), and it keeps money details out of the public profile (BE-M05).
-- **Known limit (say this in the interview):** in PayPal's test mode, return payouts are sent with our one platform test account acting for the provider. Sending from each provider's own account would need each provider's PayPal API keys, which is out of scope.
+- **Rejected: typing the PayPal email.** Simplest, but a typo can pay a stranger, silently.
+- **Rejected: PayPal partner onboarding** (the marketplace sign-up that lets a platform act for each seller). It needs PayPal to approve us as a partner, which a student project can't count on.
+- **Known limit (say this in the interview):** return payouts are sent from our one platform sandbox account acting for the provider. Sending from each provider's own account would need partner onboarding (rejected above).
+- **[CHECK] for the S5 owner:** confirm in the PayPal sandbox which sign-in scope returns the merchant ID (payer ID) and that the Orders API accepts it as the payee.
 
 ### 4.15 `pms_subscription`
 
@@ -433,13 +497,14 @@ Both booking databases have the same four tables. IDs start with the country cod
 - **Costs:** one extra request before payment; expired quotes pile up (small rows; a weekly clean-up removes unused ones older than 30 days).
 - **A live hold is:** `consumed_at` empty and `expires_at` in the future.
 - **One live hold per customer per room:** a new quote from the same customer for the same room ends their earlier unused one (sets its `expires_at` to now), under the same per-room lock. Otherwise refreshing the checkout page would hold the room several times over.
+- **Paid, but the room is gone (D04):** if CP sends a booking after the hold expired and the room was taken meanwhile, no booking is created. PP starts a return payout linked to the quote (5.3) and replies `409 ROOM_NOT_AVAILABLE` with the payout reference.
 - **The payee is not stored on the quote.** It is read from `provider_payment_account` when the quote is answered.
 - **Rejected: holds in Redis.** They would clean themselves up, but cannot be locked together with bookings and leave no record.
 - **Rejected: quotes in the main database.** Availability would need two databases at once.
 
 ### 5.2 `booking`
 
-**Why it exists:** §2.6: the reservation is our Primary Resource. PP-BOOK-S01 (store the authoritative reservation), PP-BOOK-S02, PP-MONEY-M01–M03, PP-ROOM-M02.
+**Why it exists:** SRS §2.6: the reservation is our Primary Resource. PP-BOOK-S01 (store the authoritative reservation), PP-BOOK-S02, PP-MONEY-M01–M03, PP-ROOM-M02.
 
 | Field | Type | Why it's there | Source |
 |---|---|---|---|
@@ -481,21 +546,28 @@ Both booking databases have the same four tables. IDs start with the country cod
 
 ### 5.3 `return_payout`
 
-**Why it exists:** PP-MONEY-M02 (a **separate** provider-to-customer payout, not a refund of the original payment); PP-MONEY-M03 (pending, failed or succeeded; failure cause; keep both references).
+**Why it exists:** PP-MONEY-M02 (a **separate** provider-to-customer payout, not a refund of the original payment); PP-MONEY-M03 (pending, failed or succeeded; failure cause; keep both references); D04 (pay back a customer whose booking could not be made).
 
 | Field | Type | Why it's there | Source |
 |---|---|---|---|
 | `id` | `US-`/`CA-` + UUID, key | Sent to PayPal as our own reference, so PayPal's notice comes back carrying it and the prefix tells us which database. | D05, E09 |
-| `booking_id` | → `booking` | Which booking's money. | PP-MONEY-M02 |
-| `attempt_no` | integer | 1, 2, 3… One row per try. Unique with `booking_id`. | E08 |
+| `quote_id` | → `price_quote` | **Required.** Every payout traces back to a quote, whether a booking was made or not. | D04 |
+| `booking_id` | → `booking`, optional | The cancelled booking. Empty when the booking could not be made (room gone after payment). | PP-MONEY-M02, D04 |
+| `payment_reference` | text | The customer's original PayPal payment being returned. Copied, because with no booking there is nowhere else to read it from. Also lets a retried failed booking find its existing payout instead of paying twice. | PP-MONEY-M03, D04, D19 |
+| `payout_email` | text | Where the money goes. Copied for the same reason. | PP-MONEY-M02 |
+| `attempt_no` | integer | 1, 2, 3… One row per try. Unique with `quote_id`. | E08 |
 | `amount`, `currency` | integer cents, char(3) | Full amount (D06). Stored anyway so the record stands alone. | D06 |
 | `paypal_batch_id` | text, optional | PayPal's reference for the payout. "Its own reference". | PP-MONEY-M02 evidence |
 | `status` | enum `PENDING`, `SUCCEEDED`, `FAILED` | The actual outcome. | PP-MONEY-M03 |
 | `failure_cause` | text, optional | PayPal's reason, passed on to CP. | PP-MONEY-M03 |
 | `created_at`, `updated_at` | timestamp | When sent; when the result arrived. | |
 
-- **Buys:** every attempt and its failure reason is kept, so a retry never erases the evidence.
-- **Costs:** one more table; "the current payout" means "the latest attempt".
+- **Buys:**
+  - every attempt and its failure reason is kept, so a retry never erases the evidence;
+  - one table covers both reasons to pay back: a cancellation and a booking that failed after payment.
+- **Costs:** one more table; "the current payout" means "the latest attempt"; two copied fields.
+- **Changed 27 Nov (team review):** `booking_id` was required, which left the D04 case with nothing to attach to.
+- **Rejected: save a cancelled "booking" for the failed case.** It would keep `booking_id` required, but a booking that never happened would show up in the receptionist's lists and in CP's booking list.
 - **Why no table for PayPal's notices:** handling a notice is "set the status if it is still `PENDING`". Doing that twice changes nothing, so repeats are harmless and need no memory of their own. We still check PayPal's signature on every notice (D05).
 - **Safety net:** a timed job asks PayPal once about any payout still `PENDING` after 10 minutes (D05).
 - **Rejected: columns on the booking** (E08). A retry would overwrite the first failure.
@@ -508,7 +580,8 @@ Both booking databases have the same four tables. IDs start with the country cod
 |---|---|---|---|
 | `id` | UUID, key | Sent as the notice's unique ID, so CP can ignore repeats. | D20 |
 | `type` | enum `BOOKING_CONFIRMED`, `BOOKING_CANCELLED`, `PAYOUT_UPDATED` | What happened. | PP-MONEY-M03 |
-| `booking_id` | → `booking` | What it is about. | |
+| `quote_id` | → `price_quote` | **Required.** What it is about, even when no booking exists (payout news for a failed booking). | D04, PP-MONEY-M03 |
+| `booking_id` | → `booking`, optional | The booking, when there is one. | |
 | `payload` | JSON | The exact message, fixed at the moment of the event. | D18 |
 | `attempts` | integer | How many tries so far (max 10). | D20 |
 | `next_attempt_at` | timestamp | When to try again (10 s, 30 s, 1 min…). | D20 |
@@ -554,7 +627,8 @@ These are true no matter what the code does. Each one is a sentence for the inte
 | One quote makes at most one booking | Unique `booking.quote_id` |
 | One CP request makes at most one booking | Unique `booking.request_id` |
 | One payment pays for at most one booking | Unique `booking.payment_reference` |
-| A provider has at most one payment account | `provider_payment_account` key is the provider |
+| Every payout traces back to a quote, and attempts are numbered without gaps or repeats | `return_payout.quote_id` required; unique (`quote_id`, `attempt_no`) |
+| A provider has at most one payment account, and a PayPal account is connected to at most one provider | `provider_payment_account` key is the provider; unique `paypal_merchant_id` |
 | One PayPal payment activates at most one PMS year | Unique `pms_subscription.paypal_order_id` |
 | A notice is saved if and only if the change it reports is saved | Same transaction, same database |
 | Two customers cannot both take the last room | Quote creation takes a per-room lock in the booking database, then counts bookings and live holds (D11) |
@@ -569,7 +643,7 @@ Every feature group in the PP SRS, and the entities that carry it (M1-P01).
 
 | Feature group | Entities | Outside PostgreSQL |
 |---|---|---|
-| 2.1 Registration | `provider_account`, `activation_token`, `country` | Email service |
+| 2.1 Registration | `provider_account` (incl. activation link), `country` | Email service |
 | 2.2 Login and sessions | `provider_account`, `refresh_token` | Redis: login; Google (S07) |
 | 2.3 Profile | `provider_profile`, `provider_account` | File volume (logo) |
 | 2.4 Rooms, images, classification | `branch`, `city`, `room_listing`, `room_image`, `amenity`, `room_amenity`, `archived_room_listing`; `booking` (workflow lists) | File volume |
@@ -601,7 +675,10 @@ The draft is the entity list in [entities-architecture.md](entities-architecture
 | 10 | `archived_room_listing` keeps amenities and images as JSON snapshots | No archive tables for child rows. |
 | 11 | `return_payout` gains `attempt_no`; its ID carries the country prefix | Retries; routing PayPal's notice. |
 | 12 | `return_payout` is owned by Booking, not Payment | Same transaction as cancellation; only Booking knows shards. |
-| 13 | New `provider_payment_account` | The quote must name who CP pays (PP-MONEY-M01). The draft had nowhere to keep it. |
+| 13 | New `provider_payment_account`, filled by "Connect with PayPal" | The quote must name who CP pays (PP-MONEY-M01). The draft had nowhere to keep it. Connecting through PayPal avoids typos paying a stranger. |
+| 14 | `activation_token` table replaced by two fields on `provider_account` | Team review, 27 Nov: one live link per account, no history needed (R1). |
+| 15 | `return_payout` gains required `quote_id`, `payment_reference`, `payout_email`; `booking_id` becomes optional | Team review, 27 Nov: D04's "paid but room gone" case has no booking to attach the payout to. |
+| 16 | `outgoing_message` gains required `quote_id`; `booking_id` becomes optional | Same reason: payout news for a failed booking must still reach CP. |
 
 ---
 
@@ -613,9 +690,9 @@ The draft is the entity list in [entities-architecture.md](entities-architecture
 | **D16 Rating statistics** | Nothing in PostgreSQL. Changes the shape of the cached answer only. | Team, due 28 Nov |
 | **D14 Comments in search** | If we give in to CP's literal reading of PP-SEARCH-S02: still nothing stored; comments ride in the rating cache. | Team / CP |
 | **Lockout length** | PP-LOGIN-M02 asks us to document it. Proposal: 15 minutes, in Redis. No table change. | Team |
-| **Live messages with two backend copies (S04 + D23 + S09)** | CP's live connection sits on one backend copy, but the event or booking update may arrive at the other. Proposal: both copies pass live messages through Redis (publish/subscribe) so whichever copy holds the connection delivers it. No table change. | Team (S3, S4) |
+| **Live messages with two backend copies (S04 + D23 + S09)** | CP's live connection sits on one backend copy, but the event or booking update may arrive at the other. Proposal: both copies pass live messages through Redis publish/subscribe (§2.1), so whichever copy holds the connection delivers it. No table change. | Team (S3, S4) |
 | **Second payout attempt** | Who starts attempt 2 after a failure. Proposal: the receptionist presses "try again" on the booking; no automatic retry, so money is never sent twice by a job. | Team (S5) |
 | **Notice still unsent after 10 tries** | Proposal: it stays in the table marked failed and shows on a small "unsent notices" list; CP can always re-read the truth with the booking list. | Team (S5) |
 | **Search when CP is down and the rating copy is empty** | Proposal: return results with rating `null` rather than fail the search. | Team (S3) |
-| **Login Redis restarts** | Revoked passes would be forgotten. Proposal: access passes live 15 minutes, so the exposure is at most 15 minutes; refresh tokens are in PostgreSQL and stay revoked. | Team (S1) |
+| **Login Redis restarts** | Handled: it saves to disk, so the blacklist and lockouts survive a restart (§2.1). If the file were lost, a logged-out access token could work until it expires (at most 15 min); refresh tokens are in PostgreSQL and stay revoked. | Team (S1) to confirm |
 | **Hold length, quote clean-up, image limits** | Settings, not schema: 15 min, 30 days, 10 images / 5 MB. | None |

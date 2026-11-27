@@ -42,6 +42,21 @@ Search (walk-through (c) in the report) does not use our website: CP calls `/par
 
 Source: [design-report-draft.md](../design-report-draft.md) §6.6.
 
+## The two "why" questions we are most likely to be asked
+
+**1. Why copy CP's ratings into Redis for 10 minutes, instead of asking CP every time or storing them in our database?**
+
+- CP owns reviews and calculates the statistics, and we must not recalculate them (PP-RATING-S01). A copy in PostgreSQL would become a second truth.
+- Asking CP every time means 20 calls for one search page. It is slow, and search breaks when CP is down.
+- One RATING-02 call per page, kept 10 minutes, is fast and meets BE-M08. The SRS says ratings need no real-time updates (§2.7), so 10 minutes old is acceptable.
+- If Redis is empty we call CP directly. If CP is also down, search still answers, with rating `null`.
+
+**2. Why don't we cache the search results as well?**
+
+- A result depends on the dates, the filters and live availability. Availability changes with every quote and booking (D11), so a cached page would often show rooms that are already taken.
+- The slow part, the ratings from CP, is already cached. The rest is one indexed `search_text` column plus a count in a single booking database.
+- The cost is on slide 2: availability is computed on every search (D28).
+
 ## Choices made (per "If unsure" on #68)
 
 - **Walk-through on the frontend diagram is the ratings page**, because search enters from CP and never touches our website. The search path is shown as the dashed `/partner/v1` arrow and is written up as walk-through (c).

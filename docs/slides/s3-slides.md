@@ -7,7 +7,7 @@ Images to place in the shared deck (section S3), one per slide:
 | 1 | [s3-1-data-walkthrough.png](s3-1-data-walkthrough.png) | Diagram with walk-through path (M1-P02); tables in one line each |
 | 2 | [s3-2-performance.png](s3-2-performance.png) | Quality: 2 advantages, 2 limitations (M1-P03) |
 
-Diagram source: [frontend-container.drawio](../diagrams/frontend-container.drawio) (PNG next to it). If the deck template needs native text, copy the text below.
+Diagram: the frontend container diagram from #65 (`docs/diagrams/frontend-container.drawio`) with the S3 path marked in orange: [s3-frontend-walkthrough.drawio](s3-frontend-walkthrough.drawio) (PNG next to it). If the deck template needs native text, copy the text below.
 
 ## Slide 1: Data and walk-through
 
@@ -22,14 +22,12 @@ Diagram source: [frontend-container.drawio](../diagrams/frontend-container.drawi
 
 1. The receptionist opens the Ratings page in `features/ratings`.
 2. The UI only renders. The hook asks for the statistics.
-3. The service builds the request and adds the login token.
-4. It calls `/api/v1` through the front-door server.
-5. The front-door server forwards to a live backend copy.
-6. The Rating module reads `rating-stats:{providerId}` from Redis. A hit replies at once.
-7. On a miss it calls CP's RATING-01 and keeps the answer for 10 minutes. We never recalculate ratings (PP-RATING-S01).
-8. The reply is cached in `state/` and the page re-renders.
+3. The service builds the request.
+4. It calls `/api/v1` with the access token, through the front-door server.
+5. The front-door server forwards to a live backend copy. Inside the backend, the Rating module reads `rating-stats:{providerId}` from Redis; a hit replies at once, a miss calls CP's RATING-01 and keeps the answer for 10 minutes. We never recalculate ratings (PP-RATING-S01).
+6. The hook caches the reply in `state/` and the page re-renders.
 
-Search (walk-through (c) in the report) does not use our website: CP calls `/partner/v1` (dashed arrow). Search reads the tables on the right and gets ratings from the same Redis cache, with one RATING-02 call for any missing providers.
+Search (walk-through (c) in the report) does not use our website: CP calls `/partner/v1`, so it belongs on the backend diagram. Search reads the tables on the right and gets ratings from the same Redis cache, with one RATING-02 call for any missing providers.
 
 ## Slide 2: Quality, Performance
 

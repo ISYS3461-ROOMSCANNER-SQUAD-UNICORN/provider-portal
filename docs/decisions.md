@@ -732,6 +732,7 @@ Right now each uses a different set of fields, and none include what CP needs fo
 | `ROOM_NOT_AVAILABLE` | Not enough free rooms for those dates |
 | `QUANTITY_EXCEEDS_GUESTS` | More rooms requested than adults + children |
 | `QUOTE_EXPIRED` | The price quote is older than 15 minutes |
+| `QUOTE_MISMATCH` | Booking details supplied again do not match the saved quote (HTTP 422) |
 | `PAYMENT_NOT_VERIFIED` | PP can't confirm the payment with PayPal |
 | `PAYMENT_AMOUNT_MISMATCH` | Amount paid doesn't match the quote |
 | `PAYMENT_ALREADY_USED` | That payment is already attached to a booking |

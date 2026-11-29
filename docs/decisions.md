@@ -643,6 +643,8 @@ Right now each uses a different set of fields, and none include what CP needs fo
 
 **✅ PP team decision (22 Nov 2026):** Deploy on public servers with real web addresses. The front-door server (e.g. Caddy) gets free, trusted certificates automatically, so no machine has to be told to trust our own certificate. This also makes the PayPal webhook in D05 possible.
 
+**🔄 Update (29 Nov 2026): we host on Render.** Every part of PP runs as its own Docker service on Render. Render gives each public service a web address with free, trusted HTTPS that renews itself, and spreads requests across the backend's instances. So we no longer run our own front-door server (Caddy): Render's built-in router does that job. PayPal can still reach our webhook (D05) because the backend has a public HTTPS address. Still to check with Dr. Tri: do separate Render services count as separate machines for DEP-M01? See A17.
+
 **Decide with:** CP
 
 ---
@@ -880,7 +882,7 @@ Right now each uses a different set of fields, and none include what CP needs fo
 | D19 | Duplicates | Database blocks them | CP | ✅ As recommended |
 | D20 | Change notices | Save, then retry | CP | ✅ As recommended |
 | D21 | System identity | Signed short-lived passes | CP | ✅ As recommended |
-| D22 | Encryption | Front-door server with own certificate | CP | ✅ Public servers, free trusted certificates |
+| D22 | Encryption | Front-door server with own certificate | CP | ✅ Public servers, free trusted certificates. 🔄 29 Nov: hosted on Render, whose router gives HTTPS; no own front-door server |
 | D23 | Live events | Normal request, then push over STOMP; PP runs connection | CP | ✅ As recommended |
 | D24 | Top-two rules | Tie → more reviews; send 0–2 | CP | ✅ As recommended |
 | D25 | Membership check | Remove MEMBER-01 | CP | ✅ As recommended |

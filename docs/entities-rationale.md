@@ -58,7 +58,7 @@ These eight rules explain most of the choices below. Use them in the interview.
 | **Booking database: Canada** (PostgreSQL) | Same tables, for branches in Canada | Same. |
 | **Redis: login** (dedicated) | Token blacklist, failed-login counters, lockouts, Google sign-in state (§2.1) | PP-LOGIN-M04 says "dedicated Redis instance". |
 | **Redis: cache** | Rating summaries and statistics from CP, kept 10 minutes (§2.1) | BE-M08, D13, D28. Flushing it must never log anyone out. |
-| **File volume** | Logo and room image files | A09. The database stores only the path. |
+| **File store: Cloudflare R2** (outside service) | Logo and room image files | A09 (updated 29 Nov). The database stores only the file's key. Both backend instances share it, and the website and CP load images from it by public link. MinIO stands in for it in development. |
 
 **Why the shard key is the branch's country (D27):**
 
@@ -246,7 +246,7 @@ Each table has one owner (R2). Other modules call the owner's external service i
 | `account_id` | key, → `provider_account` | One profile per account. Sharing the key enforces "exactly one". | SRS §2.1 |
 | `category` | enum `RESORT`, `HOTEL`, `MOTEL_HOSTEL`, `HOMESTAY` | Search filter and display. | SRS §2.3, PP-ROOM-S06, PP-SEARCH-S01 |
 | `description` | text, optional | Public text shown to customers. | PP-SEARCH-S02 |
-| `logo_path` | text, optional | Path of the resized logo (256×256). | PP-PROFILE-M01, PP-EVENT-S02 |
+| `logo_path` | text, optional | Key of the resized logo (256×256) in the file store (R2). | PP-PROFILE-M01, PP-EVENT-S02 |
 | `updated_at` | timestamp | Audit. | |
 
 - **Buys:** public data is physically apart from login secrets (BE-M05).
@@ -305,13 +305,13 @@ Each table has one owner (R2). Other modules call the owner's external service i
 |---|---|---|---|
 | `id` | UUID, key | Row identity. | |
 | `room_id` | → `room_listing` | Which room. | PP-ROOM-S05 |
-| `file_path` | text | Where the resized file is. The file is on the shared volume, not in the database. | A09 |
+| `file_path` | text | Key of the resized file in the file store (R2), not in the database. | A09 |
 | `sort_order` | integer | The first image is the cover. | PP-SEARCH-S03 |
 
 - **Buys:** any number of images (we cap at 10); the database stays small.
 - **Costs:** files and rows can drift apart if a delete half-fails. We delete the row first, then the file; a leftover file is harmless.
 - **Rejected: images inside the database.** Bloats backups and slows every room query.
-- **S04 note:** both backend copies mount the same volume, so either can serve any image (R8).
+- **S04 note:** both backend instances must reach the same files (R8). R2 is outside both, so either instance can save or serve any image.
 
 ### 4.10 `amenity` and `room_amenity`
 
@@ -645,15 +645,15 @@ Every feature group in the PP SRS, and the entities that carry it (M1-P01).
 |---|---|---|
 | 2.1 Registration | `provider_account` (incl. activation link), `country` | Email service |
 | 2.2 Login and sessions | `provider_account`, `refresh_token` | Redis: login; Google (S07) |
-| 2.3 Profile | `provider_profile`, `provider_account` | File volume (logo) |
-| 2.4 Rooms, images, classification | `branch`, `city`, `room_listing`, `room_image`, `amenity`, `room_amenity`, `archived_room_listing`; `booking` (workflow lists) | File volume |
+| 2.3 Profile | `provider_profile`, `provider_account` | File store: R2 (logo) |
+| 2.4 Rooms, images, classification | `branch`, `city`, `room_listing`, `room_image`, `amenity`, `room_amenity`, `archived_room_listing`; `booking` (workflow lists) | File store: R2 |
 | 2.5 Search | `room_listing.search_text`, `room_amenity`, `provider_profile`, `branch`, `city`; `booking` + `price_quote` (availability) | Redis: cache (ratings) |
 | 2.6 Reservations and money | `price_quote`, `booking`, `return_payout`, `outgoing_message`, `provider_payment_account` | PayPal; CP |
 | 2.7 Rating statistics | none | CP; Redis: cache |
 | 2.8 Discounts | `discount_package`, `room_discount`; copied into `price_quote` | |
 | 2.9 PMS subscription | `pms_subscription` | PayPal |
 | 2.10 Event recommendations | `provider_profile`, `branch`, `city`, `room_listing` (read only) | CP; Redis: cache; live connection |
-| S04 Backup backend | `shedlock` | Front-door server |
+| S04 Backup backend | `shedlock` | Render router |
 
 ---
 
@@ -679,6 +679,7 @@ The draft is the entity list in [entities-architecture.md](entities-architecture
 | 14 | `activation_token` table replaced by two fields on `provider_account` | Team review, 27 Nov: one live link per account, no history needed (R1). |
 | 15 | `return_payout` gains required `quote_id`, `payment_reference`, `payout_email`; `booking_id` becomes optional | Team review, 27 Nov: D04's "paid but room gone" case has no booking to attach the payout to. |
 | 16 | `outgoing_message` gains required `quote_id`; `booking_id` becomes optional | Same reason: payout news for a failed booking must still reach CP. |
+| 17 | Logo and room image files move from a folder volume to Cloudflare R2 (no table change) | 29 Nov: on Render the two backend instances cannot share a disk (A09, A17). |
 
 ---
 

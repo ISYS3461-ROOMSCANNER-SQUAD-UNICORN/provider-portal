@@ -133,6 +133,8 @@ Do we commit to it?
 
 **Recommendation:** Two backend copies behind the front-door server. Keep everything stateless (no logins or uploads stored inside the app), which we planned anyway. Add the "run once" lock to the background jobs.
 
+**🔄 Update (29 Nov 2026): on Render.** The backend runs as one Render service with two instances. Render's router spreads requests and skips an instance that fails its health check, so there is no front-door server of our own (D22). Two things to settle: (1) **the demo:** Render does not let us stop one chosen instance, so we need a way to show "the main copy is down", for example a hidden admin switch that makes one instance fail its health check; (2) **uploaded images:** the two instances cannot share a disk on Render, so images go to Cloudflare R2 (A09).
+
 **Effort:** 2–3 days
 
 **Decide with:** PP only (CP keeps calling the same address)
@@ -298,5 +300,5 @@ This is the one step-up where *timing* matters more than effort.
 ## Open Questions
 
 - Lecturer's answer on partial Ultimo marks (S01).
-- How much memory does the PP demo machine have? Two backend copies (S04) roughly doubles the app's memory use.
+- Which Render plan does the backend need for two always-on instances (S04)?
 - Does CP plan any Ultimo items that affect us? For example, if CP wanted Kafka for ratings, we'd have to join in.

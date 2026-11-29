@@ -95,7 +95,8 @@ The GitHub board, stand-up minutes and contribution records are graded throughou
 
 - **Reservation shard key (BE-M07).** We propose branch country: two shards, and a search by city hits only one.
 - **Partner auth (INT-M03).** We propose each backend signs a short-lived JWT with its own private key and the receiver verifies it with the partner's public key. The same token authenticates the socket handshake.
-- **HTTPS.** ✅ Deploy on public servers. The front-door server gets free, trusted certificates automatically (D22).
+- **HTTPS.** ✅ Deploy on Render. Every public service gets free, trusted HTTPS from Render, so we run no front-door server of our own (D22, updated 29 Nov).
+- **Images.** ✅ Provider logos and room photos are stored in Cloudflare R2, because the two backend instances on Render cannot share a disk. The backend still resizes them (A09, updated 29 Nov).
 - **Socket for event recommendations.** Decide who hosts the server: PP as host with CP as client, or a Socket.IO ack that replaces the EVENT-01/02 pair.
 - **Payout status updates.** ✅ PayPal webhook to our public server, with PayPal's signature checked on every notice (D05).
 - **Delivery and retry for BOOK-04 notifications.** We propose an outbox table on PP with retries, and CP de-duplicating on `eventId`.

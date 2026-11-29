@@ -1,0 +1,333 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net" agent="draw.io" version="29.0.3">
+  <diagram id="bookings-frontend" name="Bookings frontend component diagram">
+    <mxGraphModel dx="3500" dy="2810" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="2860" pageHeight="2780" math="0" shadow="0" background="#ffffff">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="pp" value="&lt;b style=&quot;font-size:19px&quot;&gt;Provider Portal&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:14px&quot;&gt;[Software System] · PP-owned components and connections&lt;/span&gt;" style="rounded=1;arcSize=3;html=1;whiteSpace=wrap;fillColor=none;strokeColor=#6D8291;strokeWidth=1.5;dashed=1;dashPattern=6 4;container=1;collapsible=0;recursiveResize=0;align=left;verticalAlign=top;spacingTop=12;spacingLeft=14;fontFamily=Arial;fontColor=#123C60;pointerEvents=0;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="20" y="180" width="2800" height="2280" />
+        </mxCell>
+        <mxCell id="frontend" value="&lt;b style=&quot;font-size:19px&quot;&gt;Receptionist website&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:14px&quot;&gt;[Container: React + Vite] · Browser frontend&lt;/span&gt;" style="rounded=1;arcSize=3;html=1;whiteSpace=wrap;fillColor=none;strokeColor=#6D8291;strokeWidth=1.5;dashed=1;dashPattern=6 4;container=1;collapsible=0;recursiveResize=0;align=left;verticalAlign=top;spacingTop=12;spacingLeft=14;fontFamily=Arial;fontColor=#123C60;pointerEvents=0;" vertex="1" parent="pp">
+          <mxGeometry as="geometry" x="20" y="70" width="2760" height="1570" />
+        </mxCell>
+        <mxCell id="bookings" value="&lt;b style=&quot;font-size:19px&quot;&gt;Bookings · features/bookings&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:14px&quot;&gt;[Business component: React] · Selected focus&lt;/span&gt;" style="rounded=1;arcSize=3;html=1;whiteSpace=wrap;fillColor=none;strokeColor=#6D8291;strokeWidth=1.5;dashed=1;dashPattern=6 4;container=1;collapsible=0;recursiveResize=0;align=left;verticalAlign=top;spacingTop=12;spacingLeft=14;fontFamily=Arial;fontColor=#123C60;pointerEvents=0;" vertex="1" parent="frontend">
+          <mxGeometry as="geometry" x="410" y="250" width="1810" height="1230" />
+        </mxCell>
+        <mxCell id="ui" value="&lt;b style=&quot;font-size:19px&quot;&gt;ui/&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:14px&quot;&gt;[Component group: React JSX] · Presentation&lt;/span&gt;" style="rounded=1;arcSize=3;html=1;whiteSpace=wrap;fillColor=none;strokeColor=#6D8291;strokeWidth=1.5;dashed=1;dashPattern=6 4;container=1;collapsible=0;recursiveResize=0;align=left;verticalAlign=top;spacingTop=12;spacingLeft=14;fontFamily=Arial;fontColor=#123C60;pointerEvents=0;" vertex="1" parent="bookings">
+          <mxGeometry as="geometry" x="50" y="90" width="1700" height="350" />
+        </mxCell>
+        <mxCell id="hooks" value="&lt;b style=&quot;font-size:19px&quot;&gt;hooks/&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:14px&quot;&gt;[Component group] · &lt;/span&gt;" style="rounded=1;arcSize=3;html=1;whiteSpace=wrap;fillColor=none;strokeColor=#6D8291;strokeWidth=1.5;dashed=1;dashPattern=6 4;container=1;collapsible=0;recursiveResize=0;align=left;verticalAlign=top;spacingTop=12;spacingLeft=14;fontFamily=Arial;fontColor=#123C60;pointerEvents=0;" vertex="1" parent="bookings">
+          <mxGeometry as="geometry" x="50" y="490" width="1700" height="220" />
+        </mxCell>
+        <mxCell id="notes" value="&lt;b style=&quot;font-size:19px&quot;&gt;Reading notes&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:14px&quot;&gt;[Conventions and pending alignment] · Review together with #58 and #65&lt;/span&gt;" style="rounded=1;arcSize=3;html=1;whiteSpace=wrap;fillColor=none;strokeColor=#6D8291;strokeWidth=1.5;dashed=1;dashPattern=6 4;container=1;collapsible=0;recursiveResize=0;align=left;verticalAlign=top;spacingTop=12;spacingLeft=14;fontFamily=Arial;fontColor=#123C60;pointerEvents=0;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="35" y="2520" width="2785" height="255" />
+        </mxCell>
+        <mxCell id="route_page" value="Opens Bookings screen&lt;br&gt;[React Router composition]" style="edgeStyle=none;noEdgeStyle=1;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=blockThin;endFill=1;strokeColor=#4A5662;strokeWidth=1.7;fontColor=#263848;fontFamily=Arial;fontSize=15;labelBackgroundColor=#ffffff;labelBorderColor=none;whiteSpace=wrap;labelWidth=280;spacing=3;jumpStyle=arc;jumpSize=8;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.25;entryDx=0;entryDy=0;" edge="1" parent="1" source="routes" target="page">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="425" y="370" />
+              <mxPoint x="425" y="695" />
+            </Array>
+            <mxPoint as="offset" x="0.0" y="-52.5" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="page_list" value="Renders workflow list&lt;br&gt;[React props / callbacks]" style="edgeStyle=none;noEdgeStyle=1;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=blockThin;endFill=1;strokeColor=#4A5662;strokeWidth=1.7;fontColor=#263848;fontFamily=Arial;fontSize=15;labelBackgroundColor=#ffffff;labelBorderColor=none;whiteSpace=wrap;labelWidth=300;spacing=3;jumpStyle=arc;jumpSize=8;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="page" target="list_ui">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="705" y="840" />
+              <mxPoint x="1135" y="840" />
+            </Array>
+            <mxPoint as="offset" x="0.0" y="0.0" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="list_detail" value="Select bookingId / show detail&lt;br&gt;[React props / callbacks]" style="edgeStyle=none;noEdgeStyle=1;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=blockThin;endFill=1;strokeColor=#4A5662;strokeWidth=1.7;fontColor=#263848;fontFamily=Arial;fontSize=15;labelBackgroundColor=#ffffff;labelBorderColor=none;whiteSpace=wrap;labelWidth=320;spacing=3;jumpStyle=arc;jumpSize=8;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="list_ui" target="detail_ui">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="1135" y="885" />
+              <mxPoint x="1565" y="885" />
+            </Array>
+            <mxPoint as="offset" x="0.0" y="0.0" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="detail_actions" value="Renders permitted action controls&lt;br&gt;[React props / callbacks]" style="edgeStyle=none;noEdgeStyle=1;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=blockThin;endFill=1;strokeColor=#4A5662;strokeWidth=1.7;fontColor=#263848;fontFamily=Arial;fontSize=15;labelBackgroundColor=#ffffff;labelBorderColor=none;whiteSpace=wrap;labelWidth=350;spacing=3;jumpStyle=arc;jumpSize=8;exitX=0.8;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="detail_ui" target="actions_ui">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="1664" y="930" />
+              <mxPoint x="1995" y="930" />
+            </Array>
+            <mxPoint as="offset" x="20.5" y="0.0" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="page_property" value="Open related room / branch by ID&lt;br&gt;[React Router navigation · proposed]" style="edgeStyle=none;noEdgeStyle=1;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=blockThin;endFill=1;strokeColor=#4A5662;strokeWidth=1.7;fontColor=#263848;fontFamily=Arial;fontSize=15;labelBackgroundColor=#ffffff;labelBorderColor=none;whiteSpace=wrap;labelWidth=400;spacing=3;jumpStyle=arc;jumpSize=8;exitX=1;exitY=0.2;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="page" target="property">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="915" y="688" />
+              <mxPoint x="915" y="470" />
+              <mxPoint x="2605" y="470" />
+            </Array>
+            <mxPoint as="offset" x="106.5" y="0.0" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="page_common" value="Composes shared display pieces&lt;br&gt;[React component imports / props]" style="edgeStyle=none;noEdgeStyle=1;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=blockThin;endFill=1;strokeColor=#4A5662;strokeWidth=1.7;fontColor=#263848;fontFamily=Arial;fontSize=15;labelBackgroundColor=#ffffff;labelBorderColor=none;whiteSpace=wrap;labelWidth=380;spacing=3;jumpStyle=arc;jumpSize=8;exitX=0;exitY=0.15;exitDx=0;exitDy=0;entryX=0;entryY=0.7;entryDx=0;entryDy=0;" edge="1" parent="1" source="page" target="common">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="490" y="681" />
+              <mxPoint x="490" y="570" />
+              <mxPoint x="2360" y="570" />
+              <mxPoint x="2360" y="758" />
+            </Array>
+            <mxPoint as="offset" x="221.5" y="0.0" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="actions_common" value="Button / dialog reuse&lt;br&gt;[React props / callbacks]" style="edgeStyle=none;noEdgeStyle=1;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=blockThin;endFill=1;strokeColor=#4A5662;strokeWidth=1.7;fontColor=#263848;fontFamily=Arial;fontSize=15;labelBackgroundColor=#ffffff;labelBorderColor=none;whiteSpace=wrap;labelWidth=250;spacing=3;jumpStyle=arc;jumpSize=8;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="actions_ui" target="common">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="offset" x="0.0" y="0.0" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="page_styles" value="Applies feature styling&lt;br&gt;[CSS import]" style="edgeStyle=none;noEdgeStyle=1;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=blockThin;endFill=1;strokeColor=#4A5662;strokeWidth=1.7;fontColor=#263848;fontFamily=Arial;fontSize=15;labelBackgroundColor=#ffffff;labelBorderColor=none;whiteSpace=wrap;labelWidth=280;spacing=3;jumpStyle=arc;jumpSize=8;exitX=0;exitY=0.7;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;dashed=1;dashPattern=5 4;" edge="1" parent="1" source="page" target="styles">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="475" y="758" />
+              <mxPoint x="475" y="1670" />
+              <mxPoint x="1135" y="1670" />
+            </Array>
+            <mxPoint as="offset" x="475.0" y="123.5" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="page_live" value="Mount / unmount live subscription&lt;br&gt;[React hook call]" style="edgeStyle=none;noEdgeStyle=1;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=blockThin;endFill=1;strokeColor=#4A5662;strokeWidth=1.7;fontColor=#263848;fontFamily=Arial;fontSize=15;labelBackgroundColor=#ffffff;labelBorderColor=none;whiteSpace=wrap;labelWidth=300;spacing=3;jumpStyle=arc;jumpSize=8;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="page" target="live_hook">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="offset" x="0.0" y="10.0" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="list_hook_call" value="List data, filters and selection&lt;br&gt;[React hook call]" style="edgeStyle=none;noEdgeStyle=1;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=blockThin;endFill=1;strokeColor=#4A5662;strokeWidth=1.7;fontColor=#263848;fontFamily=Arial;fontSize=15;labelBackgroundColor=#ffffff;labelBorderColor=none;whiteSpace=wrap;labelWidth=320;spacing=3;jumpStyle=arc;jumpSize=8;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="list_ui" target="list_hook">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="offset" x="0.0" y="55.0" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="detail_hook_call" value="Selected booking data / loading&lt;br&gt;[React hook call]" style="edgeStyle=none;noEdgeStyle=1;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=blockThin;endFill=1;strokeColor=#4A5662;strokeWidth=1.7;fontColor=#263848;fontFamily=Arial;fontSize=15;labelBackgroundColor=#ffffff;labelBorderColor=none;whiteSpace=wrap;labelWidth=320;spacing=3;jumpStyle=arc;jumpSize=8;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="detail_ui" target="detail_hook">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="offset" x="0.0" y="55.0" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="actions_hook_call" value="Approve / cancel / archive intent&lt;br&gt;[React hook call]" style="edgeStyle=none;noEdgeStyle=1;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=blockThin;endFill=1;strokeColor=#4A5662;strokeWidth=1.7;fontColor=#263848;fontFamily=Arial;fontSize=15;labelBackgroundColor=#ffffff;labelBorderColor=none;whiteSpace=wrap;labelWidth=320;spacing=3;jumpStyle=arc;jumpSize=8;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="actions_ui" target="action_hook">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="offset" x="0.0" y="55.0" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="state_live_hook" value="Invalidate affected booking queries&lt;br&gt;[JavaScript cache / store API]" style="edgeStyle=none;noEdgeStyle=1;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=blockThin;endFill=1;strokeColor=#4A5662;strokeWidth=1.7;fontColor=#263848;fontFamily=Arial;fontSize=15;labelBackgroundColor=#ffffff;labelBorderColor=none;whiteSpace=wrap;labelWidth=310;spacing=3;jumpStyle=arc;jumpSize=8;exitX=0.15;exitY=1;exitDx=0;exitDy=0;entryX=0.15;entryY=1;entryDx=0;entryDy=0;dashed=1;dashPattern=5 4;" edge="1" parent="1" source="live_hook" target="state">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="589.5" y="1240" />
+              <mxPoint x="110.0" y="1240" />
+            </Array>
+            <mxPoint as="offset" x="105.25" y="0.0" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="state_list_hook" value="Read / update workflow query cache&lt;br&gt;[JavaScript cache / store API]" style="edgeStyle=none;noEdgeStyle=1;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=blockThin;endFill=1;strokeColor=#4A5662;strokeWidth=1.7;fontColor=#263848;fontFamily=Arial;fontSize=15;labelBackgroundColor=#ffffff;labelBorderColor=none;whiteSpace=wrap;labelWidth=310;spacing=3;jumpStyle=arc;jumpSize=8;exitX=0.15;exitY=1;exitDx=0;exitDy=0;entryX=0.4;entryY=1;entryDx=0;entryDy=0;dashed=1;dashPattern=5 4;" edge="1" parent="1" source="list_hook" target="state">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="1019.5" y="1282" />
+              <mxPoint x="185.0" y="1282" />
+            </Array>
+            <mxPoint as="offset" x="237.75" y="0.0" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="state_detail_hook" value="Read / update detail query cache&lt;br&gt;[JavaScript cache / store API]" style="edgeStyle=none;noEdgeStyle=1;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=blockThin;endFill=1;strokeColor=#4A5662;strokeWidth=1.7;fontColor=#263848;fontFamily=Arial;fontSize=15;labelBackgroundColor=#ffffff;labelBorderColor=none;whiteSpace=wrap;labelWidth=310;spacing=3;jumpStyle=arc;jumpSize=8;exitX=0.15;exitY=1;exitDx=0;exitDy=0;entryX=0.65;entryY=1;entryDx=0;entryDy=0;dashed=1;dashPattern=5 4;" edge="1" parent="1" source="detail_hook" target="state">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="1449.5" y="1324" />
+              <mxPoint x="260.0" y="1324" />
+            </Array>
+            <mxPoint as="offset" x="415.25" y="0.0" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="state_action_hook" value="Provider session; refresh after mutation&lt;br&gt;[JavaScript cache / store API]" style="edgeStyle=none;noEdgeStyle=1;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=blockThin;endFill=1;strokeColor=#4A5662;strokeWidth=1.7;fontColor=#263848;fontFamily=Arial;fontSize=15;labelBackgroundColor=#ffffff;labelBorderColor=none;whiteSpace=wrap;labelWidth=310;spacing=3;jumpStyle=arc;jumpSize=8;exitX=0.15;exitY=1;exitDx=0;exitDy=0;entryX=0.85;entryY=1;entryDx=0;entryDy=0;dashed=1;dashPattern=5 4;" edge="1" parent="1" source="action_hook" target="state">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="1879.5" y="1366" />
+              <mxPoint x="320.0" y="1366" />
+            </Array>
+            <mxPoint as="offset" x="650.25" y="0.0" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="hook_live_service" value="Open / close subscription; deliver event&lt;br&gt;[JavaScript calls / callback]" style="edgeStyle=none;noEdgeStyle=1;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=blockThin;endFill=1;strokeColor=#4A5662;strokeWidth=1.7;fontColor=#263848;fontFamily=Arial;fontSize=15;labelBackgroundColor=#ffffff;labelBorderColor=none;whiteSpace=wrap;labelWidth=360;spacing=3;jumpStyle=arc;jumpSize=8;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;startArrow=blockThin;startFill=1;" edge="1" parent="1" source="live_hook" target="live_service">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="offset" x="0.0" y="45.0" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="service_list_hook" value="Workflow list queries&lt;br&gt;[JavaScript service call]" style="edgeStyle=none;noEdgeStyle=1;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=blockThin;endFill=1;strokeColor=#4A5662;strokeWidth=1.7;fontColor=#263848;fontFamily=Arial;fontSize=15;labelBackgroundColor=#ffffff;labelBorderColor=none;whiteSpace=wrap;labelWidth=280;spacing=3;jumpStyle=arc;jumpSize=8;exitX=0.65;exitY=1;exitDx=0;exitDy=0;entryX=0.2;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="list_hook" target="rest_service">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="1184.5" y="1375" />
+              <mxPoint x="1466.0" y="1375" />
+            </Array>
+            <mxPoint as="offset" x="-135.25" y="0.0" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="service_detail_hook" value="Booking detail query&lt;br&gt;[JavaScript service call]" style="edgeStyle=none;noEdgeStyle=1;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=blockThin;endFill=1;strokeColor=#4A5662;strokeWidth=1.7;fontColor=#263848;fontFamily=Arial;fontSize=15;labelBackgroundColor=#ffffff;labelBorderColor=none;whiteSpace=wrap;labelWidth=280;spacing=3;jumpStyle=arc;jumpSize=8;exitX=0.65;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="detail_hook" target="rest_service">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="1614.5" y="1401" />
+              <mxPoint x="1565.0" y="1401" />
+            </Array>
+            <mxPoint as="offset" x="-54.5" y="51.25" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="service_action_hook" value="Approve / cancel / archive&lt;br&gt;[JavaScript service call]" style="edgeStyle=none;noEdgeStyle=1;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=blockThin;endFill=1;strokeColor=#4A5662;strokeWidth=1.7;fontColor=#263848;fontFamily=Arial;fontSize=15;labelBackgroundColor=#ffffff;labelBorderColor=none;whiteSpace=wrap;labelWidth=280;spacing=3;jumpStyle=arc;jumpSize=8;exitX=0.65;exitY=1;exitDx=0;exitDy=0;entryX=0.8;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="action_hook" target="rest_service">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="2044.5" y="1427" />
+              <mxPoint x="1664.0" y="1427" />
+            </Array>
+            <mxPoint as="offset" x="83.75" y="0.0" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="service_http" value="Website request / response handling&lt;br&gt;[JavaScript HTTP adapter call]" style="edgeStyle=none;noEdgeStyle=1;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=blockThin;endFill=1;strokeColor=#4A5662;strokeWidth=1.7;fontColor=#263848;fontFamily=Arial;fontSize=15;labelBackgroundColor=#ffffff;labelBorderColor=none;whiteSpace=wrap;labelWidth=360;spacing=3;jumpStyle=arc;jumpSize=8;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="rest_service" target="http">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="2330" y="1530" />
+              <mxPoint x="2330" y="1120" />
+            </Array>
+            <mxPoint as="offset" x="-240.0" y="0.0" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="rest_urls" value="Reads /api/v1/... configuration&lt;br&gt;[JavaScript config import]" style="edgeStyle=none;noEdgeStyle=1;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=blockThin;endFill=1;strokeColor=#4A5662;strokeWidth=1.7;fontColor=#263848;fontFamily=Arial;fontSize=15;labelBackgroundColor=#ffffff;labelBorderColor=none;whiteSpace=wrap;labelWidth=360;spacing=3;jumpStyle=arc;jumpSize=8;exitX=1;exitY=0.8;exitDx=0;exitDy=0;entryX=0;entryY=0.8;entryDx=0;entryDy=0;dashed=1;dashPattern=5 4;" edge="1" parent="1" source="rest_service" target="urls">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="offset" x="5.0" y="0.0" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="live_urls" value="Reads live URL / subscription configuration&lt;br&gt;[JavaScript config import · exact values TBD]" style="edgeStyle=none;noEdgeStyle=1;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=blockThin;endFill=1;strokeColor=#4A5662;strokeWidth=1.7;fontColor=#263848;fontFamily=Arial;fontSize=15;labelBackgroundColor=#ffffff;labelBorderColor=none;whiteSpace=wrap;labelWidth=470;spacing=3;jumpStyle=arc;jumpSize=8;exitX=0.6;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;dashed=1;dashPattern=5 4;" edge="1" parent="1" source="live_service" target="urls">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="738" y="1760" />
+              <mxPoint x="2605" y="1760" />
+            </Array>
+            <mxPoint as="offset" x="28.5" y="0.0" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="rest_network" value="Authenticated website operations&lt;br&gt;/api/v1/... [HTTPS REST / JSON]" style="edgeStyle=none;noEdgeStyle=1;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=blockThin;endFill=1;strokeColor=#4A5662;strokeWidth=1.7;fontColor=#263848;fontFamily=Arial;fontSize=15;labelBackgroundColor=#ffffff;labelBorderColor=none;whiteSpace=wrap;labelWidth=330;spacing=3;jumpStyle=arc;jumpSize=8;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0.75;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="http" target="door">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="2790" y="1120" />
+              <mxPoint x="2790" y="1900" />
+              <mxPoint x="2687.5" y="1900" />
+            </Array>
+            <mxPoint as="offset" x="-140.0" y="268.75" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="live_network" value="Subscribe / provider booking-update push&lt;br&gt;[Socket: STOMP over secure WebSocket]" style="edgeStyle=none;noEdgeStyle=1;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=blockThin;endFill=1;strokeColor=#1061B0;strokeWidth=1.7;fontColor=#263848;fontFamily=Arial;fontSize=15;labelBackgroundColor=#ffffff;labelBorderColor=none;whiteSpace=wrap;labelWidth=490;spacing=3;jumpStyle=arc;jumpSize=8;exitX=0.25;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.3;entryDx=0;entryDy=0;startArrow=blockThin;startFill=1;" edge="1" parent="1" source="live_service" target="door">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="622.5" y="1900" />
+              <mxPoint x="2350" y="1900" />
+              <mxPoint x="2350" y="1992" />
+            </Array>
+            <mxPoint as="offset" x="-27.25" y="0.0" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="door_booking" value="Forwards Booking website operations&lt;br&gt;[HTTP REST / JSON · /api/v1/...]" style="edgeStyle=none;noEdgeStyle=1;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=blockThin;endFill=1;strokeColor=#4A5662;strokeWidth=1.7;fontColor=#263848;fontFamily=Arial;fontSize=15;labelBackgroundColor=#ffffff;labelBorderColor=none;whiteSpace=wrap;labelWidth=460;spacing=3;jumpStyle=arc;jumpSize=8;exitX=0.75;exitY=1;exitDx=0;exitDy=0;entryX=1;entryY=0.6;entryDx=0;entryDy=0;" edge="1" parent="1" source="door" target="backend">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="2687.5" y="2390" />
+              <mxPoint x="1920" y="2390" />
+              <mxPoint x="1920" y="2288" />
+            </Array>
+            <mxPoint as="offset" x="-87.75" y="0.0" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="door_live" value="Live connection: subscription / provider booking-update push&lt;br&gt;[Socket: STOMP over WebSocket]" style="edgeStyle=none;noEdgeStyle=1;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=blockThin;endFill=1;strokeColor=#1061B0;strokeWidth=1.7;fontColor=#263848;fontFamily=Arial;fontSize=15;labelBackgroundColor=#ffffff;labelBorderColor=none;whiteSpace=wrap;labelWidth=470;spacing=3;jumpStyle=arc;jumpSize=8;exitX=0;exitY=0.75;exitDx=0;exitDy=0;entryX=0.2;entryY=0;entryDx=0;entryDy=0;startArrow=blockThin;startFill=1;" edge="1" parent="1" source="door" target="backend">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="2310" y="2055" />
+              <mxPoint x="2310" y="2135" />
+              <mxPoint x="1090" y="2135" />
+            </Array>
+            <mxPoint as="offset" x="-62.5" y="0.0" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="title" value="Provider Portal — Bookings" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;fontFamily=Arial;fontSize=36;fontColor=#123C60;fontStyle=1;spacing=3;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="35" y="22" width="2400" height="55" />
+        </mxCell>
+        <mxCell id="subtitle" value="Frontend component diagram · Modularized Components · React + Vite · #72" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;fontFamily=Arial;fontSize=21;fontColor=#123C60;fontStyle=0;spacing=3;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="38" y="85" width="2600" height="38" />
+        </mxCell>
+        <mxCell id="focus" value="Focus: features/bookings · UI, hooks, services and styles in one business feature" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;fontFamily=Arial;fontSize=17;fontColor=#123C60;fontStyle=0;spacing=3;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="38" y="128" width="2650" height="30" />
+        </mxCell>
+        <mxCell id="routes" value="&lt;b style=&quot;font-size:19px&quot;&gt;Pages / route composition&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:14px&quot;&gt;[Component: React Router]&lt;/span&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:16px&quot;&gt;Opens the protected Bookings screen&lt;/span&gt;" style="rounded=1;arcSize=12;html=1;whiteSpace=wrap;fillColor=#1061B0;strokeColor=#187FA8;strokeWidth=1.5;fontColor=#ffffff;fontFamily=Arial;align=center;verticalAlign=middle;spacing=12;" vertex="1" parent="frontend">
+          <mxGeometry as="geometry" x="500" y="50" width="330" height="140" />
+        </mxCell>
+        <mxCell id="property" value="&lt;b style=&quot;font-size:19px&quot;&gt;Property · features/property&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:14px&quot;&gt;[Business component: React]&lt;/span&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:16px&quot;&gt;Opens related branch / room views&lt;/span&gt;" style="rounded=1;arcSize=12;html=1;whiteSpace=wrap;fillColor=#1061B0;strokeColor=#187FA8;strokeWidth=1.5;fontColor=#ffffff;fontFamily=Arial;align=center;verticalAlign=middle;spacing=12;" vertex="1" parent="frontend">
+          <mxGeometry as="geometry" x="2400" y="50" width="330" height="140" />
+        </mxCell>
+        <mxCell id="page" value="&lt;b style=&quot;font-size:19px&quot;&gt;BookingsPage&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:14px&quot;&gt;[UI: React component]&lt;/span&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:16px&quot;&gt;Composes workflow lists and selected booking&lt;/span&gt;" style="rounded=1;arcSize=12;html=1;whiteSpace=wrap;fillColor=#1061B0;strokeColor=#187FA8;strokeWidth=1.5;fontColor=#ffffff;fontFamily=Arial;align=center;verticalAlign=middle;spacing=12;" vertex="1" parent="ui">
+          <mxGeometry as="geometry" x="40" y="70" width="330" height="140" />
+        </mxCell>
+        <mxCell id="list_ui" value="&lt;b style=&quot;font-size:19px&quot;&gt;BookingWorkflowLists&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:14px&quot;&gt;[UI: React components]&lt;/span&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:16px&quot;&gt;Shows pending, approved, cancelled and archive&lt;/span&gt;" style="rounded=1;arcSize=12;html=1;whiteSpace=wrap;fillColor=#1061B0;strokeColor=#187FA8;strokeWidth=1.5;fontColor=#ffffff;fontFamily=Arial;align=center;verticalAlign=middle;spacing=12;" vertex="1" parent="ui">
+          <mxGeometry as="geometry" x="470" y="70" width="330" height="140" />
+        </mxCell>
+        <mxCell id="detail_ui" value="&lt;b style=&quot;font-size:19px&quot;&gt;BookingDetail&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:14px&quot;&gt;[UI: React component]&lt;/span&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:16px&quot;&gt;Shows saved booking, guest and payout facts&lt;/span&gt;" style="rounded=1;arcSize=12;html=1;whiteSpace=wrap;fillColor=#1061B0;strokeColor=#187FA8;strokeWidth=1.5;fontColor=#ffffff;fontFamily=Arial;align=center;verticalAlign=middle;spacing=12;" vertex="1" parent="ui">
+          <mxGeometry as="geometry" x="900" y="70" width="330" height="140" />
+        </mxCell>
+        <mxCell id="actions_ui" value="&lt;b style=&quot;font-size:19px&quot;&gt;BookingActions&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:14px&quot;&gt;[UI: React components]&lt;/span&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:16px&quot;&gt;Approve, cancel and archive controls&lt;/span&gt;" style="rounded=1;arcSize=12;html=1;whiteSpace=wrap;fillColor=#1061B0;strokeColor=#187FA8;strokeWidth=1.5;fontColor=#ffffff;fontFamily=Arial;align=center;verticalAlign=middle;spacing=12;" vertex="1" parent="ui">
+          <mxGeometry as="geometry" x="1330" y="70" width="330" height="140" />
+        </mxCell>
+        <mxCell id="live_hook" value="&lt;b style=&quot;font-size:19px&quot;&gt;useBookingLiveUpdates&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:14px&quot;&gt;[Hook: React custom hook]&lt;/span&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:16px&quot;&gt;Coordinates subscription and query refresh&lt;/span&gt;" style="rounded=1;arcSize=12;html=1;whiteSpace=wrap;fillColor=#1061B0;strokeColor=#187FA8;strokeWidth=1.5;fontColor=#ffffff;fontFamily=Arial;align=center;verticalAlign=middle;spacing=12;" vertex="1" parent="hooks">
+          <mxGeometry as="geometry" x="40" y="60" width="330" height="140" />
+        </mxCell>
+        <mxCell id="list_hook" value="&lt;b style=&quot;font-size:19px&quot;&gt;useBookingLists&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:14px&quot;&gt;[Hook: TanStack Query / React]&lt;/span&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:16px&quot;&gt;Loads and filters provider workflow lists&lt;/span&gt;" style="rounded=1;arcSize=12;html=1;whiteSpace=wrap;fillColor=#1061B0;strokeColor=#187FA8;strokeWidth=1.5;fontColor=#ffffff;fontFamily=Arial;align=center;verticalAlign=middle;spacing=12;" vertex="1" parent="hooks">
+          <mxGeometry as="geometry" x="470" y="60" width="330" height="140" />
+        </mxCell>
+        <mxCell id="detail_hook" value="&lt;b style=&quot;font-size:19px&quot;&gt;useBookingDetail&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:14px&quot;&gt;[Hook: TanStack Query / React]&lt;/span&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:16px&quot;&gt;Loads selected booking detail&lt;/span&gt;" style="rounded=1;arcSize=12;html=1;whiteSpace=wrap;fillColor=#1061B0;strokeColor=#187FA8;strokeWidth=1.5;fontColor=#ffffff;fontFamily=Arial;align=center;verticalAlign=middle;spacing=12;" vertex="1" parent="hooks">
+          <mxGeometry as="geometry" x="900" y="60" width="330" height="140" />
+        </mxCell>
+        <mxCell id="action_hook" value="&lt;b style=&quot;font-size:19px&quot;&gt;useBookingActions&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:14px&quot;&gt;[Hook: TanStack Query / React]&lt;/span&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:16px&quot;&gt;Coordinates mutations, errors and refresh&lt;/span&gt;" style="rounded=1;arcSize=12;html=1;whiteSpace=wrap;fillColor=#1061B0;strokeColor=#187FA8;strokeWidth=1.5;fontColor=#ffffff;fontFamily=Arial;align=center;verticalAlign=middle;spacing=12;" vertex="1" parent="hooks">
+          <mxGeometry as="geometry" x="1330" y="60" width="330" height="140" />
+        </mxCell>
+        <mxCell id="live_service" value="&lt;b style=&quot;font-size:19px&quot;&gt;bookingLiveService&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:14px&quot;&gt;[Service: STOMP client / JavaScript]&lt;/span&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:16px&quot;&gt;Subscribes and forwards provider booking events&lt;/span&gt;" style="rounded=1;arcSize=12;html=1;whiteSpace=wrap;fillColor=#1061B0;strokeColor=#187FA8;strokeWidth=1.5;fontColor=#ffffff;fontFamily=Arial;align=center;verticalAlign=middle;spacing=12;" vertex="1" parent="bookings">
+          <mxGeometry as="geometry" x="90" y="960" width="330" height="140" />
+        </mxCell>
+        <mxCell id="rest_service" value="&lt;b style=&quot;font-size:19px&quot;&gt;bookingService&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:14px&quot;&gt;[Service: HTTP / JavaScript]&lt;/span&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:16px&quot;&gt;Lists, detail and receptionist mutations&lt;/span&gt;" style="rounded=1;arcSize=12;html=1;whiteSpace=wrap;fillColor=#1061B0;strokeColor=#187FA8;strokeWidth=1.5;fontColor=#ffffff;fontFamily=Arial;align=center;verticalAlign=middle;spacing=12;" vertex="1" parent="bookings">
+          <mxGeometry as="geometry" x="950" y="960" width="330" height="140" />
+        </mxCell>
+        <mxCell id="styles" value="&lt;b style=&quot;font-size:19px&quot;&gt;styles/&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:14px&quot;&gt;[Styles: CSS]&lt;/span&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:16px&quot;&gt;Styles Bookings lists, detail and actions&lt;/span&gt;" style="rounded=1;arcSize=12;html=1;whiteSpace=wrap;fillColor=#1061B0;strokeColor=#187FA8;strokeWidth=1.5;fontColor=#ffffff;fontFamily=Arial;align=center;verticalAlign=middle;spacing=12;" vertex="1" parent="bookings">
+          <mxGeometry as="geometry" x="520" y="960" width="330" height="140" />
+        </mxCell>
+        <mxCell id="common" value="&lt;b style=&quot;font-size:19px&quot;&gt;components/common&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:14px&quot;&gt;[Shared components: React]&lt;/span&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:16px&quot;&gt;Reusable table, button, badge and dialog&lt;/span&gt;" style="rounded=1;arcSize=12;html=1;whiteSpace=wrap;fillColor=#5B9BD5;strokeColor=#187FA8;strokeWidth=1.5;fontColor=#123C60;fontFamily=Arial;align=center;verticalAlign=middle;spacing=12;" vertex="1" parent="frontend">
+          <mxGeometry as="geometry" x="2400" y="410" width="330" height="140" />
+        </mxCell>
+        <mxCell id="state" value="&lt;b style=&quot;font-size:19px&quot;&gt;state/&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:14px&quot;&gt;[Shared layer: TanStack Query + small store]&lt;/span&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:16px&quot;&gt;Booking query cache and provider session&lt;/span&gt;" style="rounded=1;arcSize=12;html=1;whiteSpace=wrap;fillColor=#5B9BD5;strokeColor=#187FA8;strokeWidth=1.5;fontColor=#123C60;fontFamily=Arial;align=center;verticalAlign=middle;spacing=12;" vertex="1" parent="frontend">
+          <mxGeometry as="geometry" x="25" y="790" width="300" height="170" />
+        </mxCell>
+        <mxCell id="http" value="&lt;b style=&quot;font-size:19px&quot;&gt;HTTP utility&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:14px&quot;&gt;[Infrastructure: Fetch / JavaScript]&lt;/span&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:16px&quot;&gt;Sends authenticated website API requests&lt;/span&gt;" style="rounded=1;arcSize=12;html=1;whiteSpace=wrap;fillColor=#5B9BD5;strokeColor=#187FA8;strokeWidth=1.5;fontColor=#123C60;fontFamily=Arial;align=center;verticalAlign=middle;spacing=12;" vertex="1" parent="frontend">
+          <mxGeometry as="geometry" x="2400" y="800" width="330" height="140" />
+        </mxCell>
+        <mxCell id="urls" value="&lt;b style=&quot;font-size:19px&quot;&gt;URL config&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:14px&quot;&gt;[Configuration: JavaScript]&lt;/span&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:16px&quot;&gt;Website API base URL and live connection config&lt;/span&gt;" style="rounded=1;arcSize=12;html=1;whiteSpace=wrap;fillColor=#5B9BD5;strokeColor=#187FA8;strokeWidth=1.5;fontColor=#123C60;fontFamily=Arial;align=center;verticalAlign=middle;spacing=12;" vertex="1" parent="frontend">
+          <mxGeometry as="geometry" x="2400" y="1210" width="330" height="140" />
+        </mxCell>
+        <mxCell id="door" value="&lt;b style=&quot;font-size:19px&quot;&gt;Front-door server&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:14px&quot;&gt;[Container: Caddy reverse proxy]&lt;/span&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:16px&quot;&gt;Routes website REST and Socket traffic&lt;/span&gt;" style="rounded=1;arcSize=12;html=1;whiteSpace=wrap;fillColor=#1061B0;strokeColor=#187FA8;strokeWidth=1.5;fontColor=#ffffff;fontFamily=Arial;align=center;verticalAlign=middle;spacing=12;" vertex="1" parent="pp">
+          <mxGeometry as="geometry" x="2420" y="1770" width="330" height="140" />
+        </mxCell>
+        <mxCell id="backend" value="&lt;b style=&quot;font-size:19px&quot;&gt;Backend&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:14px&quot;&gt;[Container: Java / Spring Boot + Spring Modulith]&lt;/span&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:16px&quot;&gt;Booking website REST API and provider live connection&lt;/span&gt;" style="rounded=1;arcSize=12;html=1;whiteSpace=wrap;fillColor=#1061B0;strokeColor=#187FA8;strokeWidth=1.5;fontColor=#ffffff;fontFamily=Arial;align=center;verticalAlign=middle;spacing=12;" vertex="1" parent="pp">
+          <mxGeometry as="geometry" x="880" y="2000" width="950" height="180" />
+        </mxCell>
+        <mxCell id="local_note" value="&lt;b&gt;Local UI state:&lt;/b&gt; filter input, selected booking and dialog visibility stay in feature hooks.&lt;br&gt;&lt;b&gt;Server data:&lt;/b&gt; lists / detail use the shared query cache, keyed by provider and filters." style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;fontFamily=Arial;fontSize=16;fontColor=#123C60;fontStyle=0;spacing=3;" vertex="1" parent="pp">
+          <mxGeometry as="geometry" x="45" y="1690" width="475" height="165" />
+        </mxCell>
+        <mxCell id="legend" value="&lt;b&gt;1 · Structure and channels&lt;/b&gt;&lt;br&gt;Blue = PP-owned; lighter blue = shared frontend pieces.&lt;br&gt;Solid arrow = call / composition; dashed = import / cache access.&lt;br&gt;Two-headed blue arrows = subscribe + server push.&lt;br&gt;Frontend internals use JavaScript/React/CSS, not REST.&lt;br&gt;No Headless UI; only Bookings internals are expanded." style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;fontFamily=Arial;fontSize=16;fontColor=#123C60;fontStyle=0;spacing=3;" vertex="1" parent="notes">
+          <mxGeometry as="geometry" x="25" y="60" width="840" height="150" />
+        </mxCell>
+        <mxCell id="semantics" value="&lt;b&gt;2 · Booking behaviour&lt;/b&gt;&lt;br&gt;UI Approved maps to backend CONFIRMED; newest pending first.&lt;br&gt;Archive hides a workflow entry; it does not cancel or free rooms.&lt;br&gt;Show saved booking-time room facts, not current Property prices.&lt;br&gt;Socket event → hook → invalidate/refetch → lists update without reload.&lt;br&gt;Backend is authoritative; show actual payout status after cancellation." style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;fontFamily=Arial;fontSize=16;fontColor=#123C60;fontStyle=0;spacing=3;" vertex="1" parent="notes">
+          <mxGeometry as="geometry" x="925" y="60" width="860" height="150" />
+        </mxCell>
+        <mxCell id="pending" value="&lt;b&gt;3 · Proposed details / pairing pending&lt;/b&gt;&lt;br&gt;Hook/file names and room navigation are design proposals.&lt;br&gt;Keep website endpoint suffixes and Socket URL/topic/payload unspecified.&lt;br&gt;Small-store library is not fixed by this diagram.&lt;br&gt;Style references: lecturer solution + frontend-container PR #86.&lt;br&gt;Property #58 has no shared diagram yet; final pair alignment remains open." style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;fontFamily=Arial;fontSize=16;fontColor=#123C60;fontStyle=0;spacing=3;" vertex="1" parent="notes">
+          <mxGeometry as="geometry" x="1835" y="60" width="900" height="150" />
+        </mxCell>
+        <mxCell id="sources" value="Sources: CommonRequirements §2.1 / FE-M01–M03 / FE-L05; entities-architecture A12–A16; entities-rationale; #72; W3 frontend diagram and W4 state/SOLID materials." style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;fontFamily=Arial;fontSize=13;fontColor=#123C60;fontStyle=0;spacing=3;" vertex="1" parent="notes">
+          <mxGeometry as="geometry" x="25" y="210" width="2710" height="25" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

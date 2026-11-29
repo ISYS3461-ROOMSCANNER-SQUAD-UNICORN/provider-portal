@@ -74,8 +74,8 @@ This table exists for providers to manage their room listings in each of their p
 **Design choices:**
 - **Available quantity not stored:** It depends on the dates asked for, so it is calculated. A stored number would be wrong for every other date range.
 - ***Rejected:*** 1 row per physical room, not required, redundant for identical rooms that is current just the `quantity` field.
-
-**What happens to a deleted room listing:** Deleted room listings are moved to the `archived_room_listing` table to be excluded from searches while also for log keeping. (PP-ROOM-S04)
+- ***What happens to a deleted room listing?*** 
+Deleted room listings are moved to the `archived_room_listing` table to be excluded from searches while also as a snapshot for log keeping. (PP-ROOM-S04)
 
 ## room image
 This table is a list of image paths to images for each room listing, containing the fields:
@@ -91,7 +91,10 @@ This table exists to allow providers to add multiple room images to their listin
 - Room search services for Accommodation Provider and Customer Portal (SRS 2.5)
 
 **Design choices:**
-- ***Rejected***: Storing images in database. This bloats back-ups and slows queries. They are stored in file volume or other, the table only stores the path.
+- ***Rejected***: Storing images in database. This bloats back-ups and slows queries. 
+
+- ***Where image files live?***
+They are stored in file volume or other, the table only stores the path.
 
 ## amenity
 This table is a list of fixed room amenities, containing the fields:
@@ -175,8 +178,8 @@ This table exists to represent the 1-to-1 relationship between `room_listing` an
 - Premium discount packages and room policy selection (SRS 2.8)
 
 **Design choices:**
-- ***Discount not in room_listing:*** Lives in `room_discount`, separated by concerns so that it is used by just the Discount module.
 - ***Rejected***: Many packages per room. Then we would need a rule for combining them. PP-DISCOUNT-S01 says "which policy applies", singular.
+- ***Why room_discount belongs to Discount and is not a column of room_listing?*** Lives in `room_discount`, separated by concerns so that it is used by just the Discount module.
 
 **Enforced database rules:**
 - A room listing has at most one discount package - `room_discount`'s primary key is the room listing ID

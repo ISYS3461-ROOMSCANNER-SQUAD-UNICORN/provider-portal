@@ -8,12 +8,12 @@ This table is a list of countries containing the fields:
 - `dial_code`: phone number prefix of the country
 - `is_service_country`: true if country is one of the chosen countries for service
 
-This table exists due to country of residence being a selectable list requirement for provider account registration (PP-REG-S04). It links to the `provider_account` table for that purpose. It also links to `city` table to specify what country each city is in.
+This table exists due to country of residence being a selectable list requirement for provider account registration (PP-REG-S04). It links to the tables: `provider_account`, `city`
 
-**Supporting features:**
+****Supporting features:****
 - Provider Account Registration (SRS 2.1)
 
-**Design choices:**
+****Design choices:****
 - ***Separate country code and name.*** The country `code` serves as a short value for other tables to reference. Country `name` field is separate as mentioned in PP-REG-S04.
 - ***Rejected: an enum in code.*** Residence needs every country; an enum of 250 values is worse than a table.
 
@@ -25,9 +25,9 @@ This table is a list of cities containing the fields:
 - `name`: Full name of the city
 - `time_zone`: The time zone the city is in, e.g. America/New_York
 
-This table's main purpose is being the city list that properties (branches) are located in (PP-ROOM-S01), supporting search functionalities (PP-SEARCH-S01) and event city-specific provider request from CP (PP-EVENT-S02). It links to the `branch` table for this purpose. It links to the `country` table to specify the country of the city.
+This table's main purpose is being the city list that properties (branches) are located in (PP-ROOM-S01), supporting search functionalities (PP-SEARCH-S01) and event city-specific provider request from CP (PP-EVENT-S02). It links to the tables: `branch`, `country`.
 
-Supporting features:
+**Supporting features:**
 - Room resources, images and classification (SRS 2.4)
 
 ## branch
@@ -39,21 +39,18 @@ This table is a list of branches (properties) of the providers, containing the f
 - name: Specific branch name to distinguish from others under the same provider
 - created_at: time branch info is added, for auditing
 
-This table exists to hold the list of branches (properties) that providers add to the system (PP-ROOM-S01), thus it links to the `provider_account` table. It links to `city` table to specify the city the branch is in, make it easier for filter by city (PP-SEARCH-01). It links to `room_listing` and `archived_room_listing` to specify the branch each room listing is located.
+This table exists to hold the list of branches (properties) that providers add to the system (PP-ROOM-S01). It links to the tables: `provider_account`, `city`, `room_listing`, `archived_room_listing`, `booking`, `price_quote`.
 
-Supporting features:
+**Supporting features:**
 - Room resources, images and classification (SRS 2.4)
 
-Design choices:
+**Design choices:**
 - **No `country` field**: Since each `city` entry already references the `country_code` it is in, `branch` does not need to store this.
 
-Enforced database rules:
+**Enforced database rules:**
 - A branch can only be in a seeded city - Link to `city` with 1 `city_id` field
 
 ## room_listing
-
-One short paragraph per table: what it holds, why it exists, which tables it links to (M1-D01)
-
 This table is a list of room_listings of the branches for booking, containing the fields:
 
 - `id`: ID of the listings
@@ -68,83 +65,118 @@ This table is a list of room_listings of the branches for booking, containing th
 - `created_at`: time listing info is added, for auditing
 - `updated_at`: time listing info is updated, for auditing
 
-This table exists for providers to manage their room listings in each of their property branch, satisfying the room resources requirement (PP-ROOM-S02, PP-ROOM-S03), so it links to `branch` 
+This table exists for providers to manage their room listings in each of their property branch, satisfying the room resources requirement (PP-ROOM-S02, PP-ROOM-S03). It links to the tables: `branch`, `room_image`, `room_amenity`, `room_discount`, `booking`, `price_quote`.
 
-Supporting features:
+**Supporting features:**
 - Room resources, images and classification (SRS 2.4)
-- Room search services for Accommodation Provider and
-Customer Portal (SRS 2.5)
+- Room search services for Accommodation Provider and Customer Portal (SRS 2.5)
 
-
-Design choices:
+**Design choices:**
 - **Available quantity not stored:** It depends on the dates asked for, so it is calculated. A stored number would be wrong for every other date range.
-- ***Discount:*** Lives in `room_discount`, separated by concerns so that is owned by Discount module.
 - ***Rejected:*** 1 row per physical room, not required, redundant for identical rooms that is current just the `quantity` field.
 
 **What happens to a deleted room listing:** Deleted room listings are moved to the `archived_room_listing` table to be excluded from searches while also for log keeping. (PP-ROOM-S04)
 
 ## room image
+This table is a list of image paths to images for each room listing, containing the fields:
+- `id`: ID of the image
+- `room_id`: ID of the room listing the image captures
+- `file_path`: The path/link to the image file
+- `sort_order`: Order in which the image is organized
 
-One short paragraph per table: what it holds, why it exists, which tables it links to (M1-D01)
+This table exists to allow providers to add multiple room images to their listings, satisfying the requirement (PP-ROOM-S05). It links to the tables: `room_listing`.
 
-For each table: which features use it, with the SRS section number (M1-P01)
+**Supporting features:**
+- Room resources, images and classification (SRS 2.4)
+- Room search services for Accommodation Provider and Customer Portal (SRS 2.5)
 
-For each table: one choice we made and the option we rejected ("why" question practice)
-
-The rules the database enforces for these tables (rationale section 7)
+**Design choices:**
+- ***Rejected***: Storing images in database. This bloats back-ups and slows queries. They are stored in file volume or other, the table only stores the path.
 
 ## amenity
+This table is a list of fixed room amenities, containing the fields:
+- `code`: the amenity codes, including FREE_WIFI, KITCHEN, WASHING_MACHINE, PETS_ALLOWED, PRIVATE_BATHROOM, AIR_CONDITIONING, DISABLED_FACILITIES
+- `label`: PP's own text label for each code
 
-One short paragraph per table: what it holds, why it exists, which tables it links to (M1-D01)
+This table exists to store the required amenities (PP-ROOM-S06). It links to the tables: `room_amenity`
 
-For each table: which features use it, with the SRS section number (M1-P01)
+**Supporting features:**
+- Room resources, images and classification (SRS 2.4)
+- Room search services for Accommodation Provider and Customer Portal (SRS 2.5)
 
-For each table: one choice we made and the option we rejected ("why" question practice)
-
-The rules the database enforces for these tables (rationale section 7)
+**Design choices:**
+- ***Table entry instead of enum:*** Since this list can expand, having a table is easier for making changes
 
 ## room_amenity
+This table shows what amenities each room listing has, containing the fields:
+- `room_id`: ID of a room listing
+- `amenity_code`: Code of the amenity the room listing has
 
-One short paragraph per table: what it holds, why it exists, which tables it links to (M1-D01)
+This table exists to represent the 1-to-many relationship between `amenity` and `room_listing`. It links to the tables: `amenity`, `room_listing`.
 
-For each table: which features use it, with the SRS section number (M1-P01)
+**Supporting features:**
+- Room resources, images and classification (SRS 2.4)
+- Room search services for Accommodation Provider and Customer Portal (SRS 2.5)
 
-For each table: one choice we made and the option we rejected ("why" question practice)
-
-The rules the database enforces for these tables (rationale section 7)
+**Enforced database rules:**
+- A room cannot have the same amenity twice, or an unknown amenity - Compound primary key, linked to `amenity` and `room_listing`
 
 ## archived_room_listing
-
 One short paragraph per table: what it holds, why it exists, which tables it links to (M1-D01)
+This table is a list of room listings that has been archived/deleted, containing the fields:
+- `id`: ID of the archived listing
+- `branch_id`: ID of branch the room listing is located in
+- `name`: A listing name to show to customer
+- `bed_type`: type of bed in a listing (BUNK, SINGLE_TWIN, DOUBLE)
+- `quantity`: Number of identical rooms of the same listing type
+- `price_per_night`: Price to book a room in a listing per night
+- `currency`: always 'USD' as agreed
+- `description`: Optional description that providers can add to the listing
+- `amenities`: List of amenities in JSON form
+- `images`: List of room images paths in JSON form
+- `created_at`: time listing info is added, for auditing
+- `archived_at`: time listing info is archived, for auditing
 
-For each table: which features use it, with the SRS section number (M1-P01)
+This table exists to store authorized deleted room listings as required in PP-ROOM-S04. It links to tables: `branch`.
 
-For each table: one choice we made and the option we rejected ("why" question practice)
+**Supporting features:**
+- Room resources, images and classification (SRS 2.4)
 
-The rules the database enforces for these tables (rationale section 7)
+Design choice:
+- ***Store amenities and images as JSON list:*** In order to preserve references together(PP-ROOM-S04) as static entries in 1 table instead of multiple.
+- ***Rejected:*** Deleted tag, since this moves the entry from room_listing to here, the archived listing is already separate from the active ones.
 
 ## discount_package
+This table is the list of discount packages providers create for their applicable listings, containing the fields:
+- `id`: ID of the discount package
+- `provider_id`: ID of the provider account adding the package
+- `name`: Display name for the discount
+- `percent`: The discount percentage to apply to the listing price
+- `status`: Status of the discount package, including ACTIVE, CANCELLED
+- `cancelled_at`: timestamp the package is cancelled, for auditing
+- `created_at`: timestamp the package is created, for auditing
 
-One short paragraph per table: what it holds, why it exists, which tables it links to (M1-D01)
+This table exists to store the discount packages defined by the providers (PP-DISCOUNT-S01). It links to the tables: `provider_account`, `room_listing`, `price_quote`
 
-For each table: which features use it, with the SRS section number (M1-P01)
+**Supporting features:**
+- Premium discount packages and room policy selection (SRS 2.8)
 
 For each table: one choice we made and the option we rejected ("why" question practice)
-
-The rules the database enforces for these tables (rationale section 7)
 
 ## room_discount
 
 One short paragraph per table: what it holds, why it exists, which tables it links to (M1-D01)
 
-For each table: which features use it, with the SRS section number (M1-P01)
+This table is the list of the IDs of discount packages and the room listings they apply to. 
 
-For each table: one choice we made and the option we rejected ("why" question practice)
+This table exists to represent the 1-to-1 relationship between `room_listing` and `discount_package` (PP-DISCOUNT-S01), the reason for its existence instead of a field in room_listing is explained in the design choices section below. It links to the tables: `room_listing`, `discount_package`.
 
-The rules the database enforces for these tables (rationale section 7)
+**Supporting features:**
+- Premium discount packages and room policy selection (SRS 2.8)
 
-Why room_discount belongs to Discount and is not a column on the room (rationale section 3, PP-DISCOUNT-S01)
+**Design choices:**
+- ***Discount not in room_listing:*** Lives in `room_discount`, separated by concerns so that it is used by just the Discount module.
+- ***Rejected***: Many packages per room. Then we would need a rule for combining them. PP-DISCOUNT-S01 says "which policy applies", singular.
 
-
-
-
+**Enforced database rules:**
+- A room listing has at most one discount package - `room_discount`'s primary key is the room listing ID

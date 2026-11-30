@@ -5,5 +5,5 @@ Maintainability
 - Frontend separation of concerns: Each module in a modularized components design is divided into layers with distinct functions, including components for view displaying, hooks for interaction event definitions and state management, and services for backend communication. Focusing on the layer responsible for the mistake makes troubleshooting easier. For example, when a property card is clicked, the property details are not displayed, indicating the hook layer specifying that clicking event is probably flawed.
 
 2. Limitations
-- 
-- 
+- Numerous fields: Certain tables contain a large number of attributes (e.g. booking, price_quote), which may require more time to comprehend each one, troubleshoot issues, or migrate data due to the increased data volume of each record.
+- Shared components dependency: Since multiple pages may use the same shared components, modifying one component may affect other pages that depend on it. This requires additional checking and testing to ensure that existing pages functions and displays correctly. For example, changing the size of a shared card component may cause cards to overlap, disrupting the page layout on certain pages.

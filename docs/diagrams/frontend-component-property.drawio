@@ -1,317 +1,317 @@
-<mxfile host="65bd71144e">
-    <diagram id="bookings-frontend" name="Bookings frontend component diagram">
-        <mxGraphModel dx="441" dy="334" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="2860" pageHeight="2780" background="#ffffff" math="0" shadow="0">
-            <root>
-                <mxCell id="0"/>
-                <mxCell id="1" parent="0"/>
-                <mxCell id="pp" parent="1" style="rounded=1;arcSize=3;html=1;whiteSpace=wrap;fillColor=none;strokeColor=#6D8291;strokeWidth=1.5;dashed=1;dashPattern=6 4;container=1;collapsible=0;recursiveResize=0;align=left;verticalAlign=top;spacingTop=12;spacingLeft=14;fontFamily=Arial;fontColor=#123C60;pointerEvents=0;" value="&lt;b style=&quot;font-size:19px&quot;&gt;&amp;nbsp; &amp;nbsp; Provider Portal&lt;/b&gt;" vertex="1">
-                    <mxGeometry height="2340" width="2770" x="20" y="280" as="geometry"/>
-                </mxCell>
-                <mxCell id="frontend" parent="pp" style="rounded=1;arcSize=3;html=1;whiteSpace=wrap;fillColor=none;strokeColor=#6D8291;strokeWidth=1.5;dashed=1;dashPattern=6 4;container=1;collapsible=0;recursiveResize=0;align=left;verticalAlign=top;spacingTop=12;spacingLeft=14;fontFamily=Arial;fontColor=#123C60;pointerEvents=0;" value="&lt;b style=&quot;font-size:19px&quot;&gt;&amp;nbsp; &amp;nbsp;Receptionist website frontend&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:14px&quot;&gt;&amp;nbsp; &amp;nbsp; [Container]&lt;/span&gt;" vertex="1">
-                    <mxGeometry height="1950" width="2684" x="10" y="70" as="geometry"/>
-                </mxCell>
-                <mxCell id="bookings" parent="frontend" style="rounded=1;arcSize=3;html=1;whiteSpace=wrap;fillColor=none;strokeColor=#6D8291;strokeWidth=1.5;dashed=1;dashPattern=6 4;container=1;collapsible=0;recursiveResize=0;align=left;verticalAlign=top;spacingTop=12;spacingLeft=14;fontFamily=Arial;fontColor=#123C60;pointerEvents=0;" value="&lt;b style=&quot;font-size:19px&quot;&gt;Property Domain · features/property&lt;/b&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;" vertex="1">
-                    <mxGeometry height="1430" width="2220" x="410" y="250" as="geometry"/>
-                </mxCell>
-                <mxCell id="ui" parent="bookings" style="rounded=1;arcSize=3;html=1;whiteSpace=wrap;fillColor=none;strokeColor=#6D8291;strokeWidth=1.5;dashed=1;dashPattern=6 4;container=1;collapsible=0;recursiveResize=0;align=left;verticalAlign=top;spacingTop=12;spacingLeft=14;fontFamily=Arial;fontColor=#123C60;pointerEvents=0;" value="&lt;span style=&quot;font-size: 19px;&quot;&gt;&lt;b&gt;ui/&lt;/b&gt;&lt;/span&gt;" vertex="1">
-                    <mxGeometry height="330" width="2120" x="50" y="90" as="geometry"/>
-                </mxCell>
-                <mxCell id="FYDVraxBekvAY4WJNJTE-1" edge="1" parent="ui" source="page" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.25;entryY=1;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;exitX=0.75;exitY=1;exitDx=0;exitDy=0;" target="detail_ui">
-                    <mxGeometry relative="1" x="-0.1816" as="geometry">
-                        <Array as="points">
-                            <mxPoint x="287.5" y="290"/>
-                            <mxPoint x="562.5" y="290"/>
-                        </Array>
-                        <mxPoint x="284.5" y="210" as="sourcePoint"/>
-                        <mxPoint x="979.5" y="210" as="targetPoint"/>
-                    </mxGeometry>
-                </mxCell>
-                <mxCell id="FYDVraxBekvAY4WJNJTE-2" connectable="0" parent="FYDVraxBekvAY4WJNJTE-1" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=fontFamily,fontColor,fontStyle,textOpacity,labelBorderColor,labelBorderWidth,labelBackgroundColor,defaultLabelBackgroundColor,labelPadding;defaultLabelBackgroundColor=page;labelPadding=0 4;fontSize=20;" value="Renders property list&amp;nbsp;&lt;div&gt;items&lt;/div&gt;" vertex="1">
-                    <mxGeometry relative="1" x="-0.0069" y="-1" as="geometry">
-                        <mxPoint x="-3" as="offset"/>
-                    </mxGeometry>
-                </mxCell>
-                <mxCell id="page" parent="ui" style="rounded=1;arcSize=12;html=1;whiteSpace=wrap;fillColor=#1061B0;strokeColor=#187FA8;strokeWidth=1.5;fontColor=#ffffff;fontFamily=Arial;align=center;verticalAlign=middle;spacing=12;" value="&lt;b style=&quot;font-size:19px&quot;&gt;PropertyProviderView&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:14px&quot;&gt;[React]&lt;/span&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:16px&quot;&gt;View list of properties&lt;/span&gt;" vertex="1">
-                    <mxGeometry height="140" width="330" x="40" y="70" as="geometry"/>
-                </mxCell>
-                <mxCell id="FYDVraxBekvAY4WJNJTE-40" edge="1" parent="ui" source="detail_ui" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="FYDVraxBekvAY4WJNJTE-25" value="">
-                    <mxGeometry relative="1" as="geometry"/>
-                </mxCell>
-                <mxCell id="FYDVraxBekvAY4WJNJTE-41" connectable="0" parent="FYDVraxBekvAY4WJNJTE-40" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=fontFamily,fontColor,fontStyle,textOpacity,labelBorderColor,labelBorderWidth,labelBackgroundColor,defaultLabelBackgroundColor,labelPadding;defaultLabelBackgroundColor=page;labelPadding=0 4;fontSize=14;" value="&lt;font style=&quot;font-size: 16px;&quot;&gt;Opens&lt;/font&gt;" vertex="1">
-                    <mxGeometry relative="1" x="-0.1072" y="2" as="geometry">
-                        <mxPoint as="offset"/>
-                    </mxGeometry>
-                </mxCell>
-                <mxCell id="detail_ui" parent="ui" style="rounded=1;arcSize=12;html=1;whiteSpace=wrap;fillColor=#1061B0;strokeColor=#187FA8;strokeWidth=1.5;fontColor=#ffffff;fontFamily=Arial;align=center;verticalAlign=middle;spacing=12;" value="&lt;b style=&quot;font-size:19px&quot;&gt;PropertyCard&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:14px&quot;&gt;[React]&lt;/span&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:16px&quot;&gt;Renders summary info of&amp;nbsp;&lt;/span&gt;&lt;div&gt;&lt;span style=&quot;font-size:16px&quot;&gt;a property / branch&lt;/span&gt;&lt;/div&gt;" vertex="1">
-                    <mxGeometry height="140" width="330" x="480" y="70" as="geometry"/>
-                </mxCell>
-                <mxCell id="WzvAVjImINB6CniZ0F-Y-12" edge="1" parent="ui" source="FYDVraxBekvAY4WJNJTE-25" style="edgeStyle=none;html=1;" target="WzvAVjImINB6CniZ0F-Y-10">
-                    <mxGeometry relative="1" as="geometry"/>
-                </mxCell>
-                <mxCell id="WzvAVjImINB6CniZ0F-Y-13" connectable="0" parent="WzvAVjImINB6CniZ0F-Y-12" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=1;" value="&lt;font style=&quot;font-size: 16px;&quot;&gt;Renders&lt;/font&gt;" vertex="1">
-                    <mxGeometry relative="1" x="-0.0217" as="geometry">
-                        <mxPoint as="offset"/>
-                    </mxGeometry>
-                </mxCell>
-                <mxCell id="7G0gDRmn6kGLWJDEhSeC-2" edge="1" parent="ui" source="FYDVraxBekvAY4WJNJTE-25" style="edgeStyle=orthogonalEdgeStyle;html=1;entryX=0.25;entryY=1;entryDx=0;entryDy=0;rounded=0;curved=0;" target="7G0gDRmn6kGLWJDEhSeC-1">
-                    <mxGeometry relative="1" x="0.2491" as="geometry">
-                        <Array as="points">
-                            <mxPoint x="1075" y="290"/>
-                            <mxPoint x="1856.5" y="290"/>
-                        </Array>
-                    </mxGeometry>
-                </mxCell>
-                <mxCell id="7G0gDRmn6kGLWJDEhSeC-3" connectable="0" parent="7G0gDRmn6kGLWJDEhSeC-2" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=1;" value="&lt;font style=&quot;font-size: 20px;&quot;&gt;Renders&lt;/font&gt;" vertex="1">
-                    <mxGeometry relative="1" x="0.4713" y="-1" as="geometry">
-                        <mxPoint as="offset"/>
-                    </mxGeometry>
-                </mxCell>
-                <mxCell id="FYDVraxBekvAY4WJNJTE-25" parent="ui" style="rounded=1;arcSize=12;html=1;whiteSpace=wrap;fillColor=#1061B0;strokeColor=#187FA8;strokeWidth=1.5;fontColor=#ffffff;fontFamily=Arial;align=center;verticalAlign=middle;spacing=12;" value="&lt;span style=&quot;font-size: 19px;&quot;&gt;&lt;b&gt;PropertyDetail&lt;/b&gt;&lt;/span&gt;&lt;div&gt;&lt;span style=&quot;font-size:14px&quot;&gt;[React]&lt;/span&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:16px&quot;&gt;Renders full details of a property (property info, room listings, bookings list, etc.)&lt;/span&gt;&lt;/div&gt;" vertex="1">
-                    <mxGeometry height="140" width="330" x="910" y="70" as="geometry"/>
-                </mxCell>
-                <mxCell id="WzvAVjImINB6CniZ0F-Y-10" parent="ui" style="rounded=1;arcSize=12;html=1;whiteSpace=wrap;fillColor=#1061B0;strokeColor=#187FA8;strokeWidth=1.5;fontColor=#ffffff;fontFamily=Arial;align=center;verticalAlign=middle;spacing=12;" value="&lt;div style=&quot;color: rgb(63, 63, 63); scrollbar-color: rgba(131, 132, 133, 0.2) rgb(18, 19, 20);&quot;&gt;&lt;span style=&quot;color: rgb(63, 63, 63); scrollbar-color: rgba(131, 132, 133, 0.2) rgb(18, 19, 20); font-size: 19px;&quot;&gt;&lt;b style=&quot;color: rgb(63, 63, 63); scrollbar-color: rgba(131, 132, 133, 0.2) rgb(18, 19, 20);&quot;&gt;RoomListingCard&lt;/b&gt;&lt;/span&gt;&lt;/div&gt;&lt;div style=&quot;color: rgb(63, 63, 63); scrollbar-color: rgba(131, 132, 133, 0.2) rgb(18, 19, 20);&quot;&gt;&lt;span style=&quot;color: rgb(63, 63, 63); scrollbar-color: rgba(131, 132, 133, 0.2) rgb(18, 19, 20); font-size: 14px;&quot;&gt;[React]&lt;/span&gt;&lt;br style=&quot;color: rgb(63, 63, 63); scrollbar-color: rgba(131, 132, 133, 0.2) rgb(18, 19, 20);&quot;&gt;&lt;br style=&quot;color: rgb(63, 63, 63); scrollbar-color: rgba(131, 132, 133, 0.2) rgb(18, 19, 20);&quot;&gt;&lt;span style=&quot;color: rgb(63, 63, 63); scrollbar-color: rgba(131, 132, 133, 0.2) rgb(18, 19, 20); font-size: 16px;&quot;&gt;Renders details of a room listing&lt;/span&gt;&lt;/div&gt;" vertex="1">
-                    <mxGeometry height="140" width="330" x="1350" y="70" as="geometry"/>
-                </mxCell>
-                <mxCell id="7G0gDRmn6kGLWJDEhSeC-1" parent="ui" style="rounded=1;arcSize=12;html=1;whiteSpace=wrap;fillColor=#1061B0;strokeColor=#187FA8;strokeWidth=1.5;fontColor=#ffffff;fontFamily=Arial;align=center;verticalAlign=middle;spacing=12;" value="&lt;b style=&quot;color: rgb(63, 63, 63); scrollbar-color: rgba(131, 132, 133, 0.2) rgb(18, 19, 20); font-size: 19px;&quot;&gt;RoomListingForm&lt;/b&gt;&lt;br style=&quot;color: rgb(63, 63, 63); scrollbar-color: rgba(131, 132, 133, 0.2) rgb(18, 19, 20);&quot;&gt;&lt;span style=&quot;color: rgb(63, 63, 63); scrollbar-color: rgba(131, 132, 133, 0.2) rgb(18, 19, 20); font-size: 14px;&quot;&gt;[React]&lt;/span&gt;&lt;br style=&quot;color: rgb(63, 63, 63); scrollbar-color: rgba(131, 132, 133, 0.2) rgb(18, 19, 20);&quot;&gt;&lt;br style=&quot;color: rgb(63, 63, 63); scrollbar-color: rgba(131, 132, 133, 0.2) rgb(18, 19, 20);&quot;&gt;&lt;div&gt;&lt;span style=&quot;color: rgb(63, 63, 63); font-size: 16px; background-color: transparent;&quot;&gt;Renders form to add a room listing&lt;/span&gt;&lt;/div&gt;" vertex="1">
-                    <mxGeometry height="140" width="330" x="1774" y="70" as="geometry"/>
-                </mxCell>
-                <mxCell id="hooks" parent="bookings" style="rounded=1;arcSize=3;html=1;whiteSpace=wrap;fillColor=none;strokeColor=#6D8291;strokeWidth=1.5;dashed=1;dashPattern=6 4;container=1;collapsible=0;recursiveResize=0;align=left;verticalAlign=top;spacingTop=12;spacingLeft=14;fontFamily=Arial;fontColor=#123C60;pointerEvents=0;" value="&lt;b style=&quot;font-size:19px&quot;&gt;hooks/&lt;/b&gt;&lt;div&gt;&lt;br/&gt;&lt;/div&gt;" vertex="1">
-                    <mxGeometry height="260" width="2120" x="50" y="679" as="geometry"/>
-                </mxCell>
-                <mxCell id="live_hook" parent="hooks" style="rounded=1;arcSize=12;html=1;whiteSpace=wrap;fillColor=#1061B0;strokeColor=#187FA8;strokeWidth=1.5;fontColor=#ffffff;fontFamily=Arial;align=center;verticalAlign=middle;spacing=12;" value="&lt;b style=&quot;font-size:19px&quot;&gt;usePropertyView&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 14px;&quot;&gt;[Hook: TanStack Query]&lt;/span&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:16px&quot;&gt;Holds property list, selections&lt;/span&gt;" vertex="1">
-                    <mxGeometry height="140" width="330" x="40" y="60" as="geometry"/>
-                </mxCell>
-                <mxCell id="detail_hook" parent="hooks" style="rounded=1;arcSize=12;html=1;whiteSpace=wrap;fillColor=#1061B0;strokeColor=#187FA8;strokeWidth=1.5;fontColor=#ffffff;fontFamily=Arial;align=center;verticalAlign=middle;spacing=12;" value="&lt;b style=&quot;font-size:19px&quot;&gt;usePropertyDetail&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 14px;&quot;&gt;[Hook: TanStack Query]&lt;/span&gt;&lt;br&gt;&lt;div&gt;&lt;span style=&quot;font-size: 14px;&quot;&gt;&lt;br&gt;&lt;/span&gt;&lt;span style=&quot;font-size:16px&quot;&gt;Define event to view full property details&lt;/span&gt;&lt;/div&gt;&lt;div&gt;&lt;span style=&quot;font-size:16px&quot;&gt;Returns full details of a property&lt;/span&gt;&lt;/div&gt;" vertex="1">
-                    <mxGeometry height="140" width="330" x="480" y="60" as="geometry"/>
-                </mxCell>
-                <mxCell id="WzvAVjImINB6CniZ0F-Y-11" parent="hooks" style="rounded=1;arcSize=12;html=1;whiteSpace=wrap;fillColor=#1061B0;strokeColor=#187FA8;strokeWidth=1.5;fontColor=#ffffff;fontFamily=Arial;align=center;verticalAlign=middle;spacing=12;" value="&lt;b style=&quot;color: rgb(63, 63, 63); scrollbar-color: rgba(131, 132, 133, 0.2) rgb(18, 19, 20); font-size: 19px;&quot;&gt;useDeleteRoomListing&lt;/b&gt;&lt;br style=&quot;color: rgb(63, 63, 63); scrollbar-color: rgba(131, 132, 133, 0.2) rgb(18, 19, 20);&quot;&gt;&lt;span style=&quot;color: rgb(63, 63, 63); scrollbar-color: rgba(131, 132, 133, 0.2) rgb(18, 19, 20); font-size: 14px;&quot;&gt;[Hook: TanStack Query]&lt;/span&gt;&lt;br style=&quot;color: rgb(63, 63, 63); scrollbar-color: rgba(131, 132, 133, 0.2) rgb(18, 19, 20);&quot;&gt;&lt;br style=&quot;color: rgb(63, 63, 63); scrollbar-color: rgba(131, 132, 133, 0.2) rgb(18, 19, 20);&quot;&gt;&lt;span style=&quot;color: rgb(63, 63, 63); scrollbar-color: rgba(131, 132, 133, 0.2) rgb(18, 19, 20); font-size: 16px;&quot;&gt;Define delete (archive)&amp;nbsp; event on room listing card&lt;/span&gt;" vertex="1">
-                    <mxGeometry height="140" width="330" x="1350" y="60" as="geometry"/>
-                </mxCell>
-                <mxCell id="7G0gDRmn6kGLWJDEhSeC-4" parent="hooks" style="rounded=1;arcSize=12;html=1;whiteSpace=wrap;fillColor=#1061B0;strokeColor=#187FA8;strokeWidth=1.5;fontColor=#ffffff;fontFamily=Arial;align=center;verticalAlign=middle;spacing=12;" value="&lt;b style=&quot;color: rgb(63, 63, 63); scrollbar-color: rgba(131, 132, 133, 0.2) rgb(18, 19, 20); font-size: 19px;&quot;&gt;useRoomListingForm&lt;/b&gt;&lt;br style=&quot;color: rgb(63, 63, 63); scrollbar-color: rgba(131, 132, 133, 0.2) rgb(18, 19, 20);&quot;&gt;&lt;span style=&quot;color: rgb(63, 63, 63); scrollbar-color: rgba(131, 132, 133, 0.2) rgb(18, 19, 20); font-size: 14px;&quot;&gt;[Hook: TanStack Query]&lt;/span&gt;&lt;br style=&quot;color: rgb(63, 63, 63); scrollbar-color: rgba(131, 132, 133, 0.2) rgb(18, 19, 20);&quot;&gt;&lt;br style=&quot;color: rgb(63, 63, 63); scrollbar-color: rgba(131, 132, 133, 0.2) rgb(18, 19, 20);&quot;&gt;&lt;span style=&quot;color: rgb(63, 63, 63); scrollbar-color: rgba(131, 132, 133, 0.2) rgb(18, 19, 20); font-size: 16px;&quot;&gt;Holds form input values (e.g. name, quantity, photos, etc.), returns newly added listing, uploads photo to hosting server&lt;/span&gt;" vertex="1">
-                    <mxGeometry height="140" width="330" x="1774" y="60" as="geometry"/>
-                </mxCell>
-                <mxCell id="hook_live_service" edge="1" parent="bookings" source="live_hook" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=blockThin;endFill=1;strokeColor=#4A5662;strokeWidth=1.7;fontColor=#263848;fontFamily=Arial;fontSize=14;labelBackgroundColor=#ffffff;labelBorderColor=none;whiteSpace=wrap;labelWidth=360;spacing=3;jumpStyle=arc;jumpSize=8;exitX=0.5;exitY=1;exitDx=0;exitDy=0;startArrow=none;startFill=0;" target="rest_service" value="&lt;font style=&quot;font-size: 20px;&quot;&gt;Load property list&lt;/font&gt;">
-                    <mxGeometry relative="1" x="-0.6493" as="geometry">
-                        <mxPoint as="offset"/>
-                        <Array as="points">
-                            <mxPoint x="255" y="1070"/>
-                            <mxPoint x="685" y="1070"/>
-                        </Array>
-                        <mxPoint x="255" y="960" as="targetPoint"/>
-                    </mxGeometry>
-                </mxCell>
-                <mxCell id="FYDVraxBekvAY4WJNJTE-3" edge="1" parent="bookings" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;fontSize=14;" target="rest_service">
-                    <mxGeometry relative="1" as="geometry">
-                        <mxPoint x="685" y="879" as="sourcePoint"/>
-                    </mxGeometry>
-                </mxCell>
-                <mxCell id="EAp2kT5BpthTFtcYhOsn-1" connectable="0" parent="FYDVraxBekvAY4WJNJTE-3" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=1;fontSize=14;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="&lt;span style=&quot;color: rgb(0, 0, 0);&quot;&gt;&lt;font style=&quot;font-size: 20px;&quot;&gt;Get details of a property&lt;/font&gt;&lt;/span&gt;" vertex="1">
-                    <mxGeometry relative="1" x="-0.1514" y="-1" as="geometry">
-                        <mxPoint x="6" y="-4" as="offset"/>
-                    </mxGeometry>
-                </mxCell>
-                <mxCell id="FYDVraxBekvAY4WJNJTE-28" edge="1" parent="bookings" source="FYDVraxBekvAY4WJNJTE-25" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="detail_hook">
-                    <mxGeometry relative="1" x="-0.1008" as="geometry">
-                        <Array as="points">
-                            <mxPoint x="1050" y="480"/>
-                            <mxPoint x="695" y="480"/>
-                        </Array>
-                    </mxGeometry>
-                </mxCell>
-                <mxCell id="FYDVraxBekvAY4WJNJTE-36" parent="bookings" style="rounded=1;arcSize=3;html=1;whiteSpace=wrap;fillColor=none;strokeColor=#6D8291;strokeWidth=1.5;dashed=1;dashPattern=6 4;container=1;collapsible=0;recursiveResize=0;align=left;verticalAlign=top;spacingTop=12;spacingLeft=14;fontFamily=Arial;fontColor=#123C60;pointerEvents=0;" value="&lt;b style=&quot;font-size:19px&quot;&gt;services/&lt;/b&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;" vertex="1">
-                    <mxGeometry height="260" width="2120" x="50" y="1136" as="geometry"/>
-                </mxCell>
-                <mxCell id="rest_service" parent="FYDVraxBekvAY4WJNJTE-36" style="rounded=1;arcSize=12;html=1;whiteSpace=wrap;fillColor=#1061B0;strokeColor=#187FA8;strokeWidth=1.5;fontColor=#ffffff;fontFamily=Arial;align=center;verticalAlign=middle;spacing=12;movable=1;resizable=1;rotatable=1;deletable=1;editable=1;locked=0;connectable=1;" value="&lt;b style=&quot;font-size:19px&quot;&gt;propertyService&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 14px;&quot;&gt;[Service: HTTP / JavaScript]&lt;/span&gt;&lt;div&gt;&lt;span style=&quot;font-size: 14px;&quot;&gt;&lt;br&gt;&lt;/span&gt;&lt;span style=&quot;font-size:16px&quot;&gt;Build requests URL&lt;/span&gt;&lt;/div&gt;" vertex="1">
-                    <mxGeometry height="140" width="330" x="470" y="60" as="geometry"/>
-                </mxCell>
-                <mxCell id="WzvAVjImINB6CniZ0F-Y-16" parent="FYDVraxBekvAY4WJNJTE-36" style="rounded=1;arcSize=12;html=1;whiteSpace=wrap;fillColor=#1061B0;strokeColor=#187FA8;strokeWidth=1.5;fontColor=#ffffff;fontFamily=Arial;align=center;verticalAlign=middle;spacing=12;movable=1;resizable=1;rotatable=1;deletable=1;editable=1;locked=0;connectable=1;" value="&lt;b style=&quot;font-size:19px&quot;&gt;roomListingService&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 14px;&quot;&gt;[Service: HTTP / JavaScript]&lt;/span&gt;&lt;div&gt;&lt;span style=&quot;font-size: 14px;&quot;&gt;&lt;br&gt;&lt;/span&gt;&lt;span style=&quot;font-size:16px&quot;&gt;Build requests URL&lt;/span&gt;&lt;/div&gt;" vertex="1">
-                    <mxGeometry height="140" width="330" x="1350" y="60" as="geometry"/>
-                </mxCell>
-                <mxCell id="FYDVraxBekvAY4WJNJTE-44" parent="bookings" style="rounded=1;arcSize=12;html=1;whiteSpace=wrap;fillColor=#1061B0;strokeColor=#187FA8;strokeWidth=1.5;fontColor=#123C60;fontFamily=Arial;align=center;verticalAlign=middle;spacing=12;" value="&lt;span style=&quot;font-size: 19px;&quot;&gt;&lt;b&gt;styles/&lt;/b&gt;&lt;/span&gt;&lt;div&gt;&lt;span style=&quot;font-size:14px&quot;&gt;[CSS]&lt;/span&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size: 16px;&quot;&gt;Appearance styling&lt;/span&gt;&lt;/div&gt;" vertex="1">
-                    <mxGeometry height="130" width="215" x="50" y="490" as="geometry"/>
-                </mxCell>
-                <mxCell id="WzvAVjImINB6CniZ0F-Y-2" edge="1" parent="bookings" source="FYDVraxBekvAY4WJNJTE-44" style="edgeStyle=none;html=1;entryX=0.062;entryY=1.001;entryDx=0;entryDy=0;entryPerimeter=0;endArrow=none;endFill=0;startArrow=classic;startFill=1;" target="ui">
-                    <mxGeometry relative="1" as="geometry"/>
-                </mxCell>
-                <mxCell id="WzvAVjImINB6CniZ0F-Y-4" connectable="0" parent="WzvAVjImINB6CniZ0F-Y-2" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=fontFamily,fontColor,fontStyle,textOpacity,labelBorderColor,labelBorderWidth,labelBackgroundColor,defaultLabelBackgroundColor,labelPadding;fontSize=17;" value="&lt;font style=&quot;font-size: 19px;&quot;&gt;Uses&lt;/font&gt;" vertex="1">
-                    <mxGeometry relative="1" x="0.0621" y="1" as="geometry">
-                        <mxPoint as="offset"/>
-                    </mxGeometry>
-                </mxCell>
-                <mxCell id="WzvAVjImINB6CniZ0F-Y-14" edge="1" parent="bookings" source="WzvAVjImINB6CniZ0F-Y-10" style="edgeStyle=none;html=1;" target="WzvAVjImINB6CniZ0F-Y-11">
-                    <mxGeometry relative="1" as="geometry"/>
-                </mxCell>
-                <mxCell id="WzvAVjImINB6CniZ0F-Y-15" connectable="0" parent="WzvAVjImINB6CniZ0F-Y-14" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=1;" value="&lt;font style=&quot;font-size: 20px;&quot;&gt;Uses&lt;/font&gt;" vertex="1">
-                    <mxGeometry relative="1" x="0.0805" as="geometry">
-                        <mxPoint as="offset"/>
-                    </mxGeometry>
-                </mxCell>
-                <mxCell id="WzvAVjImINB6CniZ0F-Y-17" edge="1" parent="bookings" source="WzvAVjImINB6CniZ0F-Y-11" style="edgeStyle=none;html=1;" target="WzvAVjImINB6CniZ0F-Y-16">
-                    <mxGeometry relative="1" as="geometry"/>
-                </mxCell>
-                <mxCell id="7G0gDRmn6kGLWJDEhSeC-9" connectable="0" parent="WzvAVjImINB6CniZ0F-Y-17" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=1;" value="&lt;font style=&quot;color: rgb(63, 63, 63); scrollbar-color: rgba(131, 132, 133, 0.2) rgb(18, 19, 20); font-size: 20px;&quot;&gt;Archive deleted&lt;/font&gt;&lt;div style=&quot;color: rgb(63, 63, 63); scrollbar-color: rgba(131, 132, 133, 0.2) rgb(18, 19, 20);&quot;&gt;&lt;font style=&quot;color: rgb(63, 63, 63); scrollbar-color: rgba(131, 132, 133, 0.2) rgb(18, 19, 20); font-size: 20px;&quot;&gt;room listing&lt;/font&gt;&lt;/div&gt;" vertex="1">
-                    <mxGeometry relative="1" x="-0.2075" y="-2" as="geometry">
-                        <mxPoint as="offset"/>
-                    </mxGeometry>
-                </mxCell>
-                <mxCell id="7G0gDRmn6kGLWJDEhSeC-5" edge="1" parent="bookings" source="7G0gDRmn6kGLWJDEhSeC-1" style="edgeStyle=none;html=1;" target="7G0gDRmn6kGLWJDEhSeC-4">
-                    <mxGeometry relative="1" as="geometry"/>
-                </mxCell>
-                <mxCell id="7G0gDRmn6kGLWJDEhSeC-6" connectable="0" parent="7G0gDRmn6kGLWJDEhSeC-5" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=1;" value="&lt;font style=&quot;font-size: 20px;&quot;&gt;Uses&lt;/font&gt;" vertex="1">
-                    <mxGeometry relative="1" x="-0.0177" as="geometry">
-                        <mxPoint y="20" as="offset"/>
-                    </mxGeometry>
-                </mxCell>
-                <mxCell id="7G0gDRmn6kGLWJDEhSeC-7" edge="1" parent="bookings" source="7G0gDRmn6kGLWJDEhSeC-4" style="edgeStyle=orthogonalEdgeStyle;html=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;rounded=0;" target="WzvAVjImINB6CniZ0F-Y-16">
-                    <mxGeometry relative="1" as="geometry">
-                        <Array as="points">
-                            <mxPoint x="1989" y="1080"/>
-                            <mxPoint x="1565" y="1080"/>
-                        </Array>
-                    </mxGeometry>
-                </mxCell>
-                <mxCell id="7G0gDRmn6kGLWJDEhSeC-8" connectable="0" parent="7G0gDRmn6kGLWJDEhSeC-7" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=1;" value="&lt;div&gt;&lt;span style=&quot;color: rgb(63, 63, 63); font-size: 20px; background-color: light-dark(#ffffff, var(--ge-dark-color, #121212));&quot;&gt;Add new room listing&lt;/span&gt;&lt;/div&gt;&lt;div style=&quot;color: rgb(63, 63, 63); scrollbar-color: rgba(131, 132, 133, 0.2) rgb(18, 19, 20); font-size: 14px;&quot;&gt;&lt;font style=&quot;color: rgb(63, 63, 63); scrollbar-color: rgba(131, 132, 133, 0.2) rgb(18, 19, 20); font-size: 20px;&quot;&gt;Get photo upload URL&lt;/font&gt;&lt;/div&gt;" vertex="1">
-                    <mxGeometry relative="1" x="-0.704" y="-3" as="geometry">
-                        <mxPoint x="3" y="11" as="offset"/>
-                    </mxGeometry>
-                </mxCell>
-                <mxCell id="routes" parent="frontend" style="rounded=1;arcSize=12;html=1;whiteSpace=wrap;fillColor=#1061B0;strokeColor=#187FA8;strokeWidth=1.5;fontColor=#ffffff;fontFamily=Arial;align=center;verticalAlign=middle;spacing=12;" value="&lt;b style=&quot;font-size:19px&quot;&gt;Pages&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:14px&quot;&gt;[ React ]&lt;/span&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:16px&quot;&gt;Route level screens (e.g. property list screen)&lt;/span&gt;&lt;div&gt;&lt;span style=&quot;font-size:16px&quot;&gt;&lt;br&gt;&lt;/span&gt;&lt;/div&gt;" vertex="1">
-                    <mxGeometry height="140" width="330" x="500" y="50" as="geometry"/>
-                </mxCell>
-                <mxCell id="common" parent="frontend" style="rounded=1;arcSize=12;html=1;whiteSpace=wrap;fillColor=#5B9BD5;strokeColor=#187FA8;strokeWidth=1.5;fontColor=#123C60;fontFamily=Arial;align=center;verticalAlign=middle;spacing=12;" value="&lt;b style=&quot;font-size:19px&quot;&gt;components/common&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:14px&quot;&gt;[React]&lt;/span&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:16px&quot;&gt;Shared reusable table, button, card, etc.&lt;/span&gt;" vertex="1">
-                    <mxGeometry height="140" width="315" x="41.5" y="435" as="geometry"/>
-                </mxCell>
-                <mxCell id="state" parent="frontend" style="rounded=1;arcSize=12;html=1;whiteSpace=wrap;fillColor=#5B9BD5;strokeColor=#187FA8;strokeWidth=1.5;fontColor=#123C60;fontFamily=Arial;align=center;verticalAlign=middle;spacing=12;" value="&lt;b style=&quot;font-size:19px&quot;&gt;Shared state&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 14px;&quot;&gt;[TanStack Query + small store]&lt;/span&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size: 16px;&quot;&gt;Shared session &amp;amp; Application state&lt;/span&gt;" vertex="1">
-                    <mxGeometry height="140" width="300" x="48.5" y="989" as="geometry"/>
-                </mxCell>
-                <mxCell id="http" parent="frontend" style="rounded=1;arcSize=12;html=1;whiteSpace=wrap;fillColor=#5B9BD5;strokeColor=#187FA8;strokeWidth=1.5;fontColor=#123C60;fontFamily=Arial;align=center;verticalAlign=middle;spacing=12;" value="&lt;b style=&quot;font-size:19px&quot;&gt;HTTP utility&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:14px&quot;&gt;[Infrastructure: Fetch / JavaScript]&lt;/span&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:16px&quot;&gt;Sends authenticated website API requests&lt;/span&gt;" vertex="1">
-                    <mxGeometry height="140" width="330" x="930" y="1760" as="geometry"/>
-                </mxCell>
-                <mxCell id="urls" parent="frontend" style="rounded=1;arcSize=12;html=1;whiteSpace=wrap;fillColor=#5B9BD5;strokeColor=#187FA8;strokeWidth=1.5;fontColor=#123C60;fontFamily=Arial;align=center;verticalAlign=middle;spacing=12;" value="&lt;b style=&quot;font-size:19px&quot;&gt;URL config&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:14px&quot;&gt;[Configuration: JavaScript]&lt;/span&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:16px&quot;&gt;Website API paths, base URL config&lt;/span&gt;" vertex="1">
-                    <mxGeometry height="140" width="330" x="1360" y="1760" as="geometry"/>
-                </mxCell>
-                <mxCell id="FYDVraxBekvAY4WJNJTE-16" edge="1" parent="frontend" source="hooks" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="state">
-                    <mxGeometry relative="1" as="geometry"/>
-                </mxCell>
-                <mxCell id="FYDVraxBekvAY4WJNJTE-19" connectable="0" parent="FYDVraxBekvAY4WJNJTE-16" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=fontFamily,fontColor,fontStyle,textOpacity,labelBorderColor,labelBorderWidth,labelBackgroundColor,defaultLabelBackgroundColor,labelPadding;defaultLabelBackgroundColor=page;labelPadding=0 4;fontSize=15;" value="&lt;font style=&quot;font-size: 18px;&quot;&gt;Uses&lt;/font&gt;" vertex="1">
-                    <mxGeometry relative="1" x="-0.6716" y="1" as="geometry">
-                        <mxPoint x="-7" y="-16" as="offset"/>
-                    </mxGeometry>
-                </mxCell>
-                <mxCell id="FYDVraxBekvAY4WJNJTE-20" edge="1" parent="frontend" source="ui" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=1;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="common">
-                    <mxGeometry relative="1" as="geometry">
-                        <Array as="points"/>
-                    </mxGeometry>
-                </mxCell>
-                <mxCell id="WzvAVjImINB6CniZ0F-Y-3" connectable="0" parent="FYDVraxBekvAY4WJNJTE-20" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=fontFamily,fontColor,fontStyle,textOpacity,labelBorderColor,labelBorderWidth,labelBackgroundColor,defaultLabelBackgroundColor,labelPadding;defaultLabelBackgroundColor=page;labelPadding=0 4;fontSize=13;" value="&lt;font style=&quot;font-size: 16px;&quot;&gt;Uses&lt;/font&gt;" vertex="1">
-                    <mxGeometry relative="1" x="-0.5106" y="-1" as="geometry">
-                        <mxPoint y="-14" as="offset"/>
-                    </mxGeometry>
-                </mxCell>
-                <mxCell id="FYDVraxBekvAY4WJNJTE-29" parent="frontend" style="rounded=1;arcSize=12;html=1;whiteSpace=wrap;fillColor=#0050ef;strokeColor=#001DBC;strokeWidth=1.5;fontColor=#ffffff;fontFamily=Arial;align=center;verticalAlign=middle;spacing=12;" value="&lt;div&gt;&lt;span style=&quot;background-color: transparent; color: light-dark(rgb(255, 255, 255), rgb(18, 18, 18)); font-size: 19px;&quot;&gt;&lt;b&gt;Bookings - feature/bookings&lt;/b&gt;&lt;/span&gt;&lt;/div&gt;&lt;div&gt;&lt;span style=&quot;font-size: 14px; background-color: transparent; color: light-dark(rgb(255, 255, 255), rgb(18, 18, 18));&quot;&gt;[React]&lt;/span&gt;&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;span style=&quot;font-size: 16px;&quot;&gt;Opens related booking views&lt;/span&gt;&lt;/div&gt;" vertex="1">
-                    <mxGeometry height="140" width="330" x="1370" y="40" as="geometry"/>
-                </mxCell>
-                <mxCell id="FYDVraxBekvAY4WJNJTE-30" edge="1" parent="frontend" source="FYDVraxBekvAY4WJNJTE-25" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=1;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;fontSize=14;" target="FYDVraxBekvAY4WJNJTE-29">
-                    <mxGeometry relative="1" as="geometry"/>
-                </mxCell>
-                <mxCell id="FYDVraxBekvAY4WJNJTE-31" connectable="0" parent="FYDVraxBekvAY4WJNJTE-30" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=1;fontSize=14;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="&lt;font style=&quot;font-size: 20px;&quot;&gt;Opens specific booking&amp;nbsp;&lt;/font&gt;&lt;div&gt;&lt;font style=&quot;font-size: 20px;&quot;&gt;info page&lt;/font&gt;&lt;/div&gt;" vertex="1">
-                    <mxGeometry relative="1" x="0.0353" as="geometry">
-                        <mxPoint as="offset"/>
-                    </mxGeometry>
-                </mxCell>
-                <mxCell id="WzvAVjImINB6CniZ0F-Y-22" edge="1" parent="frontend" source="WzvAVjImINB6CniZ0F-Y-16" style="edgeStyle=orthogonalEdgeStyle;html=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;rounded=0;" target="urls">
-                    <mxGeometry relative="1" as="geometry"/>
-                </mxCell>
-                <mxCell id="WzvAVjImINB6CniZ0F-Y-23" connectable="0" parent="WzvAVjImINB6CniZ0F-Y-22" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=fontFamily,fontColor,fontStyle,textOpacity,labelBorderColor,labelBorderWidth,labelBackgroundColor,defaultLabelBackgroundColor,labelPadding;fontSize=14;" value="&lt;font style=&quot;font-size: 20px;&quot;&gt;Get API paths&lt;/font&gt;" vertex="1">
-                    <mxGeometry relative="1" x="0.8273" y="2" as="geometry">
-                        <mxPoint as="offset"/>
-                    </mxGeometry>
-                </mxCell>
-                <mxCell id="WzvAVjImINB6CniZ0F-Y-21" edge="1" parent="frontend" source="rest_service" style="edgeStyle=orthogonalEdgeStyle;html=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;rounded=0;curved=0;" target="urls">
-                    <mxGeometry relative="1" as="geometry"/>
-                </mxCell>
-                <mxCell id="1N7HohhRQCCpuDlOtMzD-9" edge="1" parent="frontend" source="rest_service" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="http">
-                    <mxGeometry relative="1" as="geometry"/>
-                </mxCell>
-                <mxCell id="1N7HohhRQCCpuDlOtMzD-10" edge="1" parent="frontend" source="WzvAVjImINB6CniZ0F-Y-16" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="http">
-                    <mxGeometry relative="1" as="geometry">
-                        <Array as="points">
-                            <mxPoint x="1975" y="1620"/>
-                            <mxPoint x="1095" y="1620"/>
-                        </Array>
-                    </mxGeometry>
-                </mxCell>
-                <mxCell id="1N7HohhRQCCpuDlOtMzD-11" connectable="0" parent="1N7HohhRQCCpuDlOtMzD-10" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="&lt;font style=&quot;font-size: 20px;&quot;&gt;Uses transport&lt;/font&gt;" vertex="1">
-                    <mxGeometry relative="1" x="0.9184" y="-1" as="geometry">
-                        <mxPoint as="offset"/>
-                    </mxGeometry>
-                </mxCell>
-                <mxCell id="1N7HohhRQCCpuDlOtMzD-15" parent="frontend" style="rounded=1;arcSize=12;html=1;whiteSpace=wrap;fillColor=#0050ef;strokeColor=#001DBC;strokeWidth=1.5;fontColor=#ffffff;fontFamily=Arial;align=center;verticalAlign=middle;spacing=12;" value="&lt;div&gt;&lt;span style=&quot;background-color: transparent; color: light-dark(rgb(255, 255, 255), rgb(18, 18, 18)); font-size: 19px;&quot;&gt;&lt;b&gt;Discounts - feature/discounts&lt;/b&gt;&lt;/span&gt;&lt;/div&gt;&lt;div&gt;&lt;span style=&quot;font-size: 14px; background-color: transparent; color: light-dark(rgb(255, 255, 255), rgb(18, 18, 18));&quot;&gt;[React]&lt;/span&gt;&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;span style=&quot;font-size: 16px;&quot;&gt;Uses related discount component&lt;/span&gt;&lt;/div&gt;" vertex="1">
-                    <mxGeometry height="140" width="330" x="2234" y="40" as="geometry"/>
-                </mxCell>
-                <mxCell id="1N7HohhRQCCpuDlOtMzD-16" edge="1" parent="frontend" source="7G0gDRmn6kGLWJDEhSeC-1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;exitX=0.5;exitY=0;exitDx=0;exitDy=0;" target="1N7HohhRQCCpuDlOtMzD-15">
-                    <mxGeometry relative="1" x="0.6266" as="geometry"/>
-                </mxCell>
-                <mxCell id="1N7HohhRQCCpuDlOtMzD-17" connectable="0" parent="1N7HohhRQCCpuDlOtMzD-16" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="&lt;font style=&quot;font-size: 20px;&quot;&gt;Renders&amp;nbsp;&lt;/font&gt;&lt;span style=&quot;background-color: transparent; font-size: 20px;&quot;&gt;discount package&lt;/span&gt;&lt;div&gt;&lt;span style=&quot;background-color: transparent; font-size: 20px;&quot;&gt;dropdown selections&lt;/span&gt;&lt;/div&gt;" vertex="1">
-                    <mxGeometry relative="1" x="0.644" y="2" as="geometry">
-                        <mxPoint x="2" y="69" as="offset"/>
-                    </mxGeometry>
-                </mxCell>
-                <mxCell id="backend" parent="pp" style="rounded=1;arcSize=12;html=1;whiteSpace=wrap;fillColor=#1061B0;strokeColor=#187FA8;strokeWidth=1.5;fontColor=#ffffff;fontFamily=Arial;align=center;verticalAlign=middle;spacing=12;" value="&lt;font style=&quot;&quot;&gt;&lt;font style=&quot;font-size: 24px;&quot;&gt;&lt;b style=&quot;&quot;&gt;Backend container&lt;/b&gt;&lt;br&gt;&lt;/font&gt;&lt;font style=&quot;font-size: 15px;&quot;&gt;[Java - Spring Boot]&lt;/font&gt;&lt;/font&gt;&lt;div&gt;&lt;span style=&quot;font-size: 15px;&quot;&gt;&lt;br&gt;&lt;/span&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;font style=&quot;font-size: 16px;&quot;&gt;Requests modules Property, Discount&lt;/font&gt;&lt;/div&gt;&lt;/div&gt;" vertex="1">
-                    <mxGeometry height="180" width="570" x="820" y="2130" as="geometry"/>
-                </mxCell>
-                <mxCell id="FYDVraxBekvAY4WJNJTE-14" edge="1" parent="pp" source="http" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="backend" value="">
-                    <mxGeometry relative="1" as="geometry"/>
-                </mxCell>
-                <mxCell id="FYDVraxBekvAY4WJNJTE-15" connectable="0" parent="FYDVraxBekvAY4WJNJTE-14" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=fontFamily,fontColor,fontStyle,textOpacity,labelBorderColor,labelBorderWidth,labelBackgroundColor,defaultLabelBackgroundColor,labelPadding;defaultLabelBackgroundColor=page;labelPadding=0 4;fontSize=14;" value="&lt;div&gt;&lt;font style=&quot;font-size: 20px;&quot;&gt;REST&lt;/font&gt;&lt;/div&gt;&lt;font style=&quot;font-size: 20px;&quot;&gt;HTTPS / JSON&lt;/font&gt;" vertex="1">
-                    <mxGeometry relative="1" x="-0.2684" y="1" as="geometry">
-                        <mxPoint x="-1" y="40" as="offset"/>
-                    </mxGeometry>
-                </mxCell>
-                <mxCell id="route_page" edge="1" parent="1" source="routes" style="edgeStyle=none;noEdgeStyle=1;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=blockThin;endFill=1;strokeColor=#4A5662;strokeWidth=1.7;fontColor=#263848;fontFamily=Arial;fontSize=15;labelBackgroundColor=#ffffff;labelBorderColor=none;whiteSpace=wrap;labelWidth=280;spacing=3;jumpStyle=arc;jumpSize=8;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.25;entryDx=0;entryDy=0;" target="page" value="&lt;font style=&quot;font-size: 20px;&quot;&gt;Composes&lt;/font&gt;">
-                    <mxGeometry relative="1" x="-0.1673" as="geometry">
-                        <mxPoint as="offset"/>
-                        <Array as="points">
-                            <mxPoint x="425" y="470"/>
-                            <mxPoint x="425" y="695"/>
-                        </Array>
-                    </mxGeometry>
-                </mxCell>
-                <mxCell id="page_live" edge="1" parent="1" source="page" style="edgeStyle=none;noEdgeStyle=1;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=blockThin;endFill=1;strokeColor=#4A5662;strokeWidth=1.7;fontColor=#263848;fontFamily=Arial;fontSize=15;labelBackgroundColor=#ffffff;labelBorderColor=none;whiteSpace=wrap;labelWidth=300;spacing=3;jumpStyle=arc;jumpSize=8;exitX=0.75;exitY=1;exitDx=0;exitDy=0;entryX=0.75;entryY=0;entryDx=0;entryDy=0;exitPerimeter=0;" target="live_hook" value="&lt;font style=&quot;font-size: 20px;&quot;&gt;Uses&lt;/font&gt;">
-                    <mxGeometry relative="1" x="0.0934" y="2" as="geometry">
-                        <mxPoint as="offset"/>
-                    </mxGeometry>
-                </mxCell>
-                <mxCell id="detail_hook_call" edge="1" parent="1" source="detail_ui" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=blockThin;endFill=1;strokeColor=#4A5662;strokeWidth=1.7;fontColor=#263848;fontFamily=Arial;fontSize=15;labelBackgroundColor=#ffffff;labelBorderColor=none;whiteSpace=wrap;labelWidth=320;spacing=3;jumpStyle=arc;jumpSize=8;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="detail_hook" value="&lt;font style=&quot;font-size: 20px;&quot;&gt;Uses&lt;/font&gt;">
-                    <mxGeometry relative="1" x="0.0934" as="geometry">
-                        <mxPoint as="offset"/>
-                    </mxGeometry>
-                </mxCell>
-                <mxCell id="title" parent="1" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;fontFamily=Arial;fontSize=36;fontColor=#123C60;fontStyle=1;spacing=3;" value="Provider Portal — Property" vertex="1">
-                    <mxGeometry height="55" width="2400" x="20" y="110" as="geometry"/>
-                </mxCell>
-                <mxCell id="subtitle" parent="1" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;fontFamily=Arial;fontSize=21;fontColor=#123C60;fontStyle=0;spacing=3;" value="Frontend component diagram · Modularized Components · React + Vite" vertex="1">
-                    <mxGeometry height="38" width="2600" x="23" y="173" as="geometry"/>
-                </mxCell>
-                <mxCell id="focus" parent="1" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;fontFamily=Arial;fontSize=17;fontColor=#123C60;fontStyle=0;spacing=3;" value="Focus: features/property· UI, hooks, services and styles in one business feature" vertex="1">
-                    <mxGeometry height="30" width="2650" x="23" y="216" as="geometry"/>
-                </mxCell>
-                <mxCell id="1N7HohhRQCCpuDlOtMzD-12" parent="1" style="rounded=1;arcSize=12;html=1;whiteSpace=wrap;fillColor=#999999;strokeColor=#187FA8;strokeWidth=1.5;fontColor=#ffffff;fontFamily=Arial;align=center;verticalAlign=middle;spacing=12;" value="&lt;span style=&quot;font-size: 19px;&quot;&gt;&lt;b&gt;Cloudflare R2&lt;/b&gt;&lt;/span&gt;&lt;div&gt;&lt;span style=&quot;font-size: 14px;&quot;&gt;[External Software System]&lt;/span&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size: 16px;&quot;&gt;External file storage service&lt;/span&gt;&lt;/div&gt;" vertex="1">
-                    <mxGeometry height="140" width="330" x="2870" y="1120" as="geometry"/>
-                </mxCell>
-                <mxCell id="1N7HohhRQCCpuDlOtMzD-13" edge="1" parent="1" source="7G0gDRmn6kGLWJDEhSeC-4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;exitX=0.747;exitY=0;exitDx=0;exitDy=0;exitPerimeter=0;" target="1N7HohhRQCCpuDlOtMzD-12">
-                    <mxGeometry relative="1" x="0.2271" as="geometry">
-                        <Array as="points">
-                            <mxPoint x="2510.5" y="1190"/>
-                        </Array>
-                    </mxGeometry>
-                </mxCell>
-                <mxCell id="1N7HohhRQCCpuDlOtMzD-14" connectable="0" parent="1N7HohhRQCCpuDlOtMzD-13" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="&lt;font style=&quot;font-size: 20px;&quot;&gt;Uploads&lt;/font&gt;&lt;div&gt;&lt;font style=&quot;font-size: 20px;&quot;&gt;photos&lt;/font&gt;&lt;/div&gt;" vertex="1">
-                    <mxGeometry relative="1" x="-0.3117" y="1" as="geometry">
-                        <mxPoint x="74" y="1" as="offset"/>
-                    </mxGeometry>
-                </mxCell>
-            </root>
-        </mxGraphModel>
-    </diagram>
+<mxfile host="app.diagrams.net">
+  <diagram id="bookings-frontend" name="Bookings frontend component diagram">
+    <mxGraphModel dx="3839" dy="2061" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="2860" pageHeight="2780" background="#ffffff" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="pp" parent="1" style="rounded=1;arcSize=3;html=1;whiteSpace=wrap;fillColor=none;strokeColor=#6D8291;strokeWidth=1.5;dashed=1;dashPattern=6 4;container=1;collapsible=0;recursiveResize=0;align=left;verticalAlign=top;spacingTop=12;spacingLeft=14;fontFamily=Arial;fontColor=#123C60;pointerEvents=0;" value="&lt;b style=&quot;font-size:19px&quot;&gt;&amp;nbsp; &amp;nbsp; Provider Portal&lt;/b&gt;" vertex="1">
+          <mxGeometry height="2340" width="2770" x="20" y="280" as="geometry" />
+        </mxCell>
+        <mxCell id="frontend" parent="pp" style="rounded=1;arcSize=3;html=1;whiteSpace=wrap;fillColor=none;strokeColor=#6D8291;strokeWidth=1.5;dashed=1;dashPattern=6 4;container=1;collapsible=0;recursiveResize=0;align=left;verticalAlign=top;spacingTop=12;spacingLeft=14;fontFamily=Arial;fontColor=#123C60;pointerEvents=0;" value="&lt;b style=&quot;font-size:19px&quot;&gt;&amp;nbsp; &amp;nbsp;Receptionist website frontend&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:14px&quot;&gt;&amp;nbsp; &amp;nbsp; [Container]&lt;/span&gt;" vertex="1">
+          <mxGeometry height="1950" width="2684" x="10" y="70" as="geometry" />
+        </mxCell>
+        <mxCell id="bookings" parent="frontend" style="rounded=1;arcSize=3;html=1;whiteSpace=wrap;fillColor=none;strokeColor=#6D8291;strokeWidth=1.5;dashed=1;dashPattern=6 4;container=1;collapsible=0;recursiveResize=0;align=left;verticalAlign=top;spacingTop=12;spacingLeft=14;fontFamily=Arial;fontColor=#123C60;pointerEvents=0;" value="&lt;b style=&quot;font-size:19px&quot;&gt;Property Domain · features/property&lt;/b&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="1430" width="2220" x="410" y="250" as="geometry" />
+        </mxCell>
+        <mxCell id="ui" parent="bookings" style="rounded=1;arcSize=3;html=1;whiteSpace=wrap;fillColor=none;strokeColor=#6D8291;strokeWidth=1.5;dashed=1;dashPattern=6 4;container=1;collapsible=0;recursiveResize=0;align=left;verticalAlign=top;spacingTop=12;spacingLeft=14;fontFamily=Arial;fontColor=#123C60;pointerEvents=0;" value="&lt;span style=&quot;font-size: 19px;&quot;&gt;&lt;b&gt;ui/&lt;/b&gt;&lt;/span&gt;" vertex="1">
+          <mxGeometry height="330" width="2120" x="50" y="90" as="geometry" />
+        </mxCell>
+        <mxCell id="FYDVraxBekvAY4WJNJTE-1" edge="1" parent="ui" source="page" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.25;entryY=1;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;exitX=0.75;exitY=1;exitDx=0;exitDy=0;" target="detail_ui">
+          <mxGeometry relative="1" x="-0.1816" as="geometry">
+            <Array as="points">
+              <mxPoint x="287.5" y="290" />
+              <mxPoint x="562.5" y="290" />
+            </Array>
+            <mxPoint x="284.5" y="210" as="sourcePoint" />
+            <mxPoint x="979.5" y="210" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="FYDVraxBekvAY4WJNJTE-2" connectable="0" parent="FYDVraxBekvAY4WJNJTE-1" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=fontFamily,fontColor,fontStyle,textOpacity,labelBorderColor,labelBorderWidth,labelBackgroundColor,defaultLabelBackgroundColor,labelPadding;defaultLabelBackgroundColor=page;labelPadding=0 4;fontSize=20;" value="Renders property list&amp;nbsp;&lt;div&gt;items&lt;/div&gt;" vertex="1">
+          <mxGeometry relative="1" x="-0.0069" y="-1" as="geometry">
+            <mxPoint x="-3" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="page" parent="ui" style="rounded=1;arcSize=12;html=1;whiteSpace=wrap;fillColor=#1061B0;strokeColor=#187FA8;strokeWidth=1.5;fontColor=#FFFFFF;fontFamily=Arial;align=center;verticalAlign=middle;spacing=12;" value="&lt;b style=&quot;font-size:19px&quot;&gt;PropertyProviderView&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:14px&quot;&gt;[React]&lt;/span&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:16px&quot;&gt;View list of properties&lt;/span&gt;" vertex="1">
+          <mxGeometry height="140" width="330" x="40" y="70" as="geometry" />
+        </mxCell>
+        <mxCell id="FYDVraxBekvAY4WJNJTE-40" edge="1" parent="ui" source="detail_ui" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="FYDVraxBekvAY4WJNJTE-25" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="FYDVraxBekvAY4WJNJTE-41" connectable="0" parent="FYDVraxBekvAY4WJNJTE-40" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=fontFamily,fontColor,fontStyle,textOpacity,labelBorderColor,labelBorderWidth,labelBackgroundColor,defaultLabelBackgroundColor,labelPadding;defaultLabelBackgroundColor=page;labelPadding=0 4;fontSize=14;" value="&lt;font style=&quot;font-size: 16px;&quot;&gt;Opens&lt;/font&gt;" vertex="1">
+          <mxGeometry relative="1" x="-0.1072" y="2" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="detail_ui" parent="ui" style="rounded=1;arcSize=12;html=1;whiteSpace=wrap;fillColor=#1061B0;strokeColor=#187FA8;strokeWidth=1.5;fontColor=#FFFFFF;fontFamily=Arial;align=center;verticalAlign=middle;spacing=12;" value="&lt;b style=&quot;font-size:19px&quot;&gt;PropertyCard&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:14px&quot;&gt;[React]&lt;/span&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:16px&quot;&gt;Renders summary info of&amp;nbsp;&lt;/span&gt;&lt;div&gt;&lt;span style=&quot;font-size:16px&quot;&gt;a property / branch&lt;/span&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="140" width="330" x="480" y="70" as="geometry" />
+        </mxCell>
+        <mxCell id="WzvAVjImINB6CniZ0F-Y-12" edge="1" parent="ui" source="FYDVraxBekvAY4WJNJTE-25" style="edgeStyle=none;html=1;" target="WzvAVjImINB6CniZ0F-Y-10">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="WzvAVjImINB6CniZ0F-Y-13" connectable="0" parent="WzvAVjImINB6CniZ0F-Y-12" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=1;" value="&lt;font style=&quot;font-size: 16px;&quot;&gt;Renders&lt;/font&gt;" vertex="1">
+          <mxGeometry relative="1" x="-0.0217" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="7G0gDRmn6kGLWJDEhSeC-2" edge="1" parent="ui" source="FYDVraxBekvAY4WJNJTE-25" style="edgeStyle=orthogonalEdgeStyle;html=1;entryX=0.25;entryY=1;entryDx=0;entryDy=0;rounded=0;curved=0;" target="7G0gDRmn6kGLWJDEhSeC-1">
+          <mxGeometry relative="1" x="0.2491" as="geometry">
+            <Array as="points">
+              <mxPoint x="1075" y="290" />
+              <mxPoint x="1856.5" y="290" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="7G0gDRmn6kGLWJDEhSeC-3" connectable="0" parent="7G0gDRmn6kGLWJDEhSeC-2" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=1;" value="&lt;font style=&quot;font-size: 20px;&quot;&gt;Renders&lt;/font&gt;" vertex="1">
+          <mxGeometry relative="1" x="0.4713" y="-1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="FYDVraxBekvAY4WJNJTE-25" parent="ui" style="rounded=1;arcSize=12;html=1;whiteSpace=wrap;fillColor=#1061B0;strokeColor=#187FA8;strokeWidth=1.5;fontColor=#ffffff;fontFamily=Arial;align=center;verticalAlign=middle;spacing=12;" value="&lt;span style=&quot;font-size: 19px;&quot;&gt;&lt;b&gt;PropertyDetail&lt;/b&gt;&lt;/span&gt;&lt;div&gt;&lt;span style=&quot;font-size:14px&quot;&gt;[React]&lt;/span&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:16px&quot;&gt;Renders full details of a property (property info, room listings, bookings list, etc.)&lt;/span&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="140" width="330" x="910" y="70" as="geometry" />
+        </mxCell>
+        <mxCell id="WzvAVjImINB6CniZ0F-Y-10" parent="ui" style="rounded=1;arcSize=12;html=1;whiteSpace=wrap;fillColor=#1061B0;strokeColor=#187FA8;strokeWidth=1.5;fontColor=#FFFFFF;fontFamily=Arial;align=center;verticalAlign=middle;spacing=12;" value="&lt;div style=&quot;scrollbar-color: rgba(131, 132, 133, 0.2) rgb(18, 19, 20);&quot;&gt;&lt;span style=&quot;scrollbar-color: rgba(131, 132, 133, 0.2) rgb(18, 19, 20); font-size: 19px;&quot;&gt;&lt;b style=&quot;scrollbar-color: rgba(131, 132, 133, 0.2) rgb(18, 19, 20);&quot;&gt;RoomListingCard&lt;/b&gt;&lt;/span&gt;&lt;/div&gt;&lt;div style=&quot;scrollbar-color: rgba(131, 132, 133, 0.2) rgb(18, 19, 20);&quot;&gt;&lt;span style=&quot;scrollbar-color: rgba(131, 132, 133, 0.2) rgb(18, 19, 20); font-size: 14px;&quot;&gt;[React]&lt;/span&gt;&lt;br style=&quot;scrollbar-color: rgba(131, 132, 133, 0.2) rgb(18, 19, 20);&quot;&gt;&lt;br style=&quot;scrollbar-color: rgba(131, 132, 133, 0.2) rgb(18, 19, 20);&quot;&gt;&lt;span style=&quot;scrollbar-color: rgba(131, 132, 133, 0.2) rgb(18, 19, 20); font-size: 16px;&quot;&gt;Renders details of a room listing&lt;/span&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="140" width="330" x="1350" y="70" as="geometry" />
+        </mxCell>
+        <mxCell id="7G0gDRmn6kGLWJDEhSeC-1" parent="ui" style="rounded=1;arcSize=12;html=1;whiteSpace=wrap;fillColor=#1061B0;strokeColor=#187FA8;strokeWidth=1.5;fontColor=#FFFFFF;fontFamily=Arial;align=center;verticalAlign=middle;spacing=12;" value="&lt;b style=&quot;scrollbar-color: rgba(131, 132, 133, 0.2) rgb(18, 19, 20); font-size: 19px;&quot;&gt;RoomListingForm&lt;/b&gt;&lt;br style=&quot;scrollbar-color: rgba(131, 132, 133, 0.2) rgb(18, 19, 20);&quot;&gt;&lt;span style=&quot;scrollbar-color: rgba(131, 132, 133, 0.2) rgb(18, 19, 20); font-size: 14px;&quot;&gt;[React]&lt;/span&gt;&lt;br style=&quot;scrollbar-color: rgba(131, 132, 133, 0.2) rgb(18, 19, 20);&quot;&gt;&lt;br style=&quot;scrollbar-color: rgba(131, 132, 133, 0.2) rgb(18, 19, 20);&quot;&gt;&lt;div&gt;&lt;span style=&quot;font-size: 16px; background-color: transparent;&quot;&gt;Renders form to add a room listing&lt;/span&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="140" width="330" x="1774" y="70" as="geometry" />
+        </mxCell>
+        <mxCell id="hooks" parent="bookings" style="rounded=1;arcSize=3;html=1;whiteSpace=wrap;fillColor=none;strokeColor=#6D8291;strokeWidth=1.5;dashed=1;dashPattern=6 4;container=1;collapsible=0;recursiveResize=0;align=left;verticalAlign=top;spacingTop=12;spacingLeft=14;fontFamily=Arial;fontColor=#123C60;pointerEvents=0;" value="&lt;b style=&quot;font-size:19px&quot;&gt;hooks/&lt;/b&gt;&lt;div&gt;&lt;br/&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="260" width="2120" x="50" y="679" as="geometry" />
+        </mxCell>
+        <mxCell id="live_hook" parent="hooks" style="rounded=1;arcSize=12;html=1;whiteSpace=wrap;fillColor=#1061B0;strokeColor=#187FA8;strokeWidth=1.5;fontColor=#ffffff;fontFamily=Arial;align=center;verticalAlign=middle;spacing=12;" value="&lt;b style=&quot;font-size:19px&quot;&gt;usePropertyView&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 14px;&quot;&gt;[Hook: TanStack Query]&lt;/span&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:16px&quot;&gt;Holds property list, selections&lt;/span&gt;" vertex="1">
+          <mxGeometry height="140" width="330" x="40" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="detail_hook" parent="hooks" style="rounded=1;arcSize=12;html=1;whiteSpace=wrap;fillColor=#1061B0;strokeColor=#187FA8;strokeWidth=1.5;fontColor=#ffffff;fontFamily=Arial;align=center;verticalAlign=middle;spacing=12;" value="&lt;b style=&quot;font-size:19px&quot;&gt;usePropertyDetail&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 14px;&quot;&gt;[Hook: TanStack Query]&lt;/span&gt;&lt;br&gt;&lt;div&gt;&lt;span style=&quot;font-size: 14px;&quot;&gt;&lt;br&gt;&lt;/span&gt;&lt;span style=&quot;font-size:16px&quot;&gt;Define event to view full property details&lt;/span&gt;&lt;/div&gt;&lt;div&gt;&lt;span style=&quot;font-size:16px&quot;&gt;Returns full details of a property&lt;/span&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="140" width="330" x="480" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="WzvAVjImINB6CniZ0F-Y-11" parent="hooks" style="rounded=1;arcSize=12;html=1;whiteSpace=wrap;fillColor=#1061B0;strokeColor=#187FA8;strokeWidth=1.5;fontColor=#FFFFFF;fontFamily=Arial;align=center;verticalAlign=middle;spacing=12;" value="&lt;b style=&quot;scrollbar-color: rgba(131, 132, 133, 0.2) rgb(18, 19, 20); font-size: 19px;&quot;&gt;useDeleteRoomListing&lt;/b&gt;&lt;br style=&quot;scrollbar-color: rgba(131, 132, 133, 0.2) rgb(18, 19, 20);&quot;&gt;&lt;span style=&quot;scrollbar-color: rgba(131, 132, 133, 0.2) rgb(18, 19, 20); font-size: 14px;&quot;&gt;[Hook: TanStack Query]&lt;/span&gt;&lt;br style=&quot;scrollbar-color: rgba(131, 132, 133, 0.2) rgb(18, 19, 20);&quot;&gt;&lt;br style=&quot;scrollbar-color: rgba(131, 132, 133, 0.2) rgb(18, 19, 20);&quot;&gt;&lt;span style=&quot;scrollbar-color: rgba(131, 132, 133, 0.2) rgb(18, 19, 20); font-size: 16px;&quot;&gt;Define delete (archive)&amp;nbsp; event on room listing card&lt;/span&gt;" vertex="1">
+          <mxGeometry height="140" width="330" x="1350" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="7G0gDRmn6kGLWJDEhSeC-4" parent="hooks" style="rounded=1;arcSize=12;html=1;whiteSpace=wrap;fillColor=#1061B0;strokeColor=#187FA8;strokeWidth=1.5;fontColor=#FFFFFF;fontFamily=Arial;align=center;verticalAlign=middle;spacing=12;" value="&lt;b style=&quot;scrollbar-color: rgba(131, 132, 133, 0.2) rgb(18, 19, 20); font-size: 19px;&quot;&gt;useRoomListingForm&lt;/b&gt;&lt;br style=&quot;scrollbar-color: rgba(131, 132, 133, 0.2) rgb(18, 19, 20);&quot;&gt;&lt;span style=&quot;scrollbar-color: rgba(131, 132, 133, 0.2) rgb(18, 19, 20); font-size: 14px;&quot;&gt;[Hook: TanStack Query]&lt;/span&gt;&lt;br style=&quot;scrollbar-color: rgba(131, 132, 133, 0.2) rgb(18, 19, 20);&quot;&gt;&lt;br style=&quot;scrollbar-color: rgba(131, 132, 133, 0.2) rgb(18, 19, 20);&quot;&gt;&lt;span style=&quot;scrollbar-color: rgba(131, 132, 133, 0.2) rgb(18, 19, 20); font-size: 16px;&quot;&gt;Holds form input values (e.g. name, quantity, photos, etc.), returns newly added listing, uploads photo to hosting server&lt;/span&gt;" vertex="1">
+          <mxGeometry height="140" width="330" x="1774" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="hook_live_service" edge="1" parent="bookings" source="live_hook" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=blockThin;endFill=1;strokeColor=#4A5662;strokeWidth=1.7;fontColor=#263848;fontFamily=Arial;fontSize=14;labelBackgroundColor=#ffffff;labelBorderColor=none;whiteSpace=wrap;labelWidth=360;spacing=3;jumpStyle=arc;jumpSize=8;exitX=0.5;exitY=1;exitDx=0;exitDy=0;startArrow=none;startFill=0;" target="rest_service" value="&lt;font style=&quot;font-size: 20px;&quot;&gt;Load property list&lt;/font&gt;">
+          <mxGeometry relative="1" x="-0.6493" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="255" y="1070" />
+              <mxPoint x="685" y="1070" />
+            </Array>
+            <mxPoint x="255" y="960" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="FYDVraxBekvAY4WJNJTE-3" edge="1" parent="bookings" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;fontSize=14;" target="rest_service">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="685" y="879" as="sourcePoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="EAp2kT5BpthTFtcYhOsn-1" connectable="0" parent="FYDVraxBekvAY4WJNJTE-3" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=1;fontSize=14;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="&lt;span style=&quot;color: rgb(0, 0, 0);&quot;&gt;&lt;font style=&quot;font-size: 20px;&quot;&gt;Get details of a property&lt;/font&gt;&lt;/span&gt;" vertex="1">
+          <mxGeometry relative="1" x="-0.1514" y="-1" as="geometry">
+            <mxPoint x="6" y="-4" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="FYDVraxBekvAY4WJNJTE-28" edge="1" parent="bookings" source="FYDVraxBekvAY4WJNJTE-25" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="detail_hook">
+          <mxGeometry relative="1" x="-0.1008" as="geometry">
+            <Array as="points">
+              <mxPoint x="1050" y="480" />
+              <mxPoint x="695" y="480" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="FYDVraxBekvAY4WJNJTE-36" parent="bookings" style="rounded=1;arcSize=3;html=1;whiteSpace=wrap;fillColor=none;strokeColor=#6D8291;strokeWidth=1.5;dashed=1;dashPattern=6 4;container=1;collapsible=0;recursiveResize=0;align=left;verticalAlign=top;spacingTop=12;spacingLeft=14;fontFamily=Arial;fontColor=#123C60;pointerEvents=0;" value="&lt;b style=&quot;font-size:19px&quot;&gt;services/&lt;/b&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="260" width="2120" x="50" y="1136" as="geometry" />
+        </mxCell>
+        <mxCell id="rest_service" parent="FYDVraxBekvAY4WJNJTE-36" style="rounded=1;arcSize=12;html=1;whiteSpace=wrap;fillColor=#1061B0;strokeColor=#187FA8;strokeWidth=1.5;fontColor=#ffffff;fontFamily=Arial;align=center;verticalAlign=middle;spacing=12;movable=1;resizable=1;rotatable=1;deletable=1;editable=1;locked=0;connectable=1;" value="&lt;b style=&quot;font-size:19px&quot;&gt;propertyService&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 14px;&quot;&gt;[Service: HTTP / JavaScript]&lt;/span&gt;&lt;div&gt;&lt;span style=&quot;font-size: 14px;&quot;&gt;&lt;br&gt;&lt;/span&gt;&lt;span style=&quot;font-size:16px&quot;&gt;Build requests URL&lt;/span&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="140" width="330" x="470" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="WzvAVjImINB6CniZ0F-Y-16" parent="FYDVraxBekvAY4WJNJTE-36" style="rounded=1;arcSize=12;html=1;whiteSpace=wrap;fillColor=#1061B0;strokeColor=#187FA8;strokeWidth=1.5;fontColor=#ffffff;fontFamily=Arial;align=center;verticalAlign=middle;spacing=12;movable=1;resizable=1;rotatable=1;deletable=1;editable=1;locked=0;connectable=1;" value="&lt;b style=&quot;font-size:19px&quot;&gt;roomListingService&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 14px;&quot;&gt;[Service: HTTP / JavaScript]&lt;/span&gt;&lt;div&gt;&lt;span style=&quot;font-size: 14px;&quot;&gt;&lt;br&gt;&lt;/span&gt;&lt;span style=&quot;font-size:16px&quot;&gt;Build requests URL&lt;/span&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="140" width="330" x="1350" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="FYDVraxBekvAY4WJNJTE-44" parent="bookings" style="rounded=1;arcSize=12;html=1;whiteSpace=wrap;fillColor=#1061B0;strokeColor=#187FA8;strokeWidth=1.5;fontColor=#FFFFFF;fontFamily=Arial;align=center;verticalAlign=middle;spacing=12;" value="&lt;span style=&quot;font-size: 19px;&quot;&gt;&lt;b&gt;styles/&lt;/b&gt;&lt;/span&gt;&lt;div&gt;&lt;span style=&quot;font-size:14px&quot;&gt;[CSS]&lt;/span&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size: 16px;&quot;&gt;Appearance styling&lt;/span&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="130" width="215" x="50" y="490" as="geometry" />
+        </mxCell>
+        <mxCell id="WzvAVjImINB6CniZ0F-Y-2" edge="1" parent="bookings" source="FYDVraxBekvAY4WJNJTE-44" style="edgeStyle=none;html=1;entryX=0.051;entryY=1.001;entryDx=0;entryDy=0;entryPerimeter=0;endArrow=none;endFill=0;startArrow=classic;startFill=1;" target="ui">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="WzvAVjImINB6CniZ0F-Y-4" connectable="0" parent="WzvAVjImINB6CniZ0F-Y-2" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=fontFamily,fontColor,fontStyle,textOpacity,labelBorderColor,labelBorderWidth,labelBackgroundColor,defaultLabelBackgroundColor,labelPadding;fontSize=17;" value="&lt;font style=&quot;font-size: 19px;&quot;&gt;Uses&lt;/font&gt;" vertex="1">
+          <mxGeometry relative="1" x="0.0908" y="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="WzvAVjImINB6CniZ0F-Y-14" edge="1" parent="bookings" source="WzvAVjImINB6CniZ0F-Y-10" style="edgeStyle=none;html=1;" target="WzvAVjImINB6CniZ0F-Y-11">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="WzvAVjImINB6CniZ0F-Y-15" connectable="0" parent="WzvAVjImINB6CniZ0F-Y-14" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=1;" value="&lt;font style=&quot;font-size: 20px;&quot;&gt;Uses&lt;/font&gt;" vertex="1">
+          <mxGeometry relative="1" x="0.0805" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="WzvAVjImINB6CniZ0F-Y-17" edge="1" parent="bookings" source="WzvAVjImINB6CniZ0F-Y-11" style="edgeStyle=none;html=1;" target="WzvAVjImINB6CniZ0F-Y-16">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="7G0gDRmn6kGLWJDEhSeC-9" connectable="0" parent="WzvAVjImINB6CniZ0F-Y-17" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=1;" value="&lt;font style=&quot;color: rgb(63, 63, 63); scrollbar-color: rgba(131, 132, 133, 0.2) rgb(18, 19, 20); font-size: 20px;&quot;&gt;Archive deleted&lt;/font&gt;&lt;div style=&quot;color: rgb(63, 63, 63); scrollbar-color: rgba(131, 132, 133, 0.2) rgb(18, 19, 20);&quot;&gt;&lt;font style=&quot;color: rgb(63, 63, 63); scrollbar-color: rgba(131, 132, 133, 0.2) rgb(18, 19, 20); font-size: 20px;&quot;&gt;room listing&lt;/font&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry relative="1" x="-0.2075" y="-2" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="7G0gDRmn6kGLWJDEhSeC-5" edge="1" parent="bookings" source="7G0gDRmn6kGLWJDEhSeC-1" style="edgeStyle=none;html=1;" target="7G0gDRmn6kGLWJDEhSeC-4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="7G0gDRmn6kGLWJDEhSeC-6" connectable="0" parent="7G0gDRmn6kGLWJDEhSeC-5" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=1;" value="&lt;font style=&quot;font-size: 20px;&quot;&gt;Uses&lt;/font&gt;" vertex="1">
+          <mxGeometry relative="1" x="-0.0177" as="geometry">
+            <mxPoint y="20" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="7G0gDRmn6kGLWJDEhSeC-7" edge="1" parent="bookings" source="7G0gDRmn6kGLWJDEhSeC-4" style="edgeStyle=orthogonalEdgeStyle;html=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;rounded=0;" target="WzvAVjImINB6CniZ0F-Y-16">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1989" y="1080" />
+              <mxPoint x="1565" y="1080" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="7G0gDRmn6kGLWJDEhSeC-8" connectable="0" parent="7G0gDRmn6kGLWJDEhSeC-7" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=1;" value="&lt;div&gt;&lt;span style=&quot;color: rgb(63, 63, 63); font-size: 20px; background-color: light-dark(#ffffff, var(--ge-dark-color, #121212));&quot;&gt;Get selectable values (amenities, discounts, etc.)&lt;/span&gt;&lt;/div&gt;&lt;div&gt;&lt;span style=&quot;color: rgb(63, 63, 63); font-size: 20px; background-color: light-dark(#ffffff, var(--ge-dark-color, #121212));&quot;&gt;Get photo upload URL&lt;/span&gt;&lt;/div&gt;&lt;div&gt;&lt;span style=&quot;color: rgb(63, 63, 63); font-size: 20px; background-color: light-dark(#ffffff, var(--ge-dark-color, #121212));&quot;&gt;Add new room listing&lt;/span&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry relative="1" x="-0.704" y="-3" as="geometry">
+            <mxPoint x="3" y="11" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="routes" parent="frontend" style="rounded=1;arcSize=12;html=1;whiteSpace=wrap;fillColor=#1061B0;strokeColor=#187FA8;strokeWidth=1.5;fontColor=#ffffff;fontFamily=Arial;align=center;verticalAlign=middle;spacing=12;" value="&lt;b style=&quot;font-size:19px&quot;&gt;Pages&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:14px&quot;&gt;[ React ]&lt;/span&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:16px&quot;&gt;Route level screens (e.g. property list screen)&lt;/span&gt;&lt;div&gt;&lt;span style=&quot;font-size:16px&quot;&gt;&lt;br&gt;&lt;/span&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="140" width="330" x="500" y="50" as="geometry" />
+        </mxCell>
+        <mxCell id="common" parent="frontend" style="rounded=1;arcSize=12;html=1;whiteSpace=wrap;fillColor=#5B9BD5;strokeColor=#187FA8;strokeWidth=1.5;fontColor=#123C60;fontFamily=Arial;align=center;verticalAlign=middle;spacing=12;" value="&lt;b style=&quot;font-size:19px&quot;&gt;components/common&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:14px&quot;&gt;[React]&lt;/span&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:16px&quot;&gt;Shared reusable table, button, card, etc.&lt;/span&gt;" vertex="1">
+          <mxGeometry height="140" width="315" x="41.5" y="435" as="geometry" />
+        </mxCell>
+        <mxCell id="state" parent="frontend" style="rounded=1;arcSize=12;html=1;whiteSpace=wrap;fillColor=#5B9BD5;strokeColor=#187FA8;strokeWidth=1.5;fontColor=#123C60;fontFamily=Arial;align=center;verticalAlign=middle;spacing=12;" value="&lt;b style=&quot;font-size:19px&quot;&gt;Shared state&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 14px;&quot;&gt;[TanStack Query + small store]&lt;/span&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size: 16px;&quot;&gt;Shared session &amp;amp; Application state&lt;/span&gt;" vertex="1">
+          <mxGeometry height="140" width="300" x="48.5" y="989" as="geometry" />
+        </mxCell>
+        <mxCell id="http" parent="frontend" style="rounded=1;arcSize=12;html=1;whiteSpace=wrap;fillColor=#5B9BD5;strokeColor=#187FA8;strokeWidth=1.5;fontColor=#123C60;fontFamily=Arial;align=center;verticalAlign=middle;spacing=12;" value="&lt;b style=&quot;font-size:19px&quot;&gt;HTTP utility&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:14px&quot;&gt;[Infrastructure: Fetch / JavaScript]&lt;/span&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:16px&quot;&gt;Sends authenticated website API requests&lt;/span&gt;" vertex="1">
+          <mxGeometry height="140" width="330" x="930" y="1760" as="geometry" />
+        </mxCell>
+        <mxCell id="urls" parent="frontend" style="rounded=1;arcSize=12;html=1;whiteSpace=wrap;fillColor=#5B9BD5;strokeColor=#187FA8;strokeWidth=1.5;fontColor=#123C60;fontFamily=Arial;align=center;verticalAlign=middle;spacing=12;" value="&lt;b style=&quot;font-size:19px&quot;&gt;URL config&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:14px&quot;&gt;[Configuration: JavaScript]&lt;/span&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:16px&quot;&gt;Website API paths, base URL config&lt;/span&gt;" vertex="1">
+          <mxGeometry height="140" width="330" x="1360" y="1760" as="geometry" />
+        </mxCell>
+        <mxCell id="FYDVraxBekvAY4WJNJTE-16" edge="1" parent="frontend" source="hooks" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="state">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="FYDVraxBekvAY4WJNJTE-19" connectable="0" parent="FYDVraxBekvAY4WJNJTE-16" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=fontFamily,fontColor,fontStyle,textOpacity,labelBorderColor,labelBorderWidth,labelBackgroundColor,defaultLabelBackgroundColor,labelPadding;defaultLabelBackgroundColor=page;labelPadding=0 4;fontSize=15;" value="&lt;font style=&quot;font-size: 18px;&quot;&gt;Uses&lt;/font&gt;" vertex="1">
+          <mxGeometry relative="1" x="-0.6716" y="1" as="geometry">
+            <mxPoint x="-7" y="-16" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="FYDVraxBekvAY4WJNJTE-20" edge="1" parent="frontend" source="ui" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=1;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="common">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="WzvAVjImINB6CniZ0F-Y-3" connectable="0" parent="FYDVraxBekvAY4WJNJTE-20" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=fontFamily,fontColor,fontStyle,textOpacity,labelBorderColor,labelBorderWidth,labelBackgroundColor,defaultLabelBackgroundColor,labelPadding;defaultLabelBackgroundColor=page;labelPadding=0 4;fontSize=13;" value="&lt;font style=&quot;font-size: 16px;&quot;&gt;Uses&lt;/font&gt;" vertex="1">
+          <mxGeometry relative="1" x="-0.5106" y="-1" as="geometry">
+            <mxPoint y="-14" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="FYDVraxBekvAY4WJNJTE-29" parent="frontend" style="rounded=1;arcSize=12;html=1;whiteSpace=wrap;fillColor=#0050ef;strokeColor=#001DBC;strokeWidth=1.5;fontColor=#ffffff;fontFamily=Arial;align=center;verticalAlign=middle;spacing=12;" value="&lt;div&gt;&lt;span style=&quot;background-color: transparent; color: light-dark(rgb(255, 255, 255), rgb(18, 18, 18)); font-size: 19px;&quot;&gt;&lt;b&gt;Bookings - feature/bookings&lt;/b&gt;&lt;/span&gt;&lt;/div&gt;&lt;div&gt;&lt;span style=&quot;font-size: 14px; background-color: transparent; color: light-dark(rgb(255, 255, 255), rgb(18, 18, 18));&quot;&gt;[React]&lt;/span&gt;&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;span style=&quot;font-size: 16px;&quot;&gt;Opens related booking views&lt;/span&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="140" width="330" x="1370" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="FYDVraxBekvAY4WJNJTE-30" edge="1" parent="frontend" source="FYDVraxBekvAY4WJNJTE-25" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=1;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;fontSize=14;" target="FYDVraxBekvAY4WJNJTE-29">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="FYDVraxBekvAY4WJNJTE-31" connectable="0" parent="FYDVraxBekvAY4WJNJTE-30" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=1;fontSize=14;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="&lt;font style=&quot;font-size: 20px;&quot;&gt;Opens specific booking&amp;nbsp;&lt;/font&gt;&lt;div&gt;&lt;font style=&quot;font-size: 20px;&quot;&gt;info page&lt;/font&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry relative="1" x="0.0353" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="WzvAVjImINB6CniZ0F-Y-22" edge="1" parent="frontend" source="WzvAVjImINB6CniZ0F-Y-16" style="edgeStyle=orthogonalEdgeStyle;html=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;rounded=0;" target="urls">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="WzvAVjImINB6CniZ0F-Y-23" connectable="0" parent="WzvAVjImINB6CniZ0F-Y-22" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=fontFamily,fontColor,fontStyle,textOpacity,labelBorderColor,labelBorderWidth,labelBackgroundColor,defaultLabelBackgroundColor,labelPadding;fontSize=14;textShadow=0;" value="&lt;font style=&quot;font-size: 20px;&quot;&gt;Get API paths&lt;/font&gt;" vertex="1">
+          <mxGeometry relative="1" x="0.8273" y="2" as="geometry">
+            <mxPoint x="-75" y="6" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="WzvAVjImINB6CniZ0F-Y-21" edge="1" parent="frontend" source="rest_service" style="edgeStyle=orthogonalEdgeStyle;html=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;rounded=0;curved=0;" target="urls">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="1N7HohhRQCCpuDlOtMzD-9" edge="1" parent="frontend" source="rest_service" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="http">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="1N7HohhRQCCpuDlOtMzD-10" edge="1" parent="frontend" source="WzvAVjImINB6CniZ0F-Y-16" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="http">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1975" y="1620" />
+              <mxPoint x="1095" y="1620" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="1N7HohhRQCCpuDlOtMzD-11" connectable="0" parent="1N7HohhRQCCpuDlOtMzD-10" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=fontFamily,fontSize,fontColor,fontStyle,textOpacity,labelBorderColor,labelBorderWidth,labelPadding;labelPadding=0 4;labelBackgroundColor=default;textShadow=0;" value="&lt;font style=&quot;font-size: 20px;&quot;&gt;Uses transport&lt;/font&gt;" vertex="1">
+          <mxGeometry relative="1" x="0.9184" y="-1" as="geometry">
+            <mxPoint x="-74" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="1N7HohhRQCCpuDlOtMzD-15" parent="frontend" style="rounded=1;arcSize=12;html=1;whiteSpace=wrap;fillColor=#0050ef;strokeColor=#001DBC;strokeWidth=1.5;fontColor=#ffffff;fontFamily=Arial;align=center;verticalAlign=middle;spacing=12;" value="&lt;div&gt;&lt;span style=&quot;background-color: transparent; color: light-dark(rgb(255, 255, 255), rgb(18, 18, 18)); font-size: 19px;&quot;&gt;&lt;b&gt;Discounts - feature/discounts&lt;/b&gt;&lt;/span&gt;&lt;/div&gt;&lt;div&gt;&lt;span style=&quot;font-size: 14px; background-color: transparent; color: light-dark(rgb(255, 255, 255), rgb(18, 18, 18));&quot;&gt;[React]&lt;/span&gt;&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;span style=&quot;font-size: 16px;&quot;&gt;Uses related discount component&lt;/span&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="140" width="330" x="2234" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="1N7HohhRQCCpuDlOtMzD-16" edge="1" parent="frontend" source="7G0gDRmn6kGLWJDEhSeC-1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;exitX=0.5;exitY=0;exitDx=0;exitDy=0;" target="1N7HohhRQCCpuDlOtMzD-15">
+          <mxGeometry relative="1" x="0.6266" as="geometry" />
+        </mxCell>
+        <mxCell id="1N7HohhRQCCpuDlOtMzD-17" connectable="0" parent="1N7HohhRQCCpuDlOtMzD-16" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="&lt;font style=&quot;font-size: 20px;&quot;&gt;Renders&amp;nbsp;&lt;/font&gt;&lt;span style=&quot;background-color: transparent; font-size: 20px;&quot;&gt;discount package&lt;/span&gt;&lt;div&gt;&lt;span style=&quot;background-color: transparent; font-size: 20px;&quot;&gt;dropdown selections&lt;/span&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry relative="1" x="0.644" y="2" as="geometry">
+            <mxPoint x="2" y="69" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="backend" parent="pp" style="rounded=1;arcSize=12;html=1;whiteSpace=wrap;fillColor=#1061B0;strokeColor=#187FA8;strokeWidth=1.5;fontColor=#ffffff;fontFamily=Arial;align=center;verticalAlign=middle;spacing=12;" value="&lt;font style=&quot;&quot;&gt;&lt;font style=&quot;font-size: 24px;&quot;&gt;&lt;b style=&quot;&quot;&gt;Backend container&lt;/b&gt;&lt;br&gt;&lt;/font&gt;&lt;font style=&quot;font-size: 15px;&quot;&gt;[Java - Spring Boot]&lt;/font&gt;&lt;/font&gt;&lt;div&gt;&lt;span style=&quot;font-size: 15px;&quot;&gt;&lt;br&gt;&lt;/span&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;font style=&quot;font-size: 16px;&quot;&gt;Requests modules Property, Discount&lt;/font&gt;&lt;/div&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="180" width="570" x="820" y="2130" as="geometry" />
+        </mxCell>
+        <mxCell id="FYDVraxBekvAY4WJNJTE-14" edge="1" parent="pp" source="http" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="backend" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="FYDVraxBekvAY4WJNJTE-15" connectable="0" parent="FYDVraxBekvAY4WJNJTE-14" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=fontFamily,fontColor,fontStyle,textOpacity,labelBorderColor,labelBorderWidth,labelBackgroundColor,defaultLabelBackgroundColor,labelPadding;defaultLabelBackgroundColor=page;labelPadding=0 4;fontSize=14;" value="&lt;div&gt;&lt;font style=&quot;font-size: 20px;&quot;&gt;REST&lt;/font&gt;&lt;/div&gt;&lt;font style=&quot;font-size: 20px;&quot;&gt;HTTPS / JSON&lt;/font&gt;" vertex="1">
+          <mxGeometry relative="1" x="-0.2684" y="1" as="geometry">
+            <mxPoint x="-1" y="40" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="route_page" edge="1" parent="1" source="routes" style="edgeStyle=none;noEdgeStyle=1;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=blockThin;endFill=1;strokeColor=#4A5662;strokeWidth=1.7;fontColor=#263848;fontFamily=Arial;fontSize=15;labelBackgroundColor=#ffffff;labelBorderColor=none;whiteSpace=wrap;labelWidth=280;spacing=3;jumpStyle=arc;jumpSize=8;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.25;entryDx=0;entryDy=0;" target="page" value="&lt;font style=&quot;font-size: 20px;&quot;&gt;Composes&lt;/font&gt;">
+          <mxGeometry relative="1" x="-0.1673" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="425" y="470" />
+              <mxPoint x="425" y="695" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="page_live" edge="1" parent="1" source="page" style="edgeStyle=none;noEdgeStyle=1;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=blockThin;endFill=1;strokeColor=#4A5662;strokeWidth=1.7;fontColor=#263848;fontFamily=Arial;fontSize=15;labelBackgroundColor=#ffffff;labelBorderColor=none;whiteSpace=wrap;labelWidth=300;spacing=3;jumpStyle=arc;jumpSize=8;exitX=0.75;exitY=1;exitDx=0;exitDy=0;entryX=0.75;entryY=0;entryDx=0;entryDy=0;exitPerimeter=0;" target="live_hook" value="&lt;font style=&quot;font-size: 20px;&quot;&gt;Uses&lt;/font&gt;">
+          <mxGeometry relative="1" x="0.0934" y="2" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="detail_hook_call" edge="1" parent="1" source="detail_ui" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=blockThin;endFill=1;strokeColor=#4A5662;strokeWidth=1.7;fontColor=#263848;fontFamily=Arial;fontSize=15;labelBackgroundColor=#ffffff;labelBorderColor=none;whiteSpace=wrap;labelWidth=320;spacing=3;jumpStyle=arc;jumpSize=8;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="detail_hook" value="&lt;font style=&quot;font-size: 20px;&quot;&gt;Uses&lt;/font&gt;">
+          <mxGeometry relative="1" x="0.0934" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="title" parent="1" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;fontFamily=Arial;fontSize=36;fontColor=#123C60;fontStyle=1;spacing=3;" value="Provider Portal — Property" vertex="1">
+          <mxGeometry height="55" width="2400" x="20" y="110" as="geometry" />
+        </mxCell>
+        <mxCell id="subtitle" parent="1" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;fontFamily=Arial;fontSize=21;fontColor=#123C60;fontStyle=0;spacing=3;" value="Frontend component diagram · Modularized Components · React + Vite" vertex="1">
+          <mxGeometry height="38" width="2600" x="23" y="173" as="geometry" />
+        </mxCell>
+        <mxCell id="focus" parent="1" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;fontFamily=Arial;fontSize=17;fontColor=#123C60;fontStyle=0;spacing=3;" value="Focus: features/property· UI, hooks, services and styles in one business feature" vertex="1">
+          <mxGeometry height="30" width="2650" x="23" y="216" as="geometry" />
+        </mxCell>
+        <mxCell id="1N7HohhRQCCpuDlOtMzD-12" parent="1" style="rounded=1;arcSize=12;html=1;whiteSpace=wrap;fillColor=#999999;strokeColor=#187FA8;strokeWidth=1.5;fontColor=#ffffff;fontFamily=Arial;align=center;verticalAlign=middle;spacing=12;" value="&lt;span style=&quot;font-size: 19px;&quot;&gt;&lt;b&gt;Cloudflare R2&lt;/b&gt;&lt;/span&gt;&lt;div&gt;&lt;span style=&quot;font-size: 14px;&quot;&gt;[External Software System]&lt;/span&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size: 16px;&quot;&gt;External file storage service&lt;/span&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="140" width="330" x="2870" y="1120" as="geometry" />
+        </mxCell>
+        <mxCell id="1N7HohhRQCCpuDlOtMzD-13" edge="1" parent="1" source="7G0gDRmn6kGLWJDEhSeC-4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;exitX=0.747;exitY=0;exitDx=0;exitDy=0;exitPerimeter=0;" target="1N7HohhRQCCpuDlOtMzD-12">
+          <mxGeometry relative="1" x="0.2271" as="geometry">
+            <Array as="points">
+              <mxPoint x="2510.5" y="1190" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="1N7HohhRQCCpuDlOtMzD-14" connectable="0" parent="1N7HohhRQCCpuDlOtMzD-13" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="&lt;font style=&quot;font-size: 20px;&quot;&gt;Uploads&lt;/font&gt;&lt;div&gt;&lt;font style=&quot;font-size: 20px;&quot;&gt;photos&lt;/font&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry relative="1" x="-0.3117" y="1" as="geometry">
+            <mxPoint x="74" y="1" as="offset" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
 </mxfile>

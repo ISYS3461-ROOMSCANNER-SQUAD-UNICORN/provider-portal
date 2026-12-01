@@ -35,6 +35,7 @@ This table's main purpose is being the city list that properties (branches) are 
 This table is a list of branches (properties) of the providers, containing the fields:
 - id: ID of branch
 - provider_id: ID of branch's provider
+- address: Address of the branch
 - city_id: ID of city the branch is in
 - name: Specific branch name to distinguish from others under the same provider
 - created_at: time branch info is added, for auditing

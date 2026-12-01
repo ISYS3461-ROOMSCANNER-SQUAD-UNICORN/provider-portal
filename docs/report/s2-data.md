@@ -165,9 +165,12 @@ This table exists to store the discount packages defined by the providers (PP-DI
 - Premium discount packages and room policy selection (SRS 2.8)
 
 ## room_discount
-This table is the list of the IDs of discount packages and the room listings they apply to. 
+This table is the list of the IDs of discount packages and the room listings they apply to, containing the fields:
+- `package_id`: ID of a discount package
+- `room_id`: ID of the room listing the package is applied to
+- `assigned_at`: Timestamp when the package is applied to the room listing
 
-This table exists to represent the 1-to-1 relationship between `room_listing` and `discount_package` (PP-DISCOUNT-S01), the reason for its existence instead of a field in room_listing is explained in the design choices section below. It links to the tables: `room_listing`, `discount_package`.
+This table exists to represent the many-to-one relationship between `room_listing` and `discount_package` (PP-DISCOUNT-S01), the reason for its existence instead of a field in room_listing is explained in the design choices section below. It links to the tables: `room_listing`, `discount_package`.
 
 **Supporting features:**
 - Premium discount packages and room policy selection (SRS 2.8)

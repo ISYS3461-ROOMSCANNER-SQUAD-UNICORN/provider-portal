@@ -35,6 +35,9 @@ This table's main purpose is being the city list that properties (branches) are 
 **Supporting features:**
 - Room resources, images and classification (SRS 2.4)
 
+**Design choices**
+- ***Rejected:*** free text on the branch. Breaks search and event matching.
+
 ### branch
 ---
 This table is a list of branches (properties) of the providers, containing the fields:
@@ -177,6 +180,9 @@ This table exists to store the discount packages defined by the providers (PP-DI
 
 **Supporting features:**
 - Premium discount packages and room policy selection (SRS 2.8)
+
+**Design choices:**
+- ***Why cancel instead of delete?*** Old quotes and bookings name the package they used. The row must stay so they still make sense.
 
 ### room_discount
 ---

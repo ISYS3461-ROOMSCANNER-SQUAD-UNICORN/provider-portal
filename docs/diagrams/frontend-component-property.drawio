@@ -1,6 +1,6 @@
 <mxfile host="65bd71144e">
     <diagram id="bookings-frontend" name="Bookings frontend component diagram">
-        <mxGraphModel dx="115" dy="77" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="2860" pageHeight="2780" background="#ffffff" math="0" shadow="0">
+        <mxGraphModel dx="3416" dy="1421" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="2860" pageHeight="2780" background="#ffffff" math="0" shadow="0">
             <root>
                 <mxCell id="0"/>
                 <mxCell id="1" parent="0"/>
@@ -130,7 +130,7 @@
                 <mxCell id="WzvAVjImINB6CniZ0F-Y-17" edge="1" parent="bookings" source="WzvAVjImINB6CniZ0F-Y-11" style="edgeStyle=none;html=1;" target="WzvAVjImINB6CniZ0F-Y-16">
                     <mxGeometry relative="1" as="geometry"/>
                 </mxCell>
-                <mxCell id="WzvAVjImINB6CniZ0F-Y-18" connectable="0" parent="WzvAVjImINB6CniZ0F-Y-17" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=fontFamily,fontColor,fontStyle,textOpacity,labelBorderColor,labelBorderWidth,labelBackgroundColor,defaultLabelBackgroundColor,labelPadding;fontSize=14;" value="&lt;font style=&quot;font-size: 20px;&quot;&gt;Add new room listing&lt;/font&gt;" vertex="1">
+                <mxCell id="WzvAVjImINB6CniZ0F-Y-18" connectable="0" parent="WzvAVjImINB6CniZ0F-Y-17" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=fontFamily,fontColor,fontStyle,textOpacity,labelBorderColor,labelBorderWidth,labelBackgroundColor,defaultLabelBackgroundColor,labelPadding;fontSize=14;" value="&lt;font style=&quot;font-size: 20px;&quot;&gt;Add new room listing&lt;/font&gt;&lt;div&gt;&lt;font style=&quot;font-size: 20px;&quot;&gt;Get photo upload URL&lt;/font&gt;&lt;/div&gt;" vertex="1">
                     <mxGeometry relative="1" x="-0.07" y="-1" as="geometry">
                         <mxPoint as="offset"/>
                     </mxGeometry>

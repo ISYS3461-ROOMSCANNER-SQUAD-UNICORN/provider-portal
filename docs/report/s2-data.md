@@ -68,7 +68,7 @@ This table is a list of room_listings of the branches for booking, containing th
 - `price_per_night`: Price to book a room in a listing per night
 - `currency`: always 'USD' as agreed
 - `description`: Optional description that providers can add to the listing
-- `search_text`: Text containing keywords for full text search from CP (pending)
+- `search_text`: Text containing keywords for full text search from CP
 - `created_at`: time listing info is added, for auditing
 - `updated_at`: time listing info is updated, for auditing
 

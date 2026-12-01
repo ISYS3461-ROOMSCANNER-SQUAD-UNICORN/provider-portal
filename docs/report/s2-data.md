@@ -102,7 +102,7 @@ This table exists to allow providers to add multiple room images to their listin
 - ***Rejected***: Storing images in database. This bloats back-ups and slows queries. 
 
 - ***Where image files live?***
-They are stored in file volume or other, the table only stores the path.
+They are stored in Cloudflare R2, the table only stores the path.
 
 ### amenity
 ---

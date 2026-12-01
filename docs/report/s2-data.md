@@ -125,7 +125,6 @@ This table exists to represent the 1-to-many relationship between `amenity` and 
 - A room cannot have the same amenity twice, or an unknown amenity - Compound primary key, linked to `amenity` and `room_listing`
 
 ## archived_room_listing
-One short paragraph per table: what it holds, why it exists, which tables it links to (M1-D01)
 This table is a list of room listings that has been archived/deleted, containing the fields:
 - `id`: ID of the archived listing
 - `branch_id`: ID of branch the room listing is located in
@@ -164,12 +163,7 @@ This table exists to store the discount packages defined by the providers (PP-DI
 **Supporting features:**
 - Premium discount packages and room policy selection (SRS 2.8)
 
-For each table: one choice we made and the option we rejected ("why" question practice)
-
 ## room_discount
-
-One short paragraph per table: what it holds, why it exists, which tables it links to (M1-D01)
-
 This table is the list of the IDs of discount packages and the room listings they apply to. 
 
 This table exists to represent the 1-to-1 relationship between `room_listing` and `discount_package` (PP-DISCOUNT-S01), the reason for its existence instead of a field in room_listing is explained in the design choices section below. It links to the tables: `room_listing`, `discount_package`.

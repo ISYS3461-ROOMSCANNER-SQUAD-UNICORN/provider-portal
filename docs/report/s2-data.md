@@ -1,6 +1,11 @@
+# S2 Data model: Rooms, Branches, Discounts
 Data model explanation: tables for Rooms, Branches, Discounts
 
-## country
+## 1. Module: Property
+The tables in this section are managed by the backend `Property` module
+
+### country
+---
 
 This table is a list of countries containing the fields:
 - `code`: abbreviated country code
@@ -17,8 +22,8 @@ This table exists due to country of residence being a selectable list requiremen
 - ***Separate country code and name.*** The country `code` serves as a short value for other tables to reference. Country `name` field is separate as mentioned in PP-REG-S04.
 - ***Rejected: an enum in code.*** Residence needs every country; an enum of 250 values is worse than a table.
 
-## city
-
+### city
+---
 This table is a list of cities containing the fields:
 - `id`: Unique ID number for each city entry
 - `country_code`: Shortened code of the country the city is in, references the country table.
@@ -30,8 +35,8 @@ This table's main purpose is being the city list that properties (branches) are 
 **Supporting features:**
 - Room resources, images and classification (SRS 2.4)
 
-## branch
-
+### branch
+---
 This table is a list of branches (properties) of the providers, containing the fields:
 - id: ID of branch
 - provider_id: ID of branch's provider
@@ -51,7 +56,8 @@ This table exists to hold the list of branches (properties) that providers add t
 **Enforced database rules:**
 - A branch can only be in a seeded city - Link to `city` with 1 `city_id` field
 
-## room_listing
+### room_listing
+---
 This table is a list of room_listings of the branches for booking, containing the fields:
 
 - `id`: ID of the listings
@@ -78,7 +84,8 @@ This table exists for providers to manage their room listings in each of their p
 - ***What happens to a deleted room listing?*** 
 Deleted room listings are moved to the `archived_room_listing` table to be excluded from searches while also as a snapshot for log keeping. (PP-ROOM-S04)
 
-## room image
+### room image
+---
 This table is a list of image paths to images for each room listing, containing the fields:
 - `id`: ID of the image
 - `room_id`: ID of the room listing the image captures
@@ -97,7 +104,8 @@ This table exists to allow providers to add multiple room images to their listin
 - ***Where image files live?***
 They are stored in file volume or other, the table only stores the path.
 
-## amenity
+### amenity
+---
 This table is a list of fixed room amenities, containing the fields:
 - `code`: the amenity codes, including FREE_WIFI, KITCHEN, WASHING_MACHINE, PETS_ALLOWED, PRIVATE_BATHROOM, AIR_CONDITIONING, DISABLED_FACILITIES
 - `label`: PP's own text label for each code
@@ -111,7 +119,8 @@ This table exists to store the required amenities (PP-ROOM-S06). It links to the
 **Design choices:**
 - ***Table entry instead of enum:*** Since this list can expand, having a table is easier for making changes
 
-## room_amenity
+### room_amenity
+---
 This table shows what amenities each room listing has, containing the fields:
 - `room_id`: ID of a room listing
 - `amenity_code`: Code of the amenity the room listing has
@@ -125,7 +134,8 @@ This table exists to represent the many-to-many relationship between `amenity` a
 **Enforced database rules:**
 - A room cannot have the same amenity twice, or an unknown amenity - Compound primary key, linked to `amenity` and `room_listing`
 
-## archived_room_listing
+### archived_room_listing
+---
 This table is a list of room listings that has been archived/deleted, containing the fields:
 - `id`: ID of the archived listing
 - `branch_id`: ID of branch the room listing is located in
@@ -149,7 +159,11 @@ Design choice:
 - ***Store amenities and images as JSON list:*** In order to preserve references together(PP-ROOM-S04) as static entries in 1 table instead of multiple.
 - ***Rejected:*** Deleted tag, since this moves the entry from room_listing to here, the archived listing is already separate from the active ones.
 
-## discount_package
+## 2. Module: Discount
+The tables in this section are managed by the backend `Discount` module
+
+### discount_package
+---
 This table is the list of discount packages providers create for their applicable listings, containing the fields:
 - `id`: ID of the discount package
 - `provider_id`: ID of the provider account adding the package
@@ -164,7 +178,8 @@ This table exists to store the discount packages defined by the providers (PP-DI
 **Supporting features:**
 - Premium discount packages and room policy selection (SRS 2.8)
 
-## room_discount
+### room_discount
+---
 This table is the list of the IDs of discount packages and the room listings they apply to, containing the fields:
 - `package_id`: ID of a discount package
 - `room_id`: ID of the room listing the package is applied to

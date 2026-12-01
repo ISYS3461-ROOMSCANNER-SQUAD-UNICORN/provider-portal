@@ -116,7 +116,7 @@ This table shows what amenities each room listing has, containing the fields:
 - `room_id`: ID of a room listing
 - `amenity_code`: Code of the amenity the room listing has
 
-This table exists to represent the 1-to-many relationship between `amenity` and `room_listing`. It links to the tables: `amenity`, `room_listing`.
+This table exists to represent the many-to-many relationship between `amenity` and `room_listing`. It links to the tables: `amenity`, `room_listing`.
 
 **Supporting features:**
 - Room resources, images and classification (SRS 2.4)

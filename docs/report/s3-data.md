@@ -47,7 +47,7 @@ Free rooms for the dates asked = `room_listing.quantity` − `room_quantity` of 
 
 ## Choices written on #63 (per "If unsure")
 
-- **D08** (branches in search) was settled at the CP meeting on 28 Nov: one result per branch, as this page says. **D16** (rating percentage) follows the S3 contract (#64): percentage out of reviews that rated that subcategory, calculated by CP. Neither changes a table; D16 only changes the numbers inside the cached answer.
+- **D08** (branches in search) was settled at the CP meeting on 28 Nov: one result per branch, as this page says. **D16** (rating percentage) was settled at the same meeting: CP calculates each preset option's percentage out of the reviews in that option's star group, because only those reviewers saw the option. Neither changes a table; D16 only changes the numbers inside the cached answer.
 - **Data model session (#44):** comments there proposed renaming `room_id` to `room_listing_id`. No acceptance was recorded, so this page keeps the current ER names. Update it if that change is agreed.
 
 Sources: [PP SRS](../ProviderPortalSRS_v1.0.pdf) §§2.5, 2.7, 2.10; [rationale](../entities-rationale.md) §§2, 2.1, 3, 4.6–4.10, 6, 8, 10; [decisions](../decisions.md) D08, D10–D14, D16, D23, D24, D27, D28.

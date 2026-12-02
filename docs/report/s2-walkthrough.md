@@ -17,7 +17,7 @@
 - Steps:
     1. Also in a property details component (PropertyDetail), the list of the branch's room listings contains each listing in its own RoomListingCard component, each also contains a "delete" option
     2. User clicks "delete" on a RoomListingCard, which triggers the deletion event of the useDeleteRoomListing hook and sends a deletion request for that room listing ID to the backend through the frontend roomListingService: RoomListingCard → useDeleteRoomListing → roomListingService
-    3. Backend `Property` module receives the deletion request, checks if there are active bookings under that listing ID with the `Booking` module using a REST request. If yes, then cancel the operation and sends an error response for frontend to display the error message. If no, then create the archived entry of the listing of interest in the `archived_room_listing` table: `Property` controller → service → `Booking` module → service → repository → database
+    3. Backend `Property` module receives the deletion request, checks if there are active bookings under that listing ID with the `Booking` module using a REST request. If yes, then cancel the operation and sends an error 409 response for frontend to display the error message. If no, then create the archived entry of the listing of interest in the `archived_room_listing` table: `Property` controller → service → `Booking` module → service → repository → database
     4. Finally, the backend Property service deletes the original listing from `room_listing` table: Property service → repository → database
 
 ## 3. One thing that can go wrong

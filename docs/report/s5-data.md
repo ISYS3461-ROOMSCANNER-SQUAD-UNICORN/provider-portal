@@ -24,7 +24,7 @@ Slice S5 covers how a provider receives payment, how the customer's money is ret
 
 **Design choice.** PP saves the notice first and sends it afterwards, retrying up to ten times with growing gaps (D20). Each notice carries its `id`, so CP can ignore one it has already received. We rejected sending notices directly, because a notice would be lost whenever CP was unavailable.
 
-**Why it sits in the booking databases.** A notice is saved together with the change it reports: either both are saved or neither is. A booking therefore cannot be confirmed without CP eventually being told. The cost is that the retry process must check both booking databases.
+**Why it sits in the booking databases.** A notice is saved together with the change it reports: either both are saved or neither is. A booking therefore cannot be confirmed without its notice also being saved. Delivery is then retried up to ten times; a notice still unsent after that stays in the table for the team to follow up. The cost is that the retry process must check both booking databases.
 
 ## 3. `provider_payment_account`: where the provider is paid
 

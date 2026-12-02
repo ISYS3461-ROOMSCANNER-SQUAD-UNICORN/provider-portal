@@ -16,6 +16,7 @@ BOOK-01: POST /bookings
 BOOK-02: GET /bookings/{bookingId}
 BOOK-05: GET /customers/{customerId}/bookings
 BOOK-03: POST /bookings/{bookingId}/cancellation-requests (S5)
+BOOK-04: POST /booking-outcomes (PP sends to CP)
 
 ## Routing: branch country for a new quote; US- / CA- prefix for existing IDs.
 
@@ -36,12 +37,18 @@ Weekly cleanup removes unused expired quotes older than 30 days; it does not rel
 Two stateless backend copies share persistent stores and Main-database ShedLock.
 Payout safety job queries status; it does not automatically create another payout.
 
-## 3 · Working contract — pending re-review
+## 3 · Merged API contract
 
-API contract PR #2, commit 0ae18a7: endpoint names and BookingDetail are provisional.
-S5 owns BOOK-03 and the BOOK-04 eventType / returnPayout extension for no-booking outcomes.
-Reconcile with the approved, merged contract. Internal Java calls and SQL/JDBC are labelled
-as used; REST labels apply to actual network APIs.
+Endpoint and payload names follow the merged [API contract](https://github.com/ISYS3461-ROOMSCANNER-SQUAD-UNICORN/api-contract/blob/main/README.md),
+including the S4 changes in PR #2 and the S5 notification changes in PR #6.
+S5 owns BOOK-03. BOOK-04 carries eventId, eventType, booking, returnPayout and occurredAt;
+all fields are present, and nullable fields are explicitly null.
+Normally booking contains BookingDetail and returnPayout is null. For PAYOUT_UPDATED
+when booking creation failed after payment, booking is null and returnPayout contains
+the payout reference, quoteId, original paymentReference, amount, status and failureCause.
+Both outcomes use the saved outgoing_message and the same notice sender after commit;
+retries reuse the saved eventId and payload.
+Internal Java calls and SQL/JDBC are labelled as used; REST labels apply to actual network APIs.
 
 ## Sources: entities-rationale §§2–5, 7; entities-architecture A03/A05/A06/A08/A15; decisions D03/D04/D05/D19/D20/D27; CommonRequirements §2.1, BE-M01–M08.
 

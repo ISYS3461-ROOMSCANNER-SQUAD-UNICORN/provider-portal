@@ -1,11 +1,40 @@
-Maintainability
+# Quality: Maintainability
 
-1. Advantages
-- Normalized database tables in **main database**: Since non-key data is not duplicated across tables, it is simple to correct wrong values. As a result, corrections only need to be made for one table rather than several because they only retain references. For example, an error in the branch address can be corrected in the `branch` table, but since related tables in the main database like `room_listing` simply retain the branch reference ID, they can be unaltered. However, this does not apply to tables outside of the main database like `booking` that stores values such as `branch_address`, `branch_name` and `room_name` as a snapshot instead of just a reference ID by design.
-- Frontend separation of concerns: Each module in a modularized components design is divided into layers with distinct functions, including components for view displaying, hooks for interaction event definitions and state management, and services for backend communication. Focusing on the layer responsible for the mistake makes troubleshooting easier. For example, when a property card is clicked, the property details are not displayed, indicating the hook layer specifying that clicking event is probably flawed.
+## Advantages
 
-2. Limitations
-- Archived table inconsistent values: In the `archived_room_listing` table, certain fields that are stored in separate tables due to many-to-many relationships (e.g., `room_amenity` and `amenity`) are converted into JSON lists when archived to preserve record integrity. As a result, future modifications to these fields may not be reflected in archived records. For example, renaming WASHING_MACHINE to LAUNDRY in the amenity table will not update existing archived entries.
+
+**1. Normalized database tables in main database** 
+
+- Relevant references:
+    - entities-architecture.md: ERD diagram
+    - entities_rationale.md: design rule R4, rationale section §3
+
+Since non-key data is not duplicated across tables, it is simple to correct wrong values. As a result, corrections only need to be made for one table rather than several because they only retain references. For example, an error in the branch address can be corrected in the `branch` table, but since related tables in the main database like `room_listing` simply retain the branch reference ID, they can be unaltered. However, this does not apply to tables outside of the main database like `booking` that stores values such as `branch_address`, `branch_name` and `room_name` as a snapshot instead of just a reference ID by design.
+
+**2. Frontend separation of concerns.**
+
+- Relevant references:
+    - Architecture: Frontend component diagrams 
+    - CommonRequirements.pdf: FE-L01, FE-L02, FE-L03, FE-L04, FE-L05
+
+Each module in a modularized components design is divided into layers with distinct functions, including components for view displaying, hooks for interaction event definitions and state management, and services for backend communication. Focusing on the layer responsible for the mistake makes troubleshooting easier. For example, when a PropertyCard is clicked, the Prop are not displayed, indicating the hook layer specifying that clicking event is probably flawed.
+
+## Limitations
+**1. Archived table inconsistent values.** 
+
+- Relevant references:
+    - ProviderPortalSRS.pdf: PP-ROOM-S04
+    - entities-rationale.md: 4.11
+    - decisions.md: D09
+
+In the `archived_room_listing` table, certain fields that are stored in separate tables due to many-to-many relationships (e.g., `room_amenity` and `amenity`) are converted into JSON lists when archived to preserve record integrity. As a result, future modifications to these fields may not be reflected in archived records. For example, removing an amenity entry, the archived table will still keep its code, potentially cause confusion for future reviewers.
     - Despite the potential inconsistency, this also serves the purpose of an archive by preserving historical values as they were originally recorded. To avoid confusion, any changes to value names should be properly documented.
-- Shared components dependency: Since multiple pages may use the same shared components, modifying one component may affect other pages that depend on it. This requires additional checking and testing to ensure that existing pages functions and displays correctly. For example, changing the size of a shared card component may cause cards to overlap on listing pages such as property list view.
+
+**2. Shared components dependency**
+
+- Relevant references:
+    - Architecture: components/common
+    - CommonRequirements.pdf: FE-M01
+
+Since multiple pages may use the same shared components, modifying one component may affect other pages that depend on it. This requires additional checking and testing to ensure that existing pages work and display correctly. For example, changing the size of a shared card component may cause cards to overlap on listing pages such as property list view.
     - This is an accepted trade-off for its reusability, reducing duplicated code, and consistent component update across all dependent pages.

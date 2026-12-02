@@ -1,6 +1,5 @@
-# RoomScanner Provider Portal: Milestone 1 Design Report (DRAFT)
+# RoomScanner Provider Portal: Milestone 1 Design Report
 
-> **Draft status.** Written from the team docs on 26 Nov 2026. Unfinished work is marked `[PLACEHOLDER…]`. Steps we had to assume are marked `[CHECK]`. Find them with `grep -n "\[PLACEHOLDER\|\[CHECK\]" docs/design-report-draft.md`.
 
 ## 1. Cover
 
@@ -9,12 +8,12 @@
 | **Subsystem** | Provider Portal (PP) of RoomScanner |
 | **Squad** | Squad Unicorn · GitHub organisation `ISYS3461-ROOMSCANNER-SQUAD-UNICORN` |
 | **Team** | Provider Portal team. Partner team: Customer Portal (CP) |
-| **Members** | `[PLACEHOLDER: member names + GitHub usernames]` |
-| **Date** | 26 Nov 2026 (draft). Milestone 1 is due 4 Dec 2026. |
+| **Members** | Luong Anh Huy (`LAnh-Huy`), S1 Accounts, Security & PMS · Nguyen Dinh Song An (`s4053653`), S2 Rooms, Branches & Discounts · Nguyen Dinh Lam (`XwolveX`), S3 Search, Ratings & Events · Huynh Quang Dong (`quangdong26`), S4 Booking · Nguyen Phan Duc Anh (`billybean93`), S5 Payments & Cancellation |
+| **Date** | 2 Dec 2026. Milestone 1 is due 4 Dec 2026. |
 | **Level chosen** | Medium in every requirement group |
 | **Backend** | Modular monolith (BE-M01–M08): Spring Boot 3 with Spring Modulith, PostgreSQL, Redis (A01, A02) |
 | **Frontend** | Modularized components (FE-M01–M03): React with Vite (A12, A13) |
-| **Deployment** | Docker on multiple machines (DEP-M01/M02), public servers with HTTPS (D22) |
+| **Deployment** | Render, every part as its own Docker service (DEP-M01/M02, A17); public HTTPS from Render (D22) |
 | **Integration** | Authorized partner REST plus one live socket message (INT-M01–M03, PP-EVENT-M01) |
 | **Service countries** | USA and Canada. All prices in USD (D01). |
 
@@ -40,7 +39,7 @@
 | Shard | One of several databases that each hold part of the same kind of data |
 | Cache | A short-lived copy of data, kept to avoid asking for it again |
 | Pass | A short-lived signed token that proves which system sent a request (D21) |
-| Front-door server | The reverse proxy that receives all traffic, handles HTTPS and forwards to the backend (D22) |
+| Render router | Render's built-in entry point: gives each public service an HTTPS address and spreads requests across backend instances (D22) |
 | Quote | A saved price that also holds the rooms for 15 minutes (D03, D04) |
 | Notice | A message PP sends to CP about a booking change (D20) |
 
@@ -63,7 +62,7 @@
 |---|---|---|---|---|
 | Customer Portal | Search, rooms, quote, booking, cancellation, booking list, event top-two | Rating summaries, rating statistics; CP receives our booking notices | HTTPS REST with signed passes; STOMP over WebSocket for event suggestions | INT-M01–M03, D21, D23 |
 | PayPal sandbox | n/a | Check a captured payment; send a return payout; receive payout result by webhook; collect the PMS fee | HTTPS REST and webhook | D02, D05, PP-MONEY-M01–M03, PP-PMS-S01 |
-| Email service | n/a | Send activation emails | SMTP `[CHECK]` (protocol not stated in docs) | PP-REG-S03, A10 |
+| Email service | n/a | Send activation emails | SMTP (assumed; the docs do not name the protocol) | PP-REG-S03, A10 |
 | Google | n/a | Sign-in identity | OAuth sign-in through Spring Security | S07, PP-REG-U01 |
 
 **What PP does not own:** customers, membership, reviews, ratings, events and favourites. CP owns them. PP stores CP's customer ID only (R5, PP-RATING-S01, PP-EVENT-S01).
@@ -102,7 +101,7 @@
 | Booking database: Canada (PostgreSQL) | The same four tables for Canadian branches | BE-M07, D27 |
 | Redis: login | Token blacklist, failed-login counters, lockouts, Google sign-in state | PP-LOGIN-M04 asks for a dedicated instance (A07) |
 | Redis: cache | Rating summaries from CP, kept 10 minutes | BE-M08, D13, D28. Flushing it never logs anyone out. |
-| File volume | Logo and room image files. The database stores only the path. | A09 |
+| File store: Cloudflare R2 (outside service) | Logo and room image files. The database stores only the file's key. Both backend instances share it; the website and CP load images by public link. | A09 |
 
 **Why the shard key is the branch's country (D27):**
 
@@ -112,54 +111,440 @@
 - **Cost:** a list that spans countries asks both databases and merges the answers.
 - **Rejected:** by provider (needs a lookup table, uneven sizes) and by customer (PP does not own customers; receptionist lists would hit every database).
 
-### 3.3 Entities by owning module
+### 3.3 Tables of S1 Accounts, Security & PMS
 
-One short paragraph each: purpose, then the one choice worth defending. Field tables are in entities-rationale.md §4–5.
+*Written by the S1 owner (Luong Anh Huy).*
 
-**Auth module (main database)**
+**Slice scope:** Registration, activation, login, lockout, refresh tokens, Google sign-in, provider profile + logo, and annual PMS subscription.  
+**Source of truth:** [entities-rationale.md](entities-rationale.md) (§2.1, §3, §4.3–4.6, §4.15, §7, §8) and [entities-erd.drawio.png](diagrams/entities-erd.drawio.png).  
+**27 Nov data-model update:** The `activation_token` table was removed; the activation link is now stored as `activation_token_hash` and `activation_expires_at` directly on `provider_account`.
 
-- **`provider_account`**: the login identity, one per provider (PP-REG-S01). *Choice:* login data is kept apart from the public profile, so the password hash is never loaded to show a profile (E01, BE-M05). No role column, because there is one role.
-- **Activation link** (two fields on `provider_account`): the email activation link (PP-REG-S03). *Choice:* not its own table. An account has one live link at a time and nothing needs a history, so a resend overwrites the link and activating clears it. We store a hash, so a database leak cannot activate accounts.
-- **`refresh_token`** (S06): long-lived session token (PP-LOGIN-U02). *Choice:* PostgreSQL, not Redis, so sessions survive a Redis restart. Each token works once.
+---
 
-**Profile module (main database)**
+#### 1. Tables Owned by S1 (Main PostgreSQL Database)
 
-- **`provider_profile`**: public provider info: category, description, logo path (PP SRS §2.3, PP-PROFILE-M01). *Choice:* its key is the account's key, so "exactly one profile per account" is enforced by the database.
+##### `provider_account` (Auth module)
 
-**Property module (main database)**
+Holds the provider's login identity (`id`, `email`, `phone`, `country_of_residence`, `company_name`, `address`, `password_hash`, `auth_provider`, `google_subject`, `status`, `activation_token_hash`, `activation_expires_at`, `created_at`, `updated_at`). It exists because the SRS requires one account per accommodation provider, used by the receptionist, with login credentials kept separate from public profile details. It links to `country` (via `country_of_residence`) and is referenced by `refresh_token`, `provider_profile`, `pms_subscription`, and (in other slices) `branch`, `discount_package`, and `provider_payment_account`.
 
-- **`country`**: every country, for the residence list, with a flag for our two service countries (PP-REG-S04, PP-ROOM-S01, D01). *Choice:* one table does both jobs.
-- **`city`**: fixed list of cities with time zone (PP-ROOM-S01, D09, D29). *Choice:* a fixed list shared with CP, so city names always match in search and events (E02).
-- **`branch`**: one property at one address (PP-ROOM-S01). *Choice:* country is reached through `city`, so it is never stored twice and can never disagree. A branch's city cannot change once it has bookings.
-- **`room_listing`**: one kind of room with a quantity and a nightly price in cents (PP-ROOM-S02, E03, E10). *Choice:* available quantity is calculated per date range, never stored (D11).
-- **`room_image`**: image rows pointing at files on the volume (PP-ROOM-S05, A09). *Choice:* files stay out of the database.
-- **`amenity`, `room_amenity`**: seven fixed amenity codes and which rooms have them (PP-ROOM-S06, PP-ROOM-M01, D09). *Choice:* a link table, so the database refuses unknown or repeated amenities (E04).
-- **`archived_room_listing`**: deleted rooms (PP-ROOM-S04). *Choice:* a real separate table with the same ID, because the SRS says "separate archive table". A "deleted" flag was rejected.
+- **SRS features:** §2.1 Registration (`PP-REG-S01`–`S04`, `M01`–`M03`, `U01`–`U02`), §2.2 Login & sessions (`PP-LOGIN-S01`–`S02`, `M01`–`M04`, `U01`–`U02`), §2.3 Profile contact edits (`PP-PROFILE-S01`). *(Read by §2.5 Search in S3 for `company_name`.)*
+- **Google sign-in (S07, `PP-REG-U01`/`U02`):** `auth_provider` (`LOCAL` or `GOOGLE`) records how the account signs in. Google accounts are looked up by `google_subject` (Google's permanent user ID, which never changes even if the user's Gmail address does), start with `status = ACTIVE` (no activation email needed), and leave `password_hash` `NULL`—making local-password login impossible by construction. Half-finished Google sign-ups are held in a short signed pass until required fields are submitted, so no incomplete rows exist.
+- **Activation link (27 Nov change):** `activation_token_hash` (SHA-256 hash, never the raw token) and `activation_expires_at` (24 hours) hold the single active link. Resending overwrites both fields (invalidating the old link); activation sets `status = ACTIVE` and clears both.
+- **Choice made vs. rejected:** We separated `provider_account` from `provider_profile` (E01) and placed `auth_provider` + `google_subject` directly on `provider_account` (with no `role` column, as every account has the single role `PROVIDER`). We rejected a single wide account/profile table (mixes `password_hash` with public data) and a separate `sso_identity` table (unnecessary for a single SSO provider), as well as a separate `activation_token` table (only added unused link history) or storing activation links in Redis (a restart would strand unactivated accounts).
 
-**Discount module (main database)**
+##### `refresh_token` (Auth module, Stretch S06)
 
-- **`discount_package`**: a percentage discount for Premium customers (PP-DISCOUNT-S01, D07). *Choice:* cancel, never delete, so old quotes still make sense.
-- **`room_discount`**: which package applies to which room. *Choice:* its own table keyed by room. That gives "at most one package per room" and keeps Discount's data out of Property's table (R2).
+Holds long-lived (7-day), single-use session refresh tokens (`id`, `account_id`, `token_hash`, `expires_at`, `revoked_at`, `created_at`). It exists so both local and Google SSO sessions can renew short-lived (15-minute) JWE access tokens without re-entering credentials (`PP-LOGIN-U02`) while supporting logout and reuse detection (`PP-LOGIN-M03`). It links to `provider_account` (via `account_id`).
 
-**Payment module (main database)**
+- **SRS features:** §2.2 Login & session handling (`PP-LOGIN-U02`, `PP-LOGIN-M03`).
+- **Choice made vs. rejected:** We store hashed refresh tokens in PostgreSQL so active sessions survive a Redis restart and a reused (potentially stolen) token can revoke all of the account's refresh rows. We rejected keeping refresh tokens only in Redis (a flush would log everyone out, and `PP-LOGIN-M04` reserves the dedicated login Redis for revocation checks). Access tokens themselves are stateless JWEs and are not stored in the database.
 
-- **`provider_payment_account`**: the provider's PayPal account, one per provider (PP-MONEY-M01). *Choice:* filled by **Connect with PayPal**, not typed, so a typo can never send customers' money to a stranger; the quote names PayPal's merchant ID as the payee. Its own table owned by Payment, so money details stay out of the public profile.
-- **`pms_subscription`**: one row per $200 yearly purchase (PP-PMS-S01). *Choice:* "expired" is not a stored status. It is `period_end < today`, so no job has to flip it.
+##### `provider_profile` (Profile module)
 
-**Booking module (one copy per booking database)**
+Holds the provider's public accommodation profile (`account_id`, `category`, `description`, `logo_path`, `updated_at`). It exists to represent the four SRS provider categories (`RESORT`, `HOTEL`, `MOTEL_HOSTEL`, `HOMESTAY`), public description, and resized/compressed 256×256 logo (`PP-PROFILE-M01`) outside the registration form and login table. It links 1:1 to `provider_account` (its primary key `account_id` is also its foreign key).
 
-- **`price_quote`**: the locked price and the 15-minute room hold (D03, D04). *Choice:* it lives next to bookings, so "is the room free?" is one query under one lock (R3, E06).
-- **`booking`**: the reservation, our Primary Resource (PP SRS §2.6, PP-BOOK-S01). *Choice:* it copies provider, branch and room names and the price at sale time (R4), and three unique fields stop double booking by retry (D19).
-- **`return_payout`**: one row per attempt to send money back (PP-MONEY-M02/M03, E08). *Choice:* every payout links to its quote, and the booking link is optional, so the same table covers a cancellation and a booking that failed after payment (D04). Owned by Booking, not Payment, because it must be saved in the same transaction as the cancellation.
-- **`outgoing_message`**: notices waiting to go to CP (D20). *Choice:* it sits in the booking database so the notice and the change it reports are saved together or not at all (R3). It links to the quote, so payout news still reaches CP when no booking was made.
+- **SRS features:** §2.3 Provider profile management (§2.3 intro, `PP-PROFILE-S01`, `PP-PROFILE-M01`). *(Read by §2.5 Search and §2.10 Event recommendations in S3.)*
+- **Choice made vs. rejected:** We used `account_id` as a shared primary/foreign key to enforce "exactly one profile per account" in the schema, stored `category` at the provider level (matching SRS §2.3 and `PP-ROOM-S06`), and kept logo files on the shared file volume with only `logo_path` in PostgreSQL. We rejected a separate surrogate key (needs an extra unique constraint) and storing image binaries in the database (bloats backups and queries).
 
-**Common (main database)**
+##### `pms_subscription` (Payment module)
 
-- **`shedlock`** (S04): lets only one backend copy run each timed job. Plumbing, not a business entity.
+Holds one row per $200/year PMS subscription purchase (`id`, `provider_id`, `amount`, `currency`, `paypal_order_id`, `status`, `period_start`, `period_end`, `created_at`). It exists to record the PayPal payment (`PENDING`, `ACTIVE`, `FAILED`) and display the provider's subscription status and active period on the profile page (`PP-PMS-S01`). It links to `provider_account` (via `provider_id`). *(Cross-squad PMS data sharing, `PP-PMS-S02`, is out of scope per S10.)*
 
-**Modules that own no tables:** Search (reads through other modules), Rating (owns only the Redis cache), Event.
+- **SRS features:** §2.9 Provider paid PMS subscription (`PP-PMS-S01`).
+- **Choice made vs. rejected:** We derive expiration at query time (`status = ACTIVE` and `period_end >= today`) rather than storing an `EXPIRED` status, which we rejected because it would require a scheduled job to flip statuses and would be stale until that job ran.
 
-### 3.4 Rules the database enforces
+---
+
+#### 2. Database-Enforced Rules (Rationale §7)
+
+| Rule | Enforced in PostgreSQL by |
+|---|---|
+| No two accounts share an email, phone, or Google identity | `UNIQUE` constraints on `provider_account.email` (lower-cased), `phone`, and `google_subject` |
+| Activation token hashes are unique | `UNIQUE` constraint on `provider_account.activation_token_hash` |
+| Country of residence is a valid seeded country | Foreign key `provider_account.country_of_residence → country(code)` |
+| A provider has exactly one profile | `provider_profile.account_id` is both `PK` and `FK → provider_account(id)` |
+| Refresh tokens are unique and belong to an account | `UNIQUE` on `refresh_token.token_hash`; `FK account_id → provider_account(id)` |
+| One PayPal payment activates at most one PMS year | `UNIQUE` on `pms_subscription.paypal_order_id`; `FK provider_id → provider_account(id)` |
+
+---
+
+#### 3. What Lives in Login Redis Instead of a Table (`PP-LOGIN-M02`, `PP-LOGIN-M04`)
+
+Short-lived security state lives in a **dedicated `Redis: login` instance** configured with append-only persistence (survives restarts) and `noeviction` (never drops keys, so a revoked token cannot be resurrected):
+
+- **`revoked:{tokenId}` = `1`** (TTL: remaining JWE lifetime, max **15 min**): Access-token blacklist written on logout and checked on every authenticated request (`PP-LOGIN-M03`/`M04`).
+- **`login-fail:{accountId}` = count** (TTL: **60 s** from first failure): Tracks wrong-password attempts per account so email and phone failures share the same 5-attempt limit (`PP-LOGIN-M02`).
+- **`lockout:{accountId}` = `1`** (TTL: **15 min**): Written on the 5th failure within 60 s and checked before password verification. **Lockout & recovery policy (`PP-LOGIN-M02`):** the account is locked for **15 minutes** and unlocks automatically when the key expires.
+- **`oauth-state:{state}` = return target** (TTL: **10 min**): Stores Google SSO state outside backend memory so either backend copy can complete the callback (S04, S07).
+
+If `Redis: login` is unavailable, authenticated requests and logins fail closed with `503` ("temporarily unavailable") rather than guessing revocation status. *(Partner passes, D21, are also not stored in a table; they are verified by signature using configured public keys.)*
+
+### 3.4 Tables of S2 Rooms, Branches & Discounts
+
+*Written by the S2 owner (Nguyen Dinh Song An).*
+
+Data model explanation: tables for Rooms, Branches, Discounts
+
+#### 1. Module: Property
+The tables in this section are managed by the backend `Property` module
+
+##### country
+---
+
+This table is a list of countries containing the fields:
+- `code`: abbreviated country code
+- `name`: full country name
+- `dial_code`: phone number prefix of the country
+- `is_service_country`: true if country is one of the chosen countries for service
+
+This table exists due to country of residence being a selectable list requirement for provider account registration (PP-REG-S04). It links to the tables: `provider_account`, `city`
+
+****Supporting features:****
+- Provider Account Registration (SRS 2.1)
+
+****Design choices:****
+- ***Separate country code and name.*** The country `code` serves as a short value for other tables to reference. Country `name` field is separate as mentioned in PP-REG-S04.
+- ***Rejected: an enum in code.*** Residence needs every country; an enum of 250 values is worse than a table.
+
+##### city
+---
+This table is a list of cities containing the fields:
+- `id`: Unique ID number for each city entry
+- `country_code`: Shortened code of the country the city is in, references the country table.
+- `name`: Full name of the city
+- `time_zone`: The time zone the city is in, e.g. America/New_York
+
+This table's main purpose is being the city list that properties (branches) are located in (PP-ROOM-S01), supporting search functionalities (PP-SEARCH-S01) and event city-specific provider request from CP (PP-EVENT-S02). It links to the tables: `branch`, `country`.
+
+**Supporting features:**
+- Room resources, images and classification (SRS 2.4)
+
+**Design choices**
+- ***Rejected:*** free text on the branch. Breaks search and event matching.
+
+##### branch
+---
+This table is a list of branches (properties) of the providers, containing the fields:
+- id: ID of branch
+- provider_id: ID of branch's provider
+- address: Address of the branch
+- city_id: ID of city the branch is in
+- name: Specific branch name to distinguish from others under the same provider
+- created_at: time branch info is added, for auditing
+
+This table exists to hold the list of branches (properties) that providers add to the system (PP-ROOM-S01). It links to the tables: `provider_account`, `city`, `room_listing`, `archived_room_listing`, `booking`, `price_quote`.
+
+**Supporting features:**
+- Room resources, images and classification (SRS 2.4)
+
+**Design choices:**
+- **No `country` field**: Since each `city` entry already references the `country_code` it is in, `branch` does not need to store this.
+
+**Enforced database rules:**
+- A branch can only be in a seeded city - Link to `city` with 1 `city_id` field
+
+##### room_listing
+---
+This table is a list of room_listings of the branches for booking, containing the fields:
+
+- `id`: ID of the listings
+- `branch_id`: ID of the branches the listings are linked to
+- `name`: A listing name to show to customer
+- `bed_type`: type of bed in a listing (BUNK, SINGLE_TWIN, DOUBLE)
+- `quantity`: Number of identical rooms of the same listing type
+- `price_per_night`: Price to book a room in a listing per night
+- `currency`: always 'USD' as agreed
+- `description`: Optional description that providers can add to the listing
+- `search_text`: Text containing keywords for full text search from CP
+- `created_at`: time listing info is added, for auditing
+- `updated_at`: time listing info is updated, for auditing
+
+This table exists for providers to manage their room listings in each of their property branch, satisfying the room resources requirement (PP-ROOM-S02, PP-ROOM-S03). It links to the tables: `branch`, `room_image`, `room_amenity`, `room_discount`, `booking`, `price_quote`.
+
+**Supporting features:**
+- Room resources, images and classification (SRS 2.4)
+- Room search services for Accommodation Provider and Customer Portal (SRS 2.5)
+
+**Design choices:**
+- **Available quantity not stored:** It depends on the dates asked for, so it is calculated. A stored number would be wrong for every other date range.
+- ***Rejected:*** 1 row per physical room, not required, redundant for identical rooms that is current just the `quantity` field.
+- ***What happens to a deleted room listing?*** 
+Deleted room listings are moved to the `archived_room_listing` table to be excluded from searches while also as a snapshot for log keeping. (PP-ROOM-S04)
+
+##### room image
+---
+This table is a list of image paths to images for each room listing, containing the fields:
+- `id`: ID of the image
+- `room_id`: ID of the room listing the image captures
+- `file_path`: The path/link to the image file
+- `sort_order`: Order in which the image is organized
+
+This table exists to allow providers to add multiple room images to their listings, satisfying the requirement (PP-ROOM-S05). It links to the tables: `room_listing`.
+
+**Supporting features:**
+- Room resources, images and classification (SRS 2.4)
+- Room search services for Accommodation Provider and Customer Portal (SRS 2.5)
+
+**Design choices:**
+- ***Rejected***: Storing images in database. This bloats back-ups and slows queries. 
+
+- ***Where image files live?***
+They are stored in Cloudflare R2, the table only stores the path.
+
+##### amenity
+---
+This table is a list of fixed room amenities, containing the fields:
+- `code`: the amenity codes, including FREE_WIFI, KITCHEN, WASHING_MACHINE, PETS_ALLOWED, PRIVATE_BATHROOM, AIR_CONDITIONING, DISABLED_FACILITIES
+- `label`: PP's own text label for each code
+
+This table exists to store the required amenities (PP-ROOM-S06). It links to the tables: `room_amenity`
+
+**Supporting features:**
+- Room resources, images and classification (SRS 2.4)
+- Room search services for Accommodation Provider and Customer Portal (SRS 2.5)
+
+**Design choices:**
+- ***Table entry instead of enum:*** Since this list can expand, having a table is easier for making changes
+
+##### room_amenity
+---
+This table shows what amenities each room listing has, containing the fields:
+- `room_id`: ID of a room listing
+- `amenity_code`: Code of the amenity the room listing has
+
+This table exists to represent the many-to-many relationship between `amenity` and `room_listing`. It links to the tables: `amenity`, `room_listing`.
+
+**Supporting features:**
+- Room resources, images and classification (SRS 2.4)
+- Room search services for Accommodation Provider and Customer Portal (SRS 2.5)
+
+**Enforced database rules:**
+- A room cannot have the same amenity twice, or an unknown amenity - Compound primary key, linked to `amenity` and `room_listing`
+
+##### archived_room_listing
+---
+This table is a list of room listings that has been archived/deleted, containing the fields:
+- `id`: ID of the archived listing
+- `branch_id`: ID of branch the room listing is located in
+- `name`: A listing name to show to customer
+- `bed_type`: type of bed in a listing (BUNK, SINGLE_TWIN, DOUBLE)
+- `quantity`: Number of identical rooms of the same listing type
+- `price_per_night`: Price to book a room in a listing per night
+- `currency`: always 'USD' as agreed
+- `description`: Optional description that providers can add to the listing
+- `amenities`: List of amenities in JSON form
+- `images`: List of room images paths in JSON form
+- `created_at`: time listing info is added, for auditing
+- `archived_at`: time listing info is archived, for auditing
+
+This table exists to store authorized deleted room listings as required in PP-ROOM-S04. It links to tables: `branch`.
+
+**Supporting features:**
+- Room resources, images and classification (SRS 2.4)
+
+Design choice:
+- ***Store amenities and images as JSON list:*** In order to preserve references together(PP-ROOM-S04) as static entries in 1 table instead of multiple.
+- ***Rejected:*** Deleted tag, since this moves the entry from room_listing to here, the archived listing is already separate from the active ones.
+
+#### 2. Module: Discount
+The tables in this section are managed by the backend `Discount` module
+
+##### discount_package
+---
+This table is the list of discount packages providers create for their applicable listings, containing the fields:
+- `id`: ID of the discount package
+- `provider_id`: ID of the provider account adding the package
+- `name`: Display name for the discount
+- `percent`: The discount percentage to apply to the listing price
+- `status`: Status of the discount package, including ACTIVE, CANCELLED
+- `cancelled_at`: timestamp the package is cancelled, for auditing
+- `created_at`: timestamp the package is created, for auditing
+
+This table exists to store the discount packages defined by the providers (PP-DISCOUNT-S01). It links to the tables: `provider_account`, `room_listing`, `price_quote`
+
+**Supporting features:**
+- Premium discount packages and room policy selection (SRS 2.8)
+
+**Design choices:**
+- ***Why cancel instead of delete?*** Old quotes and bookings name the package they used. The row must stay so they still make sense.
+
+##### room_discount
+---
+This table is the list of the IDs of discount packages and the room listings they apply to, containing the fields:
+- `package_id`: ID of a discount package
+- `room_id`: ID of the room listing the package is applied to
+- `assigned_at`: Timestamp when the package is applied to the room listing
+
+This table exists to represent the many-to-one relationship between `room_listing` and `discount_package` (PP-DISCOUNT-S01), the reason for its existence instead of a field in room_listing is explained in the design choices section below. It links to the tables: `room_listing`, `discount_package`.
+
+**Supporting features:**
+- Premium discount packages and room policy selection (SRS 2.8)
+
+**Design choices:**
+- ***Rejected***: Many packages per room. Then we would need a rule for combining them. PP-DISCOUNT-S01 says "which policy applies", singular.
+- ***Why room_discount belongs to Discount and is not a column of room_listing?*** Lives in `room_discount`, separated by concerns so that it is used by just the Discount module.
+
+**Enforced database rules:**
+- A room listing has at most one discount package - `room_discount`'s primary key is the room listing ID
+
+### 3.5 Tables of S3 Search, Ratings & Events
+
+*Written by the S3 owner (Nguyen Dinh Lam).*
+
+S3 covers search, filters, paging, the rating fetch with its 10-minute copy, the rating statistics page, and the event top two over the live connection (M1-D01, M1-P01). **Search, Rating and Event own no PostgreSQL tables.** They read other modules' tables through those modules' interfaces, and Rating owns one Redis cache. Names match the [ER diagram](diagrams/entities-erd.drawio.png).
+
+#### The three modules
+
+**Search** (SRS §2.5: PP-SEARCH-S01/S02/S03, PP-SEARCH-M01/M02) answers CP's SEARCH-01/02/03. It reads `room_listing.search_text`, `room_listing` (`bed_type`, `price_per_night`, `quantity`) and `room_amenity` through **Property**; `branch` and `city` through **Property** for the city match; `provider_profile` (`category`, `logo_path`) through **Profile**; the active package through **Discount**; overall rating and review count through **Rating**; and the free-room count through **Booking**. It owns no tables because every fact it shows already has an owner. A search copy of room data would have to be kept in step with Property on every edit (rationale §3).
+*Choice:* one result row per branch, so the city and the rooms always come from the right building (D08, recommendation; still pending). *Rejected:* one row per provider with a list of branches, which makes prices and availability per branch hard to show.
+
+**Rating** (SRS §2.7: PP-RATING-S01, PP-RATING-M01; also PP-SEARCH-S02 and PP-EVENT-S02) gets numbers from CP: RATING-02 for many providers at once (search, event top two) and RATING-01 for the receptionist's statistics page. It owns no tables because CP owns the reviews and calculates the statistics, and PP must not recalculate them (PP-RATING-S01). It owns the Redis cache below.
+*Choice:* one batch request per page, kept 10 minutes (D13). *Rejected:* one request per provider every time, which means 20 calls per search page and a broken search whenever CP is down.
+
+**Event** (SRS §2.10: PP-EVENT-S01/S02, PP-EVENT-M01) receives EVENT-01 from CP, finds providers in the event's city through **Property** and **Profile**, ranks them with ratings from **Rating**, and pushes the top 0, 1 or 2 as EVENT-02 over WebSocket/STOMP with the same request ID (D23, D24). Price per night is the cheapest `room_listing.price_per_night` at that branch. It owns no tables because CP owns events and favourites (PP-EVENT-S01), and nothing about a request needs to be kept once the message is sent.
+*Choice:* CP sends a normal request, PP replies "accepted", then pushes the answer over a connection that PP runs (D23). *Rejected:* replying on the same socket message, which needs Socket.IO and Spring has no official support for it.
+
+#### How search reads the tables
+
+- **Words and filters (D10):** typed words are matched against `room_listing.search_text`, one indexed column built from room name, bed type, amenity names, provider name, category and city (PP-SEARCH-M01). Values inside one filter combine with OR (Hotel or Resort), and different filters combine with AND (and has `FREE_WIFI` in `room_amenity`). This matches the SRS example "Single Bed Free WiFi Homestay".
+- **City:** `branch.city_id` → `city`. Cities are a fixed list, so "Montréal" and "Montreal" match (D09).
+- **Paging (D12):** 20 results per chunk with a "next page" token, at most 50.
+- **Comments are not returned (D14).** CP already holds them, so sending them CP → PP → CP is a wasted round trip.
+
+#### How "available rooms" is worked out (D11)
+
+Free rooms for the dates asked = `room_listing.quantity` − `room_quantity` of every `booking` with `status` `PENDING` or `CONFIRMED` whose `check_in`–`check_out` overlaps − `room_quantity` of every `price_quote` that is still a live hold (no `consumed_at`, `expires_at` in the future) and overlaps. The checkout day is free. The count runs in the one booking database for the branch's country (D27), through Booking's interface. It is calculated, never stored, because it depends on the dates asked: a stored number would be wrong for every other range.
+*Rejected:* a row per room per night. It is a second copy of what bookings and holds already say, and it could not be saved in the same transaction as the booking (rationale §4.8).
+
+#### The rating cache (Redis: cache, owned by Rating)
+
+| Key | One entry holds | Life |
+|---|---|---|
+| `rating:{providerId}` | Overall rating and review count from RATING-02. Providers with no reviews are cached as `null`, 0, so we don't keep asking. | 10 min |
+| `rating-stats:{providerId}` | The full statistics page from RATING-01: overall, Service, Friendliness, Room, and preset feedback counts and percentages | 10 min |
+
+- **Why 10 minutes (D13, D28, BE-M08):** the SRS says rating displays need no real-time updates (§2.7). CP does not tell us when a review changes, so entries simply expire. There is no other invalidation.
+- **Why flushing it never logs anyone out:** it is a separate Redis instance from Redis: login, which holds the token blacklist and lockouts. A flush only costs one more call to CP. If the cache is empty and CP is down, search still answers, with rating `null` (rationale §10).
+- **Only ratings are cached (D28).** Search results depend on dates, filters and live availability, so a cached page would often be wrong.
+
+#### Why we store no ratings, reviews or events in PostgreSQL
+
+| Thing | Where it really is | Why not in our database |
+|---|---|---|
+| Reviews, ratings, rating statistics | CP; a 10-minute copy in Redis | PP-RATING-S01/M01: PP must use CP's results. A stored copy would be a second truth. |
+| Events and favourites | CP | PP-EVENT-S01: PP does not take over event administration. |
+| Event requests | Only in the EVENT-02 message | The request ID is copied into the message; nothing is needed afterwards. |
+| Available quantity | Calculated | Depends on the dates asked (D11). |
+
+#### Choices written on #63 (per "If unsure")
+
+- **D08** (branches in search) was settled at the CP meeting on 28 Nov: one result per branch, as this page says. **D16** (rating percentage) follows the S3 contract (#64): percentage out of reviews that rated that subcategory, calculated by CP. Neither changes a table; D16 only changes the numbers inside the cached answer.
+- **Data model session (#44):** comments there proposed renaming `room_id` to `room_listing_id`. No acceptance was recorded, so this page keeps the current ER names. Update it if that change is agreed.
+
+Sources: [PP SRS](ProviderPortalSRS_v1.0.pdf) §§2.5, 2.7, 2.10; [rationale](entities-rationale.md) §§2, 2.1, 3, 4.6–4.10, 6, 8, 10; [decisions](decisions.md) D08, D10–D14, D16, D23, D24, D27, D28.
+
+### 3.6 Tables of S4 Booking
+
+*Written by the S4 owner (Huynh Quang Dong).*
+
+S4 covers quotes/holds, booking creation, duplicates, approval, workflow lists, sharding and redundancy (M1-D01, M1-P01). Names match the [ER diagram](diagrams/entities-erd.drawio.png).
+
+#### Tables and design choices
+
+**`price_quote`** (Booking module; SRS §2.6.1–2.6.2, PP-BOOK-S01/S02; §2.8.1, PP-DISCOUNT-S02) stores customer/membership, room, dates, quantities and the fixed price/discount snapshot (D03), using integer cents plus `currency` (E10). `expires_at` is creation time plus 15 minutes; a live hold has no `consumed_at` and a future `expires_at` (D04). `booking.quote_id` references it. `provider_id`, `branch_id`, `room_id` and `discount_package_id` identify main-database records without foreign keys; `customer_id` identifies CP's customer. We chose the booking shard over Redis so holds and bookings share transaction locking and expired quotes remain auditable (E06).
+
+**`booking`** (Booking module; SRS §2.6.1–2.6.2, PP-BOOK-S01/S02, PP-MONEY-M01/M03; §2.4.2, PP-ROOM-M02) stores the authoritative reservation after Payment verifies successful payment. `quote_id` references `price_quote`; `return_payout` and `outgoing_message` reference it through `booking_id`. It preserves contact/stay details, quantities, amounts and `payment_reference`. `provider_name`, `branch_name`, `branch_address` and `room_name` are snapshots: cross-database foreign keys are unavailable, and room renaming/archiving must not rewrite a sale. Receptionist approval changes `status` from `PENDING` to `CONFIRMED` without another charge. We chose separate booking/payout states over combined statuses (E07). Lists use `status` and `created_at`, newest pending first. `workflow_archived_at` hides records without deleting, cancelling or releasing reservations; moving records to another table was rejected (E11).
+
+**`shedlock`** (Common infrastructure; main database; SRS §2.6.3, PP-BOOK-U01; stretch S04) coordinates notice retries and payout safety checks across two backend copies sharing persistent booking data. Primary key `name` identifies the job; `lock_until` records its lease; `locked_at`/`locked_by` identify the holder. There are no business-table foreign keys. Only the holder runs the job while its lease is valid; expiry permits recovery after a crash. We chose PostgreSQL over Redis locks to avoid depending on cache availability.
+
+#### Placement and routing
+
+The Booking data layer places quotes/bookings in separate USA or Canada databases by branch country, then routes IDs by their `US-` or `CA-` UUID prefix (D27, BE-M07, A03, E09). Branch country is stable, avoiding migration. We rejected provider sharding (routing lookup and uneven distribution) and customer sharding (receptionist lists/availability hit every shard). Cross-country lists query both databases and merge results.
+
+#### Integrity and duplicate handling
+
+- Within each booking database, unique `booking.quote_id`, `booking.request_id` and `booking.payment_reference` enforce one booking per quote, request and payment. The foreign key ensures the quote exists.
+- The service compares `request_hash`: the same `request_id` with identical content returns the original booking; different content returns `409` (D19). The hash comparison is application logic; uniqueness is enforced by the database.
+- Quote creation takes a PostgreSQL transaction-scoped advisory lock on `room_id` before counting overlapping `PENDING`/`CONFIRMED` bookings and live holds (D11). Checkout day is excluded. A new quote replaces the same customer's earlier unused hold for that room under this lock. Pending bookings never automatically expire; only holds do. Requested `room_quantity` must not exceed `adults + children` (PP-BOOK-S02).
+- Quote consumption and booking creation are atomic in the same shard. Booking changes and their `outgoing_message` notices are saved in the same transaction (rationale §7).
+
+Sources: [PP SRS](ProviderPortalSRS_v1.0.pdf) §§2.4, 2.6, 2.8; [rationale](entities-rationale.md) §§2–3, 4.16 (`shedlock`; numbered 4.15 in #69), 5.1–5.2, 7–8; [architecture](entities-architecture.md) E06–E11, A03; [decisions](decisions.md) D03, D04, D11, D19, D27.
+
+Session check: [#44](https://github.com/ISYS3461-ROOMSCANNER-SQUAD-UNICORN/provider-portal/issues/44) was reviewed on 2026-11-27. Its comments propose renaming `room_id` to `room_listing_id` and adding `RoomAvailability`; no acceptance was recorded at that check. This report retains the current rationale/ER model and must incorporate any subsequently agreed changes before final approval.
+
+### 3.7 Tables of S5 Payments & Cancellation
+
+*Written by the S5 owner (Nguyen Phan Duc Anh).*
+
+#### Overview
+
+Slice S5 covers how a provider receives payment, how the customer's money is returned after a cancellation, and how the Customer Portal (CP) is told about each outcome (M1-D01, M1-P01). It relies on three tables, named as in the [ER diagram](diagrams/entities-erd.drawio.png):
+
+| Table | Owned by | Stored in |
+|---|---|---|
+| `return_payout` | Booking module | Booking databases (USA and Canada) |
+| `outgoing_message` | Booking module | Booking databases |
+| `provider_payment_account` | Payment module | Main database |
+
+#### 1. `return_payout`: returning the customer's money
+
+**Purpose.** When a paid booking is cancelled, the provider must return the money as a *separate* payment to the customer, and PP must report whether it is pending, has failed or has succeeded, with the reason for any failure (PP-MONEY-M02, PP-MONEY-M03, SRS §2.6.2). Each row records one attempt.
+
+**Links.** Every row belongs to a price quote (`quote_id`, required) and, when one exists, to a booking (`booking_id`, optional). A booking may not exist: the customer may have paid just as the last room was taken (D04). For this case the row keeps its own copy of `payment_reference` and `payout_email`.
+
+**Design choice.** One row per attempt, numbered by `attempt_no`, so a second attempt never erases the record of the first failure (E08). We rejected storing the payout as columns on `booking`, since a retry would overwrite the first result and a failed booking would have nowhere to store its payout.
+
+#### 2. `outgoing_message`: notices to the Customer Portal
+
+**Purpose.** PP must tell CP when a booking is confirmed or cancelled, and what happened to a returned payment (PP-MONEY-S01, SRS §2.6.1; PP-MONEY-M03). Each row is one notice, and `type` names the event: `BOOKING_CONFIRMED`, `BOOKING_CANCELLED` or `PAYOUT_UPDATED`. Like a payout, it belongs to a quote and, where one exists, to a booking.
+
+**Design choice.** PP saves the notice first and sends it afterwards, retrying up to ten times with growing gaps (D20). Each notice carries its `id`, so CP can ignore one it has already received. We rejected sending notices directly, because a notice would be lost whenever CP was unavailable.
+
+**Why it sits in the booking databases.** A notice is saved together with the change it reports: either both are saved or neither is. A booking therefore cannot be confirmed without CP eventually being told. The cost is that the retry process must check both booking databases.
+
+#### 3. `provider_payment_account`: where the provider is paid
+
+**Purpose.** Customers pay providers directly through PayPal (PP-MONEY-M01, SRS §2.6.2), so PP tells CP which account to pay in the price quote (D03). The key, `provider_id`, links to `provider_account`, so each provider has at most one account. `paypal_merchant_id` is PayPal's permanent identifier for that account.
+
+**Design choice.** The receptionist adds the account through **Connect with PayPal**: they sign in to PayPal, and PayPal confirms which account it is. We rejected typing a PayPal email address, because one typing error could silently send customers' money to a stranger.
+
+#### 4. Why Booking owns `return_payout`
+
+A cancellation changes three records at once: the booking becomes `CANCELLED`, payout attempt 1 is created as `PENDING`, and a `BOOKING_CANCELLED` notice is created. These must succeed or fail together, which is only guaranteed within one database, and only the Booking module knows which booking database holds a given booking. The Payment module is the link to PayPal: it sends the money and passes PayPal's reply to Booking (rationale §3).
+
+#### 5. Payout status
+
+| Status | When it is set |
+|---|---|
+| `PENDING` | The attempt is created with the cancellation (or failed booking). PP then sends the payment to PayPal. |
+| `SUCCEEDED` | PayPal confirms the payment went through (D05). |
+| `FAILED` | PayPal reports a failure; its reason is stored in `failure_cause`. |
+
+PP checks that each message genuinely comes from PayPal, and changes a status only while it is `PENDING`, so a repeated message has no effect. If PayPal has not replied after 10 minutes, PP asks it directly (D05). Every change also creates a `PAYOUT_UPDATED` notice for CP (PP-MONEY-M03).
+
+Who cancelled is recorded on the booking (slice S4) as `cancelled_by`: `CUSTOMER` or `RECEPTIONIST` (D06).
+
+#### 6. Rules enforced by the database
+
+These hold even if the application code has an error (rationale §7):
+
+- Every payout belongs to a price quote.
+- Payout attempts for one quote are never numbered twice (`quote_id` and `attempt_no` are unique together).
+- A provider has at most one payment account, and a PayPal account cannot be connected to two providers (`paypal_merchant_id` is unique).
+- A notice exists if and only if the change it reports was saved.
+
+#### 7. Assumptions recorded on #76
+
+Two questions remain open (rationale §10); this report uses the proposed answers:
+
+- **Second payout attempt:** the receptionist starts it by pressing "Try again". There is no automatic retry, so money is never sent twice by mistake.
+- **A notice that fails ten times:** it is marked as failed and listed for the team. CP can still read any booking's current state from the booking list.
+
+The changes agreed at the data model session on 27 Nov (#44) are included.
+
+**Sources:** [PP SRS](ProviderPortalSRS_v1.0.pdf) §2.6; [entities rationale](entities-rationale.md) §§3, 4.14, 5.3–5.4, 7, 10; [architecture](entities-architecture.md) E07, E08; [decisions](decisions.md) D03–D06, D20.
+
+### 3.8 Rules the database enforces
 
 | Rule | How |
 |---|---|
@@ -175,21 +560,21 @@ One short paragraph each: purpose, then the one choice worth defending. Field ta
 
 Not enforced by the database: links between the main database and the booking databases. Those are plain IDs plus copied facts (R4).
 
-### 3.5 Feature coverage (M1-P01)
+### 3.9 Feature coverage (M1-P01)
 
 | PP SRS feature group | Entities | Outside PostgreSQL |
 |---|---|---|
 | 2.1 Registration | `provider_account` (incl. activation link), `country` | Email service |
 | 2.2 Login and sessions | `provider_account`, `refresh_token` | Redis: login; Google (S07) |
-| 2.3 Profile | `provider_profile`, `provider_account` | File volume |
-| 2.4 Rooms, images, classification | `branch`, `city`, `room_listing`, `room_image`, `amenity`, `room_amenity`, `archived_room_listing`; `booking` for workflow lists | File volume |
+| 2.3 Profile | `provider_profile`, `provider_account` | File store: R2 |
+| 2.4 Rooms, images, classification | `branch`, `city`, `room_listing`, `room_image`, `amenity`, `room_amenity`, `archived_room_listing`; `booking` for workflow lists | File store: R2 |
 | 2.5 Search | `room_listing.search_text`, `room_amenity`, `provider_profile`, `branch`, `city`; `booking` and `price_quote` for availability | Redis: cache |
 | 2.6 Reservations and money | `price_quote`, `booking`, `return_payout`, `outgoing_message` | PayPal; CP |
 | 2.7 Rating statistics | none | CP; Redis: cache |
 | 2.8 Discounts | `discount_package`, `room_discount`; copied into `price_quote` | |
 | 2.9 PMS subscription | `pms_subscription` | PayPal |
 | 2.10 Event recommendations | `provider_profile`, `branch`, `city`, `room_listing` (read only) | CP; Redis: cache; live connection |
-| S04 Backup backend | `shedlock` | Front-door server |
+| S04 Backup backend | `shedlock` | Render router |
 
 ---
 
@@ -211,7 +596,7 @@ One Spring Boot application, cut into nine modules by feature group (A04). Each 
 | Rating | Rating cache; statistics page | Rating summaries for a list of providers | CP, Redis: cache |
 | Event | Live connection with CP; top-two picking | n/a (partner-facing only) | Property or Search, Rating |
 
-`[PLACEHOLDER: exact Java interface names and method lists per module. Not written yet.]`
+Exact Java interface names and method lists are written with the code in Milestone 2; the table above gives what each interface offers.
 
 A small **common** area holds shared plumbing: checking partner passes, the CP sender, and job locks (A04).
 
@@ -271,152 +656,274 @@ Feature folders: auth, profile, property (branches and rooms), bookings, discoun
 
 ### 4.7 Deployment (DEP-M01/M02, A17, D22, S04)
 
-- PP runs on one machine and CP on another. They talk over the network (DEP-M01, A17).
-- Both are public servers with real web addresses. The front-door server gets trusted HTTPS certificates automatically (D22). This is also what lets PayPal reach our webhook (D05).
-- Everything runs in Docker from one Docker Compose file (DEP-M02):
+- PP and CP each run on Render and talk over the network (DEP-M01, A17). Still to confirm with Dr. Tri: whether separate Render services count as separate machines.
+- Every part is its own Docker service (DEP-M02). Render gives each public service a web address with trusted HTTPS, so we run no front-door server of our own (D22). This is also what lets PayPal reach our webhook (D05).
 
-| Container | Count | Note |
+| Render service | Count | Note |
 |---|---|---|
-| Front-door server | 1 | HTTPS; sends requests to a backend copy; switches to the other when one stops answering (S04) |
-| Backend | 2 | Identical copies, no state in memory (R8, PP-BOOK-U01) |
-| Frontend | 1 | Static website |
-| PostgreSQL | 3 | Main, booking USA, booking Canada |
-| Redis | 2 | Login, cache |
-| Mail-catcher | 1 | Development only; a real sender for the demo (A10) |
+| Backend | 1 service, 2 instances | Identical, no state in memory (R8, PP-BOOK-U01). Render's router spreads requests and skips an instance that fails its health check (S04) |
+| Frontend | 1 | Docker web service serving the built website |
+| PostgreSQL | 3 | Main, booking USA, booking Canada; official image with a disk |
+| Redis | 2 | Login (with a disk for its save file), cache |
+| Mail-catcher | 1 | Development only, on our own machines; a real sender for the demo (A10) |
 
-- Both backend copies mount the same file volume, so either can serve any image.
+- Logos and room images go to Cloudflare R2, outside Render, because the two backend instances cannot share a disk. MinIO stands in for it in development (A09). DEP-M02 does not list file stores, so this outside service is used like PayPal.
 - Timed jobs (notice retries, payout safety check, clean-ups) take a `shedlock` lock so only one copy runs each job.
 
-`[PLACEHOLDER: hosting provider, machine size and web addresses. A17 estimated 8 GB of memory before the second backend copy was added.]`
+Render plans and web addresses are chosen when PP is first deployed in Milestone 2.
 
 ### 4.8 Required C4 diagrams (ARCH-D01–D06)
 
 Rules for all six: C4 notation; consistent level of detail; other containers, CP and external systems drawn as plain boxes with no insides (ARCH-D04); every box has a short responsibility and its technology; every arrow names its channel, REST or Socket (ARCH-D05); boundaries match the modules and folders in this report (ARCH-D06).
 
-> **[PLACEHOLDER — DIAGRAM]** Backend container diagram · file: docs/diagrams/backend-container.drawio.png · owner: [PLACEHOLDER: slice] · must show:
-> - PP subsystem boundary; CP as one outside box (ARCH-D01)
-> - Front-door server, two backend copies, main database, two booking databases, two Redis, file volume
-> - External systems used directly: PayPal, email service, Google
-> - Partner connections: REST both ways, STOMP socket for event suggestions, each labelled (ARCH-D05)
-> - The nine modules named inside the backend box, without internals (ARCH-D04)
+#### Figure 1. Backend container diagram
 
-> **[PLACEHOLDER — DIAGRAM]** Frontend container diagram · file: docs/diagrams/frontend-container.drawio.png · owner: [PLACEHOLDER: slice] · must show:
-> - Receptionist, browser, the React website container, the front-door server and the backend as one box (ARCH-D01)
-> - The layers: UI, hooks, services, state (FE-L01–L05)
-> - `components/common` and the seven feature folders (FE-M01–M03)
-> - REST to `/api/v1`; the live connection for booking updates (S09); Google sign-in redirect (S07)
+![Backend container diagram](diagrams/backend-container.drawio.png)
 
-> **[PLACEHOLDER — DIAGRAM]** Backend component diagram: Booking · file: docs/diagrams/backend-component-booking.drawio.png · owner: [PLACEHOLDER: slice] · must show:
-> - Inside Booking: website controller, partner controller, public interface, services (quote, booking, cancellation, notices), repositories, shard router (ARCH-D02)
-> - Internal calls between those parts
-> - Partner: CP calling BOOK-00/01/02/03/05; Booking sending BOOK-04 to CP
-> - External system: PayPal, reached through the Payment module
-> - Receiving elements: both booking databases; Property, Discount and Payment as plain boxes (ARCH-D04)
+*Backend container diagram (ARCH-D01). Drawn by S1 Accounts, Security & PMS (Luong Anh Huy). Source: `docs/diagrams/backend-container.drawio`.*
 
-> **[PLACEHOLDER — DIAGRAM]** Backend component diagram: Payment · file: docs/diagrams/backend-component-payment.drawio.png · owner: [PLACEHOLDER: slice] · must show:
-> - Inside Payment: webhook controller, website controller (PMS), public interface, PayPal client, PMS service, repository (ARCH-D02, A15)
-> - External system: PayPal Orders, Payouts and webhook, each arrow labelled REST
-> - Partner: payout results reach CP as a notice, through Booking `[CHECK]` (ARCH-D02 needs a partner path; Payment's is indirect)
-> - Receiving elements: main database (`pms_subscription`); Booking as a plain box
+#### Figure 2. Frontend container diagram
 
-> **[PLACEHOLDER — DIAGRAM]** Frontend component diagram: Bookings · file: docs/diagrams/frontend-component-bookings.drawio.png · owner: [PLACEHOLDER: slice] · must show:
-> - Inside `features/bookings`: UI files, subcomponents, hooks, service file, styles (ARCH-D03, FE-M02)
-> - Which common components it uses (FE-M01)
-> - Path: UI → hook → service → backend `/api/v1`; hook → `state/` (FE-L05)
-> - The live update path (S09) and its receiving hook
+![Frontend container diagram](diagrams/frontend-container.drawio.png)
 
-> **[PLACEHOLDER — DIAGRAM]** Frontend component diagram: Property · file: docs/diagrams/frontend-component-property.drawio.png · owner: [PLACEHOLDER: slice] · must show:
-> - Inside `features/property`: branch and room UI, room form, image upload, hooks, service file, styles (ARCH-D03, A16)
-> - How it relates to Bookings (bookings show rooms)
-> - Path: UI → hook → service → backend `/api/v1`; image upload as its own arrow
+*Frontend container diagram (ARCH-D01). Drawn by S3 Search, Ratings & Events (Nguyen Dinh Lam). Source: `docs/diagrams/frontend-container.drawio`.*
+
+#### Figure 3. Backend component diagram: Booking
+
+![Backend component diagram: Booking](diagrams/backend-component-booking.drawio.png)
+
+*Backend component diagram: Booking (ARCH-D02). Drawn by S4 Booking (Huynh Quang Dong). Source: `docs/diagrams/backend-component-booking.drawio`.*
+
+#### Figure 4. Backend component diagram: Payment
+
+![Backend component diagram: Payment](diagrams/backend-component-payment.drawio.png)
+
+*Backend component diagram: Payment (ARCH-D02). Drawn by S5 Payments & Cancellation (Nguyen Phan Duc Anh). Source: `docs/diagrams/backend-component-payment.drawio`.*
+
+#### Figure 5. Frontend component diagram: Bookings
+
+![Frontend component diagram: Bookings](diagrams/frontend-component-bookings.drawio.png)
+
+*Frontend component diagram: Bookings (ARCH-D03). Drawn by S4 Booking (Huynh Quang Dong). Source: `docs/diagrams/frontend-component-bookings.drawio`.*
+
+#### Figure 6. Frontend component diagram: Property
+
+![Frontend component diagram: Property](diagrams/frontend-component-property.drawio.png)
+
+*Frontend component diagram: Property (ARCH-D03). Drawn by S2 Rooms, Branches & Discounts (Nguyen Dinh Song An). Source: `docs/diagrams/frontend-component-property.drawio`.*
 
 ---
 
 ## 5. Feature Walk-Throughs (M1-P02)
 
-Each trace names: frontend part → backend module → data store → partner or external call. The brief asked for five traces but listed six, so all six are here. Website routes under `/api/v1` are not named because they are not defined yet: `[PLACEHOLDER: website endpoint list]`.
+Five traces, one per slice. Each names the frontend part, backend module, data store and partner or external call it passes through. Website routes under `/api/v1` are named only where an owner fixed them; the rest are defined with the code in Milestone 2.
 
-### (a) Provider registers, activates and logs in
+### 5.1 S1: register, activate and log in
 
-1. The receptionist fills in the registration form (`features/auth` UI → hook → service).
-2. **Auth** checks the password, email and phone rules and rejects duplicates (PP-REG-M01–M03, PP-REG-S02).
-3. Auth saves `provider_account` with status `PENDING_ACTIVATION`, the hash of the activation token and an expiry 24 hours ahead (main database).
-4. Auth sends the activation email through the email service (PP-REG-S03, A10).
-5. `[CHECK]` The docs do not say when the `provider_profile` row is created (at registration, or on first profile save).
-6. The receptionist opens the link. Auth finds the hash, marks the token used and sets the account `ACTIVE`.
-7. The receptionist logs in with email or phone plus password (PP-LOGIN-S01).
-8. Auth checks the lockout counter in **Redis: login**. Five failures in 60 seconds, counted together for email and phone, block the account (PP-LOGIN-M02).
-9. On success Auth returns an encrypted access token (JWE) carrying the user ID and the role `PROVIDER` (PP-LOGIN-M01, PP-LOGIN-S02), plus a refresh token whose hash is saved in `refresh_token` (S06).
-10. The frontend keeps the login state in the small store in `state/` (A14). `[CHECK]` Where the browser keeps the two tokens is not stated.
-11. On logout Auth puts the access token's ID in Redis: login until it would have expired, and marks the refresh token revoked (PP-LOGIN-M03/M04).
+This walkthrough traces **register → activate by email → log in (password and Google sign-in)** across the [Backend Container Diagram](diagrams/backend-container.drawio) and [ER Diagram](diagrams/entities-erd.drawio).
 
-**Google variant (S07):** after Google sign-in the user fills in the missing fields. Only then is the account row created, with no password (PP-REG-U02).
+Website auth traffic is under `/api/v1/**`. Individual authentication and registration routes are TBD and remain this team's internal responsibility. The interface names and frontend/backend component names below are implementation assumptions, not established API or component contracts.
 
-### (b) Provider adds a room with amenities and a discount
+#### 1. Register & Activate by Email
 
-1. The receptionist opens a branch and fills in the room form (`features/property` UI → hook → service).
-2. **Property** checks the branch belongs to the logged-in provider (`branch.provider_id`).
-3. Property saves `room_listing` and one `room_amenity` row per chosen amenity (main database). The database refuses unknown amenity codes (R7).
-4. Uploaded images are resized to at most 1280 px wide and saved on the **file volume**. Property saves one `room_image` row per file. Limits: 10 images, 5 MB each (A09).
-5. Property rebuilds the room's `search_text` (PP-SEARCH-M01). `[CHECK]` Whether this happens in the same request or shortly after is not stated; the docs accept "a few seconds' delay" for some changes.
-6. The receptionist creates a package in `features/discounts`. **Discount** saves `discount_package` with a percent from 1 to 100 (D07).
-7. The receptionist assigns the package to the room. Discount asks Property, through its public interface, that the room belongs to this provider `[CHECK]`, then saves `room_discount`. Assigning a second package replaces the first, because the table is keyed by room.
-8. From now on new quotes for that room use the discount for Premium customers. Existing quotes and bookings do not change (R4, D07).
+1. **Submit registration form:** In the frontend, the receptionist submits email, phone, country, company name, address, password, and repeat password. All fields are required. The frontend sends the data to the Auth website API under `/api/v1/**`; the individual route is TBD.
+2. **Validate and save account:** The backend validates the fields, hashes the password, generates an activation token, stores only a hash of that token with a 24-hour expiry, and inserts a pending row in `provider_account` in the main database.
+3. **Send activation email (outside system):** The backend asks the email service to deliver the activation link containing the raw token to the receptionist's inbox. The email transport protocol is not defined.
+4. **Open activation link:** The receptionist opens the activation link in the frontend. The activation callback route and HTTP method are TBD.
+5. **Activate account:** The backend hashes the submitted token, verifies it against the stored hash and expiry, marks the account active, and clears both activation-token fields. A resend generates a new token and overwrites the existing fields, invalidating the previous link.
 
-### (c) Customer searches
+#### 2. Log In with Password, Lockout & Token Renewal (S06)
 
-1. The customer searches in CP. CP's backend calls SEARCH-01 on `/partner/v1` with its signed pass (D21).
-2. The front-door server sends the request to a backend copy. The pass is checked on the partner path (A06).
-3. **Search** asks **Property** for matching rooms in the **main database**: typed words against `search_text`, filters as "any of" inside a group and "all of" between groups (D10, PP-SEARCH-M01).
-4. Availability for the dates is: quantity − rooms in overlapping pending or confirmed bookings − rooms in live holds (D11). This count runs in the one booking database for that city's country (D27). `[CHECK]` The docs list Search as calling Property, Discount and Rating only; the availability count must come from Booking's public interface.
-5. Search asks **Rating** for the ratings of the providers on this page.
-6. Rating reads **Redis: cache**. For providers not found it makes one RATING-02 call to CP, stores each answer for 10 minutes and returns them (D13, BE-M08).
-7. Search returns up to 20 results and a `nextCursor`, or `null` on the last page (D12, PP-SEARCH-M02).
-8. `[CHECK]` One result is one provider or one branch: undecided (D08). Review comments are not in our results (D14); CP's contract proposal still has them.
-9. `[CHECK]` What search returns when CP is down and a rating is not in the cache is not stated.
+6. **Submit login:** In the frontend, the user submits an email or phone number plus password. The request goes to the Auth website API under `/api/v1/**`; the individual route is TBD.
+7. **Check lockout and verify credentials:** The backend checks `lockout:{accountId}` in Redis before verifying the password. A wrong password increments `login-fail:{accountId}` with a 60-second TTL. The count combines failures for the account's email and phone. On the fifth failure, the proposed rule writes `lockout:{accountId}` with a 15-minute TTL and rejects further attempts.
+8. **Issue access and refresh tokens (S06):** On success, the backend issues a JWE access token with a 15-minute lifetime and a refresh token that lasts 7 days. Only the refresh-token hash is stored in `refresh_token` in the main database.
+9. **Renew access token (S06):** When the access token expires, the frontend calls the Auth refresh operation; the route is TBD under `/api/v1/**`. The backend validates the refresh-token hash, rotates the token, and returns a new access-and-refresh pair. Reusing an already-used refresh token is treated as theft: all refresh-token rows for that account are revoked. The old access token remains usable for up to 15 minutes. On logout, the access-token ID is blacklisted in Redis until expiry and the refresh-token row is revoked.
 
-### (d) Quote → pay → book → receptionist approves → CP notified
+#### 3. Log In with Google Sign-In (S07)
 
-1. CP calls BOOK-00 with room, dates, room quantity, guests, customer ID and membership tier (D03, D25).
-2. **Booking** asks **Property** for the room's price, names and country, and **Discount** for the package on that room.
-3. Booking picks the booking database for that country. In one transaction it takes the per-room lock, counts bookings and live holds, and saves `price_quote` with the totals and `expires_at` = now + 15 minutes (D04, D11). It checks rooms ≤ adults + children (PP-BOOK-S02).
-4. Booking returns the quote ID, the total, the discount breakdown and the payee: the provider's PayPal merchant ID, read from `provider_payment_account` through the Payment module (connected earlier with Connect with PayPal).
-5. CP runs the PayPal sandbox checkout for exactly that total (D02).
-6. CP calls BOOK-01 with the quote ID, request ID, PayPal payment reference, customer contact fields and payout email.
-7. Booking reads the prefix of the quote ID and opens the right database. **Payment** confirms the payment with **PayPal** and that the amount equals the quote total (D03; errors `PAYMENT_NOT_VERIFIED`, `PAYMENT_AMOUNT_MISMATCH`, D26).
-8. In one transaction Booking marks the quote consumed and saves `booking` as `PENDING` with the copied names and amounts (R4). The three unique fields reject a repeat (D19). A repeat of the same request returns the original booking.
-9. **Rare fallback:** the hold expired and the room is gone. Booking starts a return payout (trace e, from step 4) and replies `409 ROOM_NOT_AVAILABLE` with the payout reference (D04).
-10. The new booking appears in the receptionist's list, newest pending first (PP-ROOM-M02), pushed over the live connection without a refresh (S09).
-11. The receptionist approves (`features/bookings` UI → hook → service → `/api/v1`).
-12. In one transaction in that booking database, Booking sets `CONFIRMED` and `decided_at`, and saves an `outgoing_message` of type `BOOKING_CONFIRMED` (D20, R3).
-13. A timed job, run by one backend copy at a time (`shedlock`), sends the notice to CP as BOOK-04 with our pass. If CP does not answer, it retries after 10 s, 30 s, 1 min and so on, up to 10 tries. CP ignores repeats by notice ID (D20).
+10. **Start Google sign-in:** The frontend starts Google sign-in and receives a Google callback. The start and callback routes are TBD under `/api/v1/**`. The backend stores `oauth-state:{state}` in Redis with a 10-minute TTL and redirects the browser to Google.
+11. **Authenticate at Google (outside system):** The browser authenticates with Google using OAuth2/OpenID Connect. Google redirects back with `code` and `state`.
+12. **Complete registration details:** The backend verifies the OAuth state and exchanges the code for Google's verified email and permanent subject ID. Until the form is complete, the incomplete sign-up is held in a short-lived signed pass; it is not yet stored as a provider account.
+13. **Create or find the account:** Once the details are complete, the backend creates the account with `status = ACTIVE`, `auth_provider = GOOGLE`, and no password. The account is found by `google_subject`, not email. If the email belongs to an existing password account, sign-in is refused; the design does not automatically link accounts or create a password account through the callback. The created account receives JWE access and 7-day refresh tokens.
 
-### (e) Cancel → return payout → PayPal notice → CP notified
+#### 4. What Can Go Wrong (D26)
 
-1. The customer cancels in CP (CP calls BOOK-03), or the receptionist cancels on the PP website.
-2. **Booking** opens the database named by the booking ID's prefix.
-3. Booking checks the rule: the customer may cancel until the day before check-in, the receptionist any time before check-in, in the property's local date (D06, D29). `[CHECK]` The time zone is on `city` in the main database, so Booking must ask Property for it. Too late gives `BOOKING_NOT_CANCELLABLE`.
-4. In one transaction Booking sets `CANCELLED`, `cancelled_by` and the reason, saves `return_payout` attempt 1 as `PENDING` for the full amount, and saves an `outgoing_message` of type `BOOKING_CANCELLED`.
-5. Booking asks **Payment** to send the payout. Payment calls **PayPal Payouts** with the payout's own ID as reference and the booking's payout email (PP-MONEY-M02). This is a new payment, not a refund of the original. `[CHECK]` We assume this call is made after the transaction commits.
-6. The notice job tells CP the booking is cancelled, with the payout shown as pending (PP-MONEY-M03).
-7. PayPal calls our webhook when the payout succeeds or fails. **Payment** checks PayPal's signature (D05).
-8. Payment passes the result to Booking's public interface. The `US-`/`CA-` prefix on the payout ID names the database.
-9. In one transaction Booking sets the payout to `SUCCEEDED` or `FAILED` with PayPal's failure cause, only if it is still `PENDING`, and saves an `outgoing_message` of type `PAYOUT_UPDATED`. A repeated webhook changes nothing.
-10. The notice job sends the result to CP (PP-MONEY-M03).
-11. **Safety net:** a timed job asks PayPal once about any payout still `PENDING` after 10 minutes (D05).
-12. `[CHECK]` Who starts attempt 2 after a failed payout (the receptionist or a job) is not stated.
+- **Invalid input on registration or login:** D26 fixes the error name `VALIDATION_FAILED` for invalid or missing fields and supports a `details[]` array listing them. The exact website HTTP status is TBD; a partner API 400 example should not be assumed for this internal auth route. The frontend displays the field-level details.
 
-### (f) Event suggestion over the live connection
+### 5.2 S2: add and delete a room listing
 
-1. CP's backend keeps a STOMP connection open to PP, signed in with its pass (D21, D23, A11).
-2. A Premium customer saves a favourite event. CP calls EVENT-01 with the event, its city and a request ID.
-3. **Event** replies "accepted" with the request ID.
-4. Event asks **Property** (or Search) for candidates in that city from the **main database**, and **Rating** for their ratings (Redis: cache, or RATING-02 to CP).
-5. Event ranks them: higher rating, then more reviews. No-review providers rank last. It keeps 0, 1 or 2 (D24). `[CHECK]` The last tie-break differs: ours is "older provider", CP's is "lower price".
-6. Event pushes the EVENT-02 message on topic `event.recommendations` with the same request ID. For each entry: price per night (cheapest room), logo URL, type, name and overall rating (PP-EVENT-S02, PP-EVENT-M01). PP sends no customer details.
-7. CP matches the request ID and decides which customers see it.
-8. `[CHECK]` Ranking per branch or per provider waits on D08.
-9. `[CHECK]` With two backend copies (S04), CP's connection is on one copy but EVENT-01 may land on the other. The docs do not say how the message reaches the copy that holds the connection. The same question applies to receptionist updates (S09).
+This walkthrough traces the 2 features below through across the following:
+- [Property frontend component diagram](diagrams/frontend-component-property.drawio.png)
+- Simple representation of backend `Property` and `Discount` modules containing the layers: controller → service → repository → database
+- [Entity-Relationship Diagram data model](entities-architecture.md)
+
+#### 1. Feature: Add a room listing
+- Objective: Add room listing with amenities and a discount package
+- Steps:
+    1. User goes to the Property/Branch Detail component (PropertyDetail), which renders the Room Listing Form (RoomListingForm component). To populate selectable fields (e.g. amenities, discount packages, etc.), RoomListingForm uses useRoomListingForm hook, which calls roomListingService to retrieve: 
+        - RoomListingForm → useRoomListingForm → roomListingService → Backend (`Property` & `Discount` modules)
+    2. Backend gets list of selectable values from database (table `amenity`, `discount_package`) to return to frontend: 
+        - `Property` & `Discount` controllers → services → repositories → database (tables `amenity`, `discount_package`)
+    3. User fills the form, including uploading room photos, and clicks "Add". RoomListingForm uses useRoomListingForm hook to request a presigned URL for uploading photos: 
+        - RoomListingForm → useRoomListingForm → roomListingService → Backend (`Property` module)
+    4. Backend `Property` module generates Cloudflare R2 presigned URLs and corresponding image keys/paths to respond the request: 
+        - `Property` controller → service
+    5. useRoomListingForm hook uploads photo files to Cloudflare R2 storage with presigned URLs: 
+        - useRoomListingForm → Cloudflare R2 (REST upload via presigned URL)
+    6. useRoomListingForm hook submits form input data and uploaded image keys/paths to the backend: 
+        - useRoomListingForm → roomListingService → Backend (`Property` module)
+    7. Backend `Propety` module saves new listing to `room_listing` table and relevant linked tables (`room_image`, `room_amenity`): 
+        - `Property` controller → service → repository → database (tables `room_listing`, `room_image`, `room_amenity`)
+    8. `Property` service then calls `Discount` module to save the assigned discount package - room listing record to `room_discount`: 
+        - `Property` service → `Discount` controller → `Discount` service → `Discount` repository → database (table `room_discount`)
+
+#### 2. Feature: Delete room listing
+- Objective: Delete (Archive) room listing
+- Steps:
+    1. Within the Property Detail component (PropertyDetail), the property's room listings are displayed as a list of Room Listing Card components (RoomListingCard). Each card provides a Delete action. User clicks *Delete* on a RoomListingCard, which triggers the useDeleteRoomListing hook to send a deletion request for that room listing ID through roomListingService: 
+        - RoomListingCard → useDeleteRoomListing → roomListingService → Backend (`Property` module)
+    3. Backend `Property` module receives the request, verifies that the room listing has no active bookings with the `Booking` module using a REST request. 
+        - `Property` controller → `Property` service → `Booking` module (REST GET request)
+        - If active bookings exist, the operation is cancelled and a 409 Conflict response is returned to the frontend. 
+        - If no active bookings exist, the `Property` service archives the room listing by creating a record in the `archived_room_listing` table:
+            - `Property` service → repository → database (table `archived_room_listing`)
+    4. After successfully archiving the listing, the `Property` module removes the original record from the `room_listing` table: 
+        - `Property` service → repository → database (table `room_listing`)
+
+#### 3. One thing that can go wrong
+For adding room listing, since `room_discount` is in a different module, its inserting operation is seperate and can fail if the module fails to connect to the database, resulting in the room listing unassigned with a discount package.
+
+### 5.3 S3: search with ratings, then the event top two
+
+One trace for M1-P02: a customer searches in the Customer Portal, the results come back with ratings, then a Premium customer favourites an event and PP pushes the top two over the live connection. Tables and Redis keys are explained in [s3-data.md](report/s3-data.md).
+
+**Box names** come from the [frontend container diagram](diagrams/frontend-container.drawio.png) (Backend, reached through Render) and, inside the Backend, from the module list in the design report §4.1 (Search, Rating, Event, Property, Profile, Booking) and the stores in the rationale §2 (Main database, Booking database: Canada, Redis: cache). Search, Rating and Event have no component diagram (A15), so inside a module the trace follows the layer rule: partner controller → service → repository (BE-M02).
+
+**Example:** a customer looks for a hotel with Free WiFi in Toronto, Canada, from 10 to 12 March 2027.
+
+#### A. Search with ratings (SEARCH-01, RATING-02)
+
+1. The customer fills in CP's search page and clicks **Search**. CP's page → hook → service → CP's backend. These boxes are on CP's diagrams: our website is not involved.
+2. **CP → PP, SEARCH-01** [REST, HTTPS]: `POST /partner/v1/providers/search` with CP's signed pass (D21). Body: `city` Toronto, `country` `CA`, `keyword` "wifi", `providerTypes` [`HOTEL`], `services` [`FREE_WIFI`], `checkIn` 2027-03-10, `checkOut` 2027-03-12, `cursor` null, `limit` 20.
+3. **Render → Backend** [REST, HTTPS]: Render sends the request to one of the 2 backend copies (D22, S04). The common partner-pass check accepts it on the `/partner/v1` path (A06).
+4. **Search module: partner controller** checks the request (dates, `limit` ≤ 50) and hands it to the **Search service**.
+5. **Search service → Property** (room search) → Property repository → **Main database**. Reads `room_listing.search_text` for "wifi", `room_amenity` for `FREE_WIFI`, `branch` and `city` for Toronto; reads `provider_profile.category` = `HOTEL` through **Profile**. Values inside one filter combine with OR, different filters with AND (D10). One result row per branch (D08). Nothing is written.
+6. **Search service → Booking** (availability) → Booking repository → **Booking database: Canada**, chosen by the branch's country (D27). For each room: `quantity` − `room_quantity` of overlapping `booking` rows in `PENDING` or `CONFIRMED` − `room_quantity` of overlapping `price_quote` holds with no `consumed_at` and a future `expires_at` (D11). The checkout day is free. Nothing is written.
+7. **Search service → Rating**: "ratings for the providers of these results" (up to 20 results, one per branch; a provider with two matching branches is asked for once).
+8. **Rating service → Redis: cache**, reads `rating:{providerId}` for each provider. **Hit:** provider-12 was cached 4 minutes ago, so its rating is used and CP is not asked.
+9. **Miss:** provider-13 is not in the cache. **PP → CP, RATING-02** [REST, HTTPS]: `POST /partner/v1/rating-summaries/batch` with every missing ID in one call (at most 50), signed pass. CP returns `overallRating` and `reviewCount` for each; a provider with no reviews comes back as `null`, 0.
+10. **Rating service → Redis: cache**, writes `rating:{providerId}` for each answer, `null` ones included, each kept 10 minutes (D13, BE-M08).
+11. **Search service** builds up to 20 results, one per branch (D08), each with provider and branch details (name, type, city, logo, `overallRating`, `reviewCount`, starting price, amenities, `availableRoomQuantity`, room types) and a `nextCursor`. No review comments (D14).
+12. **Backend → Render → CP** [REST, HTTPS]: `200` with the results. CP shows the list.
+13. The customer scrolls. **CP → PP, SEARCH-01** again with `cursor` = `nextCursor` (D12). Steps 3–12 repeat for the next 20; most ratings are now hits. On the last page `nextCursor` is `null`.
+
+#### B. Event top two over the live connection (EVENT-01, EVENT-02)
+
+14. Already open: **CP's backend → Render → Backend** [Socket: STOMP over WebSocket] at `wss://{provider-backend-host}/partner/v1/live`. CP signs in with its pass in the STOMP `CONNECT` frame and subscribes to `/topic/event.recommendations`. PP runs this connection (D23, contract §5.13).
+15. A Premium customer favourites "Toronto Winter Festival" in CP. CP checks Premium and saves the favourite in its own database.
+16. **CP → PP, EVENT-01** [REST, HTTPS]: `POST /partner/v1/events/recommendation-requests` with `eventId`, `eventName`, `city` Toronto, `country` `CA` and the event dates.
+17. **Render → Backend → Event module: partner controller → Event service.** PP replies `202 Accepted` with `accepted: true` and a `requestId` [REST]. Nothing is saved.
+18. **Event service → Property and Profile** → **Main database**: branches in Toronto (`branch`, `city`), their `provider_profile` (`category`, `logo_path`) and the cheapest `room_listing.price_per_night` per branch.
+19. **Event service → Rating → Redis: cache**: `rating:{providerId}` for each candidate. Most are hits from step 10; any miss goes to CP with RATING-02 and is cached as in steps 9–10.
+20. **Event service** ranks: higher rating, then more reviews, then the provider that joined PP first. Providers with no reviews rank last. It keeps 0, 1 or 2 (D24). The top two give one branch per provider (D08): if a provider has several branches in Toronto, it sends the one with the cheapest room.
+21. **PP → CP, EVENT-02** [Socket: STOMP] on topic `/topic/event.recommendations`, with the same `requestId`: each result in the same format as a search result, including name, type, logo URL, overall rating and price per night. No customer details. With two backend copies, the message goes through Redis publish/subscribe (`live:event-suggestions`) to the copy that holds CP's connection (rationale §2.1, still a proposal).
+22. CP matches the `requestId` and shows an in-app notification to the customers who favourited the event.
+
+**Last thing saved:** the Redis: cache entries in step 10. S3 writes no PostgreSQL rows ([s3-data.md](report/s3-data.md)).
+
+#### What can go wrong
+
+- **The customer picks a check-out date before the check-in date** (12 → 10 March). At step 4 the Search partner controller rejects the request before any database is read. PP replies `400` with `code` `VALIDATION_FAILED`, the wrong field (`checkOut`) and a `correlationId` (D26, contract §3.5). CP shows "Check-out must be after check-in" next to the date field, and no search runs.
+- **Not an error: CP is down at step 9 and the cache is empty.** Search still answers, with `overallRating` `null` (rationale §10, proposal). The customer sees "No rating yet" instead of an error page.
+
+#### Choices written on #66 (per "If unsure")
+
+- D08 was settled at the CP meeting on 28 Nov: one result per branch.
+- D24 tie-break was settled at the same meeting: after rating and review count, the provider that joined first.
+- Event connection details (address, topic, sign-in, `202` reply) follow the S3 contract update (#64).
+- The backend container diagram is not merged yet, so module and store names come from the design report §4.1 and the rationale §2. Rename here if the diagram uses different words.
+
+### 5.4 S4: quote, pay, book and approve
+
+This trace supports M1-P02; table explanations are in [s4-data.md](report/s4-data.md). Example: a Premium customer requests one New York room, 10–12 Dec 2026, two adults. Two nights at $120 less 10% gives **$216 USD**.
+
+**Working references (not yet final):** Booking [#96](https://github.com/ISYS3461-ROOMSCANNER-SQUAD-UNICORN/provider-portal/pull/96) (`ad1850a`), Bookings [#98](https://github.com/ISYS3461-ROOMSCANNER-SQUAD-UNICORN/provider-portal/pull/98) (`410c915`), container drafts #99/#86, API #2 (`0ae18a7`) and S5 API #3. Container Caddy paths await the Render update in #92. This trace follows Render routing, retains existing box names, and leaves website endpoint suffixes unspecified.
+
+1. **First click — CP → PP, BOOK-00 [REST, HTTPS/JSON].** The customer continues to checkout. CP sends customer/membership, room, dates and guest quantities to `POST /partner/v1/bookings/quote`. Render routes to **Backend Instance 1 (Primary)**; **Booking Partner Controller → Booking Internal Interface → Quote and Hold Service** handles the authorized request.
+
+2. **Read quote inputs.** Quote and Hold Service calls **Property** to read `room_listing`, `branch` and `city` in **Main database** for price and country; **Discount** reads `room_discount`/`discount_package` in Main database. **Payment Service Interface → Payment Service → Payment Repository** reads `provider_payment_account` in Main database for the payee merchant ID. These are Java calls.
+
+3. **Hold the rooms.** **Quote and Hold Service → Booking Repository → Booking Shard Router → Booking database: USA**, because the branch is in the USA (Canada uses **Booking database: Canada**). Under a per-room transaction lock, read overlapping `booking` rows and live `price_quote` holds for `[checkIn, checkOut)`, then save the locked price in `price_quote`, with `expires_at = now + 15 minutes`. BOOK-00 returns `201` with the `US-` quote ID, expiry, total and payee; pending bookings never automatically expire.
+
+4. **CP → PayPal [REST, HTTPS/JSON; D02].** CP creates and captures the sandbox checkout for exactly $216 to that merchant. **PayPal Sandbox** returns the capture reference. PayPal APIs have no PP endpoint ID.
+
+5. **CP → PP, BOOK-01 [REST, HTTPS/JSON].** CP sends `POST /partner/v1/bookings` with `quoteId`, stable `requestId`, capture/order references, contact details and payout email.
+
+6. **Backup answers this request (S04).** If instance 1 has failed its health check, Render routes step 5 to **Backend Instance 2 (Backup)**. **Booking Partner Controller → Booking Internal Interface → Booking Service → Booking Repository → Booking Shard Router** reads the `US-` quote from `price_quote` in Booking database: USA and checks `booking` for an existing request result before expiry/consumption checks. Both copies share the stores.
+
+7. **PP → PayPal: verify before saving [REST, HTTPS/JSON; BOOK-01 rule 1].** **Booking Service → Payment Service Interface → Payment Service → PayPal Gateway → PayPal Sandbox** verifies the capture, payee, amount and currency against the quote. This checks the existing charge; PayPal APIs have no PP endpoint ID.
+
+8. **Create once.** Through **Booking Repository → Booking Shard Router**, Booking Service rechecks inventory under the room lock and atomically marks `price_quote.consumed_at` and inserts `booking` in Booking database: USA. Store the locked amounts, contact/name snapshots and `PENDING` status. BOOK-01 returns `201 BookingDetail`, with API status `PENDING_RECEPTIONIST` and payment status `CAPTURED`; CP shows “Awaiting provider approval”.
+
+9. **CP retries BOOK-01 [REST, HTTPS/JSON; D19].** If the reply was lost, the same `requestId` and content returns `200` with the existing booking from `booking`, even if the quote has since expired. Unique quote/request/payment references prevent another booking, charge or payout. Changed content with that ID returns `409 DUPLICATE_REQUEST_CONFLICT`.
+
+10. **Receptionist opens the pending list.** **Pages → BookingsPage → BookingWorkflowLists → useBookingLists → bookingService → HTTP utility → Backend** sends an authorized website request under `/api/v1` [REST, HTTPS/JSON]. **Booking Website Controller → Booking Internal Interface → Booking Service → Booking Repository → Booking Shard Router** reads `booking` in the relevant country store. Auth checks the token blacklist in **Redis: login**; **Shared state · state/** holds the returned frontend query cache. Pending entries appear newest first.
+
+11. **Approve and save.** **BookingDetail → BookingActions → useBookingActions → bookingService → HTTP utility → Backend** sends the approval [REST, HTTPS/JSON, `/api/v1/...`]. **Booking Website Controller → Booking Internal Interface → Booking Service → Booking Repository → Booking Shard Router** checks provider ownership and, in one USA-shard transaction, changes `booking.status` to `CONFIRMED`, sets `decided_at` and inserts `outgoing_message` (`BOOKING_CONFIRMED`). The hook refreshes the cache; the UI shows Approved.
+
+12. **Prepare the notice.** **Booking Jobs** acquires its lease in `shedlock` in Main database, then starts **Booking Notice Sender**. Through Booking Repository and Booking Shard Router, the sender reads the saved `outgoing_message` in the USA shard; scheduled notice scans cover both country stores.
+
+13. **PP → CP, BOOK-04 [REST, HTTPS/JSON].** Booking Notice Sender posts the saved `eventId` and confirmed `BookingDetail` to `POST /partner/v1/booking-outcomes` (proposed `eventType: BOOKING_CONFIRMED`). CP acknowledges `200` after accepting it. **Final writes:** Booking Repository sets `outgoing_message.sent_at` in Booking database: USA; Booking Jobs then releases its `shedlock` lease in Main database. On failure, retain the notice and retry the same ID/payload up to ten attempts, then retain it for team follow-up; delivery is not guaranteed while CP stays unavailable (D20).
+
+14. **Failure branch at step 3.** If no room is available, BOOK-00 returns `409 ROOM_NOT_AVAILABLE`. CP shows “Not enough rooms for these dates”. No new hold, charge or payout occurs (D26).
+
+Sources: [rationale](entities-rationale.md) §§2–5, 7; [decisions](decisions.md) D02–D04, D11, D19–D20, D26–D27; [stretch goals](stretch-goals.md) S04; CommonRequirements M1-P02. Reconcile draft diagrams/contracts before submission.
+
+### 5.5 S5: cancel and return the money
+
+This trace follows one paid booking from the cancel click to the last saved row: the booking is cancelled, the money is returned through PayPal, PayPal reports the result, and the Customer Portal (CP) is told (M1-P02). Box names come from the [Payment component diagram](diagrams/backend-component-payment.drawio.png) and the [system context diagram](diagrams/system-context.drawio.png). Booking's inner parts come from the [Booking component diagram](diagrams/backend-component-booking.drawio.png) (#96). Tables are explained in [s5-data.md](report/s5-data.md).
+
+**Example:** booking `US-…-900` in New York, check-in 10 Dec 2026, paid $216.00. Today is 5 Dec.
+
+#### A. The customer cancels through CP
+
+1. The customer clicks **Cancel** in CP. **CP → PP, BOOK-03** [REST, HTTPS, JSON, signed pass]: `POST /partner/v1/bookings/US-…-900/cancellation-requests` with `customerId`, `requestId` and an optional reason.
+2. **Render** passes the request to one of the two backend instances. **Booking Partner Controller** checks CP's pass (A06) and that the customer owns the booking, then calls the **Cancellation and Payout Service**.
+3. The **Booking Shard Router** reads the `US-` prefix of the booking ID and opens **Booking database: USA** (D27). The **Booking Repository** loads the `booking` row.
+4. **Rule check (D06):** a customer may cancel only before the check-in date, in the property's local calendar. Booking asks **Property** for the property's time zone. 5 Dec is before 10 Dec, so it continues.
+5. **One transaction** in Booking database: USA saves three things together, or nothing:
+   - `booking`: `status` = `CANCELLED`, `cancelled_by` = `CUSTOMER`, `cancel_reason`, `decided_at`. The rooms are free again at once, because cancelled bookings no longer count.
+   - `return_payout`: attempt 1, `PENDING`, the full $216.00 (D06), with the quote, booking, original `payment_reference` and `payout_email` copied in.
+   - `outgoing_message`: type `BOOKING_CANCELLED`.
+6. PP replies **200** with the booking (`BookingDetail`), showing `cancelledBy: CUSTOMER` and `returnPayoutStatus: PENDING`. CP shows "Cancelled, refund pending".
+
+#### B. The receptionist cancels instead
+
+7. The receptionist clicks **Cancel** (or **Decline** on a pending booking) in `features/bookings`: **UI → hook → service → `/api/v1`** with the access token. **Booking Website Controller** calls the same cancellation service.
+8. Only two things differ: the rule allows any time **before check-in**, and `cancelled_by` = `RECEPTIONIST`. Declining a pending booking is the same cancellation (D06). From here the trace continues at step 5.
+
+#### C. The money goes back
+
+9. After the transaction is saved, Booking calls the **Payment Service Interface** ("send a payout"). **Payment Service → PayPal Gateway → PayPal Sandbox**, Payouts [REST, HTTPS, JSON]: $216.00 to the customer's `payout_email`, with the payout's own ID (`US-return-777`) as our reference. This is a **new payment** from the provider's side, not a refund of the original (PP-MONEY-M02). PayPal's `paypal_batch_id` is saved on the `return_payout` row.
+10. The **Booking Notice Sender**, started by **Booking Jobs**, sends the saved notice: **PP → CP, BOOK-04** [REST, HTTPS, JSON, signed pass], `POST /partner/v1/booking-outcomes`, type `BOOKING_CANCELLED`. CP answers **200**, and `outgoing_message.sent_at` is set. Only one backend instance runs the job at a time (`shedlock`).
+
+#### D. PayPal reports the result
+
+11. **PayPal Sandbox → PP** [REST, HTTPS, JSON]: `POST /api/v1/webhooks/paypal`. **PayPal Notice Controller → Payment Service**, which checks that the message really comes from PayPal (D05).
+12. **Payment Service → Booking Public Interface** ("verified payout result"). The `US-` prefix on `US-return-777` names **Booking database: USA**, so no search across databases is needed.
+13. **One transaction:** `return_payout.status` becomes `SUCCEEDED` (or `FAILED` with PayPal's `failure_cause`), only if it is still `PENDING`, together with a new `outgoing_message` of type `PAYOUT_UPDATED`. A repeated PayPal message changes nothing.
+14. The **Booking Notice Sender** sends **BOOK-04** `PAYOUT_UPDATED` to CP. CP shows "Refund sent". **Last saved row:** `outgoing_message.sent_at` for this notice.
+
+**Safety net (D05):** if PayPal stays silent, **Booking Jobs** finds any payout still `PENDING` after 10 minutes and asks the **Payment Service Interface** to check it with PayPal through the **PayPal Gateway**, then continues from step 12.
+
+#### E. When CP is down (D20)
+
+15. At step 10 or 14 CP does not answer. The notice stays in `outgoing_message`; the Booking Notice Sender adds 1 to `attempts`, stores `last_error`, and sets `next_attempt_at` to try again after 10 s, 30 s, 1 min and so on, up to 10 tries. The same notice `id` is sent each time, so CP ignores repeats. After 10 failures the notice is marked failed for the team, and CP can still read the booking with BOOK-02 or BOOK-05.
+
+#### F. What can go wrong
+
+- **Too late to cancel.** The customer tries on 10 Dec, the check-in day. At step 4 the rule fails and PP replies **`422 BOOKING_NOT_CANCELLABLE`** (D26). Nothing is saved and no money moves. CP shows "This booking can no longer be cancelled".
+- **The payout fails.** PayPal rejects the payout email. At step 13 the payout becomes `FAILED` with PayPal's reason, and CP shows "Refund failed" with that reason. The receptionist can press **Try again**, which creates attempt 2 (proposal, rationale §10).
 
 ---
 
@@ -426,68 +933,148 @@ Two advantages and two limitations for each quality, each with an example from t
 
 ### 6.1 Maintainability
 
-| | Point | Concrete example | Source |
-|---|---|---|---|
-| + | Module boundaries are checked by the build | If Search code reads Property's `internal` classes, the Modulith test fails before merge | A05, BE-M03/M04 |
-| + | Each rule is written once | The price formula exists only in Booking's quote. CP shows and charges our number, so a formula change touches one place. | D03 |
-| − | Booking tables exist twice | Every schema change to `booking` must run on the USA and the Canada database and stay identical. The routing code is ours to maintain. | A03, BE-M07 |
-| − | Copied facts and cross-module database links | Provider, branch and room names are copied into `booking`, so their meaning lives in two places. Inside the main database, foreign keys cross modules, so a table change in Property can break Discount. | R4, entities-rationale §3 |
+*Written by the S2 owner.*
+
+Maintainability
+
+1. Advantages
+- Normalized database tables: Since non-key data is not duplicated across tables, it is simple to correct wrong values. As a result, corrections only need to be made for one table rather than several because they only retain references. For example, an error in the branch address can be corrected in the branch table, but since related tables like room_listings simply retain the branch reference ID, they can be unaltered.
+- Frontend separation of concerns: Each module in a modularized components design is divided into layers with distinct functions, including components for view displaying, hooks for interaction event definitions and state management, and services for backend communication. Focusing on the layer responsible for the mistake makes troubleshooting easier. For example, when a property card is clicked, the property details are not displayed, indicating the hook layer specifying that clicking event is probably flawed.
+
+2. Limitations
+- Archived table inconsistent values: In the `archived_room_listing` table, certain fields that are stored in separate tables due to many-to-many relationships (e.g., `room_amenity` and `amenity`) are converted into JSON lists when archived to preserve record integrity. As a result, future modifications to these fields may not be reflected in archived records. For example, renaming WASHING_MACHINE to LAUNDRY in the amenity table will not update existing archived entries.
+    - Despite the potential inconsistency, this also serves the purpose of an archive by preserving historical values as they were originally recorded. To avoid confusion, any changes to value names should be properly documented.
+- Shared components dependency: Since multiple pages may use the same shared components, modifying one component may affect other pages that depend on it. This requires additional checking and testing to ensure that existing pages functions and displays correctly. For example, changing the size of a shared card component may cause cards to overlap on listing pages such as property list view.
+    - This is an accepted trade-off for its reusability, reducing duplicated code, and consistent component update across all dependent pages.
 
 ### 6.2 Extensibility
 
-| | Point | Concrete example | Source |
-|---|---|---|---|
-| + | Fixed lists are data | An eighth amenity is one new `amenity` row. No code or schema change. | R7, E04, D09 |
-| + | Modules follow feature groups | Live receptionist updates (S09) needed no new table and reused the live connection the Event module already runs. | A04, A11, S09 |
-| − | Discounts are deliberately narrow | Percentage only and one package per room. A "$20 off" or stacked offer needs a schema change and a new formula. | D07 |
-| − | One account, one role | There is no role column and one login per provider. Adding staff accounts with different rights changes the account table and the token. | PP-REG-S01, entities-rationale §4.3 |
+*Written by the S2 owner.*
+
+Extensibility
+
+1. Advantage
+- Modular monolith architecture while splits the backend structure into multiple modules for each system entity, the internal structure remains similar, with layers including controller, service, repository, model, and DTO. Any new feature (e.g. add new property/branch) can follow that pattern in appropriate module (e.g. branch module).
+- The data model is normalized, meaning any non-key field only appears once in 1 table, which applies also to any new fields in the future. For example, if a branch wants to declare it has a pool, a new field `poolAvailable` can be added to the `branch` table, other linked tables such as `booking` can access this new info through the branch ID and join operation without any changes, ensuring consistency through reference foreign keys.
+
+2. Disadvantage
+- Shared component awareness: When adding new shared components, insufficient awareness among developers may result in existing components being unknowingly recreated instead of reused, increasing code redundancy. For example, developer A creates a card component while developer B is making their own card for property list page because the shared component did not exist when B pulled from main, resulting in different styling on the property list page compared to other list pages.
+    - This trade-off is accepted for the benefit of convenient reusable elements and consistent styling. It can be mitigated by planning and documenting when new shared components are added.
+- Increase complexity when adding new tables: For relational database, adding new tables to support new features can get complex from considerations about relationships with existing tables. For example, allowing property providers/owners to create accounts for property managers in the future, adding a `property_manager_account` table would not only link to `provider_account` but also `branch` table for specifying the managers' assigned branch while also adding the new table reference key to the existing ones.
+    - This trade-off is accepted for the benefit of passive cross-table data consistency. It can be managed with good table documenting and planning before implementing new tables.
 
 ### 6.3 Resilience
 
-| | Point | Concrete example | Source |
-|---|---|---|---|
-| + | Notices cannot be lost | "Booking confirmed" is saved in the same transaction as the status change, then retried up to 10 times. CP can restart mid-demo and still get it. | D20, R3 |
-| + | A backend copy can fail | Two identical copies sit behind the front-door server. Stop one and bookings from the website and from CP still work. | S04, PP-BOOK-U01, R8 |
-| − | One main database, one machine | Both backend copies use the same main database on the same machine. If it stops, login, rooms and search all stop. There is no database copy. | A17, entities-rationale §2 |
-| − | Some paths depend on the partner being up | CP's "my bookings" page asks PP each time, so it fails when PP is down. Our search needs CP for ratings that are not in the cache. | D17, D13 |
+*Written by the S5 owner.*
+
+Resilience is how well the Provider Portal (PP) keeps working, and keeps its records correct, when one of its parts or a partner system fails (M1-P03). This section gives two advantages and two limitations, each tied to a named part of the design.
+
+#### Advantages
+
+**1. A message to the Customer Portal is never lost. Data model: `outgoing_message` in the booking databases (D20, R3).**
+*When* a receptionist approves a booking while the Customer Portal (CP) is restarting, *our system* still confirms the booking. The notice for CP is saved in the same database, in the same step as the booking change, so either both are saved or neither is. PP then tries to deliver it after 10 seconds, 30 seconds, 1 minute and so on, up to ten times. When CP comes back, it receives the notice with the same ID it would have had the first time, so a repeated delivery is ignored rather than processed twice. The same holds for refund results.
+Why this design gives it: the notice and the change it reports cannot drift apart, because they are written together (R3). Sending first and saving afterwards was rejected, because any failure in between would lose the notice.
+
+**2. One backend copy can fail without stopping bookings. Architecture: two backend instances on Render (S04, R8).**
+*When* one backend instance crashes in the middle of the day, *our system* keeps serving the receptionist and CP. Render sends the next requests to the other instance, which runs the same code against the same databases. The receptionist stays signed in, because sign-in data lives in Redis and PostgreSQL, not in the instance's memory (R8). Timed jobs, such as resending notices and checking refunds, keep running, because a shared lock (`shedlock`) lets whichever instance is alive take them over.
+Why this design gives it: the backend keeps nothing in memory between requests, so the two instances are interchangeable.
+
+#### Limitations
+
+**1. There is only one main database. Data model: the main database holds accounts, rooms and payment accounts (rationale §2).**
+*When* the main database stops, *our system* can no longer sign anyone in, show rooms, run a search or make a price quote. Bookings that already exist are safe in the two booking databases, but almost no new work can start.
+**Trade-off:** we accept it because the main database is small, read-mostly and shared by every module, and a second live copy would add setup and cost that the course scale does not need. **To reduce it later:** take a nightly backup of the main database, and if needed add a read-only copy so that sign-in and search keep working while the main copy recovers.
+
+**2. Ratings depend on CP being up. Architecture: the Rating module keeps CP's ratings in Redis: cache for only 10 minutes (D13, D28).**
+*When* CP is down for more than 10 minutes, *our system* still returns search results and event suggestions, but every provider whose cached rating has expired is shown with "No rating yet", and the event top two can only be ordered by the tie-break rules.
+**Trade-off:** we accept it because CP owns the reviews and PP must not keep its own copy of the scores (PP-RATING-S01), and the SRS does not require live ratings. **To reduce it later:** when CP does not answer, show the last rating we received, marked as possibly out of date, instead of dropping it.
+
+**Sources:** [entities rationale](entities-rationale.md) §§1–2, 5.4, 4.16; [decisions](decisions.md) D13, D20, D22, D28; [stretch goals](stretch-goals.md) S04.
 
 ### 6.4 Scalability
 
-| | Point | Concrete example | Source |
-|---|---|---|---|
-| + | Bookings are split by country | A receptionist's list and every availability count touch only one of the two booking databases. | D27, BE-M07 |
-| + | The backend holds no state | Sessions are in Redis and PostgreSQL, files on a shared volume, so more backend copies can be added behind the front-door server. | R8, S04 |
-| − | Rooms and search are not sharded | All search reads hit the single main database. More backend copies do not help there. | S10 (shard-only search skipped), entities-rationale §2 |
-| − | Cross-shard work and a fixed split | A customer's booking list and the notice job ask both databases and merge. The split is by country, so if one country grows much larger it cannot be rebalanced without changing the key. | D27 |
+*Written by the S4 owner.*
+
+Scalability means handling growing demand by adding resources. These are expected benefits and limits of our proposed design, not measured capacity claims (M1-P03).
+
+#### Two advantages
+
+**1. Booking data is split by branch country (D27, A03, BE-M07).** Each country database owns its `price_quote`, `booking`, `return_payout` and `outgoing_message` rows. When USA and Canada receptionists request their country-specific booking lists at the same time, Booking Repository queries the respective databases, so those reads can run in parallel over separate datasets. The `US-`/`CA-` ID prefix routes a booking lookup directly to its country store (E09). This distributes booking storage and query work instead of making both countries share one booking database.
+
+**2. Stateless backend copies can share request load (R8, S04).** When more customers request quotes, Render's router can distribute requests across the two backend instances. Both use the same PostgreSQL stores and Redis login data, so a request does not depend on login state held by one instance. Adding instances can increase application processing capacity while the shared stores have spare capacity. Because PP is a modular monolith, this expands the whole backend, including its Booking module.
+
+#### Two limitations
+
+**1. Country shards can grow unevenly (D27, A03).** When USA bookings grow much faster than Canadian bookings, the USA database handles most writes; spare Canada capacity cannot process those USA rows under the current routing rule. We accept two stable country keys because routing is simple. Initially we could give the busy database more resources. Later, splitting that country further would require data migration and changes to Booking Shard Router and the ID-routing scheme.
+
+**2. Main database remains a shared capacity limit (A03, rationale §2).** When room searches and quote requests grow together, Property still reads `room_listing` and `branch` from the same Main database, even with more backend copies. Its CPU, I/O or connection capacity can therefore limit growth. One store keeps shared property data simpler to manage at this scale. We would first tune queries and indexes; later, a read replica could serve reads that tolerate delayed updates, while writes and freshness-sensitive checks stay on the primary.
+
+Sources: [decisions](decisions.md) D27; [entity architecture](entities-architecture.md) E09/A03; [rationale](entities-rationale.md) §§1–2; [stretch goals](stretch-goals.md) S04. Render routing follows the [#92 hosting update](https://github.com/ISYS3461-ROOMSCANNER-SQUAD-UNICORN/provider-portal/pull/92), currently a draft dependency.
 
 ### 6.5 Security
 
-| | Point | Concrete example | Source |
-|---|---|---|---|
-| + | Partner and website traffic are separated | `/partner/v1` accepts only CP's signed pass, which expires in about a minute. `/api/v1` accepts only a receptionist's token. Neither works on the other path. | A06, D21, INT-M03 |
-| + | Secrets are stored and scoped carefully | Access tokens are encrypted (JWE) and revocable through the dedicated Redis. Activation and refresh tokens are stored as hashes. The password hash is in a table the profile code never loads. | PP-LOGIN-M01/M03/M04, E01, BE-M05 |
-| − | We trust what CP tells us | PP no longer checks membership with CP. If CP's signing key leaked, a caller could claim Premium for any customer and get the discount. | D25 |
-| − | One process, shared data access | All modules run in one application. Module rules are checked at build time, not at run time, so a flaw in one module can reach every table. `[CHECK]` Also undefined: what happens to revoked tokens and lockouts if Redis: login restarts. | BE-M01, PP-LOGIN-M04 |
+*Written by the S1 owner.*
+
+#### Advantages
+
+1. **Dedicated login Redis for revocation and account lockout (`Redis: Login`, `Auth` module, PP-LOGIN-M02 / PP-LOGIN-M04)**  
+   Separating `Redis: Login` from `Redis: Cache` means flushing cached ratings cannot log users out or clear active lockouts. `Auth` checks the access-token blacklist on every logged-in request. Five failed login attempts for the same account within 60 seconds trigger a lockout; email and phone attempts for that account add up. The proposed lockout duration is 15 minutes, not a confirmed requirement. If login Redis is unavailable, logins and logged-in requests fail closed with `503` because the blacklist cannot be checked.
+   *Concrete example:* When a receptionist logs out, `Auth` adds the access-token ID to the blacklist in `Redis: Login` until that token would otherwise expire (at most 15 minutes from issuance, not necessarily 15 minutes after logout) and revokes its row in `refresh_token` (`Main Database`). If the token is replayed before its expiry, `Auth` finds its ID on the blacklist and rejects the request.
+
+2. **Separate partner and website routes with distinct authentication checks (Shared Infrastructure, A06, D21)**  
+   The same backend uses `/api/v1/**` for the provider website and `/partner/v1/**` for `Customer Portal`, with separate checks so credentials for one caller cannot be used on the other's routes. Partner passes are signed, last about a minute, and carry sender, recipient, permissions, and expiry claims.
+   *Concrete example:* When `Customer Portal` requests a price quote via `POST /partner/v1/bookings/quote`, Shared Infrastructure verifies the partner pass before `Booking` processes it. If a receptionist's access-token JWE is sent to that partner route, the partner check rejects it.
+
+#### Limitations
+
+1. **Membership-tier trust is intended by D25, but conflicts with the API contract**  
+   D25 decides to remove MEMBER-01 and have `Provider Portal` trust the membership tier supplied by the authenticated `Customer Portal`, which owns customer accounts. However, the current API contract still lists MEMBER-01, says PP verifies membership through it, and says PP must not rely solely on unverified client-provided values (`api-contract/README.md` §§5.3a, 5.11). These documents conflict, so this trust model should not be presented as settled until the contract is aligned with D25 or the decision is revised.
+   *Concrete example:* Under D25's intended behavior, if CP sends an incorrect membership tier with a quote request, PP could apply an unentitled discount; a signed partner pass authenticates CP but does not independently verify the customer's tier.
+   *Trade-off:* If D25 is retained, PP avoids a membership lookup on every quote and keeps no customer PII, but accepts the risk of a CP bug or compromised partner credentials. The contract discrepancy must be resolved before treating this as the implemented behavior.
+
+2. **Publicly reachable front-door server (Caddy, D22)**  
+   Deploying Caddy on a public server with HTTPS makes PayPal webhooks and CP-to-PP calls reachable, but also exposes the public endpoint to internet traffic. The system-context diagram shows Caddy load-balancing requests across both backend copies.
+   *Concrete example:* A bot repeatedly submits wrong passwords for one account to `POST /api/v1/auth/login`. The documented control is an account lockout after five failures for that account within 60 seconds; the documentation does not establish IP-based rate limiting.
+   *Trade-off:* A public HTTPS endpoint supports the planned deployment and PayPal webhook delivery (D22). IP allowlisting for `/partner/v1/**` and PayPal webhooks, and rate limiting at Caddy, are future proposals—not existing controls.
 
 ### 6.6 Performance
 
-| | Point | Concrete example | Source |
-|---|---|---|---|
-| + | Ratings are cached and fetched in bulk | One request to CP per search page instead of 20, and none at all when the ratings are in Redis. | D13, BE-M08 |
-| + | Hot paths avoid lookups | One indexed `search_text` column answers multi-field search. The ID prefix names the booking database with no lookup. | PP-SEARCH-M01, E09 |
-| − | Ratings can be 10 minutes old | A new review may not change search order or event top-two for up to 10 minutes. | D13, D28 |
-| − | Availability is computed on every search | Rooms come from the main database and the counts from a booking database, so it is two steps with no join. Search results are not cached. Checkout also costs one extra request (the quote). | D11, D28, D03 |
+*Written by the S3 owner.*
+
+How fast the system answers the requests that happen most: CP's searches and the event top two (M1-P03). Two advantages and two limitations, each tied to a named part of the design. The same four points are on the S3 performance slide (#68).
+
+#### Advantages
+
+**1. Ratings are fetched in bulk and kept 10 minutes. Architecture: Rating module, Redis: cache, RATING-02 (D13, D28, BE-M08).**
+*When* a customer opens a search page of 20 results, one per branch (D08), *our system* reads `rating:{providerId}` from Redis: cache for the providers of those results and makes **one** RATING-02 call to CP for the ones that are missing, instead of up to 20 calls. When a second customer searches the same city within 10 minutes, CP is not called at all. The event top two (EVENT-02) reuses the same cache.
+Why this design makes it fast: CP owns the ratings and we must not store or recalculate them (R5, PP-RATING-S01), so a short-lived copy in Redis is the only way to avoid asking CP every time (R6).
+
+**2. Multi-field search hits one indexed column, and results come 20 at a time. Data model: `room_listing.search_text` (PP-SEARCH-M01, D10, D12).**
+*When* a customer types "Single Bed Free WiFi Homestay", *our system* matches the typed words against one indexed `search_text` column that already holds the room name, bed type, amenity names, provider name, category and city, instead of searching the text of several tables. The filters (amenity, category, city) are then applied through `room_amenity`, `provider_profile`, `branch` and `city`, as in the walk-through (step 5). It returns the first 20 results with a next-page token, and CP asks for the next 20 only when the customer scrolls.
+Why this design makes it fast: one index lookup per search, and no page ever carries more than 50 rows.
+
+#### Limitations
+
+**1. Ratings can be up to 10 minutes old. Architecture: Rating module, Redis: cache (D13, D28).**
+*When* a customer posts a review in CP, *our system* keeps showing the old rating in search results and may pick a different event top two until the cached `rating:{providerId}` expires, because CP does not tell us when a rating changes.
+**Trade-off:** we accept it because the SRS says rating displays need no real-time updates (§2.7), and it saves up to 20 calls per search page. **To reduce it later:** shorten the life of each entry, or let CP send a "rating changed" notice so we delete that one key.
+
+**2. Free rooms are counted on every search, in a second database, with no join. Data model: `room_listing` in the Main database, `booking` + `price_quote` in a booking database (D11, D27, D28).**
+*When* a customer searches Toronto for 10–12 March, *our system* first reads the matching rooms from the Main database, then asks Booking to count overlapping bookings and live holds in Booking database: Canada. That is two steps with no join between them, and search results are not cached. Because Search owns no tables (R2), it also goes through the Property, Booking and Rating interfaces instead of one query.
+**Trade-off:** we accept it because the count is always correct. A stored "rooms free per night" table was rejected: it would be a second copy of the bookings that cannot be saved in the same transaction (R3, rationale §4.8). **To reduce it later:** cache search results for one minute and drop them when a room or booking in that city changes (the option kept in reserve in D28).
+
+Sources: [rationale](entities-rationale.md) §1, §2.1, §3, §4.8; [decisions](decisions.md) D10–D13, D27, D28; [S3 data model](report/s3-data.md).
 
 ---
 
 ## 7. Partner Integration Summary
 
-All REST paths are relative to `/partner/v1`, over HTTPS (D22), with a signed pass on every call (D21). Paths come from the contract (`api-contract`, v0.3). The "after our decisions" column follows [api-contract-conflicts.md](api-contract-conflicts.md).
+All REST paths are relative to `/partner/v1`, over HTTPS (D22), with a signed pass on every call (D21). Paths come from the contract (`api-contract`, v0.3, with the v0.4 updates in review). The "after our decisions" column follows [api-contract-conflicts.md](api-contract-conflicts.md).
 
 | ID | Endpoint | Provides | Calls | Channel | After our decisions | CP proposal differs? |
 |---|---|---|---|---|---|---|
-| SEARCH-01 | `POST /providers/search` | PP | CP | REST | Keep. Codes not display text (D09). 20 per page (D12). | **Yes.** CP added review comments; we drop them (D14). Row per provider or branch is open (D08). |
-| SEARCH-02 | `GET /providers/{providerId}/rooms` | PP | CP | REST | Keep; may become `/branches/{branchId}/rooms` | Open (D08) |
+| SEARCH-01 | `POST /providers/search` | PP | CP | REST | Keep. Codes not display text (D09). 20 per page (D12). | **Yes.** CP added review comments; we drop them (D14), and both teams asked the lecturer. One result per branch, agreed with CP on 28 Nov (D08). |
+| SEARCH-02 | `GET /providers/{providerId}/rooms` | PP | CP | REST | Rooms of the branch picked in SEARCH-01 (D08); the v0.4 path is in review | Agreed: branch rooms after selection (28 Nov) |
 | SEARCH-03 | `GET /rooms/{roomId}` | PP | CP | REST | Keep. CP's added fields accepted. | No |
 | BOOK-00 | `POST /bookings/quote` | PP | CP | REST | Keep. Add `membershipTier`. Write the "room gone after payment" rule (D04). | **Yes.** Contract says PP verifies membership through MEMBER-01 and uses DISCOUNT-01. |
 | BOOK-01 | `POST /bookings` | PP | CP | REST | Keep. Add repeat rules (D19). Quote values win. | Gap only |
@@ -496,12 +1083,12 @@ All REST paths are relative to `/partner/v1`, over HTTPS (D22), with a signed pa
 | BOOK-04 | `POST /booking-outcomes` | CP | PP | REST | Keep. Add save-then-retry rule (D20). | Gap only |
 | BOOK-05 | `GET /customers/{customerId}/bookings` | PP | CP | REST | Keep. Used for "my bookings" and review eligibility (D15, D17). | **Yes.** Contract says CP keeps a local copy; we say PP holds the only copy. |
 | REVIEW-01 | `POST /reviews/eligibility-check` | PP | CP | REST | **Remove** (D15) | **Yes.** Still in contract. |
-| RATING-01 | `GET /providers/{providerId}/ratings` | CP | PP | REST | Keep for the statistics page | Open (D16: percentage denominator) |
+| RATING-01 | `GET /providers/{providerId}/ratings` | CP | PP | REST | Keep for the statistics page | D16: CP calculates the percentages; the S3 contract update uses CP's denominator |
 | RATING-02 | `POST /rating-summaries/batch` | CP | PP | REST | Keep. We cache 10 min (D13). | **Yes.** CP added comments here too (D14). |
 | DISCOUNT-01 | `GET /rooms/{roomId}/discount-policy` | PP | CP | REST | **Remove**, or keep for display only (D03, D07) | **Yes.** Still in contract. |
 | MEMBER-01 | `GET /customers/{customerId}/membership` | CP | PP | REST | **Remove** (D25) | **Yes.** Still in contract. |
 | EVENT-01 | `POST /events/recommendation-requests` | PP | CP | REST | Keep. Cut `searchUrl`. | No |
-| EVENT-02 | topic `event.recommendations` | PP | CP | Socket (STOMP over WebSocket; PP hosts) | Keep. Add technology, address, sign-in, reconnect (D23). | **Yes.** Last tie-break: ours "older provider", CP's "lower price" (D24). |
+| EVENT-02 | topic `event.recommendations` | PP | CP | Socket (STOMP over WebSocket; PP hosts) | Keep. Add technology, address, sign-in, reconnect (D23). | Agreed on 28 Nov: highest rating, then more reviews, then the provider that joined first (D24). |
 
 **Other differences that touch every endpoint:**
 
@@ -512,7 +1099,7 @@ All REST paths are relative to `/partner/v1`, over HTTPS (D22), with a signed pa
 
 **Calls that are not part of the partner contract:** PayPal Orders check, PayPal Payouts, PayPal webhook into PP (D05), Google sign-in (S07), activation email (A10).
 
-`[PLACEHOLDER: contract version that carries these changes (v0.4 per api-contract-conflicts.md) and the date CP accepted it.]`
+**Contract version:** these changes go into v0.4. On 2 Dec 2026 the five slice updates were open pull requests in the `api-contract` repository, so v0.4 had not yet been sent to CP or accepted.
 
 ---
 
@@ -522,7 +1109,7 @@ All REST paths are relative to `/partner/v1`, over HTTPS (D22), with a signed pa
 |---|---|---|
 | S02 | Teamwork at Ultimo (TW-U01–U06) | No design change. Every task has a Definition of Done checklist. |
 | S03 | JSON example for every endpoint (TW-U04) | No design change. Examples go in the contract and feed the fake CP used in development (A19). |
-| S04 | Backup booking backend (PP-BOOK-U01) | Two backend copies behind the front-door server. Rule R8: nothing kept in memory. New `shedlock` table so timed jobs run once. Shared file volume. More memory on the PP machine. |
+| S04 | Backup booking backend (PP-BOOK-U01) | Two backend instances behind Render's router. Rule R8: nothing kept in memory. New `shedlock` table so timed jobs run once. Images in Cloudflare R2. |
 | S06 | Refresh tokens (PP-LOGIN-U02) | New `refresh_token` table. Short access token, 7-day refresh token, each refresh token used once. |
 | S07 | Google sign-in (PP-REG-U01/U02, PP-LOGIN-U01) | `provider_account` gains `auth_provider` and `google_subject`; `password_hash` becomes optional. A "complete your details" step before the account row is created. Google becomes an external system on the diagrams. |
 | S08 | PayPal webhook | Already core (D05). Needs the public deployment (D22) and a signature check. |
@@ -530,7 +1117,7 @@ All REST paths are relative to `/partner/v1`, over HTTPS (D22), with a signed pa
 
 **Not taken:** S05 headless UI. So the frontend component diagrams stay at the Medium form: two related business components (ARCH-D03, A16).
 
-`[PLACEHOLDER: lecturer's answer on whether single Ultimo items earn marks (S01).]`
+The lecturer has not yet said whether single Ultimo items earn marks (S01, as of 2 Dec 2026).
 
 ---
 
@@ -538,22 +1125,22 @@ All REST paths are relative to `/partner/v1`, over HTTPS (D22), with a signed pa
 
 | # | Item | What it blocks | Owner / due |
 |---|---|---|---|
-| 1 | **D08 Branches in search:** one result per branch or per provider | SEARCH-01, SEARCH-02, EVENT-02, BOOK-00 shapes; trace (c) step 8; trace (f) step 8. No table change. | Team, 28 Nov 2026 |
-| 2 | **D16 Rating statistics:** percentage out of reviews in that star group (ours) or reviews that rated the subcategory (CP) | RATING-01 shape; the statistics page. Nothing in PostgreSQL. | Team, 28 Nov 2026 |
-| 3 | **D14 risk:** CP's reading of PP-SEARCH-S02 ("comments" in search) matches the SRS literally. A marker may count dropped comments as missing. | SEARCH-01, RATING-02. If we give in, comments ride in the rating cache; still no table. | Team / CP |
-| 4 | **Lockout length** (PP-LOGIN-M02 asks us to document it). Proposal: 15 minutes, in Redis. Recovery policy also needed. | Trace (a) step 8 | Team |
-| 5 | **D24 last tie-break:** "older provider" or "lower price" | EVENT-02 | Team / CP |
-| 6 | **Provider's PayPal payee account**: resolved. Connected through Log in with PayPal and stored as `provider_payment_account` (entities-rationale.md §4.14). Tested on staging only, with sandbox credentials. Known limit: return payouts are sent from one platform sandbox account acting for the provider. | Trace (d) step 4; PP-MONEY-M01 | S5 to confirm the sign-in scope `[CHECK]` |
-| 7 | **Live messages with two backend copies** (S04 with D23 and S09) | Trace (f) step 9; trace (d) step 10 | `[CHECK]` Team |
-| 8 | **Who supplies availability to Search** (Booking's interface is not in Search's listed calls) | Trace (c) step 4; module table in 4.1 | `[CHECK]` Team |
-| 9 | **Receptionist "reject":** D11 mentions rejected bookings, but the status list is only `PENDING`, `CONFIRMED`, `CANCELLED`. We assume reject = cancel by receptionist, with a payout. | Trace (e) | `[CHECK]` Team |
-| 10 | **One live hold per customer per room** (D04) is not in the list of enforced rules | Section 3.4 | `[CHECK]` Team |
-| 11 | **Payout retry:** who starts attempt 2; payout call timing relative to the commit | Trace (e) steps 5 and 12 | `[CHECK]` Team |
-| 12 | **Redis: login restart:** effect on revoked tokens and lockouts | Section 6.5 | `[CHECK]` Team |
-| 13 | **Smaller assumptions:** when `provider_profile` is created; where the browser keeps tokens; `search_text` refresh timing; search behaviour when CP is down and the cache is empty; time zone lookup on cancel; ownership check in Discount; what happens to a notice after 10 failed tries | Traces (a), (b), (c), (e) | `[CHECK]` Team |
+| 1 | **D08 Branches in search:** settled with CP on 28 Nov, one result per branch | SEARCH-01, SEARCH-02, EVENT-02. No table change. | Closed |
+| 2 | **D16 Rating statistics:** CP calculates the percentages (28 Nov); the S3 contract update uses CP's denominator, reviews that rated the subcategory | RATING-01 shape; the statistics page. Nothing in PostgreSQL. | S2 and S3 to confirm in contract review |
+| 3 | **D14 risk:** CP's reading of PP-SEARCH-S02 ("comments" in search) matches the SRS literally. Both teams asked the lecturer on 28 Nov. | SEARCH-01, RATING-02. If PP must return them, comments ride in the rating cache; still no table. | Lecturer |
+| 4 | **Lockout length** (PP-LOGIN-M02 asks us to document it). Proposal: 15 minutes, in Redis. Recovery policy also needed. | Section 5.1 | Team |
+| 5 | **D24 last tie-break:** settled with CP on 28 Nov, the provider that joined first | EVENT-02 | Closed |
+| 6 | **Provider's PayPal payee account**: resolved. Connected through Log in with PayPal and stored as `provider_payment_account` (entities-rationale.md §4.14). Tested on staging only, with sandbox credentials. Known limit: return payouts are sent from one platform sandbox account acting for the provider. | Section 5.4; PP-MONEY-M01 | S5 to confirm the sign-in scope |
+| 7 | **Live messages with two backend copies** (S04 with D23 and S09) | Section 5.3; Section 5.4 | Team |
+| 8 | **Who supplies availability to Search** (Booking's interface is not in Search's listed calls) | Section 5.3; module table in 4.1 | Team |
+| 9 | **Receptionist "reject":** D11 mentions rejected bookings, but the status list is only `PENDING`, `CONFIRMED`, `CANCELLED`. We assume reject = cancel by receptionist, with a payout. | Section 5.5 | Team |
+| 10 | **One live hold per customer per room** (D04) is not in the list of enforced rules | Section 3.8 | Team |
+| 11 | **Payout retry:** who starts attempt 2; payout call timing relative to the commit | Section 5.5 | Team |
+| 12 | **Redis: login restart:** effect on revoked tokens and lockouts | Section 6.5 | Team |
+| 13 | **Smaller assumptions:** when `provider_profile` is created; where the browser keeps tokens; `search_text` refresh timing; search behaviour when CP is down and the cache is empty; time zone lookup on cancel; ownership check in Discount; what happens to a notice after 10 failed tries | Section 5 | Team |
 | 14 | **PMS scope:** does PP-PMS-S01's evidence need a partner squad at Medium? | `pms_subscription` only records the entitlement today | Lecturer (D31) |
 | 15 | **Outside checks:** USA + Canada is inside our sub-region (D01); Payouts is enabled on the sandbox business account (D02); CP agrees to use a STOMP client (A11) | D01, D02, D23 | Team / CP |
-| 16 | **Six C4 diagrams and the system context diagram** are not drawn | Section 4.8; M1-D01 | `[PLACEHOLDER: owners]` |
+| 16 | **Six C4 diagrams:** drawn, shown in section 4.8 with their owners | Section 4.8; M1-D01 | Closed |
 
 ---
 
@@ -561,15 +1148,15 @@ All REST paths are relative to `/partner/v1`, over HTTPS (D22), with a signed pa
 
 | Requirement | What it asks | Answered in |
 |---|---|---|
-| M1-D01 | Design report, complete data model, C4 diagrams; explain entities, relationships, coverage | This report; section 3; section 4.8 (diagrams are placeholders); [entities-rationale.md](entities-rationale.md) |
-| M1-D02 | Project Charter, API contract, task records, stand-up minutes, sprint review, contribution declaration | Outside this report. `[PLACEHOLDER: links to the Project Charter, contract version, board and minutes]` |
-| M1-P01 | Data model supports the required features | Section 3.5 |
-| M1-P02 | Trace feature workflows through layers, modules, data stores, partner and external systems | Section 5 (six traces); section 4.8 container diagrams |
+| M1-D01 | Design report, complete data model, C4 diagrams; explain entities, relationships, coverage | This report; section 3; section 4.8; [entities-rationale.md](entities-rationale.md) |
+| M1-D02 | Project Charter, API contract, task records, stand-up minutes, sprint review, contribution declaration | Outside this report: [project board](https://github.com/orgs/ISYS3461-ROOMSCANNER-SQUAD-UNICORN/projects/1); [API contract](https://github.com/ISYS3461-ROOMSCANNER-SQUAD-UNICORN/api-contract) (v0.4); stand-up minutes in issues #42 (week 4) and #82 (week 5); sprint review and contribution declaration (#48). The Project Charter is submitted with the milestone files. |
+| M1-P01 | Data model supports the required features | Section 3.9 |
+| M1-P02 | Trace feature workflows through layers, modules, data stores, partner and external systems | Section 5 (five traces); section 4.8 container diagrams |
 | M1-P03 | Two advantages and two limitations for six qualities | Section 6 |
-| M1-P04 | Clear, consistent presentation materials | Glossary in section 1; `[PLACEHOLDER: slides]` |
-| ARCH-D01 | One backend and one frontend container diagram | Section 4.8, placeholders 1–2 |
-| ARCH-D02 | Two backend component diagrams with partner and external paths | Section 4.8, placeholders 3–4 (Booking, Payment; A15) |
-| ARCH-D03 | Two frontend component diagrams | Section 4.8, placeholders 5–6 (Bookings, Property; A16) |
+| M1-P04 | Clear, consistent presentation materials | Glossary in section 1; the slide deck (#46) |
+| ARCH-D01 | One backend and one frontend container diagram | Section 4.8, figures 1–2 |
+| ARCH-D02 | Two backend component diagrams with partner and external paths | Section 4.8, figures 3–4 (Booking, Payment; A15) |
+| ARCH-D03 | Two frontend component diagrams | Section 4.8, figures 5–6 (Bookings, Property; A16) |
 | ARCH-D04 | Consistent abstraction levels | Section 4.8, shared rules |
 | ARCH-D05 | Responsibilities, technology, channels | Section 4.8, shared rules; channels in sections 2 and 7 |
 | ARCH-D06 | Diagrams match the chosen architecture and boundaries | Section 4.8, shared rules; sections 4.1, 4.6 |
@@ -577,7 +1164,7 @@ All REST paths are relative to `/partner/v1`, over HTTPS (D22), with a signed pa
 | BE-M02 | Layer access rule | Section 4.2 |
 | BE-M03, BE-M04 | External and internal service APIs through interfaces | Sections 4.1, 4.2 |
 | BE-M05, BE-M06 | DTOs; internal and external kept apart | Section 4.2 |
-| BE-M07 | Shard the Primary Resource | Sections 3.2, 4.4 |
+| BE-M07 | Shard the Primary Resource | Sections 3.2, 3.6, 4.4 |
 | BE-M08 | Redis caching with stated expiry | Section 4.5 |
 | FE-L01–L05 | UI, hook, service and state layers | Section 4.6 |
 | FE-M01–M03 | Common components; packaged feature components | Section 4.6 |

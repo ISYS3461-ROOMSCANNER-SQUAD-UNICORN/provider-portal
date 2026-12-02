@@ -128,7 +128,7 @@
 Holds the provider's login identity (`id`, `email`, `phone`, `country_of_residence`, `company_name`, `address`, `password_hash`, `auth_provider`, `google_subject`, `status`, `activation_token_hash`, `activation_expires_at`, `created_at`, `updated_at`). It exists because the SRS requires one account per accommodation provider, used by the receptionist, with login credentials kept separate from public profile details. It links to `country` (via `country_of_residence`) and is referenced by `refresh_token`, `provider_profile`, `pms_subscription`, and (in other slices) `branch`, `discount_package`, and `provider_payment_account`.
 
 - **SRS features:** §2.1 Registration (`PP-REG-S01`–`S04`, `M01`–`M03`, `U01`–`U02`), §2.2 Login & sessions (`PP-LOGIN-S01`–`S02`, `M01`–`M04`, `U01`–`U02`), §2.3 Profile contact edits (`PP-PROFILE-S01`). *(Read by §2.5 Search in S3 for `company_name`.)*
-- **Google sign-in (S07, `PP-REG-U01`/`U02`):** `auth_provider` (`LOCAL` or `GOOGLE`) records how the account signs in. Google accounts are looked up by `google_subject` (Google's permanent user ID, which never changes even if the user's Gmail address does), start with `status = ACTIVE` (no activation email needed), and leave `password_hash` `NULL`—making local-password login impossible by construction. Half-finished Google sign-ups are held in a short signed pass until required fields are submitted, so no incomplete rows exist.
+- **Google sign-in (S07, `PP-REG-U01`/`U02`):** `auth_provider` (`LOCAL` or `GOOGLE`) records how the account signs in. Google accounts are looked up by `google_subject` (Google's permanent user ID, which never changes even if the user's Gmail address does), start with `status = ACTIVE` (no activation email needed), and leave `password_hash` `NULL`—making local-password login impossible by construction. Google sign-in is refused if the email already belongs to a password account; we do not automatically link the accounts. Half-finished Google sign-ups are held in a short signed pass until required fields are submitted, so no incomplete rows exist.
 - **Activation link (27 Nov change):** `activation_token_hash` (SHA-256 hash, never the raw token) and `activation_expires_at` (24 hours) hold the single active link. Resending overwrites both fields (invalidating the old link); activation sets `status = ACTIVE` and clears both.
 - **Choice made vs. rejected:** We separated `provider_account` from `provider_profile` (E01) and placed `auth_provider` + `google_subject` directly on `provider_account` (with no `role` column, as every account has the single role `PROVIDER`). We rejected a single wide account/profile table (mixes `password_hash` with public data) and a separate `sso_identity` table (unnecessary for a single SSO provider), as well as a separate `activation_token` table (only added unused link history) or storing activation links in Redis (a restart would strand unactivated accounts).
 
@@ -144,7 +144,7 @@ Holds long-lived (7-day), single-use session refresh tokens (`id`, `account_id`,
 Holds the provider's public accommodation profile (`account_id`, `category`, `description`, `logo_path`, `updated_at`). It exists to represent the four SRS provider categories (`RESORT`, `HOTEL`, `MOTEL_HOSTEL`, `HOMESTAY`), public description, and resized/compressed 256×256 logo (`PP-PROFILE-M01`) outside the registration form and login table. It links 1:1 to `provider_account` (its primary key `account_id` is also its foreign key).
 
 - **SRS features:** §2.3 Provider profile management (§2.3 intro, `PP-PROFILE-S01`, `PP-PROFILE-M01`). *(Read by §2.5 Search and §2.10 Event recommendations in S3.)*
-- **Choice made vs. rejected:** We used `account_id` as a shared primary/foreign key to enforce "exactly one profile per account" in the schema, stored `category` at the provider level (matching SRS §2.3 and `PP-ROOM-S06`), and kept logo files on the shared file volume with only `logo_path` in PostgreSQL. We rejected a separate surrogate key (needs an extra unique constraint) and storing image binaries in the database (bloats backups and queries).
+- **Choice made vs. rejected:** We used `account_id` as a shared primary/foreign key to enforce "exactly one profile per account" in the schema, stored `category` at the provider level (matching SRS §2.3 and `PP-ROOM-S06`), and stored logo files in Cloudflare R2 with only the file key (`logo_path`) in PostgreSQL (A09). We rejected a separate surrogate key (needs an extra unique constraint) and storing image binaries in the database (bloats backups and queries).
 
 ##### `pms_subscription` (Payment module)
 
@@ -438,7 +438,7 @@ Free rooms for the dates asked = `room_listing.quantity` − `room_quantity` of 
 
 #### Choices written on #63 (per "If unsure")
 
-- **D08** (branches in search) was settled at the CP meeting on 28 Nov: one result per branch, as this page says. **D16** (rating percentage) follows the S3 contract (#64): percentage out of reviews that rated that subcategory, calculated by CP. Neither changes a table; D16 only changes the numbers inside the cached answer.
+- **D08** (branches in search) was settled at the CP meeting on 28 Nov: one result per branch, as this page says. **D16** (rating percentage) was settled at the same meeting: CP calculates each preset option's percentage out of the reviews in that option's star group, because only those reviewers saw the option. Neither changes a table; D16 only changes the numbers inside the cached answer.
 - **Data model session (#44):** comments there proposed renaming `room_id` to `room_listing_id`. No acceptance was recorded, so this page keeps the current ER names. Update it if that change is agreed.
 
 Sources: [PP SRS](ProviderPortalSRS_v1.0.pdf) §§2.5, 2.7, 2.10; [rationale](entities-rationale.md) §§2, 2.1, 3, 4.6–4.10, 6, 8, 10; [decisions](decisions.md) D08, D10–D14, D16, D23, D24, D27, D28.
@@ -500,7 +500,7 @@ Slice S5 covers how a provider receives payment, how the customer's money is ret
 
 **Design choice.** PP saves the notice first and sends it afterwards, retrying up to ten times with growing gaps (D20). Each notice carries its `id`, so CP can ignore one it has already received. We rejected sending notices directly, because a notice would be lost whenever CP was unavailable.
 
-**Why it sits in the booking databases.** A notice is saved together with the change it reports: either both are saved or neither is. A booking therefore cannot be confirmed without CP eventually being told. The cost is that the retry process must check both booking databases.
+**Why it sits in the booking databases.** A notice is saved together with the change it reports: either both are saved or neither is. A booking therefore cannot be confirmed without its notice also being saved. Delivery is then retried up to ten times; a notice still unsent after that stays in the table for the team to follow up. The cost is that the retry process must check both booking databases.
 
 #### 3. `provider_payment_account`: where the provider is paid
 
@@ -971,8 +971,8 @@ Resilience is how well the Provider Portal (PP) keeps working, and keeps its rec
 
 #### Advantages
 
-**1. A message to the Customer Portal is never lost. Data model: `outgoing_message` in the booking databases (D20, R3).**
-*When* a receptionist approves a booking while the Customer Portal (CP) is restarting, *our system* still confirms the booking. The notice for CP is saved in the same database, in the same step as the booking change, so either both are saved or neither is. PP then tries to deliver it after 10 seconds, 30 seconds, 1 minute and so on, up to ten times. When CP comes back, it receives the notice with the same ID it would have had the first time, so a repeated delivery is ignored rather than processed twice. The same holds for refund results.
+**1. A message to the Customer Portal is never silently lost. Data model: `outgoing_message` in the booking databases (D20, R3).**
+*When* a receptionist approves a booking while the Customer Portal (CP) is restarting, *our system* still confirms the booking. The notice for CP is saved in the same database, in the same step as the booking change, so either both are saved or neither is. PP then tries to deliver it after 10 seconds, 30 seconds, 1 minute and so on, up to ten times. If CP is still down after the tenth try, the notice is kept in the table, marked as not delivered, for the team to follow up; saving is guaranteed, delivery is not. When CP comes back within those tries, it receives the notice with the same ID it would have had the first time, so a repeated delivery is ignored rather than processed twice. The same holds for refund results.
 Why this design gives it: the notice and the change it reports cannot drift apart, because they are written together (R3). Sending first and saving afterwards was rejected, because any failure in between would lose the notice.
 
 **2. One backend copy can fail without stopping bookings. Architecture: two backend instances on Render (S04, R8).**
@@ -983,11 +983,11 @@ Why this design gives it: the backend keeps nothing in memory between requests, 
 
 **1. There is only one main database. Data model: the main database holds accounts, rooms and payment accounts (rationale §2).**
 *When* the main database stops, *our system* can no longer sign anyone in, show rooms, run a search or make a price quote. Bookings that already exist are safe in the two booking databases, but almost no new work can start.
-**Trade-off:** we accept it because the main database is small, read-mostly and shared by every module, and a second live copy would add setup and cost that the course scale does not need. **To reduce it later:** take a nightly backup of the main database, and if needed add a read-only copy so that sign-in and search keep working while the main copy recovers.
+**Trade-off:** we accept it because the main database is small, read-mostly and shared by every module, and a second live copy would add setup and cost that the course scale does not need. **To reduce it later:** take a nightly backup of the main database, and if needed add a standby copy. A read-only copy alone would keep search and room pages working, but not sign-in, because refreshing a session writes to `refresh_token`; for that, the standby must be promoted to a writable main database.
 
 **2. Ratings depend on CP being up. Architecture: the Rating module keeps CP's ratings in Redis: cache for only 10 minutes (D13, D28).**
-*When* CP is down for more than 10 minutes, *our system* still returns search results and event suggestions, but every provider whose cached rating has expired is shown with "No rating yet", and the event top two can only be ordered by the tie-break rules.
-**Trade-off:** we accept it because CP owns the reviews and PP must not keep its own copy of the scores (PP-RATING-S01), and the SRS does not require live ratings. **To reduce it later:** when CP does not answer, show the last rating we received, marked as possibly out of date, instead of dropping it.
+*When* CP is down for more than 10 minutes, *our system* still returns search results and event suggestions, but every provider whose cached rating has expired is shown with "Rating unavailable" (not "No reviews yet", which means CP has no reviews). Returning results without ratings is a proposal (rationale §10). How to rank the event top two when no ratings or review counts are available is not agreed yet; D24's tie-break rules assume we have them.
+**Trade-off:** we accept it because CP owns the reviews and PP must not keep its own copy of the scores (PP-RATING-S01), and the SRS does not require live ratings. **To reduce it later (proposal):** when CP does not answer, show the last rating we received, marked as possibly out of date, instead of dropping it.
 
 **Sources:** [entities rationale](entities-rationale.md) §§1–2, 5.4, 4.16; [decisions](decisions.md) D13, D20, D22, D28; [stretch goals](stretch-goals.md) S04.
 
@@ -1083,7 +1083,7 @@ All REST paths are relative to `/partner/v1`, over HTTPS (D22), with a signed pa
 | BOOK-04 | `POST /booking-outcomes` | CP | PP | REST | Keep. Add save-then-retry rule (D20). | Gap only |
 | BOOK-05 | `GET /customers/{customerId}/bookings` | PP | CP | REST | Keep. Used for "my bookings" and review eligibility (D15, D17). | **Yes.** Contract says CP keeps a local copy; we say PP holds the only copy. |
 | REVIEW-01 | `POST /reviews/eligibility-check` | PP | CP | REST | **Remove** (D15) | **Yes.** Still in contract. |
-| RATING-01 | `GET /providers/{providerId}/ratings` | CP | PP | REST | Keep for the statistics page | D16: CP calculates the percentages; the S3 contract update uses CP's denominator |
+| RATING-01 | `GET /providers/{providerId}/ratings` | CP | PP | REST | Keep for the statistics page | D16 agreed on 28 Nov: CP calculates each percentage out of the reviews in that option's star group |
 | RATING-02 | `POST /rating-summaries/batch` | CP | PP | REST | Keep. We cache 10 min (D13). | **Yes.** CP added comments here too (D14). |
 | DISCOUNT-01 | `GET /rooms/{roomId}/discount-policy` | PP | CP | REST | **Remove**, or keep for display only (D03, D07) | **Yes.** Still in contract. |
 | MEMBER-01 | `GET /customers/{customerId}/membership` | CP | PP | REST | **Remove** (D25) | **Yes.** Still in contract. |
@@ -1099,7 +1099,7 @@ All REST paths are relative to `/partner/v1`, over HTTPS (D22), with a signed pa
 
 **Calls that are not part of the partner contract:** PayPal Orders check, PayPal Payouts, PayPal webhook into PP (D05), Google sign-in (S07), activation email (A10).
 
-**Contract version:** these changes go into v0.4. On 2 Dec 2026 the five slice updates were open pull requests in the `api-contract` repository, so v0.4 had not yet been sent to CP or accepted.
+**Contract version:** these changes go into v0.4. On 2 Dec 2026 the S1, S3, S4 and S5 updates were merged into the `api-contract` repository and the S2 update was still in review, so CP had not yet accepted v0.4.
 
 ---
 
@@ -1126,7 +1126,7 @@ The lecturer has not yet said whether single Ultimo items earn marks (S01, as of
 | # | Item | What it blocks | Owner / due |
 |---|---|---|---|
 | 1 | **D08 Branches in search:** settled with CP on 28 Nov, one result per branch | SEARCH-01, SEARCH-02, EVENT-02. No table change. | Closed |
-| 2 | **D16 Rating statistics:** CP calculates the percentages (28 Nov); the S3 contract update uses CP's denominator, reviews that rated the subcategory | RATING-01 shape; the statistics page. Nothing in PostgreSQL. | S2 and S3 to confirm in contract review |
+| 2 | **D16 Rating statistics:** settled with CP on 28 Nov, percentage out of the reviews in that option's star group, calculated by CP | RATING-01 shape; the statistics page. Nothing in PostgreSQL. | Closed |
 | 3 | **D14 risk:** CP's reading of PP-SEARCH-S02 ("comments" in search) matches the SRS literally. Both teams asked the lecturer on 28 Nov. | SEARCH-01, RATING-02. If PP must return them, comments ride in the rating cache; still no table. | Lecturer |
 | 4 | **Lockout length** (PP-LOGIN-M02 asks us to document it). Proposal: 15 minutes, in Redis. Recovery policy also needed. | Section 5.1 | Team |
 | 5 | **D24 last tie-break:** settled with CP on 28 Nov, the provider that joined first | EVENT-02 | Closed |

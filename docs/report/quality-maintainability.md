@@ -9,7 +9,7 @@
     - entities-architecture.md: ERD diagram
     - entities_rationale.md: design rule R4, rationale section §3
 
-Since non-key data is not duplicated across tables, it is simple to correct wrong values. As a result, corrections only need to be made for one table rather than several because they only retain references. For example, an error in the branch address can be corrected in the `branch` table, but since related tables in the main database like `room_listing` simply retain the branch reference ID, they can be unaltered. However, this does not apply to tables outside of the main database like `booking` that stores values such as `branch_address`, `branch_name` and `room_name` as a snapshot instead of just a reference ID by design.
+Since non-key data is not duplicated across tables, it is simple to correct wrong values. As a result, corrections only need to be made for one table rather than several because they only retain references. For example, when a branch address error is discovered, it can be corrected in the `branch` table, but since related tables in the main database like `room_listing` simply retain the branch reference ID, they can be unaltered. However, this does not apply to tables outside of the main database like `booking` that stores values such as `branch_address`, `branch_name` and `room_name` as a snapshot instead of just a reference ID by design.
 
 **2. Frontend separation of concerns.**
 
@@ -27,8 +27,8 @@ Each module in a modularized components design is divided into layers with disti
     - entities-rationale.md: 4.11
     - decisions.md: D09
 
-In the `archived_room_listing` table, certain fields that are stored in separate tables due to many-to-many relationships (e.g., `room_amenity` and `amenity`) are converted into JSON lists when archived to preserve record integrity. As a result, future modifications to these fields may not be reflected in archived records. For example, removing an amenity entry, the archived table will still keep its code, potentially cause confusion for future reviewers.
-    - Despite the potential inconsistency, this also serves the purpose of an archive by preserving historical values as they were originally recorded. To avoid confusion, any changes to value names should be properly documented.
+In the `archived_room_listing` table, certain fields that are stored in separate tables due to many-to-many relationships (e.g., `room_amenity` and `amenity`) are converted into JSON lists when archived to preserve record integrity. As a result, future modifications to these fields may not be reflected in archived records. For example, when an amenity entry is removed in `amenity` table, the `archived_room_listing` table still keeps its code, potentially cause confusion for future reviewers.
+    - Despite the potential inconsistency, this also serves the purpose of an archive by preserving historical values as they were originally recorded. To avoid confusion, any changes to the `amenity` table should be properly documented.
 
 **2. Shared components dependency**
 

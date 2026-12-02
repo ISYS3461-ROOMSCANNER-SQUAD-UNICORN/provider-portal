@@ -1,6 +1,6 @@
 # S4 Booking: Component Diagram Reading Notes
 
-Moved from the Booking component diagram for readability in slides (PR #96). Component responsibilities and behaviour are unchanged.
+Moved from the Booking component diagram to keep it readable (PR #96). Component responsibilities and behaviour are unchanged.
 
 ## Booking safety and save before sending (D11 / D19 / D20)
 

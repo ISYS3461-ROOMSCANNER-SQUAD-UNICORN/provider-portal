@@ -23,8 +23,8 @@ Diagram: the frontend container diagram from #65 (`docs/diagrams/frontend-contai
 1. The receptionist opens the Ratings page in `features/ratings`.
 2. The UI only renders. The hook asks for the statistics.
 3. The service builds the request.
-4. It calls `/api/v1` with the access token, through the front-door server.
-5. The front-door server forwards to a live backend copy. Inside the backend, the Rating module reads `rating-stats:{providerId}` from Redis; a hit replies at once, a miss calls CP's RATING-01 and keeps the answer for 10 minutes. We never recalculate ratings (PP-RATING-S01).
+4. It calls `/api/v1` with the access token, through the Render router.
+5. The Render router forwards it to one of the two backend instances. Inside the backend, the Rating module reads `rating-stats:{providerId}` from Redis; a hit replies at once, a miss calls CP's RATING-01 and keeps the answer for 10 minutes. We never recalculate ratings (PP-RATING-S01).
 6. The hook caches the reply in `state/` and the page re-renders.
 
 Search (walk-through (c) in the report) does not use our website: CP calls `/partner/v1`, so it belongs on the backend diagram. Search reads the tables on the right and gets ratings from the same Redis cache, with one RATING-02 call for any missing providers.

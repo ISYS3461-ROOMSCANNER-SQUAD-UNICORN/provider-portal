@@ -16,7 +16,7 @@ S3 covers search, filters, paging, the rating fetch with its 10-minute copy, the
 ## How search reads the tables
 
 - **Words and filters (D10):** typed words are matched against `room_listing.search_text`, one indexed column built from room name, bed type, amenity names, provider name, category and city (PP-SEARCH-M01). Values inside one filter combine with OR (Hotel or Resort), and different filters combine with AND (and has `FREE_WIFI` in `room_amenity`). This matches the SRS example "Single Bed Free WiFi Homestay".
-- **City:** `branch.city_id` → `city`. Cities are a fixed list, so "Việt Trì" and "Viet Tri" match (D09).
+- **City:** `branch.city_id` → `city`. Cities are a fixed list, so "Montréal" and "Montreal" match (D09).
 - **Paging (D12):** 20 results per chunk with a "next page" token, at most 50.
 - **Comments are not returned (D14).** CP already holds them, so sending them CP → PP → CP is a wasted round trip.
 
@@ -47,7 +47,7 @@ Free rooms for the dates asked = `room_listing.quantity` − `room_quantity` of 
 
 ## Choices written on #63 (per "If unsure")
 
-- **D08** (branches in search) and **D16** (rating percentage denominator) were still open on 28 Nov. This page uses our recommendations: one row per branch; percentage out of reviews that could see that option. Neither changes a table; D16 only changes the shape of the cached answer.
+- **D08** (branches in search) was settled at the CP meeting on 28 Nov: one result per branch, as this page says. **D16** (rating percentage) follows the S3 contract (#64): percentage out of reviews that rated that subcategory, calculated by CP. Neither changes a table; D16 only changes the numbers inside the cached answer.
 - **Data model session (#44):** comments there proposed renaming `room_id` to `room_listing_id`. No acceptance was recorded, so this page keeps the current ER names. Update it if that change is agreed.
 
 Sources: [PP SRS](../ProviderPortalSRS_v1.0.pdf) §§2.5, 2.7, 2.10; [rationale](../entities-rationale.md) §§2, 2.1, 3, 4.6–4.10, 6, 8, 10; [decisions](../decisions.md) D08, D10–D14, D16, D23, D24, D27, D28.

@@ -5,11 +5,11 @@ How fast the system answers the requests that happen most: CP's searches and the
 ## Advantages
 
 **1. Ratings are fetched in bulk and kept 10 minutes. Architecture: Rating module, Redis: cache, RATING-02 (D13, D28, BE-M08).**
-*When* a customer opens a search page of 20 providers, *our system* reads `rating:{providerId}` from Redis: cache for all 20 and makes **one** RATING-02 call to CP for the ones that are missing, instead of 20 calls. When a second customer searches the same city within 10 minutes, CP is not called at all. The event top two (EVENT-02) reuses the same cache.
+*When* a customer opens a search page of 20 results, one per branch (D08), *our system* reads `rating:{providerId}` from Redis: cache for the providers of those results and makes **one** RATING-02 call to CP for the ones that are missing, instead of up to 20 calls. When a second customer searches the same city within 10 minutes, CP is not called at all. The event top two (EVENT-02) reuses the same cache.
 Why this design makes it fast: CP owns the ratings and we must not store or recalculate them (R5, PP-RATING-S01), so a short-lived copy in Redis is the only way to avoid asking CP every time (R6).
 
 **2. Multi-field search hits one indexed column, and results come 20 at a time. Data model: `room_listing.search_text` (PP-SEARCH-M01, D10, D12).**
-*When* a customer types "Single Bed Free WiFi Homestay", *our system* matches the words against one indexed `search_text` column that already holds the room name, bed type, amenity names, provider name, category and city, instead of joining `room_listing`, `room_amenity`, `provider_profile`, `branch` and `city` on every search. It returns the first 20 results with a next-page token, and CP asks for the next 20 only when the customer scrolls.
+*When* a customer types "Single Bed Free WiFi Homestay", *our system* matches the typed words against one indexed `search_text` column that already holds the room name, bed type, amenity names, provider name, category and city, instead of searching the text of several tables. The filters (amenity, category, city) are then applied through `room_amenity`, `provider_profile`, `branch` and `city`, as in the walk-through (step 5). It returns the first 20 results with a next-page token, and CP asks for the next 20 only when the customer scrolls.
 Why this design makes it fast: one index lookup per search, and no page ever carries more than 50 rows.
 
 ## Limitations

@@ -1,6 +1,6 @@
 # Quality: Performance
 
-How fast the system answers the requests that happen most: CP's searches and the event top two (M1-P03). Two advantages and two limitations, each tied to a named part of the design. The same four points are on the S3 performance slide (#68).
+How fast the system answers the requests that happen most: CP's searches and the event top two (M1-P03). Two advantages and two limitations, each tied to a named part of the design.
 
 ## Advantages
 

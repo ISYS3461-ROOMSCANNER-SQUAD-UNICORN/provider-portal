@@ -13,30 +13,32 @@ This walkthrough traces the 2 features below through across the following:
         - `Property` & `Discount` controllers → services → repositories → database (tables `amenity`, `discount_package`)
     3. User fills the form, including uploading room photos, and clicks "Add". RoomListingForm uses useRoomListingForm hook to request a presigned URL for uploading photos: 
         - RoomListingForm → useRoomListingForm → roomListingService → Backend (`Property` module)
-    4. Backend `Property` module generates Cloudflare R2 presigned URLs and corresponding image keys/paths to respond the request: 
+    4. Backend `Property` module generates Cloudflare R2 presigned URLs and corresponding image keys/paths to respond to the request: 
         - `Property` controller → service
     5. useRoomListingForm hook uploads photo files to Cloudflare R2 storage with presigned URLs: 
         - useRoomListingForm → Cloudflare R2 (REST upload via presigned URL)
     6. useRoomListingForm hook submits form input data and uploaded image keys/paths to the backend: 
         - useRoomListingForm → roomListingService → Backend (`Property` module)
-    7. Backend `Propety` module saves new listing to `room_listing` table and relevant linked tables (`room_image`, `room_amenity`): 
+    7. Backend `Property` module validates and saves new listing to `room_listing` table and relevant linked tables (`room_image`, `room_amenity`): 
         - `Property` controller → service → repository → database (tables `room_listing`, `room_image`, `room_amenity`)
     8. `Property` service then calls `Discount` module to save the assigned discount package - room listing record to `room_discount`: 
-        - `Property` service → `Discount` controller → `Discount` service → `Discount` repository → database (table `room_discount`)
+        - `Property` service → `Discount` public interface (in-process) → `Discount` service → repository → database (table `room_discount`)
 
 ## 2. Feature: Delete room listing
 - Objective: Delete (Archive) room listing
 - Steps:
     1. Within the Property Detail component (PropertyDetail), the property's room listings are displayed as a list of Room Listing Card components (RoomListingCard). Each card provides a Delete action. User clicks *Delete* on a RoomListingCard, which triggers the useDeleteRoomListing hook to send a deletion request for that room listing ID through roomListingService: 
         - RoomListingCard → useDeleteRoomListing → roomListingService → Backend (`Property` module)
-    3. Backend `Property` module receives the request, verifies that the room listing has no active bookings with the `Booking` module using a REST request. 
-        - `Property` controller → `Property` service → `Booking` module (REST GET request)
-        - If active bookings exist, the operation is cancelled and a 409 Conflict response is returned to the frontend. 
-        - If no active bookings exist, the `Property` service archives the room listing by creating a record in the `archived_room_listing` table:
+    2. Backend `Property` module receives the request, verifies that the room listing has no upcoming pending or confirmed bookings with the `Booking` module public interface (in-process): upcoming bookings for this room. 
+        - `Property` controller → `Property` service → `Booking` module public interface
+        - If pending or confirmed bookings exist, the operation is cancelled and a 409 Conflict response is returned to the frontend. 
+        - If not, the `Property` service archives the room listing by creating a record in the `archived_room_listing` table:
             - `Property` service → repository → database (table `archived_room_listing`)
-    4. After successfully archiving the listing, the `Property` module removes the original record from the `room_listing` table: 
-        - `Property` service → repository → database (table `room_listing`)
+    After successfully archiving the listing, the `Property` module removes the original record from the `room_listing`, `room_image`, `room_amenity`, and `room_discount` tables: 
+        - `Property` service → repository → database (tables `room_listing`, `room_image`, `room_amenity`)
+        - `Property` service → `Discount` public interface (in-process) → `Discount` service → repository → database (table `room_discount`)
 
 ## 3. One thing that can go wrong
-For adding room listing, since `room_discount` is in a different module, its inserting operation is seperate and can fail if the module fails to connect to the database, resulting in the room listing unassigned with a discount package.
+
+Receptionist submits an invalid input in the RoomListingForm (e.g. quantity = 0, missing name). Step 7 in feature 1 would invalidate these fields and send back error code 400 `VALIDATION_FAILED` along with invalid fields and message listed in `details[]`. RoomListingForm can show the message under the corresponding fields, nothing is saved to database.
 

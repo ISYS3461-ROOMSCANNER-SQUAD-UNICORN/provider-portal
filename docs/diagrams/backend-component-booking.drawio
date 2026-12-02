@@ -253,7 +253,7 @@
             <mxPoint as="offset" x="80.0" y="365.0" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="e_book04" value="&lt;b&gt;BOOK-04 · POST /partner/v1/booking-outcomes&lt;/b&gt;&lt;br&gt;Saved eventId + booking: BookingDetail&lt;br&gt;[HTTPS REST / JSON · send only after commit]" style="edgeStyle=none;noEdgeStyle=1;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=blockThin;endFill=1;strokeColor=#4A5662;strokeWidth=1.7;fontColor=#263848;fontFamily=Arial;labelBackgroundColor=#ffffff;labelBorderColor=none;whiteSpace=wrap;spacing=3;jumpStyle=arc;jumpSize=8;exitDx=0;exitDy=0;entryDx=0;entryDy=0;exitX=0;exitY=0.5;entryX=0.5;entryY=1;labelWidth=280;fontSize=14;" edge="1" parent="1" source="sender" target="cp">
+        <mxCell id="e_book04" value="&lt;b&gt;BOOK-04 · POST /partner/v1/booking-outcomes&lt;/b&gt;&lt;br&gt;Saved eventId + eventType&lt;br&gt;booking / returnPayout (nullable)&lt;br&gt;[HTTPS REST / JSON · send only after commit]" style="edgeStyle=none;noEdgeStyle=1;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=blockThin;endFill=1;strokeColor=#4A5662;strokeWidth=1.7;fontColor=#263848;fontFamily=Arial;labelBackgroundColor=#ffffff;labelBorderColor=none;whiteSpace=wrap;spacing=3;jumpStyle=arc;jumpSize=8;exitDx=0;exitDy=0;entryDx=0;entryDy=0;exitX=0;exitY=0.5;entryX=0.5;entryY=1;labelWidth=280;fontSize=14;" edge="1" parent="1" source="sender" target="cp">
           <mxGeometry as="geometry" relative="1" x="0.25">
             <Array as="points">
               <mxPoint x="820" y="670" />
@@ -351,7 +351,7 @@
         <mxCell id="main" value="&lt;b style=&quot;font-size:19px&quot;&gt;Main database&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:14px&quot;&gt;[Data store: PostgreSQL]&lt;/span&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:16px&quot;&gt;Shared job locks (shedlock), owned by Common&lt;/span&gt;" style="shape=cylinder3;boundedLbl=1;backgroundOutline=1;size=22;html=1;whiteSpace=wrap;fillColor=#23A2D9;strokeColor=#187FA8;strokeWidth=1.5;fontColor=#ffffff;fontFamily=Arial;align=center;verticalAlign=middle;spacing=12;" vertex="1" parent="pp">
           <mxGeometry as="geometry" x="120.0" y="1460.0" width="310" height="150" />
         </mxCell>
-        <mxCell id="contract_status" value="Working contract: API #2 (0ae18a7), pending re-review. Reading notes: docs/report/s4-booking-diagram-notes.md" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;fontFamily=Arial;fontSize=14;fontColor=#123C60;fontStyle=0;spacing=3;" vertex="1" parent="1">
+        <mxCell id="contract_status" value="Reference: merged api-contract/README.md (S4 #2 + S5 #6). Reading notes: docs/report/s4-booking-diagram-notes.md" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;fontFamily=Arial;fontSize=14;fontColor=#123C60;fontStyle=0;spacing=3;" vertex="1" parent="1">
           <mxGeometry as="geometry" x="40" y="1870" width="3080" height="40" />
         </mxCell>
       </root>

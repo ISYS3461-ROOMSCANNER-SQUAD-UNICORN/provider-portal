@@ -1041,7 +1041,7 @@ Sources: [decisions](decisions.md) D27; [entity architecture](entities-architect
 
 *Written by the S3 owner.*
 
-How fast the system answers the requests that happen most: CP's searches and the event top two (M1-P03). Two advantages and two limitations, each tied to a named part of the design. The same four points are on the S3 performance slide (#68).
+How fast the system answers the requests that happen most: CP's searches and the event top two (M1-P03). Two advantages and two limitations, each tied to a named part of the design.
 
 #### Advantages
 
@@ -1153,7 +1153,7 @@ The lecturer has not yet said whether single Ultimo items earn marks (S01, as of
 | M1-P01 | Data model supports the required features | Section 3.9 |
 | M1-P02 | Trace feature workflows through layers, modules, data stores, partner and external systems | Section 5 (five traces); section 4.8 container diagrams |
 | M1-P03 | Two advantages and two limitations for six qualities | Section 6 |
-| M1-P04 | Clear, consistent presentation materials | Glossary in section 1; the slide deck (#46) |
+| M1-P04 | Clear, consistent presentation materials | Glossary in section 1; presented straight from this report and the diagrams |
 | ARCH-D01 | One backend and one frontend container diagram | Section 4.8, figures 1–2 |
 | ARCH-D02 | Two backend component diagrams with partner and external paths | Section 4.8, figures 3–4 (Booking, Payment; A15) |
 | ARCH-D03 | Two frontend component diagrams | Section 4.8, figures 5–6 (Bookings, Property; A16) |

@@ -27,9 +27,10 @@ The main database's data model is normalized, indicating that any of its non-key
     - Decisions: D07
     - ProviderPortalSRS: 2.8
     - Data model: s2-data
+    - API contract: BOOK-00
     
-For this project, the team has determined that discount packages will only be based on percentages (e.g., 10% off). As a result, specific dollar amount discounts (e.g., $20 off) are not feasible at this time. To accommodate such discounts, it would be necessary to add a new column to the `discount_package`, create two calculation paths, and conduct additional testing. 
-- This trade-off is acceptable since it is easier to implement, and SRS enables the team to establish the discount policy calculation, no need to complicate this feature.
+For this project, the team has determined that discount packages will only be based on percentages (e.g., 10% off). As a result, specific dollar amount discounts (e.g., $20 off) are not feasible at this time. To accommodate such discounts, it would be necessary to add a new column to the `discount_package`, change values in `price_quote` table (`discount_percent`, `discount_amount`), update API contract for quoting, create two calculation paths, and conduct additional testing. 
+- This trade-off is acceptable since it is easier to implement, and SRS lets the team choose the discount rule, so there is no need to complicate this feature.
 
 **2. Database sharding by country**
 

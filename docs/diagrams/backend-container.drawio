@@ -1,6 +1,6 @@
 <mxfile host="app.diagrams.net">
   <diagram id="backend-container" name="Backend Container">
-    <mxGraphModel dx="2475" dy="2190" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="850" pageHeight="1100" background="#ffffff" math="0" shadow="0">
+    <mxGraphModel dx="2250" dy="2027" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="850" pageHeight="1100" background="#ffffff" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -13,7 +13,7 @@
         <mxCell id="pp_boundary" parent="1" style="rounded=1;arcSize=4;html=1;whiteSpace=wrap;fillColor=none;strokeColor=#0D5091;strokeWidth=2;dashed=1;container=1;pointerEvents=0;collapsible=0;align=left;verticalAlign=top;spacingLeft=12;spacingTop=8;fontSize=13;fontStyle=1;fontColor=#0D5091;" value="Provider Portal [Software System]" vertex="1">
           <mxGeometry height="1200" width="1220" x="180" y="20" as="geometry" />
         </mxCell>
-        <mxCell id="pp_frontend" parent="pp_boundary" style="rounded=1;arcSize=10;html=1;whiteSpace=wrap;fontSize=11;fontColor=#ffffff;spacing=8;fillColor=#1061B0;strokeColor=#0D5091;" value="&lt;b style=&quot;font-size:13px&quot;&gt;Receptionist website&lt;/b&gt;&lt;br&gt;[React + Vite]&lt;br&gt;&lt;br&gt;UI for managing branches, rooms, discounts, bookings, and ratings" vertex="1">
+        <mxCell id="pp_frontend" parent="pp_boundary" style="rounded=1;arcSize=10;html=1;whiteSpace=wrap;fontSize=11;fontColor=#ffffff;spacing=8;fillColor=#1061B0;strokeColor=#0D5091;" value="&lt;b style=&quot;font-size:13px&quot;&gt;Receptionist website&lt;/b&gt;&lt;br&gt;[Container: React + Vite single-page app]&lt;br&gt;&lt;br&gt;UI for managing branches, rooms, discounts, bookings, and ratings" vertex="1">
           <mxGeometry height="110" width="280" x="190" y="50" as="geometry" />
         </mxCell>
         <mxCell id="backend_1" parent="pp_boundary" style="rounded=1;arcSize=6;html=1;whiteSpace=wrap;fillColor=#EBF3FA;strokeColor=#1061B0;strokeWidth=2;container=1;pointerEvents=0;collapsible=0;align=center;verticalAlign=top;spacingTop=8;fontSize=11;fontColor=#083F75;" value="&lt;b style=&quot;font-size:13px&quot;&gt;Backend [2 instances on Render]&lt;/b&gt;&lt;br&gt;[Container: Spring Boot 3 + Spring Modulith]&lt;br&gt;Modular monolith serving /api/v1/** (website) and /partner/v1/** (CP)" vertex="1">
@@ -61,28 +61,30 @@
         <mxCell id="redis_login" parent="pp_boundary" style="shape=cylinder3;whiteSpace=wrap;boundedLbl=1;backgroundOutline=1;size=12;html=1;fontSize=10;fontColor=#ffffff;spacing=6;fillColor=#1061B0;strokeColor=#0D5091;" value="&lt;b style=&quot;font-size:13px&quot;&gt;Redis: Login&lt;/b&gt;&lt;br&gt;[Container: Redis]&lt;br&gt;&lt;br&gt;Token blacklist, lockouts, failed logins, OAuth state" vertex="1">
           <mxGeometry height="140" width="180" x="615" y="1000" as="geometry" />
         </mxCell>
-        <mxCell id="redis_cache" parent="pp_boundary" style="shape=cylinder3;whiteSpace=wrap;boundedLbl=1;backgroundOutline=1;size=12;html=1;fontSize=10;fontColor=#ffffff;spacing=6;fillColor=#1061B0;strokeColor=#0D5091;" value="&lt;b style=&quot;font-size:13px&quot;&gt;Redis: Cache + proposed Pub/Sub&lt;/b&gt;&lt;br&gt;[Container: Redis]&lt;br&gt;&lt;br&gt;Rating cache (10m), PayPal state; live-event relay is proposed (confirm D23)" vertex="1">
+        <mxCell id="redis_cache" parent="pp_boundary" style="shape=cylinder3;whiteSpace=wrap;boundedLbl=1;backgroundOutline=1;size=12;html=1;fontSize=10;fontColor=#ffffff;spacing=6;fillColor=#1061B0;strokeColor=#0D5091;" value="&lt;b style=&quot;font-size:13px&quot;&gt;Redis: Cache + proposed Pub/Sub&lt;/b&gt;&lt;br&gt;[Container: Redis]&lt;br&gt;&lt;br&gt;Rating cache (10m), PayPal state; live-event relay is proposed" vertex="1">
           <mxGeometry height="140" width="180" x="810" y="1000" as="geometry" />
         </mxCell>
-        <mxCell id="nJ4EeOUxecWVXnUR7LWm-2" edge="1" parent="pp_boundary" source="pp_frontend" style="edgeStyle=none;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.75;exitY=1;exitDx=0;exitDy=0;entryX=0.428;entryY=-0.002;entryDx=0;entryDy=0;entryPerimeter=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="backend_1">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="nJ4EeOUxecWVXnUR7LWm-3" edge="1" parent="pp_boundary" style="edgeStyle=none;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.822;entryY=1.002;entryDx=0;entryDy=0;entryPerimeter=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="pp_frontend">
+        <mxCell id="nJ4EeOUxecWVXnUR7LWm-2" edge="1" parent="pp_boundary" style="edgeStyle=none;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=blockThin;endFill=1;exitX=0.75;exitY=1;exitDx=0;exitDy=0;entryX=0.428;entryY=-0.002;entryDx=0;entryDy=0;entryPerimeter=0;defaultLabelBackgroundColor=page;labelPadding=0 4;startArrow=blockThin;startFill=1;">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="420" y="418.68" as="sourcePoint" />
-            <mxPoint x="420.4799999999998" y="160.00000000000006" as="targetPoint" />
+            <mxPoint x="405" y="160.82" as="sourcePoint" />
+            <mxPoint x="404.52" y="420.00000000000006" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="cloudflare_r2" parent="1" style="rounded=1;arcSize=10;html=1;whiteSpace=wrap;fontSize=11;fontColor=#ffffff;spacing=8;fillColor=#8C8496;strokeColor=#736782;" value="&lt;b style=&quot;font-size:13px&quot;&gt;Cloudflare R2&lt;/b&gt;&lt;br&gt;[Object storage]&lt;br&gt;&lt;br&gt;Logo and room image files" vertex="1">
+        <mxCell id="6Ur1A407jlRA-8fE5OAR-6" connectable="0" parent="nJ4EeOUxecWVXnUR7LWm-2" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="&lt;font color=&quot;#333333&quot;&gt;&lt;span style=&quot;font-size: 10px;&quot;&gt;Live booking updates&lt;br&gt;[Socket / WSS STOMP via Render]&lt;/span&gt;&lt;/font&gt;" vertex="1">
+          <mxGeometry relative="1" x="0.0769" y="-1" as="geometry">
+            <mxPoint y="-11" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="cloudflare_r2" parent="1" style="rounded=1;arcSize=10;html=1;whiteSpace=wrap;fontSize=11;fontColor=#ffffff;spacing=8;fillColor=#8C8496;strokeColor=#736782;" value="&lt;b style=&quot;font-size:13px&quot;&gt;Cloudflare R2&lt;/b&gt;&lt;br&gt;[External system: file store]&lt;br&gt;&lt;br&gt;Logo and room image files" vertex="1">
           <mxGeometry height="140" width="250" x="1510" y="940" as="geometry" />
         </mxCell>
-        <mxCell id="email_svc" parent="1" style="rounded=1;arcSize=10;html=1;whiteSpace=wrap;fontSize=11;fontColor=#ffffff;spacing=8;fillColor=#8C8496;strokeColor=#736782;" value="&lt;b style=&quot;font-size:13px&quot;&gt;Email service&lt;/b&gt;&lt;br&gt;[Software System]&lt;br&gt;&lt;br&gt;Delivers activation emails" vertex="1">
+        <mxCell id="email_svc" parent="1" style="rounded=1;arcSize=10;html=1;whiteSpace=wrap;fontSize=11;fontColor=#ffffff;spacing=8;fillColor=#8C8496;strokeColor=#736782;" value="&lt;b style=&quot;font-size:13px&quot;&gt;Email service&lt;/b&gt;&lt;br&gt;[External system]&lt;br&gt;&lt;br&gt;Delivers activation emails" vertex="1">
           <mxGeometry height="110" width="250" x="1510" y="490" as="geometry" />
         </mxCell>
-        <mxCell id="google_signin" parent="1" style="rounded=1;arcSize=10;html=1;whiteSpace=wrap;fontSize=11;fontColor=#ffffff;spacing=8;fillColor=#8C8496;strokeColor=#736782;" value="&lt;b style=&quot;font-size:13px&quot;&gt;Google Sign-In&lt;/b&gt;&lt;br&gt;[Software System]&lt;br&gt;&lt;br&gt;Google identity provider (OAuth2 / OpenID Connect, S07)" vertex="1">
+        <mxCell id="google_signin" parent="1" style="rounded=1;arcSize=10;html=1;whiteSpace=wrap;fontSize=11;fontColor=#ffffff;spacing=8;fillColor=#8C8496;strokeColor=#736782;" value="&lt;b style=&quot;font-size:13px&quot;&gt;Google Sign-In&lt;/b&gt;&lt;br&gt;[External system]&lt;br&gt;&lt;br&gt;Google identity provider (OAuth2 / OpenID Connect, S07)" vertex="1">
           <mxGeometry height="110" width="250" x="1510" y="640" as="geometry" />
         </mxCell>
-        <mxCell id="paypal" parent="1" style="rounded=1;arcSize=10;html=1;whiteSpace=wrap;fontSize=11;fontColor=#ffffff;spacing=8;fillColor=#8C8496;strokeColor=#736782;" value="&lt;b style=&quot;font-size:13px&quot;&gt;PayPal Sandbox&lt;/b&gt;&lt;br&gt;[Software System]&lt;br&gt;&lt;br&gt;Third-party payment test environment: checkout &amp; payouts" vertex="1">
+        <mxCell id="paypal" parent="1" style="rounded=1;arcSize=10;html=1;whiteSpace=wrap;fontSize=11;fontColor=#ffffff;spacing=8;fillColor=#8C8496;strokeColor=#736782;" value="&lt;b style=&quot;font-size:13px&quot;&gt;PayPal Sandbox&lt;/b&gt;&lt;br&gt;[External system]&lt;br&gt;&lt;br&gt;Third-party payment test environment: checkout &amp; payouts" vertex="1">
           <mxGeometry height="110" width="250" x="1510" y="790" as="geometry" />
         </mxCell>
         <mxCell id="e_frontend_backend_rest" edge="1" parent="1" source="pp_frontend" style="rounded=1;endArrow=blockThin;endFill=1;html=1;fontSize=10;fontColor=#333333;strokeColor=#404040;strokeWidth=1.5;labelBackgroundColor=#ffffff;exitX=0.35;exitY=1;exitDx=0;exitDy=0;entryX=0.166;entryY=0.001;entryDx=0;entryDy=0;entryPerimeter=0;edgeStyle=orthogonalEdgeStyle;" target="backend_1" value="API calls, login &amp; refresh tokens&lt;br&gt;[REST / HTTPS via Render]">
@@ -90,7 +92,7 @@
             <mxPoint as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="e_cp_backend_ws" edge="1" parent="1" source="customer_portal" style="edgeStyle=orthogonalEdgeStyle;rounded=1;startArrow=blockThin;startFill=1;endArrow=blockThin;endFill=1;html=1;fontSize=10;fontColor=#333333;strokeColor=#404040;strokeWidth=1.5;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.853;entryY=-0.003;entryDx=0;entryDy=0;entryPerimeter=0;" target="backend_1" value="Subscribe / server push&lt;br&gt;[Socket / WSS STOMP via Render]">
+        <mxCell id="e_cp_backend_ws" edge="1" parent="1" source="customer_portal" style="edgeStyle=orthogonalEdgeStyle;html=1;fontSize=11;fontColor=default;labelBackgroundColor=default;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.853;entryY=-0.003;entryDx=0;entryDy=0;entryPerimeter=0;align=center;verticalAlign=middle;fontFamily=Helvetica;defaultLabelBackgroundColor=page;labelPadding=0 4;resizable=0;fillColor=none;gradientColor=none;" target="backend_1" value="Event top-two (EVENT-02)&lt;br&gt;[Socket / WSS STOMP via Render]">
           <mxGeometry relative="1" x="-0.0499" as="geometry">
             <mxPoint as="offset" />
             <Array as="points">
@@ -135,11 +137,6 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="nJ4EeOUxecWVXnUR7LWm-5" connectable="0" parent="e_b1_r2" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=1;fontSize=10;fontColor=#333333;labelBackgroundColor=#ffffff;" value="Text" vertex="1">
-          <mxGeometry relative="1" x="0.6138" y="1" as="geometry">
-            <mxPoint as="offset" />
-          </mxGeometry>
-        </mxCell>
         <mxCell id="e_b1_email" edge="1" parent="1" source="backend_1" style="rounded=1;endArrow=blockThin;endFill=1;html=1;fontSize=10;fontColor=#333333;strokeColor=#404040;strokeWidth=1.5;labelBackgroundColor=#ffffff;entryX=0;entryY=0.5;entryDx=0;entryDy=0;exitX=1;exitY=0.25;exitDx=0;exitDy=0;" target="email_svc" value="Activation emails&lt;br&gt;[SMTP]">
           <mxGeometry relative="1" as="geometry">
             <mxPoint as="offset" />
@@ -176,7 +173,7 @@
           </mxGeometry>
         </mxCell>
         <mxCell id="legend" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#666666;verticalAlign=top;fontStyle=1;fontSize=12;container=1;pointerEvents=0;collapsible=0;" value="Legend" vertex="1">
-          <mxGeometry height="115" width="260" x="680" y="-100" as="geometry" />
+          <mxGeometry height="145" width="260" x="680" y="-140" as="geometry" />
         </mxCell>
         <mxCell id="leg1" parent="legend" style="rounded=1;html=1;fillColor=#1061B0;strokeColor=#0D5091;" value="" vertex="1">
           <mxGeometry height="18" width="30" x="12" y="32" as="geometry" />
@@ -196,8 +193,11 @@
         <mxCell id="leg3t" parent="legend" style="text;html=1;align=left;verticalAlign=middle;fontSize=11;fontColor=#333333;" value="Subsystem boundary" vertex="1">
           <mxGeometry height="20" width="195" x="52" y="83" as="geometry" />
         </mxCell>
-        <mxCell id="nJ4EeOUxecWVXnUR7LWm-4" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="&#xa;&lt;span style=&quot;color: rgb(51, 51, 51); font-family: Helvetica; font-size: 10px; font-style: normal; font-variant-ligatures: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: 2; text-align: center; text-indent: 0px; text-transform: none; widows: 2; word-spacing: 0px; -webkit-text-stroke-width: 0px; white-space: nowrap; background-color: rgb(255, 255, 255); text-decoration-thickness: initial; text-decoration-style: initial; text-decoration-color: initial; display: inline !important; float: none;&quot;&gt;Subscribe / server push&lt;/span&gt;&lt;br style=&quot;forced-color-adjust: none; color: rgb(51, 51, 51); font-family: Helvetica; font-size: 10px; font-style: normal; font-variant-ligatures: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: 2; text-align: center; text-indent: 0px; text-transform: none; widows: 2; word-spacing: 0px; -webkit-text-stroke-width: 0px; white-space: nowrap; text-decoration-thickness: initial; text-decoration-style: initial; text-decoration-color: initial;&quot;&gt;&lt;span style=&quot;color: rgb(51, 51, 51); font-family: Helvetica; font-size: 10px; font-style: normal; font-variant-ligatures: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: 2; text-align: center; text-indent: 0px; text-transform: none; widows: 2; word-spacing: 0px; -webkit-text-stroke-width: 0px; white-space: nowrap; background-color: rgb(255, 255, 255); text-decoration-thickness: initial; text-decoration-style: initial; text-decoration-color: initial; display: inline !important; float: none;&quot;&gt;[Socket / WSS STOMP via Render]&lt;/span&gt;&#xa;&#xa;" vertex="1">
-          <mxGeometry height="30" width="60" x="560" y="290" as="geometry" />
+        <mxCell id="leg4" parent="legend" style="rounded=1;html=1;fillColor=#5B9BD5;strokeColor=#0D5091;dashed=1;strokeWidth=2;" value="" vertex="1">
+          <mxGeometry height="18" width="30" x="12" y="110" as="geometry" />
+        </mxCell>
+        <mxCell id="leg4t" parent="legend" style="text;html=1;align=left;verticalAlign=middle;fontSize=11;fontColor=#333333;" value="Partner subsystem" vertex="1">
+          <mxGeometry height="20" width="195" x="52" y="109" as="geometry" />
         </mxCell>
         <mxCell id="e_cp_backend_rest" edge="1" parent="1" source="customer_portal" style="edgeStyle=orthogonalEdgeStyle;rounded=1;endArrow=blockThin;endFill=1;html=1;fontSize=10;fontColor=#333333;strokeColor=#404040;strokeWidth=1.5;labelBackgroundColor=#ffffff;exitX=0.25;exitY=1;exitDx=0;exitDy=0;" target="backend_1" value="Search, quote, book, cancel, events&amp;nbsp;&lt;br&gt;[REST / HTTPS via Render]">
           <mxGeometry relative="1" x="-0.0579" as="geometry">

@@ -8,7 +8,7 @@
     - Architecture: A04, A05
     - CommonRequirements: BE-M01
 
-Modular monolith architecture splits the backend structure into multiple modules for each system feature group, the internal structure remains similar, with layers including controller, service, repository, model, and DTOs. When a new feature group is introduced, it is established as a new module with its own internal package following the *same* structure, and the Modulith test (A05) fails the build if another module attempts to access it.
+Modular monolith architecture splits the backend structure into multiple modules for each system feature group, the internal structure remains similar, with layers including controller, service, repository, model, and DTOs. When a new feature group is introduced, it is established as a new module with its own internal package following the *same* structure, and the Modulith test (A05) fails the build if another module reaches its internal package (non-public).
 
 **2. Normalized data model**
 

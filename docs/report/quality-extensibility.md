@@ -37,8 +37,10 @@ For this project, the team has determined that discount packages will only be ba
     - Decisions: D27
     - ProviderPortalSRS: 2.6
     - Data model: s4-data
+    - Architecture: E09
+    - Rationale: 2
 
-For database sharding, the team has decided on sharding by branch country which enables each shard to handle bookings for branches located in the US or Canada. However, this approach complicates the process of adding more countries. For instance, when expanding to Ecuador, the system would need a new booking database with a different ID prefix (e.g., EC), along with new routing configurations to connect to the main primary database and facilitate cross-country bookings. 
+For database sharding, the team has decided on sharding by branch country which enables each shard to handle bookings for branches located in the US or Canada. However, this approach complicates the process of adding more countries. For instance, when expanding to Mexico, the system would need a new booking database, a new ID prefix (e.g., MX) for entries in the new shard, and lists that span countries (a customer's bookings, providers with branches in several countries) must ask three databases and merge. 
 - This trade-off is acceptable for this project since the requirement is limited to just two countries.
 
 Sources: [rationale](../entities-rationale.md); [architecture](../entities-architecture.md); [decisions](../decisions.md); [S2 data model](s2-data.md); [S4 data model](s4-data.md).

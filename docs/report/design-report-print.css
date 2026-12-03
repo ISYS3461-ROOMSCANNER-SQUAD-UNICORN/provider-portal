@@ -1,0 +1,12 @@
+@page { size: A4; margin: 18mm 16mm 20mm 16mm; @bottom-center { content: counter(page); font: 10px Arial, sans-serif; color: #555; } }
+body { font: 11px/1.45 Arial, Helvetica, sans-serif; color: #1a1a1a; max-width: none; margin: 0; }
+h1 { font-size: 22px; } h2 { font-size: 17px; break-before: page; border-bottom: 1px solid #ccc; padding-bottom: 4px; } h3 { font-size: 14px; } h4 { font-size: 12px; } h5 { font-size: 11px; }
+h2, h3, h4 { break-after: avoid; }
+img { max-width: 100%; display: block; margin: 8px auto; break-inside: avoid; }
+table { border-collapse: collapse; width: 100%; margin: 6px 0; font-size: 10px; break-inside: auto; }
+th, td { border: 1px solid #bbb; padding: 3px 5px; vertical-align: top; } th { background: #eef2f7; } tr { break-inside: avoid; }
+code { font-size: 10px; background: #f3f3f3; padding: 0 2px; } pre { white-space: pre-wrap; font-size: 9.5px; background: #f6f6f6; padding: 6px; }
+blockquote { margin: 6px 0; padding: 4px 10px; border-left: 3px solid #ccc; color: #333; }
+#TOC { break-after: page; } #TOC ul { list-style: none; padding-left: 14px; } #TOC > ul { padding-left: 0; }
+img { max-height: 250mm; width: auto; object-fit: contain; }
+h1 + h2, h1 + p + h2 { break-before: avoid; }

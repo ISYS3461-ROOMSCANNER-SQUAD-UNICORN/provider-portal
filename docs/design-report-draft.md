@@ -9,7 +9,7 @@
 | **Squad** | Squad Unicorn · GitHub organisation `ISYS3461-ROOMSCANNER-SQUAD-UNICORN` |
 | **Team** | Provider Portal team. Partner team: Customer Portal (CP) |
 | **Members** | Luong Anh Huy (`LAnh-Huy`), S1 Accounts, Security & PMS · Nguyen Dinh Song An (`s4053653`), S2 Rooms, Branches & Discounts · Nguyen Dinh Lam (`XwolveX`), S3 Search, Ratings & Events · Huynh Quang Dong (`quangdong26`), S4 Booking · Nguyen Phan Duc Anh (`billybean93`), S5 Payments & Cancellation |
-| **Date** | 2 Dec 2026. Milestone 1 is due 4 Dec 2026. |
+| **Date** | 4 Dec 2026 (Milestone 1 submission) |
 | **Level chosen** | Medium in every requirement group |
 | **Backend** | Modular monolith (BE-M01–M08): Spring Boot 3 with Spring Modulith, PostgreSQL, Redis (A01, A02) |
 | **Frontend** | Modularized components (FE-M01–M03): React with Vite (A12, A13) |
@@ -77,6 +77,10 @@
 **Source of truth:** [entities-rationale.md](entities-rationale.md). It gives every field, its reason and the rejected alternatives. This section is a summary. If the two differ, entities-rationale.md wins.
 
 ![ER diagram](diagrams/entities-erd.drawio.png)
+
+**Squad data model.** The figure below puts our tables and the Customer Portal's in one diagram. Dashed lines are "ID only" links: an ID copied from the other system, with no database link between them (for example `BOOKING_ORDER.pp_booking_id` → `booking.id`). Our half matches the ER diagram above.
+
+![Squad data model (PP and CP)](diagrams/squad-data-model.drawio.png)
 
 
 ### 3.1 The eight design rules
@@ -720,42 +724,42 @@ Five traces, one per slice. Each names the frontend part, backend module, data s
 
 ### 5.1 S1: register, activate and log in
 
-This walkthrough traces **register → activate by email → log in (password and Google sign-in)** across the [Backend Container Diagram](diagrams/backend-container.drawio) and [ER Diagram](diagrams/entities-erd.drawio).
-
-Website auth traffic is under `/api/v1/**`. Individual authentication and registration routes are TBD and remain this team's internal responsibility. The interface names and frontend/backend component names below are implementation assumptions, not established API or component contracts.
+This walkthrough traces **register → activate by email → log in (password and Google sign-in)** through the auth UI, backend components, and data stores. Account and token fields are shown in the [ER Diagram](diagrams/entities-erd.drawio). Website auth operations are internal to Provider Portal and use the `/api/v1` API.
 
 #### 1. Register & Activate by Email
 
-1. **Submit registration form:** In the frontend, the receptionist submits email, phone, country, company name, address, password, and repeat password. All fields are required. The frontend sends the data to the Auth website API under `/api/v1/**`; the individual route is TBD.
-2. **Validate and save account:** The backend validates the fields, hashes the password, generates an activation token, stores only a hash of that token with a 24-hour expiry, and inserts a pending row in `provider_account` in the main database.
-3. **Send activation email (outside system):** The backend asks the email service to deliver the activation link containing the raw token to the receptionist's inbox. The email transport protocol is not defined.
-4. **Open activation link:** The receptionist opens the activation link in the frontend. The activation callback route and HTTP method are TBD.
-5. **Activate account:** The backend hashes the submitted token, verifies it against the stored hash and expiry, marks the account active, and clears both activation-token fields. A resend generates a new token and overwrites the existing fields, invalidating the previous link.
+1. **Submit registration form:** The receptionist enters email, phone, country of residence, company name, address, password, and repeat password; all fields are required. The request travels through **features/auth UI → hook → service → Auth controller**.
+2. **Validate and save account:** The **Auth controller → Auth service → Auth repository** validates required values and rejects duplicate email or phone. The repository saves a `PENDING_ACTIVATION` account in the **main database** with the password hash, activation-token hash, and a 24-hour expiry.
+3. **Send activation email:** The **Auth service → Email Service [SMTP]** sends an activation link containing the raw token to the receptionist. Only the token hash is stored in the main database.
+4. **Open activation link:** The receptionist opens the link in **features/auth UI**. The callback travels through **hook → service → Auth controller → Auth service → Auth repository**.
+5. **Activate account:** The repository loads the account from the **main database**. Auth hashes the submitted token, checks its hash and expiry, marks the account `ACTIVE`, and clears both activation-token fields. Resending creates a new token and invalidates the previous link.
 
 #### 2. Log In with Password, Lockout & Token Renewal (S06)
 
-6. **Submit login:** In the frontend, the user submits an email or phone number plus password. The request goes to the Auth website API under `/api/v1/**`; the individual route is TBD.
-7. **Check lockout and verify credentials:** The backend checks `lockout:{accountId}` in Redis before verifying the password. A wrong password increments `login-fail:{accountId}` with a 60-second TTL. The count combines failures for the account's email and phone. On the fifth failure, the proposed rule writes `lockout:{accountId}` with a 15-minute TTL and rejects further attempts.
-8. **Issue access and refresh tokens (S06):** On success, the backend issues a JWE access token with a 15-minute lifetime and a refresh token that lasts 7 days. Only the refresh-token hash is stored in `refresh_token` in the main database.
-9. **Renew access token (S06):** When the access token expires, the frontend calls the Auth refresh operation; the route is TBD under `/api/v1/**`. The backend validates the refresh-token hash, rotates the token, and returns a new access-and-refresh pair. Reusing an already-used refresh token is treated as theft: all refresh-token rows for that account are revoked. The old access token remains usable for up to 15 minutes. On logout, the access-token ID is blacklisted in Redis until expiry and the refresh-token row is revoked.
+1. **Submit login:** The user submits an email or phone number and password through **features/auth UI → hook → service → Auth controller**.
+2. **Check lockout and verify credentials:** The **Auth controller → Auth service → Auth repository** loads the account from the **main database** and checks `lockout:{accountId}` in **Redis: login** first. A wrong password increments `login-fail:{accountId}` in Redis with a 60-second TTL; failures by email and phone count together. The proposed rule locks the account for 15 minutes after five failures in 60 seconds.
+3. **Issue tokens (S06):** On successful authentication, Auth returns a JWE access token valid for 15 minutes and a refresh token valid for 7 days. The **Auth repository** stores only the refresh-token hash in `refresh_token` in the **main database**.
+4. **Renew or revoke tokens (S06):** When the access token expires, **features/auth UI → hook → service → Auth controller → Auth service → Auth repository** validates the refresh-token hash in the main database, rotates it, and returns a new token pair. Reuse of an already-used refresh token is treated as theft and revokes all refresh-token rows for that account. On logout, Auth blacklists the access-token ID in **Redis: login** until expiry and revokes that refresh-token row in the main database. An already-issued access token can remain usable for up to 15 minutes.
 
 #### 3. Log In with Google Sign-In (S07)
 
-10. **Start Google sign-in:** The frontend starts Google sign-in and receives a Google callback. The start and callback routes are TBD under `/api/v1/**`. The backend stores `oauth-state:{state}` in Redis with a 10-minute TTL and redirects the browser to Google.
-11. **Authenticate at Google (outside system):** The browser authenticates with Google using OAuth2/OpenID Connect. Google redirects back with `code` and `state`.
-12. **Complete registration details:** The backend verifies the OAuth state and exchanges the code for Google's verified email and permanent subject ID. Until the form is complete, the incomplete sign-up is held in a short-lived signed pass; it is not yet stored as a provider account.
-13. **Create or find the account:** Once the details are complete, the backend creates the account with `status = ACTIVE`, `auth_provider = GOOGLE`, and no password. The account is found by `google_subject`, not email. If the email belongs to an existing password account, sign-in is refused; the design does not automatically link accounts or create a password account through the callback. The created account receives JWE access and 7-day refresh tokens.
+1. **Start Google sign-in:** The user starts sign-in through **features/auth UI → hook → service → Auth controller → Auth service**. Auth stores `oauth-state:{state}` in **Redis: login** with a 10-minute TTL and redirects the browser to Google.
+2. **Authenticate at Google (outside system):** The browser authenticates with Google using OAuth2/OpenID Connect. Google redirects back with `code` and `state` to the Provider Portal auth flow.
+3. **Complete registration details:** The **Auth controller → Auth service** verifies the OAuth state in Redis and exchanges the code for Google's verified email and permanent subject ID. A short-lived signed pass holds the incomplete sign-up while the user provides required details; no provider account is saved yet.
+4. **Create or find the account:** Once details are complete, the **Auth service → Auth repository** creates an account in the **main database** with `status = ACTIVE`, `auth_provider = GOOGLE`, and no password. Existing Google accounts are found by `google_subject`, not email. If the email already belongs to a password account, sign-in is refused with “This email is registered with a password. Log in with your password.” Accounts are not automatically linked. A successful sign-in receives JWE access and 7-day refresh tokens; the refresh-token hash is saved in the main database.
 
 #### 4. What Can Go Wrong (D26)
 
-- **Invalid input on registration or login:** D26 fixes the error name `VALIDATION_FAILED` for invalid or missing fields and supports a `details[]` array listing them. The exact website HTTP status is TBD; a partner API 400 example should not be assumed for this internal auth route. The frontend displays the field-level details.
+- **Invalid phone number:** If registration submits a 14-digit phone number that exceeds the allowed length, Auth returns `VALIDATION_FAILED` with a `details[]` entry for `phone`. The auth UI shows the user: **“Phone number is too long.”**
+- **Account lockout:** After the proposed fifth failed login within 60 seconds, Auth rejects further attempts while `lockout:{accountId}` exists in Redis: login. The user sees that the account is temporarily locked and can try again after 15 minutes.
 
 ### 5.2 S2: add and delete a room listing
 
 This walkthrough traces the 2 features below through across the following:
 - [Property frontend component diagram](diagrams/frontend-component-property.drawio.png)
 - Simple representation of backend `Property` and `Discount` modules containing the layers: controller → service → repository → database
-- [Entity-Relationship Diagram data model](entities-architecture.md)
+- [Entity-Relationship Diagram data model](diagrams/entities-erd.drawio.png)
+- [S2 data explanations](report/s2-data.md)
 
 #### 1. Feature: Add a room listing
 - Objective: Add room listing with amenities and a discount package
@@ -766,32 +770,37 @@ This walkthrough traces the 2 features below through across the following:
         - `Property` & `Discount` controllers → services → repositories → database (tables `amenity`, `discount_package`)
     3. User fills the form, including uploading room photos, and clicks "Add". RoomListingForm uses useRoomListingForm hook to request a presigned URL for uploading photos: 
         - RoomListingForm → useRoomListingForm → roomListingService → Backend (`Property` module)
-    4. Backend `Property` module generates Cloudflare R2 presigned URLs and corresponding image keys/paths to respond the request: 
+    4. Backend `Property` module generates Cloudflare R2 presigned URLs and corresponding image keys/paths to respond to the request: 
         - `Property` controller → service
     5. useRoomListingForm hook uploads photo files to Cloudflare R2 storage with presigned URLs: 
         - useRoomListingForm → Cloudflare R2 (REST upload via presigned URL)
     6. useRoomListingForm hook submits form input data and uploaded image keys/paths to the backend: 
         - useRoomListingForm → roomListingService → Backend (`Property` module)
-    7. Backend `Propety` module saves new listing to `room_listing` table and relevant linked tables (`room_image`, `room_amenity`): 
+    7. Backend `Property` module validates and saves new listing to `room_listing` table and relevant linked tables (`room_image`, `room_amenity`): 
         - `Property` controller → service → repository → database (tables `room_listing`, `room_image`, `room_amenity`)
     8. `Property` service then calls `Discount` module to save the assigned discount package - room listing record to `room_discount`: 
-        - `Property` service → `Discount` controller → `Discount` service → `Discount` repository → database (table `room_discount`)
+        - `Property` service → `Discount` public interface (in-process) → `Discount` service → repository → database (table `room_discount`)
+
+**Note - Need to re-discuss with team:** Room listing photos uploads were originally thought to be from the frontend as PR [#101](https://github.com/ISYS3461-ROOMSCANNER-SQUAD-UNICORN/provider-portal/pull/101#pullrequestreview-6124818517) states that frontend diagram include "Cloudflare R2 as a grey box (images loaded by link)", so this is the current design. However, [A09](entities-architecture.md) states "only the backend can upload or delete", so unsure on this how this would work. Also, image resizing is only required for provider avatar uploads (PP-PROFILE-M01), so room listing photos may not be necessary.
 
 #### 2. Feature: Delete room listing
 - Objective: Delete (Archive) room listing
 - Steps:
     1. Within the Property Detail component (PropertyDetail), the property's room listings are displayed as a list of Room Listing Card components (RoomListingCard). Each card provides a Delete action. User clicks *Delete* on a RoomListingCard, which triggers the useDeleteRoomListing hook to send a deletion request for that room listing ID through roomListingService: 
         - RoomListingCard → useDeleteRoomListing → roomListingService → Backend (`Property` module)
-    3. Backend `Property` module receives the request, verifies that the room listing has no active bookings with the `Booking` module using a REST request. 
-        - `Property` controller → `Property` service → `Booking` module (REST GET request)
-        - If active bookings exist, the operation is cancelled and a 409 Conflict response is returned to the frontend. 
-        - If no active bookings exist, the `Property` service archives the room listing by creating a record in the `archived_room_listing` table:
-            - `Property` service → repository → database (table `archived_room_listing`)
-    4. After successfully archiving the listing, the `Property` module removes the original record from the `room_listing` table: 
-        - `Property` service → repository → database (table `room_listing`)
+    2. Backend `Property` module receives the request, verifies that the room listing has no upcoming pending or confirmed bookings with the `Booking` module public interface (in-process): upcoming bookings for this room. 
+        - `Property` controller → `Property` service → `Booking` module public interface
+        - If pending or confirmed bookings exist, the operation is cancelled and a 409 Conflict response is returned to the frontend. 
+        - If not, the `Property` service archives the room listing (next step)
+            
+    3. In one transaction, the `Property` module inserts a new row in `archived_room_listing` (same ID, with `amenities` and `images` as JSON snapshots), and deletes the original record from tables `room_listing`, `room_image`, `room_amenity`, and from `room_discount` through `Discount` module's interface:
+        - <u>Insert new archived room listing</u>: `Property` service → repository → database (table `archived_room_listing`) 
+        - <u>Deletes record from relevant tables of `Property` module</u>: `Property` service → repository → database (tables `room_listing`, `room_image`, `room_amenity`)
+        - <u>Deletes record from relevant tables of `Discount` module</u>: `Property` service → `Discount` public interface (in-process) → `Discount` service → repository → database (table `room_discount`)
 
 #### 3. One thing that can go wrong
-For adding room listing, since `room_discount` is in a different module, its inserting operation is seperate and can fail if the module fails to connect to the database, resulting in the room listing unassigned with a discount package.
+
+Receptionist submits an invalid input in the RoomListingForm (e.g. quantity = 0, missing name). Step 7 in feature 1 would invalidate these fields and send back error code 400 `VALIDATION_FAILED` along with invalid fields and message listed in `details[]`. RoomListingForm can show the message under the corresponding fields, nothing is saved to database.
 
 ### 5.3 S3: search with ratings, then the event top two
 
@@ -847,9 +856,7 @@ One trace for M1-P02: a customer searches in the Customer Portal, the results co
 
 This trace supports M1-P02; table explanations are in [s4-data.md](report/s4-data.md). Example: a Premium customer requests one New York room, 10–12 Dec 2026, two adults. Two nights at $120 less 10% gives **$216 USD**.
 
-**Working references (not yet final):** Booking [#96](https://github.com/ISYS3461-ROOMSCANNER-SQUAD-UNICORN/provider-portal/pull/96) (`ad1850a`), Bookings [#98](https://github.com/ISYS3461-ROOMSCANNER-SQUAD-UNICORN/provider-portal/pull/98) (`410c915`), container drafts #99/#86, API #2 (`0ae18a7`) and S5 API #3. Container Caddy paths await the Render update in #92. This trace follows Render routing, retains existing box names, and leaves website endpoint suffixes unspecified.
-
-1. **First click — CP → PP, BOOK-00 [REST, HTTPS/JSON].** The customer continues to checkout. CP sends customer/membership, room, dates and guest quantities to `POST /partner/v1/bookings/quote`. Render routes to **Backend Instance 1 (Primary)**; **Booking Partner Controller → Booking Internal Interface → Quote and Hold Service** handles the authorized request.
+1. **First click — CP → PP, BOOK-00 [REST, HTTPS/JSON].** The customer continues to checkout. CP sends customer/membership, room, dates and guest quantities to `POST /partner/v1/bookings/quote`. Render routes to **one of the 2 backend instances** of the backend service; **Booking Partner Controller → Booking Internal Interface → Quote and Hold Service** handles the authorized request.
 
 2. **Read quote inputs.** Quote and Hold Service calls **Property** to read `room_listing`, `branch` and `city` in **Main database** for price and country; **Discount** reads `room_discount`/`discount_package` in Main database. **Payment Service Interface → Payment Service → Payment Repository** reads `provider_payment_account` in Main database for the payee merchant ID. These are Java calls.
 
@@ -859,7 +866,7 @@ This trace supports M1-P02; table explanations are in [s4-data.md](report/s4-dat
 
 5. **CP → PP, BOOK-01 [REST, HTTPS/JSON].** CP sends `POST /partner/v1/bookings` with `quoteId`, stable `requestId`, capture/order references, contact details and payout email.
 
-6. **Backup answers this request (S04).** If instance 1 has failed its health check, Render routes step 5 to **Backend Instance 2 (Backup)**. **Booking Partner Controller → Booking Internal Interface → Booking Service → Booking Repository → Booking Shard Router** reads the `US-` quote from `price_quote` in Booking database: USA and checks `booking` for an existing request result before expiry/consumption checks. Both copies share the stores.
+6. **Other instance answers this request (S04).** If that instance fails its health check, Render sends the request from step 5 to the other one. **Booking Partner Controller → Booking Internal Interface → Booking Service → Booking Repository → Booking Shard Router** reads the `US-` quote from `price_quote` in Booking database: USA and checks `booking` for an existing request result before expiry/consumption checks. Both copies share the stores.
 
 7. **PP → PayPal: verify before saving [REST, HTTPS/JSON; BOOK-01 rule 1].** **Booking Service → Payment Service Interface → Payment Service → PayPal Gateway → PayPal Sandbox** verifies the capture, payee, amount and currency against the quote. This checks the existing charge; PayPal APIs have no PP endpoint ID.
 
@@ -877,7 +884,7 @@ This trace supports M1-P02; table explanations are in [s4-data.md](report/s4-dat
 
 14. **Failure branch at step 3.** If no room is available, BOOK-00 returns `409 ROOM_NOT_AVAILABLE`. CP shows “Not enough rooms for these dates”. No new hold, charge or payout occurs (D26).
 
-Sources: [rationale](entities-rationale.md) §§2–5, 7; [decisions](decisions.md) D02–D04, D11, D19–D20, D26–D27; [stretch goals](stretch-goals.md) S04; CommonRequirements M1-P02. Reconcile draft diagrams/contracts before submission.
+Sources: [rationale](entities-rationale.md) §§2–5, 7; [decisions](decisions.md) D02–D04, D11, D19–D20, D26–D27; [stretch goals](stretch-goals.md) S04; CommonRequirements M1-P02.
 
 ### 5.5 S5: cancel and return the money
 
@@ -925,8 +932,6 @@ This trace follows one paid booking from the cancel click to the last saved row:
 - **Too late to cancel.** The customer tries on 10 Dec, the check-in day. At step 4 the rule fails and PP replies **`422 BOOKING_NOT_CANCELLABLE`** (D26). Nothing is saved and no money moves. CP shows "This booking can no longer be cancelled".
 - **The payout fails.** PayPal rejects the payout email. At step 13 the payout becomes `FAILED` with PayPal's reason, and CP shows "Refund failed" with that reason. The receptionist can press **Try again**, which creates attempt 2 (proposal, rationale §10).
 
----
-
 ## 6. Quality Attributes (M1-P03)
 
 Two advantages and two limitations for each quality, each with an example from this system.
@@ -935,33 +940,97 @@ Two advantages and two limitations for each quality, each with an example from t
 
 *Written by the S2 owner.*
 
-Maintainability
+#### Advantages
 
-1. Advantages
-- Normalized database tables: Since non-key data is not duplicated across tables, it is simple to correct wrong values. As a result, corrections only need to be made for one table rather than several because they only retain references. For example, an error in the branch address can be corrected in the branch table, but since related tables like room_listings simply retain the branch reference ID, they can be unaltered.
-- Frontend separation of concerns: Each module in a modularized components design is divided into layers with distinct functions, including components for view displaying, hooks for interaction event definitions and state management, and services for backend communication. Focusing on the layer responsible for the mistake makes troubleshooting easier. For example, when a property card is clicked, the property details are not displayed, indicating the hook layer specifying that clicking event is probably flawed.
 
-2. Limitations
-- Archived table inconsistent values: In the `archived_room_listing` table, certain fields that are stored in separate tables due to many-to-many relationships (e.g., `room_amenity` and `amenity`) are converted into JSON lists when archived to preserve record integrity. As a result, future modifications to these fields may not be reflected in archived records. For example, renaming WASHING_MACHINE to LAUNDRY in the amenity table will not update existing archived entries.
-    - Despite the potential inconsistency, this also serves the purpose of an archive by preserving historical values as they were originally recorded. To avoid confusion, any changes to value names should be properly documented.
-- Shared components dependency: Since multiple pages may use the same shared components, modifying one component may affect other pages that depend on it. This requires additional checking and testing to ensure that existing pages functions and displays correctly. For example, changing the size of a shared card component may cause cards to overlap on listing pages such as property list view.
+**1. Normalized database tables in main database** 
+
+- Relevant references:
+    - Architecture: ER diagram
+    - Data model: s2-data
+    - Rationale: R4, 3
+
+Since non-key data is not duplicated across tables, it is simple to correct wrong values. As a result, corrections only need to be made for one table rather than several because they only retain references. For example, when a branch address error is discovered, it can be corrected in the `branch` table, but since related tables in the main database like `room_listing` simply retain the branch reference ID, they can be unaltered. However, this does not apply to tables outside of the main database like `booking` that stores values such as `branch_address`, `branch_name` and `room_name` as a snapshot instead of just a reference ID by design.
+
+**2. Frontend separation of concerns.**
+
+- Relevant references:
+    - Architecture: Frontend component diagram 
+    - CommonRequirements: FE-L01, FE-L02, FE-L03, FE-L04, FE-L05
+
+Each module in a modularized components design is divided into layers with distinct functions, including components for view displaying, hooks for interaction event definitions and state management, and services for backend communication. Focusing on the layer responsible for the mistake makes troubleshooting easier. For example, when a PropertyCard is clicked, the property details are not displayed, indicating a possible fault in usePropertyDetail (hooks/).
+
+#### Limitations
+**1. Archived table inconsistent values.** 
+
+- Relevant references:
+    - ProviderPortalSRS: PP-ROOM-S04
+    - Rationale: 4.11
+    - Decisions: D09
+
+In the `archived_room_listing` table, certain fields that are stored in separate tables due to many-to-many relationships (e.g., `room_amenity` and `amenity`) are converted into JSON lists when archived to preserve record integrity. As a result, future modifications to these fields may not be reflected in archived records. For example, when an amenity entry is removed in `amenity` table, the `archived_room_listing` table still keeps its code, potentially causing confusion for future reviewers.
+    - Despite the potential inconsistency, this also serves the purpose of an archive by preserving historical values as they were originally recorded. To avoid confusion, any changes to the `amenity` table should be properly documented.
+
+**2. Shared components dependency**
+
+- Relevant references:
+    - Architecture: components/common
+    - CommonRequirements: FE-M01
+
+Since multiple pages may use the same shared components, modifying one component may affect other pages that depend on it. This requires additional checking and testing to ensure that existing pages work and display correctly. For example, changing the size of a shared card component may cause cards to overlap on listing pages such as property list view.
     - This is an accepted trade-off for its reusability, reducing duplicated code, and consistent component update across all dependent pages.
+
+Sources: [rationale](entities-rationale.md); [ER diagram](diagrams/entities-erd.drawio.png), [decisions](decisions.md); [S2 data model](report/s2-data.md).
 
 ### 6.2 Extensibility
 
 *Written by the S2 owner.*
 
-Extensibility
+#### Advantages
 
-1. Advantage
-- Modular monolith architecture while splits the backend structure into multiple modules for each system entity, the internal structure remains similar, with layers including controller, service, repository, model, and DTO. Any new feature (e.g. add new property/branch) can follow that pattern in appropriate module (e.g. branch module).
-- The data model is normalized, meaning any non-key field only appears once in 1 table, which applies also to any new fields in the future. For example, if a branch wants to declare it has a pool, a new field `poolAvailable` can be added to the `branch` table, other linked tables such as `booking` can access this new info through the branch ID and join operation without any changes, ensuring consistency through reference foreign keys.
+**1. Same backend module internal structure**
 
-2. Disadvantage
-- Shared component awareness: When adding new shared components, insufficient awareness among developers may result in existing components being unknowingly recreated instead of reused, increasing code redundancy. For example, developer A creates a card component while developer B is making their own card for property list page because the shared component did not exist when B pulled from main, resulting in different styling on the property list page compared to other list pages.
-    - This trade-off is accepted for the benefit of convenient reusable elements and consistent styling. It can be mitigated by planning and documenting when new shared components are added.
-- Increase complexity when adding new tables: For relational database, adding new tables to support new features can get complex from considerations about relationships with existing tables. For example, allowing property providers/owners to create accounts for property managers in the future, adding a `property_manager_account` table would not only link to `provider_account` but also `branch` table for specifying the managers' assigned branch while also adding the new table reference key to the existing ones.
-    - This trade-off is accepted for the benefit of passive cross-table data consistency. It can be managed with good table documenting and planning before implementing new tables.
+- Relevant references:
+    - Architecture: A04, A05
+    - CommonRequirements: BE-M01
+
+Modular monolith architecture splits the backend structure into multiple modules for each system feature group, the internal structure remains similar, with layers including controller, service, repository, model, and DTOs. When a new feature group is introduced, it is established as a new module with its own internal package following the *same* structure, and the Modulith test (A05) fails the build if another module reaches its internal package (non-public).
+
+**2. Normalized data model - main database**
+
+- Relevant references:
+    - Decisions: D09
+    - Data model: ER diagram
+    - Rationale: 4.10
+
+The main database's data model is normalized, indicating that any of its non-key attribute is represented only once in a single table, which will also hold true for any future values. For example, when adding a new amenity (e.g. `DISH_WASHER`), it only requires adding a new entry in the `amenity` table and a new amenity code in the API contract. 
+
+#### Limitations
+
+**1. Percentage only discount**
+
+- Relevant references:
+    - Decisions: D07
+    - ProviderPortalSRS: 2.8
+    - Data model: s2-data
+    - API contract: BOOK-00
+    
+For this project, the team has determined that discount packages will only be based on percentages (e.g., 10% off). As a result, specific dollar amount discounts (e.g., $20 off) are not feasible at this time. To accommodate such discounts, it would be necessary to add a new column to the `discount_package`, change values in `price_quote` table (`discount_percent`, `discount_amount`), update API contract for quoting, create two calculation paths, and conduct additional testing. 
+- This trade-off is acceptable since it is easier to implement, and SRS lets the team choose the discount rule, so there is no need to complicate this feature.
+
+**2. Database sharding by country**
+
+- Relevant references:
+    - Decisions: D27
+    - ProviderPortalSRS: 2.6
+    - Data model: s4-data
+    - Architecture: E09
+    - Rationale: 2
+
+For database sharding, the team has decided on sharding by branch country which enables each shard to handle bookings for branches located in the US or Canada. However, this approach complicates the process of adding more countries. For instance, when expanding to Mexico, the system would need a new booking database, a new ID prefix (e.g., MX) for entries in the new shard, and lists that span countries (a customer's bookings, providers with branches in several countries) must ask three databases and merge. 
+- This trade-off is acceptable for this project since the requirement is limited to just two countries.
+
+Sources: [rationale](entities-rationale.md); [architecture](entities-architecture.md); [decisions](decisions.md); [S2 data model](report/s2-data.md); [S4 data model](report/s4-data.md).
 
 ### 6.3 Resilience
 
@@ -1027,15 +1096,15 @@ Sources: [decisions](decisions.md) D27; [entity architecture](entities-architect
 
 #### Limitations
 
-1. **Membership-tier trust is intended by D25, but conflicts with the API contract**  
-   D25 decides to remove MEMBER-01 and have `Provider Portal` trust the membership tier supplied by the authenticated `Customer Portal`, which owns customer accounts. However, the current API contract still lists MEMBER-01, says PP verifies membership through it, and says PP must not rely solely on unverified client-provided values (`api-contract/README.md` §§5.3a, 5.11). These documents conflict, so this trust model should not be presented as settled until the contract is aligned with D25 or the decision is revised.
-   *Concrete example:* Under D25's intended behavior, if CP sends an incorrect membership tier with a quote request, PP could apply an unentitled discount; a signed partner pass authenticates CP but does not independently verify the customer's tier.
-   *Trade-off:* If D25 is retained, PP avoids a membership lookup on every quote and keeps no customer PII, but accepts the risk of a CP bug or compromised partner credentials. The contract discrepancy must be resolved before treating this as the implemented behavior.
+1. **Membership-tier trust (D25)**
+   BOOK-00 accepts `membershipTier` from the authenticated `Customer Portal`; `Provider Portal` no longer calls MEMBER-01. The signed partner pass authenticates CP, but does not independently verify the customer's tier.
+   *Concrete example:* If CP sends an incorrect membership tier with a quote request because of a bug or compromised partner credentials, PP could apply an unentitled discount.
+   *Trade-off:* PP avoids a membership lookup on every quote and does not own customer accounts or a membership database. It still stores booking contact details such as customer email and phone, and payout details such as the payout email.
 
-2. **Publicly reachable front-door server (Caddy, D22)**  
-   Deploying Caddy on a public server with HTTPS makes PayPal webhooks and CP-to-PP calls reachable, but also exposes the public endpoint to internet traffic. The system-context diagram shows Caddy load-balancing requests across both backend copies.
-   *Concrete example:* A bot repeatedly submits wrong passwords for one account to `POST /api/v1/auth/login`. The documented control is an account lockout after five failures for that account within 60 seconds; the documentation does not establish IP-based rate limiting.
-   *Trade-off:* A public HTTPS endpoint supports the planned deployment and PayPal webhook delivery (D22). IP allowlisting for `/partner/v1/**` and PayPal webhooks, and rate limiting at Caddy, are future proposals—not existing controls.
+2. **Public endpoint on Render (D22, A17)**
+   The Render deployment exposes the provider portal over HTTPS so CP can call PP and PayPal can deliver webhooks. This also makes the public endpoint reachable by internet traffic.
+   *Concrete example:* A bot repeatedly submits wrong passwords for one account to `POST /api/v1/auth/login`. The documented account lockout after five failures for that account within 60 seconds is an existing control; the documentation does not establish IP-based rate limiting.
+   *Trade-off:* Existing documented controls include HTTPS, signed short-lived partner passes for CP routes, and PayPal signature verification for webhook notices. IP allowlisting for `/partner/v1/**` and PayPal webhooks, and rate limiting at the edge or application, are proposed mitigations—not existing controls.
 
 ### 6.6 Performance
 
@@ -1064,8 +1133,6 @@ Why this design makes it fast: one index lookup per search, and no page ever car
 **Trade-off:** we accept it because the count is always correct. A stored "rooms free per night" table was rejected: it would be a second copy of the bookings that cannot be saved in the same transaction (R3, rationale §4.8). **To reduce it later:** cache search results for one minute and drop them when a room or booking in that city changes (the option kept in reserve in D28).
 
 Sources: [rationale](entities-rationale.md) §1, §2.1, §3, §4.8; [decisions](decisions.md) D10–D13, D27, D28; [S3 data model](report/s3-data.md).
-
----
 
 ## 7. Partner Integration Summary
 

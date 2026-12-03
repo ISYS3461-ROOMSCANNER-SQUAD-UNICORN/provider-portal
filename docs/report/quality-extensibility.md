@@ -1,6 +1,6 @@
 # Quality: Extensibility
 
-## Advantage
+## Advantages
 
 **1. Same backend module internal structure**
 
@@ -10,14 +10,14 @@
 
 Modular monolith architecture splits the backend structure into multiple modules for each system feature group, the internal structure remains similar, with layers including controller, service, repository, model, and DTOs. When a new feature group is introduced, it is established as a new module with its own internal package following the *same* structure, and the Modulith test (A05) fails the build if another module reaches its internal package (non-public).
 
-**2. Normalized data model**
+**2. Normalized data model - main database**
 
 - Relevant references:
     - Decisions: D09
-    - Data model: entities-architecture
+    - Data model: ER diagram
     - Rationale: 4.10
 
-The data model is normalized, indicating that any non-key attribute is represented only once in a single table, which will also hold true for any future values. For example, when adding a new amenity (e.g. `DISH_WASHER`), it only requires adding a new entry in the `amenity` table and a new amenity code in the API contract. 
+The main database's data model is normalized, indicating that any of its non-key attribute is represented only once in a single table, which will also hold true for any future values. For example, when adding a new amenity (e.g. `DISH_WASHER`), it only requires adding a new entry in the `amenity` table and a new amenity code in the API contract. 
 
 ## Limitations
 

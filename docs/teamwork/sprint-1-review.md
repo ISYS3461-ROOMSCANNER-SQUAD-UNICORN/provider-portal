@@ -1,7 +1,7 @@
 # Sprint 1 Review and Retrospective (Milestone 1)
 
-**Team:** Provider Portal (PP) · **Sprint:** up to Milestone 1 (due Thu 4 Dec 2026) · **Prepared:** 29 Nov 2026, updated 2 Dec 2026, draft · **Ticket:** #48
-**Status:** DRAFT. Numbers are from the board on 2 Dec. `[UPDATE 3 Dec]` marks what must be refreshed before submission. `[TEAM]` marks what the team fills in together.
+**Team:** Provider Portal (PP) · **Sprint:** up to Milestone 1 (due Thu 4 Dec 2026) · **Prepared:** 29 Nov 2026, updated 4 Dec 2026 · **Ticket:** #48
+**Status:** Final numbers from the board on 4 Dec (all report pull requests merged). `[TEAM]` marks what the team fills in together.
 
 ## 1. Sprint Goal
 
@@ -9,7 +9,7 @@ Deliver the Milestone 1 design: the data model, the six C4 diagrams plus the sys
 
 ## 2. Review: What Was Finished
 
-**Team decisions:** 29 of 31 integration decisions (D01–D31) were agreed on 22 Nov. D08 (branches in search) was settled at the CP meeting on 28 Nov and closed. D16 (rating percentage) is waiting for CP to confirm. `[UPDATE 3 Dec]`
+**Team decisions:** all 31 integration decisions (D01–D31) are closed. 29 were agreed on 22 Nov; D08 (branches in search) and D16 (rating percentage, by star group) were settled at the CP meeting on 28 Nov.
 
 **Shared work:**
 
@@ -18,21 +18,21 @@ Deliver the Milestone 1 design: the data model, the six C4 diagrams plus the sys
 | Data model session and source of truth (`entities-rationale.md`, ER diagram) | #44 | Done (27 Nov) |
 | Final proposal sent to CP | n/a | Sent 26 Nov |
 | System context diagram | n/a | Done |
-| API contract update to v0.4 | #43 | Published 2 Dec, two days late; all five slices merged |
-| Design report assembly | #45 | First PDF built (PR #108); rebuild after the last sections merge |
+| API contract update to v0.4 | #43 | Published 2 Dec, two days late; all five slices merged. D16 rule added 4 Dec |
+| Design report assembly | #45 | Done 4 Dec (PR #108): 41-page PDF with every merged section and the squad data model |
 | Slides | #46 and slice slide tickets | Dropped 2 Dec: we present from the report and diagrams |
 | Practice run | #47 | Due 3 Dec |
 | Submission | #49 | Due 4 Dec |
 
 **Per slice** (each slice has five tickets: tables, contract, diagram, walk-through, quality; the slide tickets were closed on 2 Dec):
 
-| Slice | Owner | Merged | In review | `[UPDATE 3 Dec]` |
-|---|---|---|---|---|
-| S1 Accounts, Security & PMS | LAnh-Huy | contract #51 | tables #50, container diagram #52, walk-through #53, security #54 | |
-| S2 Rooms, Branches & Discounts | s4053653 | contract #57 | tables #56, Property diagram #58, walk-through #59, maintainability #60, extensibility #61 | |
-| S3 Search, Ratings & Events | XwolveX | frontend container #65, walk-through #66, performance #67, contract #64, S3 slide images #68 | tables #63 | |
-| S4 Booking | quangdong26 | tables #69, contract #70, Booking diagram #71, Bookings diagram #72, scalability #74 | walk-through #73 | |
-| S5 Payments & Cancellation | billybean93 | contract #77, walk-through #79 | tables #76, Payment diagram #78, resilience #80 | |
+| Slice | Owner | Merged |
+|---|---|---|
+| S1 Accounts, Security & PMS | LAnh-Huy | tables #50, contract #51, backend container diagram #52, walk-through #53, security #54 |
+| S2 Rooms, Branches & Discounts | s4053653 | tables #56, contract #57, Property diagram #58, walk-through #59, maintainability #60, extensibility #61 |
+| S3 Search, Ratings & Events | XwolveX | tables #63, contract #64, frontend container #65, walk-through #66, performance #67, S3 slide images #68 |
+| S4 Booking | quangdong26 | tables #69, contract #70, Booking diagram #71, Bookings diagram #72, walk-through #73, scalability #74 |
+| S5 Payments & Cancellation | billybean93 | tables #76, contract #77, Payment diagram #78, walk-through #79, resilience #80 |
 
 **Design changes made during the sprint:**
 
@@ -61,7 +61,7 @@ Deliver the Milestone 1 design: the data model, the six C4 diagrams plus the sys
 ### Risks for the submission
 
 - The API contract v0.4 was published on 2 Dec, two days after the date promised to CP, because three slices opened their contract work late.
-- On 2 Dec, 14 report sections were still in review, and the report PDF can only be rebuilt once they merge.
+- Reviews were the bottleneck: on 2 Dec, 14 report sections were still in review. The last ones merged on the night of 3–4 Dec; two diagrams (#99, #101) had their final small fixes made by billybean93 so the report could be rebuilt in time.
 - **Stand-up records:** TW-S04 asks for at least two per week on the board. The board shows one per week (#42 week 4, #82 week 5).
 - `[TEAM]` add your own.
 
@@ -70,8 +70,9 @@ Deliver the Milestone 1 design: the data model, the six C4 diagrams plus the sys
 1. **Two stand-ups every week,** each uploaded to the board within 24 hours, with did / do / blocks for every member.
 2. **Move your own card** when you open a branch or a pull request; the board does not move cards by itself.
 3. **Open a draft pull request on the first day** of a ticket, so others can see progress early.
-4. **Confirm hosting and tools before drawing diagrams,** to avoid redrawing.
-5. `[TEAM]` add your own.
+4. **Review within one day,** and request the reviewer named on the ticket when opening a pull request.
+5. **Confirm hosting and tools before drawing diagrams,** to avoid redrawing.
+6. `[TEAM]` add your own.
 
 ## 4. Session With the Lecturer (TW-S05)
 

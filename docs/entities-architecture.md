@@ -452,6 +452,15 @@ Shared plumbing such as partner sign-in checks, the CP sender and outgoing messa
 
 **Recommendation:** A folder volume, resizing on upload: logo 256×256, room photos at most 1280 px wide, saved as compressed JPEG or WebP. Maximum 10 photos per room and 5 MB per upload.
 
+**🔄 Update (29 Nov 2026): files go to Cloudflare R2.** On Render (A17) a disk belongs to one instance, so the two backend instances (S04) cannot share a folder volume. Provider logos and room photos now go to **Cloudflare R2**, an outside file store.
+
+- **What stays the same:** the backend still resizes on upload (our feature, PP-PROFILE-M01), with the same sizes and limits. The database still stores only the file's key (`provider_profile.logo_path`, `room_image.file_path`). No table change.
+- **How images are shown:** files are readable by public link, so the website and CP load them straight from R2. Only the backend can upload or delete; its R2 keys live in environment variables. File names are random, so links cannot be guessed from IDs.
+- **Development:** MinIO runs in Docker on our own machines. It speaks the same language as R2 (the S3 API), so the code is the same and only the settings change.
+- **Why R2:** free up to 10 GB with no download charges; both backend instances use it without extra setup; no extra Render service or disk to pay for and keep running.
+- **Rejected: MinIO as our own Render service.** A disk needs a paid service, it is one more thing to keep awake and back up, and as a private service every image would have to pass through our backend to reach CP.
+- **Cost:** an outside dependency, like PayPal and Gmail. DEP-M02 asks us to Dockerize "monoliths, databases, caches and the frontend"; a file store is not on that list, and we say this in the report. Signing up needs a card, even on the free plan.
+
 **Decide with:** PP only
 
 ---
@@ -619,6 +628,19 @@ Shared plumbing such as partner sign-in checks, the CP sender and outgoing messa
 
 **Recommendation:** One PP machine with one Docker Compose file. Test on two laptops on the same Wi-Fi early. Don't leave that to the demo week.
 
+**🔄 Update (29 Nov 2026): we host on Render.** PP and CP each run on Render, every part as its own Docker service:
+
+| Render service | Count | Note |
+|---|---|---|
+| Frontend | 1 | Docker web service serving the built website |
+| Backend | 1 service, 2 instances | No disk, so Render can run two instances and spread requests (S04) |
+| PostgreSQL | 3 | Main, booking USA, booking Canada. Official `postgres` image as a private service with a disk, not Render's managed database, so it stays Dockerized (DEP-M02) |
+| Redis | 2 | Login and cache. Official `redis` image as a private service; Redis: login has a disk for its save file |
+
+- **No front-door server of our own.** Render's router gives HTTPS and spreads requests across backend instances (D22).
+- **Plan for:** a paid always-on plan for the backend (free services sleep after about 15 minutes, so PayPal's messages and CP's calls would wait); a service with a disk runs only one instance; room images can no longer sit on a disk shared by both backend instances, so they go to Cloudflare R2 (A09).
+- **To check with Dr. Tri:** do separate Render services count as separate machines for DEP-M01?
+
 **Decide with:** CP (they need our machine's address)
 
 ---
@@ -685,7 +707,7 @@ Shared plumbing such as partner sign-in checks, the CP sender and outgoing messa
 | A06 | Partner vs website | Same app, separate paths and checks |
 | A07 | Redis | Two containers |
 | A08 | Background jobs | Timer inside backend |
-| A09 | Images | Folder volume, resize on upload |
+| A09 | Images | Folder volume, resize on upload. 🔄 29 Nov: Cloudflare R2 (MinIO in development) |
 | A10 | Email | Mail-catcher for dev, real sender for demo |
 | A11 | Live connection | Inside backend, WebSocket with STOMP |
 | A12 | Frontend | React with Vite |
@@ -693,7 +715,7 @@ Shared plumbing such as partner sign-in checks, the CP sender and outgoing messa
 | A14 | Frontend state | TanStack Query plus a small store |
 | A15 | Backend diagrams | Booking and Payment |
 | A16 | Frontend diagrams | Bookings and Property |
-| A17 | Machines | One PP machine, Docker Compose |
+| A17 | Machines | One PP machine, Docker Compose. 🔄 29 Nov: Render, one Docker service per part |
 | A18 | Repository | One repository, two folders |
 | A19 | Building before CP is ready | Fake CP for development only |
 
@@ -701,6 +723,6 @@ Shared plumbing such as partner sign-in checks, the CP sender and outgoing messa
 
 - Maven or Gradle for the whole team (A01)?
 - Is CP happy to use a STOMP client for the live event connection (A11)?
-- How much memory does the demo machine have? This matters for A17.
+- Which Render plan does each service need? Free services sleep; the backend must stay awake for PayPal and CP (A17).
 - Do we want the receptionist to see live booking updates on their screen? Not required by the SRS; skip unless there's time.
 - What does "max guests per room" mean for the quantity rule? The SRS only requires rooms ≤ adults + children. Decide whether we also cap guests per room.

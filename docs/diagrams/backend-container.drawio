@@ -92,7 +92,7 @@
             <mxPoint as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="e_cp_backend_ws" edge="1" parent="1" source="customer_portal" style="edgeStyle=orthogonalEdgeStyle;html=1;fontSize=11;fontColor=default;labelBackgroundColor=default;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.853;entryY=-0.003;entryDx=0;entryDy=0;entryPerimeter=0;align=center;verticalAlign=middle;fontFamily=Helvetica;defaultLabelBackgroundColor=page;labelPadding=0 4;resizable=0;fillColor=none;gradientColor=none;" target="backend_1" value="Event top-two (EVENT-02)&lt;br&gt;[Socket / WSS STOMP via Render]">
+        <mxCell id="e_cp_backend_ws" edge="1" parent="1" source="customer_portal" style="edgeStyle=orthogonalEdgeStyle;html=1;fontSize=11;fontColor=default;labelBackgroundColor=default;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.853;entryY=-0.003;entryDx=0;entryDy=0;entryPerimeter=0;align=center;verticalAlign=middle;fontFamily=Helvetica;defaultLabelBackgroundColor=page;labelPadding=0 4;resizable=0;fillColor=none;gradientColor=none;startArrow=blockThin;startFill=1;" target="backend_1" value="Event top-two (EVENT-02)&lt;br&gt;[Socket / WSS STOMP via Render]">
           <mxGeometry relative="1" x="-0.0499" as="geometry">
             <mxPoint as="offset" />
             <Array as="points">

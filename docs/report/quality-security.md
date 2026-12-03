@@ -12,12 +12,12 @@
 
 ## Limitations
 
-1. **Membership-tier trust is intended by D25, but conflicts with the API contract**  
-   D25 decides to remove MEMBER-01 and have `Provider Portal` trust the membership tier supplied by the authenticated `Customer Portal`, which owns customer accounts. However, the current API contract still lists MEMBER-01, says PP verifies membership through it, and says PP must not rely solely on unverified client-provided values (`api-contract/README.md` §§5.3a, 5.11). These documents conflict, so this trust model should not be presented as settled until the contract is aligned with D25 or the decision is revised.
-   *Concrete example:* Under D25's intended behavior, if CP sends an incorrect membership tier with a quote request, PP could apply an unentitled discount; a signed partner pass authenticates CP but does not independently verify the customer's tier.
-   *Trade-off:* If D25 is retained, PP avoids a membership lookup on every quote and keeps no customer PII, but accepts the risk of a CP bug or compromised partner credentials. The contract discrepancy must be resolved before treating this as the implemented behavior.
+1. **Membership-tier trust (D25)**
+   BOOK-00 accepts `membershipTier` from the authenticated `Customer Portal`; `Provider Portal` no longer calls MEMBER-01. The signed partner pass authenticates CP, but does not independently verify the customer's tier.
+   *Concrete example:* If CP sends an incorrect membership tier with a quote request because of a bug or compromised partner credentials, PP could apply an unentitled discount.
+   *Trade-off:* PP avoids a membership lookup on every quote and does not own customer accounts or a membership database. It still stores booking contact details such as customer email and phone, and payout details such as the payout email.
 
-2. **Publicly reachable front-door server (Caddy, D22)**  
-   Deploying Caddy on a public server with HTTPS makes PayPal webhooks and CP-to-PP calls reachable, but also exposes the public endpoint to internet traffic. The system-context diagram shows Caddy load-balancing requests across both backend copies.
-   *Concrete example:* A bot repeatedly submits wrong passwords for one account to `POST /api/v1/auth/login`. The documented control is an account lockout after five failures for that account within 60 seconds; the documentation does not establish IP-based rate limiting.
-   *Trade-off:* A public HTTPS endpoint supports the planned deployment and PayPal webhook delivery (D22). IP allowlisting for `/partner/v1/**` and PayPal webhooks, and rate limiting at Caddy, are future proposals—not existing controls.
+2. **Public endpoint on Render (D22, A17)**
+   The Render deployment exposes the provider portal over HTTPS so CP can call PP and PayPal can deliver webhooks. This also makes the public endpoint reachable by internet traffic.
+   *Concrete example:* A bot repeatedly submits wrong passwords for one account to `POST /api/v1/auth/login`. The documented account lockout after five failures for that account within 60 seconds is an existing control; the documentation does not establish IP-based rate limiting.
+   *Trade-off:* Existing documented controls include HTTPS, signed short-lived partner passes for CP routes, and PayPal signature verification for webhook notices. IP allowlisting for `/partner/v1/**` and PayPal webhooks, and rate limiting at the edge or application, are proposed mitigations—not existing controls.

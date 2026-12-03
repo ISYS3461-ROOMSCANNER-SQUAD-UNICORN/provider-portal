@@ -2,7 +2,8 @@
 This walkthrough traces the 2 features below through across the following:
 - [Property frontend component diagram](../diagrams/frontend-component-property.drawio.png)
 - Simple representation of backend `Property` and `Discount` modules containing the layers: controller → service → repository → database
-- [Entity-Relationship Diagram data model](../entities-architecture.md)
+- [Entity-Relationship Diagram data model](../diagrams/entities-erd.drawio.png)
+- [S2 data explanations](./s2-data.md)
 
 ## 1. Feature: Add a room listing
 - Objective: Add room listing with amenities and a discount package
@@ -32,11 +33,12 @@ This walkthrough traces the 2 features below through across the following:
     2. Backend `Property` module receives the request, verifies that the room listing has no upcoming pending or confirmed bookings with the `Booking` module public interface (in-process): upcoming bookings for this room. 
         - `Property` controller → `Property` service → `Booking` module public interface
         - If pending or confirmed bookings exist, the operation is cancelled and a 409 Conflict response is returned to the frontend. 
-        - If not, the `Property` service archives the room listing by creating a record in the `archived_room_listing` table:
-            - `Property` service → repository → database (table `archived_room_listing`)
-    After successfully archiving the listing, the `Property` module removes the original record from the `room_listing`, `room_image`, `room_amenity`, and `room_discount` tables: 
-        - `Property` service → repository → database (tables `room_listing`, `room_image`, `room_amenity`)
-        - `Property` service → `Discount` public interface (in-process) → `Discount` service → repository → database (table `room_discount`)
+        - If not, the `Property` service archives the room listing (next step)
+            
+    3. In one transaction, the `Property` module inserts a new row in `archived_room_listing` (same ID, with `amenities` and `images` as JSON snapshots), and deletes the original record from tables `room_listing`, `room_image`, `room_amenity`, and from `room_discount` through `Discount` module's interface:
+        - <u>Insert new archived room listing</u>: `Property` service → repository → database (table `archived_room_listing`) 
+        - <u>Deletes record from relevant tables of `Property` module</u>: `Property` service → repository → database (tables `room_listing`, `room_image`, `room_amenity`)
+        - <u>Deletes record from relevant tables of `Discount` module</u>: `Property` service → `Discount` public interface (in-process) → `Discount` service → repository → database (table `room_discount`)
 
 ## 3. One thing that can go wrong
 

@@ -2,8 +2,22 @@
 
 ## Advantage
 
-- Modular monolith architecture while splits the backend structure into multiple modules for each system entity, the internal structure remains similar, with layers including controller, service, repository, model, and DTO. Any new feature (e.g. add new property/branch) can follow that pattern in appropriate module (e.g. branch module).
-- The data model is normalized, meaning any non-key field only appears once in 1 table, which applies also to any new fields in the future. For example, if a branch wants to declare it has a pool, a new field `poolAvailable` can be added to the `branch` table, other linked tables such as `booking` can access this new info through the branch ID and join operation without any changes, ensuring consistency through reference foreign keys.
+**1. Same backend module internal structure**
+
+- Relevant references:
+    - Architecture: A04, A05
+    - CommonRequirements: BE-M01
+
+Modular monolith architecture splits the backend structure into multiple modules for each system feature group, the internal structure remains similar, with layers including controller, service, repository, model, and DTOs. When a new feature group is introduced, it is established as a new module with its own internal package following the *same* structure, and the Modulith test (A05) fails the build if another module attempts to access it.
+
+**2. Normalized data model**
+
+- Relevant references:
+    - Decisions: D09
+    - Data model: entities-architecture
+    - Rationale: 4.10
+
+The data model is normalized, indicating that any non-key attribute is represented only once in a single table, which will also hold true for any future values. For example, when adding a new amenity (e.g. `DISH_WASHER`), it only requires adding a new entry in the `amenity` table and a new amenity code in the API contract. 
 
 ## Limitations
 
@@ -27,4 +41,4 @@ For this project, the team has determined that discount packages will only be ba
 For database sharding, the team has decided on sharding by branch country which enables each shard to handle bookings for branches located in the US or Canada. However, this approach complicates the process of adding more countries. For instance, when expanding to Ecuador, the system would need a new booking database with a different ID prefix (e.g., EC), along with new routing configurations to connect to the main primary database and facilitate cross-country bookings. 
 - This trade-off is acceptable for this project since the requirement is limited to just two countries.
 
-Sources: [rationale](../entities-rationale.md); [decisions](../decisions.md); [S4 data model](s4-data.md).
+Sources: [rationale](../entities-rationale.md); [architecture](../entities-architecture.md); [decisions](../decisions.md); [S2 data model](s2-data.md); [S4 data model](s4-data.md).

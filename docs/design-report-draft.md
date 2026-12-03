@@ -14,7 +14,7 @@
 | **Level chosen** | Medium in every requirement group |
 | **Backend** | Modular monolith (BE-M01–M08): Spring Boot 3 with Spring Modulith, PostgreSQL, Redis (A01, A02) |
 | **Frontend** | Modularized components (FE-M01–M03): React with Vite (A12, A13) |
-| **Deployment** | Docker on multiple machines (DEP-M01/M02), public servers with HTTPS (D22) |
+| **Deployment** | Render, every part as its own Docker service (DEP-M01/M02, A17); public HTTPS from Render (D22) |
 | **Integration** | Authorized partner REST plus one live socket message (INT-M01–M03, PP-EVENT-M01) |
 | **Service countries** | USA and Canada. All prices in USD (D01). |
 
@@ -40,7 +40,7 @@
 | Shard | One of several databases that each hold part of the same kind of data |
 | Cache | A short-lived copy of data, kept to avoid asking for it again |
 | Pass | A short-lived signed token that proves which system sent a request (D21) |
-| Front-door server | The reverse proxy that receives all traffic, handles HTTPS and forwards to the backend (D22) |
+| Render router | Render's built-in entry point: gives each public service an HTTPS address and spreads requests across backend instances (D22) |
 | Quote | A saved price that also holds the rooms for 15 minutes (D03, D04) |
 | Notice | A message PP sends to CP about a booking change (D20) |
 
@@ -102,7 +102,7 @@
 | Booking database: Canada (PostgreSQL) | The same four tables for Canadian branches | BE-M07, D27 |
 | Redis: login | Token blacklist, failed-login counters, lockouts, Google sign-in state | PP-LOGIN-M04 asks for a dedicated instance (A07) |
 | Redis: cache | Rating summaries from CP, kept 10 minutes | BE-M08, D13, D28. Flushing it never logs anyone out. |
-| File volume | Logo and room image files. The database stores only the path. | A09 |
+| File store: Cloudflare R2 (outside service) | Logo and room image files. The database stores only the file's key. Both backend instances share it; the website and CP load images by public link. | A09 |
 
 **Why the shard key is the branch's country (D27):**
 
@@ -132,7 +132,7 @@ One short paragraph each: purpose, then the one choice worth defending. Field ta
 - **`city`**: fixed list of cities with time zone (PP-ROOM-S01, D09, D29). *Choice:* a fixed list shared with CP, so city names always match in search and events (E02).
 - **`branch`**: one property at one address (PP-ROOM-S01). *Choice:* country is reached through `city`, so it is never stored twice and can never disagree. A branch's city cannot change once it has bookings.
 - **`room_listing`**: one kind of room with a quantity and a nightly price in cents (PP-ROOM-S02, E03, E10). *Choice:* available quantity is calculated per date range, never stored (D11).
-- **`room_image`**: image rows pointing at files on the volume (PP-ROOM-S05, A09). *Choice:* files stay out of the database.
+- **`room_image`**: image rows pointing at files in the file store, Cloudflare R2 (PP-ROOM-S05, A09). *Choice:* files stay out of the database.
 - **`amenity`, `room_amenity`**: seven fixed amenity codes and which rooms have them (PP-ROOM-S06, PP-ROOM-M01, D09). *Choice:* a link table, so the database refuses unknown or repeated amenities (E04).
 - **`archived_room_listing`**: deleted rooms (PP-ROOM-S04). *Choice:* a real separate table with the same ID, because the SRS says "separate archive table". A "deleted" flag was rejected.
 
@@ -181,15 +181,15 @@ Not enforced by the database: links between the main database and the booking da
 |---|---|---|
 | 2.1 Registration | `provider_account` (incl. activation link), `country` | Email service |
 | 2.2 Login and sessions | `provider_account`, `refresh_token` | Redis: login; Google (S07) |
-| 2.3 Profile | `provider_profile`, `provider_account` | File volume |
-| 2.4 Rooms, images, classification | `branch`, `city`, `room_listing`, `room_image`, `amenity`, `room_amenity`, `archived_room_listing`; `booking` for workflow lists | File volume |
+| 2.3 Profile | `provider_profile`, `provider_account` | File store: R2 |
+| 2.4 Rooms, images, classification | `branch`, `city`, `room_listing`, `room_image`, `amenity`, `room_amenity`, `archived_room_listing`; `booking` for workflow lists | File store: R2 |
 | 2.5 Search | `room_listing.search_text`, `room_amenity`, `provider_profile`, `branch`, `city`; `booking` and `price_quote` for availability | Redis: cache |
 | 2.6 Reservations and money | `price_quote`, `booking`, `return_payout`, `outgoing_message` | PayPal; CP |
 | 2.7 Rating statistics | none | CP; Redis: cache |
 | 2.8 Discounts | `discount_package`, `room_discount`; copied into `price_quote` | |
 | 2.9 PMS subscription | `pms_subscription` | PayPal |
 | 2.10 Event recommendations | `provider_profile`, `branch`, `city`, `room_listing` (read only) | CP; Redis: cache; live connection |
-| S04 Backup backend | `shedlock` | Front-door server |
+| S04 Backup backend | `shedlock` | Render router |
 
 ---
 
@@ -271,23 +271,21 @@ Feature folders: auth, profile, property (branches and rooms), bookings, discoun
 
 ### 4.7 Deployment (DEP-M01/M02, A17, D22, S04)
 
-- PP runs on one machine and CP on another. They talk over the network (DEP-M01, A17).
-- Both are public servers with real web addresses. The front-door server gets trusted HTTPS certificates automatically (D22). This is also what lets PayPal reach our webhook (D05).
-- Everything runs in Docker from one Docker Compose file (DEP-M02):
+- PP and CP each run on Render and talk over the network (DEP-M01, A17). `[CHECK]` Dr. Tri to confirm separate Render services count as separate machines.
+- Every part is its own Docker service (DEP-M02). Render gives each public service a web address with trusted HTTPS, so we run no front-door server of our own (D22). This is also what lets PayPal reach our webhook (D05).
 
-| Container | Count | Note |
+| Render service | Count | Note |
 |---|---|---|
-| Front-door server | 1 | HTTPS; sends requests to a backend copy; switches to the other when one stops answering (S04) |
-| Backend | 2 | Identical copies, no state in memory (R8, PP-BOOK-U01) |
-| Frontend | 1 | Static website |
-| PostgreSQL | 3 | Main, booking USA, booking Canada |
-| Redis | 2 | Login, cache |
-| Mail-catcher | 1 | Development only; a real sender for the demo (A10) |
+| Backend | 1 service, 2 instances | Identical, no state in memory (R8, PP-BOOK-U01). Render's router spreads requests and skips an instance that fails its health check (S04) |
+| Frontend | 1 | Docker web service serving the built website |
+| PostgreSQL | 3 | Main, booking USA, booking Canada; official image with a disk |
+| Redis | 2 | Login (with a disk for its save file), cache |
+| Mail-catcher | 1 | Development only, on our own machines; a real sender for the demo (A10) |
 
-- Both backend copies mount the same file volume, so either can serve any image.
+- Logos and room images go to Cloudflare R2, outside Render, because the two backend instances cannot share a disk. MinIO stands in for it in development (A09). DEP-M02 does not list file stores, so this outside service is used like PayPal.
 - Timed jobs (notice retries, payout safety check, clean-ups) take a `shedlock` lock so only one copy runs each job.
 
-`[PLACEHOLDER: hosting provider, machine size and web addresses. A17 estimated 8 GB of memory before the second backend copy was added.]`
+`[PLACEHOLDER: Render plan per service and web addresses.]`
 
 ### 4.8 Required C4 diagrams (ARCH-D01–D06)
 
@@ -295,13 +293,13 @@ Rules for all six: C4 notation; consistent level of detail; other containers, CP
 
 > **[PLACEHOLDER — DIAGRAM]** Backend container diagram · file: docs/diagrams/backend-container.drawio.png · owner: [PLACEHOLDER: slice] · must show:
 > - PP subsystem boundary; CP as one outside box (ARCH-D01)
-> - Front-door server, two backend copies, main database, two booking databases, two Redis, file volume
-> - External systems used directly: PayPal, email service, Google
+> - Render router, the backend (two instances), main database, two booking databases, two Redis
+> - External systems used directly: PayPal, email service, Google, Cloudflare R2 (image files)
 > - Partner connections: REST both ways, STOMP socket for event suggestions, each labelled (ARCH-D05)
 > - The nine modules named inside the backend box, without internals (ARCH-D04)
 
 > **[PLACEHOLDER — DIAGRAM]** Frontend container diagram · file: docs/diagrams/frontend-container.drawio.png · owner: [PLACEHOLDER: slice] · must show:
-> - Receptionist, browser, the React website container, the front-door server and the backend as one box (ARCH-D01)
+> - Receptionist, browser, the React website container and the backend as one box (ARCH-D01)
 > - The layers: UI, hooks, services, state (FE-L01–L05)
 > - `components/common` and the seven feature folders (FE-M01–M03)
 > - REST to `/api/v1`; the live connection for booking updates (S09); Google sign-in redirect (S07)
@@ -357,7 +355,7 @@ Each trace names: frontend part → backend module → data store → partner or
 1. The receptionist opens a branch and fills in the room form (`features/property` UI → hook → service).
 2. **Property** checks the branch belongs to the logged-in provider (`branch.provider_id`).
 3. Property saves `room_listing` and one `room_amenity` row per chosen amenity (main database). The database refuses unknown amenity codes (R7).
-4. Uploaded images are resized to at most 1280 px wide and saved on the **file volume**. Property saves one `room_image` row per file. Limits: 10 images, 5 MB each (A09).
+4. Uploaded images are resized to at most 1280 px wide and saved in **Cloudflare R2**. Property saves one `room_image` row per file, holding the file's key. Limits: 10 images, 5 MB each (A09).
 5. Property rebuilds the room's `search_text` (PP-SEARCH-M01). `[CHECK]` Whether this happens in the same request or shortly after is not stated; the docs accept "a few seconds' delay" for some changes.
 6. The receptionist creates a package in `features/discounts`. **Discount** saves `discount_package` with a percent from 1 to 100 (D07).
 7. The receptionist assigns the package to the room. Discount asks Property, through its public interface, that the room belongs to this provider `[CHECK]`, then saves `room_discount`. Assigning a second package replaces the first, because the table is keyed by room.
@@ -366,7 +364,7 @@ Each trace names: frontend part → backend module → data store → partner or
 ### (c) Customer searches
 
 1. The customer searches in CP. CP's backend calls SEARCH-01 on `/partner/v1` with its signed pass (D21).
-2. The front-door server sends the request to a backend copy. The pass is checked on the partner path (A06).
+2. Render's router sends the request to a backend instance. The pass is checked on the partner path (A06).
 3. **Search** asks **Property** for matching rooms in the **main database**: typed words against `search_text`, filters as "any of" inside a group and "all of" between groups (D10, PP-SEARCH-M01).
 4. Availability for the dates is: quantity − rooms in overlapping pending or confirmed bookings − rooms in live holds (D11). This count runs in the one booking database for that city's country (D27). `[CHECK]` The docs list Search as calling Property, Discount and Rating only; the availability count must come from Booking's public interface.
 5. Search asks **Rating** for the ratings of the providers on this page.
@@ -447,8 +445,8 @@ Two advantages and two limitations for each quality, each with an example from t
 | | Point | Concrete example | Source |
 |---|---|---|---|
 | + | Notices cannot be lost | "Booking confirmed" is saved in the same transaction as the status change, then retried up to 10 times. CP can restart mid-demo and still get it. | D20, R3 |
-| + | A backend copy can fail | Two identical copies sit behind the front-door server. Stop one and bookings from the website and from CP still work. | S04, PP-BOOK-U01, R8 |
-| − | One main database, one machine | Both backend copies use the same main database on the same machine. If it stops, login, rooms and search all stop. There is no database copy. | A17, entities-rationale §2 |
+| + | A backend copy can fail | Two identical instances sit behind Render's router. If one fails its health check, bookings from the website and from CP still work. | S04, PP-BOOK-U01, R8 |
+| − | One main database | Both backend instances use the same main database. If it stops, login, rooms and search all stop. There is no database copy. | A17, entities-rationale §2 |
 | − | Some paths depend on the partner being up | CP's "my bookings" page asks PP each time, so it fails when PP is down. Our search needs CP for ratings that are not in the cache. | D17, D13 |
 
 ### 6.4 Scalability
@@ -456,7 +454,7 @@ Two advantages and two limitations for each quality, each with an example from t
 | | Point | Concrete example | Source |
 |---|---|---|---|
 | + | Bookings are split by country | A receptionist's list and every availability count touch only one of the two booking databases. | D27, BE-M07 |
-| + | The backend holds no state | Sessions are in Redis and PostgreSQL, files on a shared volume, so more backend copies can be added behind the front-door server. | R8, S04 |
+| + | The backend holds no state | Sessions are in Redis and PostgreSQL, files in Cloudflare R2, so more backend instances can be added on Render. | R8, S04 |
 | − | Rooms and search are not sharded | All search reads hit the single main database. More backend copies do not help there. | S10 (shard-only search skipped), entities-rationale §2 |
 | − | Cross-shard work and a fixed split | A customer's booking list and the notice job ask both databases and merge. The split is by country, so if one country grows much larger it cannot be rebalanced without changing the key. | D27 |
 
@@ -522,7 +520,7 @@ All REST paths are relative to `/partner/v1`, over HTTPS (D22), with a signed pa
 |---|---|---|
 | S02 | Teamwork at Ultimo (TW-U01–U06) | No design change. Every task has a Definition of Done checklist. |
 | S03 | JSON example for every endpoint (TW-U04) | No design change. Examples go in the contract and feed the fake CP used in development (A19). |
-| S04 | Backup booking backend (PP-BOOK-U01) | Two backend copies behind the front-door server. Rule R8: nothing kept in memory. New `shedlock` table so timed jobs run once. Shared file volume. More memory on the PP machine. |
+| S04 | Backup booking backend (PP-BOOK-U01) | Two backend instances behind Render's router. Rule R8: nothing kept in memory. New `shedlock` table so timed jobs run once. Images in Cloudflare R2. |
 | S06 | Refresh tokens (PP-LOGIN-U02) | New `refresh_token` table. Short access token, 7-day refresh token, each refresh token used once. |
 | S07 | Google sign-in (PP-REG-U01/U02, PP-LOGIN-U01) | `provider_account` gains `auth_provider` and `google_subject`; `password_hash` becomes optional. A "complete your details" step before the account row is created. Google becomes an external system on the diagrams. |
 | S08 | PayPal webhook | Already core (D05). Needs the public deployment (D22) and a signature check. |

@@ -1,0 +1,360 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net" agent="draw.io" version="29.0.3">
+  <diagram id="booking-components" name="Booking component diagram">
+    <mxGraphModel dx="3180" dy="1930" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="3180" pageHeight="1930" math="0" shadow="0" background="#ffffff">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="pp" value="&lt;b style=&quot;font-size:19px&quot;&gt;Provider Portal (PP)&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:14px&quot;&gt;[Software System: React + Spring Boot 3] · Our subsystem&lt;/span&gt;" style="rounded=1;arcSize=3;html=1;whiteSpace=wrap;fillColor=none;strokeColor=#6D8291;strokeWidth=1.5;dashed=1;dashPattern=6 4;container=1;collapsible=0;recursiveResize=0;align=left;verticalAlign=top;spacingTop=12;spacingLeft=14;fontFamily=Arial;fontColor=#123C60;pointerEvents=0;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="340" y="180" width="2480" height="1650" />
+        </mxCell>
+        <mxCell id="cp_scope" value="&lt;b style=&quot;font-size:19px&quot;&gt;Customer Portal (CP)&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:14px&quot;&gt;[Partner subsystem] · Owned by the CP team&lt;/span&gt;" style="rounded=1;arcSize=3;html=1;whiteSpace=wrap;fillColor=none;strokeColor=#6D8291;strokeWidth=1.5;dashed=1;dashPattern=6 4;container=1;collapsible=0;recursiveResize=0;align=left;verticalAlign=top;spacingTop=12;spacingLeft=14;fontFamily=Arial;fontColor=#123C60;pointerEvents=0;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="20" y="470" width="280" height="400" />
+        </mxCell>
+        <mxCell id="booking" value="&lt;b style=&quot;font-size:19px&quot;&gt;Booking&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:14px&quot;&gt;[Module: Java / Spring Modulith] · Selected component-diagram focus&lt;/span&gt;" style="rounded=1;arcSize=3;html=1;whiteSpace=wrap;fillColor=none;strokeColor=#6D8291;strokeWidth=1.5;dashed=1;dashPattern=6 4;container=1;collapsible=0;recursiveResize=0;align=left;verticalAlign=top;spacingTop=12;spacingLeft=14;fontFamily=Arial;fontColor=#123C60;pointerEvents=0;" vertex="1" parent="pp">
+          <mxGeometry as="geometry" x="60" y="330" width="2120" height="1050" />
+        </mxCell>
+        <mxCell id="api" value="&lt;b style=&quot;font-size:19px&quot;&gt;Booking API&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:14px&quot;&gt;[Component group: Java interfaces + DTOs] · Access contracts&lt;/span&gt;" style="rounded=1;arcSize=3;html=1;whiteSpace=wrap;fillColor=none;strokeColor=#6D8291;strokeWidth=1.5;dashed=1;dashPattern=6 4;container=1;collapsible=0;recursiveResize=0;align=left;verticalAlign=top;spacingTop=12;spacingLeft=14;fontFamily=Arial;fontColor=#123C60;pointerEvents=0;" vertex="1" parent="booking">
+          <mxGeometry as="geometry" x="30" y="300" width="700" height="480" />
+        </mxCell>
+        <mxCell id="core" value="&lt;b style=&quot;font-size:19px&quot;&gt;Booking Core&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:14px&quot;&gt;[Component group] · Internal N-Tier layers&lt;/span&gt;" style="rounded=1;arcSize=3;html=1;whiteSpace=wrap;fillColor=none;strokeColor=#6D8291;strokeWidth=1.5;dashed=1;dashPattern=6 4;container=1;collapsible=0;recursiveResize=0;align=left;verticalAlign=top;spacingTop=12;spacingLeft=14;fontFamily=Arial;fontColor=#123C60;pointerEvents=0;" vertex="1" parent="booking">
+          <mxGeometry as="geometry" x="790" y="50" width="1280" height="920" />
+        </mxCell>
+        <mxCell id="e_web" value="Receptionist actions / lists&lt;br&gt;&lt;b&gt;/api/v1/...&lt;/b&gt;&lt;br&gt;[HTTPS REST / JSON]" style="edgeStyle=none;noEdgeStyle=1;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=blockThin;endFill=1;strokeColor=#4A5662;strokeWidth=1.7;fontColor=#263848;fontFamily=Arial;labelBackgroundColor=#ffffff;labelBorderColor=none;whiteSpace=wrap;spacing=3;jumpStyle=arc;jumpSize=8;exitDx=0;exitDy=0;entryDx=0;entryDy=0;exitX=0.5;exitY=1;entryX=0.5;entryY=0;labelWidth=270;fontSize=14;" edge="1" parent="1" source="frontend" target="website">
+          <mxGeometry as="geometry" relative="1" x="0">
+            <Array as="points">
+              <mxPoint x="1075" y="450" />
+              <mxPoint x="1405" y="450" />
+            </Array>
+            <mxPoint as="offset" x="0.0" y="-35.0" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_cp_in" value="&lt;b&gt;BOOK-00 / 01 / 02 / 05&lt;/b&gt; (+ BOOK-03: S5)&lt;br&gt;Quote, create, retrieve and customer list&lt;br&gt;[HTTPS REST / JSON · /partner/v1]" style="edgeStyle=none;noEdgeStyle=1;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=blockThin;endFill=1;strokeColor=#4A5662;strokeWidth=1.7;fontColor=#263848;fontFamily=Arial;labelBackgroundColor=#ffffff;labelBorderColor=none;whiteSpace=wrap;spacing=3;jumpStyle=arc;jumpSize=8;exitDx=0;exitDy=0;entryDx=0;entryDy=0;exitX=1;exitY=0.5;entryX=0.5;entryY=0;labelWidth=400;fontSize=14;" edge="1" parent="1" source="cp" target="partner">
+          <mxGeometry as="geometry" relative="1" x="0.1">
+            <Array as="points">
+              <mxPoint x="320" y="670" />
+              <mxPoint x="320" y="460" />
+              <mxPoint x="2235" y="460" />
+            </Array>
+            <mxPoint as="offset" x="-614.0" y="-20.0" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_web_api" value="Receptionist commands / queries&lt;br&gt;[Java method call]" style="edgeStyle=none;noEdgeStyle=1;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=blockThin;endFill=1;strokeColor=#4A5662;strokeWidth=1.7;fontColor=#263848;fontFamily=Arial;labelBackgroundColor=#ffffff;labelBorderColor=none;whiteSpace=wrap;spacing=3;jumpStyle=arc;jumpSize=8;exitDx=0;exitDy=0;entryDx=0;entryDy=0;exitX=0.5;exitY=1;entryX=0.33;entryY=0;labelWidth=270;fontSize=14;" edge="1" parent="1" source="website" target="internal_api">
+          <mxGeometry as="geometry" relative="1" x="0">
+            <Array as="points">
+              <mxPoint x="1405" y="780" />
+              <mxPoint x="550" y="780" />
+            </Array>
+            <mxPoint as="offset" x="328.0" y="5.0" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_partner_api" value="CP commands / queries&lt;br&gt;[Java method call]" style="edgeStyle=none;noEdgeStyle=1;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=blockThin;endFill=1;strokeColor=#4A5662;strokeWidth=1.7;fontColor=#263848;fontFamily=Arial;labelBackgroundColor=#ffffff;labelBorderColor=none;whiteSpace=wrap;spacing=3;jumpStyle=arc;jumpSize=8;exitDx=0;exitDy=0;entryDx=0;entryDy=0;exitX=0.5;exitY=1;entryX=0.2;entryY=0;labelWidth=270;fontSize=14;" edge="1" parent="1" source="partner" target="internal_api">
+          <mxGeometry as="geometry" relative="1" x="-0.3">
+            <Array as="points">
+              <mxPoint x="2235" y="800" />
+              <mxPoint x="515" y="800" />
+            </Array>
+            <mxPoint as="offset" x="616.0" y="-15.0" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_int_dto" value="Uses&lt;br&gt;[Java records]" style="edgeStyle=none;noEdgeStyle=1;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=blockThin;endFill=1;strokeColor=#4A5662;strokeWidth=1.7;fontColor=#263848;fontFamily=Arial;labelBackgroundColor=#ffffff;labelBorderColor=none;whiteSpace=wrap;spacing=3;jumpStyle=arc;jumpSize=8;exitDx=0;exitDy=0;entryDx=0;entryDy=0;dashed=1;dashPattern=5 4;exitX=1;exitY=0.5;entryX=0;entryY=0.5;labelWidth=110;fontSize=14;" edge="1" parent="1" source="internal_api" target="internal_dto">
+          <mxGeometry as="geometry" relative="1" x="0">
+            <mxPoint as="offset" x="0" y="-22" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_ext_dto" value="Uses&lt;br&gt;[Java records]" style="edgeStyle=none;noEdgeStyle=1;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=blockThin;endFill=1;strokeColor=#4A5662;strokeWidth=1.7;fontColor=#263848;fontFamily=Arial;labelBackgroundColor=#ffffff;labelBorderColor=none;whiteSpace=wrap;spacing=3;jumpStyle=arc;jumpSize=8;exitDx=0;exitDy=0;entryDx=0;entryDy=0;dashed=1;dashPattern=5 4;exitX=1;exitY=0.5;entryX=0;entryY=0.5;labelWidth=110;fontSize=14;" edge="1" parent="1" source="public_api" target="external_dto">
+          <mxGeometry as="geometry" relative="1" x="0">
+            <mxPoint as="offset" x="0" y="-22" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_api_quote" value="Quote / hold; create / approve / list; cancel / payout&lt;br&gt;[Java via internal interface]" style="edgeStyle=none;noEdgeStyle=1;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=blockThin;endFill=1;strokeColor=#4A5662;strokeWidth=1.7;fontColor=#263848;fontFamily=Arial;labelBackgroundColor=#ffffff;labelBorderColor=none;whiteSpace=wrap;spacing=3;jumpStyle=arc;jumpSize=8;exitDx=0;exitDy=0;entryDx=0;entryDy=0;exitX=0.5;exitY=0;entryX=0.5;entryY=0;labelWidth=380;fontSize=14;" edge="1" parent="1" source="internal_api" target="services">
+          <mxGeometry as="geometry" relative="1" x="0">
+            <Array as="points">
+              <mxPoint x="595" y="845" />
+              <mxPoint x="1835" y="845" />
+            </Array>
+            <mxPoint as="offset" x="265.0" y="-10.0" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_search_api" value="Availability request&lt;br&gt;[Java via public interface]" style="edgeStyle=none;noEdgeStyle=1;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=blockThin;endFill=1;strokeColor=#4A5662;strokeWidth=1.7;fontColor=#263848;fontFamily=Arial;labelBackgroundColor=#ffffff;labelBorderColor=none;whiteSpace=wrap;spacing=3;jumpStyle=arc;jumpSize=8;exitDx=0;exitDy=0;entryDx=0;entryDy=0;exitX=0;exitY=0.5;entryX=0;entryY=0.5;labelWidth=270;fontSize=14;" edge="1" parent="1" source="search" target="public_api">
+          <mxGeometry as="geometry" relative="1" x="0.5">
+            <Array as="points">
+              <mxPoint x="380" y="330" />
+              <mxPoint x="380" y="1170" />
+            </Array>
+            <mxPoint as="offset" x="125" y="0" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_public_quote" value="Availability&lt;br&gt;[Java via interface]" style="edgeStyle=none;noEdgeStyle=1;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=blockThin;endFill=1;strokeColor=#4A5662;strokeWidth=1.7;fontColor=#263848;fontFamily=Arial;labelBackgroundColor=#ffffff;labelBorderColor=none;whiteSpace=wrap;spacing=3;jumpStyle=arc;jumpSize=8;exitDx=0;exitDy=0;entryDx=0;entryDy=0;exitX=0.5;exitY=0;entryX=0;entryY=0.57;labelWidth=270;fontSize=14;" edge="1" parent="1" source="public_api" target="quote">
+          <mxGeometry as="geometry" relative="1" x="0">
+            <Array as="points">
+              <mxPoint x="595" y="1060" />
+              <mxPoint x="1210" y="1060" />
+            </Array>
+            <mxPoint as="offset" x="0" y="-22" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_public_payout" value="Verified outcome&lt;br&gt;[Java via interface]" style="edgeStyle=none;noEdgeStyle=1;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=blockThin;endFill=1;strokeColor=#4A5662;strokeWidth=1.7;fontColor=#263848;fontFamily=Arial;labelBackgroundColor=#ffffff;labelBorderColor=none;whiteSpace=wrap;spacing=3;jumpStyle=arc;jumpSize=8;exitDx=0;exitDy=0;entryDx=0;entryDy=0;exitX=0.5;exitY=1;entryX=1;entryY=0.71;labelWidth=270;fontSize=14;" edge="1" parent="1" source="public_api" target="cancellation">
+          <mxGeometry as="geometry" relative="1" x="-0.15">
+            <Array as="points">
+              <mxPoint x="595" y="1250" />
+              <mxPoint x="2450" y="1250" />
+              <mxPoint x="2450" y="1080" />
+            </Array>
+            <mxPoint as="offset" x="-563.0" y="10.0" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_quote_property" value="Rooms / branch country; name snapshots, city / time zone&lt;br&gt;[Java via Property public interface]" style="edgeStyle=none;noEdgeStyle=1;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=blockThin;endFill=1;strokeColor=#4A5662;strokeWidth=1.7;fontColor=#263848;fontFamily=Arial;labelBackgroundColor=#ffffff;labelBorderColor=none;whiteSpace=wrap;spacing=3;jumpStyle=arc;jumpSize=8;exitDx=0;exitDy=0;entryDx=0;entryDy=0;exitX=0.58;exitY=0;entryX=0.5;entryY=1;labelWidth=310;fontSize=14;" edge="1" parent="1" source="services" target="property">
+          <mxGeometry as="geometry" relative="1" x="0.25">
+            <Array as="points">
+              <mxPoint x="1935" y="865" />
+              <mxPoint x="2020" y="865" />
+              <mxPoint x="2020" y="440" />
+              <mxPoint x="1835" y="440" />
+            </Array>
+            <mxPoint as="offset" x="-220.0" y="17.886365697275096" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_quote_discount" value="Active policy at quote time&lt;br&gt;[Java via public interface]" style="edgeStyle=none;noEdgeStyle=1;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=blockThin;endFill=1;strokeColor=#4A5662;strokeWidth=1.7;fontColor=#263848;fontFamily=Arial;labelBackgroundColor=#ffffff;labelBorderColor=none;whiteSpace=wrap;spacing=3;jumpStyle=arc;jumpSize=8;exitDx=0;exitDy=0;entryDx=0;entryDy=0;exitX=0.5;exitY=0;entryX=0.5;entryY=1;labelWidth=270;fontSize=14;" edge="1" parent="1" source="quote" target="discount">
+          <mxGeometry as="geometry" relative="1" x="0.3">
+            <Array as="points">
+              <mxPoint x="1415" y="890" />
+              <mxPoint x="2490" y="890" />
+              <mxPoint x="2490" y="430" />
+              <mxPoint x="2255" y="430" />
+            </Array>
+            <mxPoint as="offset" x="135.0" y="-326.0" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_payout" value="Payee / capture verification; payout / status&lt;br&gt;[Java via Payment public interface]" style="edgeStyle=none;noEdgeStyle=1;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=blockThin;endFill=1;strokeColor=#4A5662;strokeWidth=1.7;fontColor=#263848;fontFamily=Arial;labelBackgroundColor=#ffffff;labelBorderColor=none;whiteSpace=wrap;spacing=3;jumpStyle=arc;jumpSize=8;exitDx=0;exitDy=0;entryDx=0;entryDy=0;exitX=1;exitY=0.5;entryX=0;entryY=0.5;labelWidth=290;fontSize=14;" edge="1" parent="1" source="services" target="payment">
+          <mxGeometry as="geometry" relative="1" x="0">
+            <Array as="points">
+              <mxPoint x="2500" y="1050" />
+              <mxPoint x="2500" y="700" />
+            </Array>
+            <mxPoint as="offset" x="165.0" y="40.0" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_paypal_request" value="Capture check / payout / query&lt;br&gt;[HTTPS REST / JSON]" style="edgeStyle=none;noEdgeStyle=1;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=blockThin;endFill=1;strokeColor=#4A5662;strokeWidth=1.7;fontColor=#263848;fontFamily=Arial;labelBackgroundColor=#ffffff;labelBorderColor=none;whiteSpace=wrap;spacing=3;jumpStyle=arc;jumpSize=8;exitDx=0;exitDy=0;entryDx=0;entryDy=0;exitX=1;exitY=0.28;entryX=0.5;entryY=0;labelWidth=250;fontSize=14;" edge="1" parent="1" source="payment" target="paypal">
+          <mxGeometry as="geometry" relative="1" x="0">
+            <Array as="points">
+              <mxPoint x="2825" y="660" />
+              <mxPoint x="2825" y="550" />
+              <mxPoint x="3005" y="550" />
+            </Array>
+            <mxPoint as="offset" x="0" y="-22" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_paypal_webhook" value="Signed payout webhook&lt;br&gt;[HTTPS REST / JSON]" style="edgeStyle=none;noEdgeStyle=1;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=blockThin;endFill=1;strokeColor=#4A5662;strokeWidth=1.7;fontColor=#263848;fontFamily=Arial;labelBackgroundColor=#ffffff;labelBorderColor=none;whiteSpace=wrap;spacing=3;jumpStyle=arc;jumpSize=8;exitDx=0;exitDy=0;entryDx=0;entryDy=0;exitX=0.5;exitY=1;entryX=0.5;entryY=1;labelWidth=260;fontSize=14;" edge="1" parent="1" source="paypal" target="payment">
+          <mxGeometry as="geometry" relative="1" x="0">
+            <Array as="points">
+              <mxPoint x="3005" y="840" />
+              <mxPoint x="2675" y="840" />
+            </Array>
+            <mxPoint as="offset" x="0" y="22" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_payment_result" value="Verified payout result + attempt reference&lt;br&gt;[Java via Booking public interface]" style="edgeStyle=none;noEdgeStyle=1;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=blockThin;endFill=1;strokeColor=#4A5662;strokeWidth=1.7;fontColor=#263848;fontFamily=Arial;labelBackgroundColor=#ffffff;labelBorderColor=none;whiteSpace=wrap;spacing=3;jumpStyle=arc;jumpSize=8;exitDx=0;exitDy=0;entryDx=0;entryDy=0;exitX=0.5;exitY=1;entryX=0;entryY=0.71;labelWidth=400;fontSize=14;" edge="1" parent="1" source="payment" target="public_api">
+          <mxGeometry as="geometry" relative="1" x="0.15">
+            <Array as="points">
+              <mxPoint x="2675" y="1585" />
+              <mxPoint x="355" y="1585" />
+              <mxPoint x="355" y="1200" />
+            </Array>
+            <mxPoint as="offset" x="3.0" y="0.0" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_paid_unavailable" value="Paid but room unavailable: start one payout&lt;br&gt;[Java via internal interface]" style="edgeStyle=none;noEdgeStyle=1;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=blockThin;endFill=1;strokeColor=#4A5662;strokeWidth=1.7;fontColor=#263848;fontFamily=Arial;labelBackgroundColor=#ffffff;labelBorderColor=none;whiteSpace=wrap;spacing=3;jumpStyle=arc;jumpSize=8;exitDx=0;exitDy=0;entryDx=0;entryDy=0;exitX=0.55;exitY=1;entryX=0.5;entryY=1;labelWidth=300;fontSize=14;" edge="1" parent="1" source="booking_service" target="cancellation">
+          <mxGeometry as="geometry" relative="1" x="0">
+            <Array as="points">
+              <mxPoint x="1850" y="1215" />
+              <mxPoint x="2255" y="1215" />
+            </Array>
+            <mxPoint as="offset" x="197.01184136727397" y="0.0" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_quote_repo" value="Read / write quotes, bookings, payouts and notices&lt;br&gt;[Java method call]" style="edgeStyle=none;noEdgeStyle=1;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=blockThin;endFill=1;strokeColor=#4A5662;strokeWidth=1.7;fontColor=#263848;fontFamily=Arial;labelBackgroundColor=#ffffff;labelBorderColor=none;whiteSpace=wrap;spacing=3;jumpStyle=arc;jumpSize=8;exitDx=0;exitDy=0;entryDx=0;entryDy=0;exitX=0.5;exitY=1;entryX=0.5;entryY=0;labelWidth=300;fontSize=14;" edge="1" parent="1" source="services" target="repository">
+          <mxGeometry as="geometry" relative="1" x="0">
+            <mxPoint as="offset" x="15.0" y="15.0" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_repo_model" value="Maps / uses&lt;br&gt;[Java objects]" style="edgeStyle=none;noEdgeStyle=1;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=blockThin;endFill=1;strokeColor=#4A5662;strokeWidth=1.7;fontColor=#263848;fontFamily=Arial;labelBackgroundColor=#ffffff;labelBorderColor=none;whiteSpace=wrap;spacing=3;jumpStyle=arc;jumpSize=8;exitDx=0;exitDy=0;entryDx=0;entryDy=0;dashed=1;dashPattern=5 4;exitX=0;exitY=0.5;entryX=1;entryY=0.5;labelWidth=80;fontSize=14;" edge="1" parent="1" source="repository" target="model">
+          <mxGeometry as="geometry" relative="1" x="0">
+            <mxPoint as="offset" x="0" y="-22" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_repo_router" value="Country-keyed operations&lt;br&gt;[Java method call]" style="edgeStyle=none;noEdgeStyle=1;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=blockThin;endFill=1;strokeColor=#4A5662;strokeWidth=1.7;fontColor=#263848;fontFamily=Arial;labelBackgroundColor=#ffffff;labelBorderColor=none;whiteSpace=wrap;spacing=3;jumpStyle=arc;jumpSize=8;exitDx=0;exitDy=0;entryDx=0;entryDy=0;exitX=1;exitY=0.5;entryX=0;entryY=0.5;labelWidth=90;fontSize=14;" edge="1" parent="1" source="repository" target="router">
+          <mxGeometry as="geometry" relative="1" x="0">
+            <mxPoint as="offset" x="0" y="-28" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_router_us" value="Route US / read USA&lt;br&gt;[SQL / JDBC]" style="edgeStyle=none;noEdgeStyle=1;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=blockThin;endFill=1;strokeColor=#4A5662;strokeWidth=1.7;fontColor=#263848;fontFamily=Arial;labelBackgroundColor=#ffffff;labelBorderColor=none;whiteSpace=wrap;spacing=3;jumpStyle=arc;jumpSize=8;exitDx=0;exitDy=0;entryDx=0;entryDy=0;exitX=0.5;exitY=1;entryX=0.5;entryY=0;labelWidth=180;fontSize=14;" edge="1" parent="1" source="router" target="usa">
+          <mxGeometry as="geometry" relative="1" x="0">
+            <Array as="points">
+              <mxPoint x="2255" y="1605" />
+              <mxPoint x="2040" y="1605" />
+            </Array>
+            <mxPoint as="offset" x="-90" y="0" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_router_ca" value="Route CA / read Canada&lt;br&gt;[SQL / JDBC]" style="edgeStyle=none;noEdgeStyle=1;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=blockThin;endFill=1;strokeColor=#4A5662;strokeWidth=1.7;fontColor=#263848;fontFamily=Arial;labelBackgroundColor=#ffffff;labelBorderColor=none;whiteSpace=wrap;spacing=3;jumpStyle=arc;jumpSize=8;exitDx=0;exitDy=0;entryDx=0;entryDy=0;exitX=0.74;exitY=1;entryX=0.5;entryY=0;labelWidth=180;fontSize=14;" edge="1" parent="1" source="router" target="canada">
+          <mxGeometry as="geometry" relative="1" x="0">
+            <Array as="points">
+              <mxPoint x="2335" y="1570" />
+              <mxPoint x="2480" y="1570" />
+            </Array>
+            <mxPoint as="offset" x="110" y="0" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_jobs_notice" value="Send new / retry due notices&lt;br&gt;[Java method call]" style="edgeStyle=none;noEdgeStyle=1;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=blockThin;endFill=1;strokeColor=#4A5662;strokeWidth=1.7;fontColor=#263848;fontFamily=Arial;labelBackgroundColor=#ffffff;labelBorderColor=none;whiteSpace=wrap;spacing=3;jumpStyle=arc;jumpSize=8;exitDx=0;exitDy=0;entryDx=0;entryDy=0;exitX=1;exitY=0.5;entryX=0;entryY=0.5;labelWidth=230;fontSize=14;" edge="1" parent="1" source="jobs" target="sender">
+          <mxGeometry as="geometry" relative="1" x="0">
+            <mxPoint as="offset" x="0" y="-85" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_jobs_cleanup" value="Weekly old-quote cleanup&lt;br&gt;[Java method call]" style="edgeStyle=none;noEdgeStyle=1;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=blockThin;endFill=1;strokeColor=#4A5662;strokeWidth=1.7;fontColor=#263848;fontFamily=Arial;labelBackgroundColor=#ffffff;labelBorderColor=none;whiteSpace=wrap;spacing=3;jumpStyle=arc;jumpSize=8;exitDx=0;exitDy=0;entryDx=0;entryDy=0;exitX=0.5;exitY=1;entryX=0;entryY=0.71;labelWidth=230;fontSize=14;" edge="1" parent="1" source="jobs" target="quote">
+          <mxGeometry as="geometry" relative="1" x="-0.5">
+            <Array as="points">
+              <mxPoint x="625" y="820" />
+              <mxPoint x="1160" y="820" />
+              <mxPoint x="1160" y="1080" />
+            </Array>
+            <mxPoint as="offset" x="134.0" y="-15.0" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_jobs_safety" value="Check payouts pending &amp;gt;10 min&lt;br&gt;[Java method call]" style="edgeStyle=none;noEdgeStyle=1;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=blockThin;endFill=1;strokeColor=#4A5662;strokeWidth=1.7;fontColor=#263848;fontFamily=Arial;labelBackgroundColor=#ffffff;labelBorderColor=none;whiteSpace=wrap;spacing=3;jumpStyle=arc;jumpSize=8;exitDx=0;exitDy=0;entryDx=0;entryDy=0;exitX=1;exitY=0.5;entryX=1;entryY=0.86;labelWidth=300;fontSize=14;" edge="1" parent="1" source="jobs" target="cancellation">
+          <mxGeometry as="geometry" relative="1" x="0.25">
+            <Array as="points">
+              <mxPoint x="815" y="670" />
+              <mxPoint x="815" y="830" />
+              <mxPoint x="2460" y="830" />
+              <mxPoint x="2460" y="1100" />
+            </Array>
+            <mxPoint as="offset" x="292.0" y="35.0" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_jobs_lock" value="Acquire / release each scheduled-job lock&lt;br&gt;[SQL / JDBC · ShedLock]" style="edgeStyle=none;noEdgeStyle=1;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=blockThin;endFill=1;strokeColor=#4A5662;strokeWidth=1.7;fontColor=#263848;fontFamily=Arial;labelBackgroundColor=#ffffff;labelBorderColor=none;whiteSpace=wrap;spacing=3;jumpStyle=arc;jumpSize=8;exitDx=0;exitDy=0;entryDx=0;entryDy=0;exitX=0;exitY=0.71;entryX=0.5;entryY=0;labelWidth=300;fontSize=14;" edge="1" parent="1" source="jobs" target="main">
+          <mxGeometry as="geometry" relative="1" x="0.5">
+            <Array as="points">
+              <mxPoint x="425" y="700" />
+              <mxPoint x="425" y="1610" />
+              <mxPoint x="615" y="1610" />
+            </Array>
+            <mxPoint as="offset" x="435.0" y="71.00514247935575" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_sender_repo" value="Read saved outgoing_message; save ACK / retry&lt;br&gt;[Java method call]" style="edgeStyle=none;noEdgeStyle=1;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=blockThin;endFill=1;strokeColor=#4A5662;strokeWidth=1.7;fontColor=#263848;fontFamily=Arial;labelBackgroundColor=#ffffff;labelBorderColor=none;whiteSpace=wrap;spacing=3;jumpStyle=arc;jumpSize=8;exitDx=0;exitDy=0;entryDx=0;entryDy=0;exitX=0.5;exitY=1;entryX=0.5;entryY=0;labelWidth=290;fontSize=14;" edge="1" parent="1" source="sender" target="repository">
+          <mxGeometry as="geometry" relative="1" x="0">
+            <Array as="points">
+              <mxPoint x="1025" y="775" />
+              <mxPoint x="1640" y="775" />
+              <mxPoint x="1640" y="1265" />
+              <mxPoint x="1835" y="1265" />
+            </Array>
+            <mxPoint as="offset" x="80.0" y="365.0" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_book04" value="&lt;b&gt;BOOK-04 · POST /partner/v1/booking-outcomes&lt;/b&gt;&lt;br&gt;Saved eventId + eventType&lt;br&gt;booking / returnPayout (nullable)&lt;br&gt;[HTTPS REST / JSON · send only after commit]" style="edgeStyle=none;noEdgeStyle=1;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=blockThin;endFill=1;strokeColor=#4A5662;strokeWidth=1.7;fontColor=#263848;fontFamily=Arial;labelBackgroundColor=#ffffff;labelBorderColor=none;whiteSpace=wrap;spacing=3;jumpStyle=arc;jumpSize=8;exitDx=0;exitDy=0;entryDx=0;entryDy=0;exitX=0;exitY=0.5;entryX=0.5;entryY=1;labelWidth=280;fontSize=14;" edge="1" parent="1" source="sender" target="cp">
+          <mxGeometry as="geometry" relative="1" x="0.25">
+            <Array as="points">
+              <mxPoint x="820" y="670" />
+              <mxPoint x="820" y="805" />
+              <mxPoint x="410" y="805" />
+              <mxPoint x="410" y="1555" />
+              <mxPoint x="315" y="1555" />
+              <mxPoint x="315" y="800" />
+              <mxPoint x="160" y="800" />
+            </Array>
+            <mxPoint as="offset" x="-145" y="0" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="title" value="Provider Portal — Booking" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;fontFamily=Arial;fontSize=38;fontColor=#123C60;fontStyle=1;spacing=3;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="40" y="24" width="2500" height="55" />
+        </mxCell>
+        <mxCell id="subtitle" value="Backend component diagram · Modular monolith · Milestone 1 / #71" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;fontFamily=Arial;fontSize=21;fontColor=#123C60;fontStyle=0;spacing=3;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="43" y="90" width="2600" height="40" />
+        </mxCell>
+        <mxCell id="scope" value="Expanded focus: Booking only. Other modules and systems are closed boxes." style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;fontFamily=Arial;fontSize=17;fontColor=#123C60;fontStyle=0;spacing=3;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="43" y="133" width="2600" height="30" />
+        </mxCell>
+        <mxCell id="cp" value="&lt;b style=&quot;font-size:19px&quot;&gt;CP backend&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:14px&quot;&gt;[Container: Partner REST API]&lt;/span&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:16px&quot;&gt;Sends booking requests; receives outcomes&lt;/span&gt;" style="rounded=1;arcSize=12;html=1;whiteSpace=wrap;fillColor=#8C8496;strokeColor=#736782;strokeWidth=1.5;fontColor=#ffffff;fontFamily=Arial;align=center;verticalAlign=middle;spacing=12;" vertex="1" parent="cp_scope">
+          <mxGeometry as="geometry" x="20" y="120" width="240" height="160" />
+        </mxCell>
+        <mxCell id="search" value="&lt;b style=&quot;font-size:19px&quot;&gt;Search&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:14px&quot;&gt;[Module: Java / Spring Modulith]&lt;/span&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:16px&quot;&gt;Requests availability through Booking API&lt;/span&gt;" style="rounded=1;arcSize=12;html=1;whiteSpace=wrap;fillColor=#23A2D9;strokeColor=#187FA8;strokeWidth=1.5;fontColor=#ffffff;fontFamily=Arial;align=center;verticalAlign=middle;spacing=12;" vertex="1" parent="pp">
+          <mxGeometry as="geometry" x="60" y="80" width="330" height="140" />
+        </mxCell>
+        <mxCell id="frontend" value="&lt;b style=&quot;font-size:19px&quot;&gt;PP frontend&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:14px&quot;&gt;[Container: React / Vite]&lt;/span&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:16px&quot;&gt;Receptionist booking lists and decisions&lt;/span&gt;" style="rounded=1;arcSize=12;html=1;whiteSpace=wrap;fillColor=#23A2D9;strokeColor=#187FA8;strokeWidth=1.5;fontColor=#ffffff;fontFamily=Arial;align=center;verticalAlign=middle;spacing=12;" vertex="1" parent="pp">
+          <mxGeometry as="geometry" x="570" y="80" width="330" height="140" />
+        </mxCell>
+        <mxCell id="property" value="&lt;b style=&quot;font-size:19px&quot;&gt;Property&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:14px&quot;&gt;[Module: Java / Spring Modulith]&lt;/span&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:16px&quot;&gt;Public API: rooms, branch country and location&lt;/span&gt;" style="rounded=1;arcSize=12;html=1;whiteSpace=wrap;fillColor=#23A2D9;strokeColor=#187FA8;strokeWidth=1.5;fontColor=#ffffff;fontFamily=Arial;align=center;verticalAlign=middle;spacing=12;" vertex="1" parent="pp">
+          <mxGeometry as="geometry" x="1330" y="80" width="330" height="140" />
+        </mxCell>
+        <mxCell id="discount" value="&lt;b style=&quot;font-size:19px&quot;&gt;Discount&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:14px&quot;&gt;[Module: Java / Spring Modulith]&lt;/span&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:16px&quot;&gt;Public API: active room discount policy&lt;/span&gt;" style="rounded=1;arcSize=12;html=1;whiteSpace=wrap;fillColor=#23A2D9;strokeColor=#187FA8;strokeWidth=1.5;fontColor=#ffffff;fontFamily=Arial;align=center;verticalAlign=middle;spacing=12;" vertex="1" parent="pp">
+          <mxGeometry as="geometry" x="1750" y="80" width="330" height="140" />
+        </mxCell>
+        <mxCell id="website" value="&lt;b style=&quot;font-size:19px&quot;&gt;Booking Website Controller&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:14px&quot;&gt;[Component: Spring MVC controller]&lt;/span&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:16px&quot;&gt;Receives receptionist actions and list queries&lt;/span&gt;" style="rounded=1;arcSize=12;html=1;whiteSpace=wrap;fillColor=#63BEF2;strokeColor=#187FA8;strokeWidth=1.5;fontColor=#123C60;fontFamily=Arial;align=center;verticalAlign=middle;spacing=12;" vertex="1" parent="core">
+          <mxGeometry as="geometry" x="50" y="60" width="330" height="140" />
+        </mxCell>
+        <mxCell id="partner" value="&lt;b style=&quot;font-size:19px&quot;&gt;Booking Partner Controller&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:14px&quot;&gt;[Component: Spring MVC controller]&lt;/span&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:16px&quot;&gt;Receives authenticated CP booking requests&lt;/span&gt;" style="rounded=1;arcSize=12;html=1;whiteSpace=wrap;fillColor=#63BEF2;strokeColor=#187FA8;strokeWidth=1.5;fontColor=#123C60;fontFamily=Arial;align=center;verticalAlign=middle;spacing=12;" vertex="1" parent="core">
+          <mxGeometry as="geometry" x="880" y="60" width="330" height="140" />
+        </mxCell>
+        <mxCell id="internal_api" value="&lt;b style=&quot;font-size:19px&quot;&gt;Booking Internal Interface&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:14px&quot;&gt;[Component: Java interface]&lt;/span&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:16px&quot;&gt;Quote, create, approve, list and cancel operations&lt;/span&gt;" style="rounded=1;arcSize=12;html=1;whiteSpace=wrap;fillColor=#D6EEFA;strokeColor=#187FA8;strokeWidth=1.5;fontColor=#123C60;fontFamily=Arial;align=center;verticalAlign=middle;spacing=12;" vertex="1" parent="api">
+          <mxGeometry as="geometry" x="30" y="60" width="270" height="140" />
+        </mxCell>
+        <mxCell id="internal_dto" value="&lt;b style=&quot;font-size:19px&quot;&gt;Booking Internal DTOs&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:14px&quot;&gt;[Component: Java records]&lt;/span&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:16px&quot;&gt;Website and partner request / response data&lt;/span&gt;" style="rounded=1;arcSize=12;html=1;whiteSpace=wrap;fillColor=#D6EEFA;strokeColor=#187FA8;strokeWidth=1.5;fontColor=#123C60;fontFamily=Arial;align=center;verticalAlign=middle;spacing=12;" vertex="1" parent="api">
+          <mxGeometry as="geometry" x="370" y="60" width="280" height="140" />
+        </mxCell>
+        <mxCell id="public_api" value="&lt;b style=&quot;font-size:19px&quot;&gt;Booking Public Interface&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:14px&quot;&gt;[Component: Java interface]&lt;/span&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:16px&quot;&gt;Availability queries and verified payout outcomes&lt;/span&gt;" style="rounded=1;arcSize=12;html=1;whiteSpace=wrap;fillColor=#D6EEFA;strokeColor=#187FA8;strokeWidth=1.5;fontColor=#123C60;fontFamily=Arial;align=center;verticalAlign=middle;spacing=12;" vertex="1" parent="api">
+          <mxGeometry as="geometry" x="30" y="290" width="270" height="140" />
+        </mxCell>
+        <mxCell id="external_dto" value="&lt;b style=&quot;font-size:19px&quot;&gt;Booking External DTOs&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:14px&quot;&gt;[Component: Java records]&lt;/span&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:16px&quot;&gt;Availability and payout data for other PP modules&lt;/span&gt;" style="rounded=1;arcSize=12;html=1;whiteSpace=wrap;fillColor=#D6EEFA;strokeColor=#187FA8;strokeWidth=1.5;fontColor=#123C60;fontFamily=Arial;align=center;verticalAlign=middle;spacing=12;" vertex="1" parent="api">
+          <mxGeometry as="geometry" x="370" y="290" width="280" height="140" />
+        </mxCell>
+        <mxCell id="services" value="Booking services&lt;br&gt;[Component group: existing Spring services]" style="rounded=1;arcSize=3;html=1;whiteSpace=wrap;fillColor=none;strokeColor=#6D8291;strokeWidth=1.5;dashed=1;dashPattern=6 4;container=1;collapsible=0;recursiveResize=0;align=left;verticalAlign=top;spacingTop=12;spacingLeft=14;fontFamily=Arial;fontColor=#123C60;pointerEvents=0;" vertex="1" parent="core">
+          <mxGeometry as="geometry" x="40" y="350" width="1210" height="280" />
+        </mxCell>
+        <mxCell id="quote" value="&lt;b style=&quot;font-size:19px&quot;&gt;Quote and Hold Service&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:14px&quot;&gt;[Component: Spring service]&lt;/span&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:16px&quot;&gt;Creates locked-price holds and checks availability&lt;/span&gt;" style="rounded=1;arcSize=12;html=1;whiteSpace=wrap;fillColor=#63BEF2;strokeColor=#187FA8;strokeWidth=1.5;fontColor=#123C60;fontFamily=Arial;align=center;verticalAlign=middle;spacing=12;" vertex="1" parent="services">
+          <mxGeometry as="geometry" x="20" y="70" width="330" height="140" />
+        </mxCell>
+        <mxCell id="booking_service" value="&lt;b style=&quot;font-size:19px&quot;&gt;Booking Service&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:14px&quot;&gt;[Component: Spring service]&lt;/span&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:16px&quot;&gt;Creates, approves and lists authorized bookings&lt;/span&gt;" style="rounded=1;arcSize=12;html=1;whiteSpace=wrap;fillColor=#63BEF2;strokeColor=#187FA8;strokeWidth=1.5;fontColor=#123C60;fontFamily=Arial;align=center;verticalAlign=middle;spacing=12;" vertex="1" parent="services">
+          <mxGeometry as="geometry" x="440" y="70" width="330" height="140" />
+        </mxCell>
+        <mxCell id="cancellation" value="&lt;b style=&quot;font-size:19px&quot;&gt;Cancellation and Payout Service&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:14px&quot;&gt;[Component: Spring service]&lt;/span&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:16px&quot;&gt;Cancels reservations and records payout outcomes&lt;/span&gt;" style="rounded=1;arcSize=12;html=1;whiteSpace=wrap;fillColor=#63BEF2;strokeColor=#187FA8;strokeWidth=1.5;fontColor=#123C60;fontFamily=Arial;align=center;verticalAlign=middle;spacing=12;" vertex="1" parent="services">
+          <mxGeometry as="geometry" x="860" y="70" width="330" height="140" />
+        </mxCell>
+        <mxCell id="model" value="&lt;b style=&quot;font-size:19px&quot;&gt;Booking Domain Model&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:14px&quot;&gt;[Component: Java domain objects]&lt;/span&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:16px&quot;&gt;Represents quote, booking, payout and notice state&lt;/span&gt;" style="rounded=1;arcSize=12;html=1;whiteSpace=wrap;fillColor=#63BEF2;strokeColor=#187FA8;strokeWidth=1.5;fontColor=#123C60;fontFamily=Arial;align=center;verticalAlign=middle;spacing=12;" vertex="1" parent="core">
+          <mxGeometry as="geometry" x="60" y="730" width="330" height="140" />
+        </mxCell>
+        <mxCell id="repository" value="&lt;b style=&quot;font-size:19px&quot;&gt;Booking Repository&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:14px&quot;&gt;[Component: Spring data access]&lt;/span&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:16px&quot;&gt;Persists booking changes and notices atomically&lt;/span&gt;" style="rounded=1;arcSize=12;html=1;whiteSpace=wrap;fillColor=#63BEF2;strokeColor=#187FA8;strokeWidth=1.5;fontColor=#123C60;fontFamily=Arial;align=center;verticalAlign=middle;spacing=12;" vertex="1" parent="core">
+          <mxGeometry as="geometry" x="480" y="730" width="330" height="140" />
+        </mxCell>
+        <mxCell id="router" value="&lt;b style=&quot;font-size:19px&quot;&gt;Booking Shard Router&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:14px&quot;&gt;[Component: Java / JDBC routing]&lt;/span&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:16px&quot;&gt;Selects country stores; merges cross-country reads&lt;/span&gt;" style="rounded=1;arcSize=12;html=1;whiteSpace=wrap;fillColor=#63BEF2;strokeColor=#187FA8;strokeWidth=1.5;fontColor=#123C60;fontFamily=Arial;align=center;verticalAlign=middle;spacing=12;" vertex="1" parent="core">
+          <mxGeometry as="geometry" x="900" y="730" width="330" height="140" />
+        </mxCell>
+        <mxCell id="jobs" value="&lt;b style=&quot;font-size:19px&quot;&gt;Booking Jobs&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:14px&quot;&gt;[Component: Spring Scheduler / ShedLock]&lt;/span&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:16px&quot;&gt;Dispatches notices, checks payouts, cleans old quotes&lt;/span&gt;" style="rounded=1;arcSize=12;html=1;whiteSpace=wrap;fillColor=#23A2D9;strokeColor=#187FA8;strokeWidth=1.5;fontColor=#ffffff;fontFamily=Arial;align=center;verticalAlign=middle;spacing=12;" vertex="1" parent="booking">
+          <mxGeometry as="geometry" x="60.0" y="90.0" width="330" height="140" />
+        </mxCell>
+        <mxCell id="sender" value="&lt;b style=&quot;font-size:19px&quot;&gt;Booking Notice Sender&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:14px&quot;&gt;[Component: Spring REST client]&lt;/span&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:16px&quot;&gt;Delivers saved notices and records acknowledgements&lt;/span&gt;" style="rounded=1;arcSize=12;html=1;whiteSpace=wrap;fillColor=#23A2D9;strokeColor=#187FA8;strokeWidth=1.5;fontColor=#ffffff;fontFamily=Arial;align=center;verticalAlign=middle;spacing=12;" vertex="1" parent="booking">
+          <mxGeometry as="geometry" x="460.0" y="90.0" width="330" height="140" />
+        </mxCell>
+        <mxCell id="payment" value="&lt;b style=&quot;font-size:19px&quot;&gt;Payment&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:14px&quot;&gt;[Module: Java / Spring Modulith]&lt;/span&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:16px&quot;&gt;Public API: payee, capture verification and payouts&lt;/span&gt;" style="rounded=1;arcSize=12;html=1;whiteSpace=wrap;fillColor=#23A2D9;strokeColor=#187FA8;strokeWidth=1.5;fontColor=#ffffff;fontFamily=Arial;align=center;verticalAlign=middle;spacing=12;" vertex="1" parent="pp">
+          <mxGeometry as="geometry" x="2220.0" y="430.0" width="230" height="180" />
+        </mxCell>
+        <mxCell id="paypal" value="&lt;b style=&quot;font-size:19px&quot;&gt;PayPal&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:14px&quot;&gt;[Software System: Sandbox APIs]&lt;/span&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:16px&quot;&gt;Verifies captures and processes separate payouts&lt;/span&gt;" style="rounded=1;arcSize=12;html=1;whiteSpace=wrap;fillColor=#8C8496;strokeColor=#736782;strokeWidth=1.5;fontColor=#ffffff;fontFamily=Arial;align=center;verticalAlign=middle;spacing=12;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="2860" y="610" width="290" height="180" />
+        </mxCell>
+        <mxCell id="usa" value="&lt;b style=&quot;font-size:19px&quot;&gt;Booking database: USA&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:14px&quot;&gt;[Data store: PostgreSQL]&lt;/span&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:16px&quot;&gt;Booking-owned records for USA branches&lt;/span&gt;" style="shape=cylinder3;boundedLbl=1;backgroundOutline=1;size=22;html=1;whiteSpace=wrap;fillColor=#23A2D9;strokeColor=#187FA8;strokeWidth=1.5;fontColor=#ffffff;fontFamily=Arial;align=center;verticalAlign=middle;spacing=12;" vertex="1" parent="pp">
+          <mxGeometry as="geometry" x="1520" y="1460" width="360" height="150" />
+        </mxCell>
+        <mxCell id="canada" value="&lt;b style=&quot;font-size:19px&quot;&gt;Booking database: Canada&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:14px&quot;&gt;[Data store: PostgreSQL]&lt;/span&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:16px&quot;&gt;Booking-owned records for Canadian branches&lt;/span&gt;" style="shape=cylinder3;boundedLbl=1;backgroundOutline=1;size=22;html=1;whiteSpace=wrap;fillColor=#23A2D9;strokeColor=#187FA8;strokeWidth=1.5;fontColor=#ffffff;fontFamily=Arial;align=center;verticalAlign=middle;spacing=12;" vertex="1" parent="pp">
+          <mxGeometry as="geometry" x="1960" y="1460" width="360" height="150" />
+        </mxCell>
+        <mxCell id="main" value="&lt;b style=&quot;font-size:19px&quot;&gt;Main database&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:14px&quot;&gt;[Data store: PostgreSQL]&lt;/span&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-size:16px&quot;&gt;Shared job locks (shedlock), owned by Common&lt;/span&gt;" style="shape=cylinder3;boundedLbl=1;backgroundOutline=1;size=22;html=1;whiteSpace=wrap;fillColor=#23A2D9;strokeColor=#187FA8;strokeWidth=1.5;fontColor=#ffffff;fontFamily=Arial;align=center;verticalAlign=middle;spacing=12;" vertex="1" parent="pp">
+          <mxGeometry as="geometry" x="120.0" y="1460.0" width="310" height="150" />
+        </mxCell>
+        <mxCell id="contract_status" value="Reference: merged api-contract/README.md (S4 #2 + S5 #6). Reading notes: docs/report/s4-booking-diagram-notes.md" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;fontFamily=Arial;fontSize=14;fontColor=#123C60;fontStyle=0;spacing=3;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="40" y="1870" width="3080" height="40" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

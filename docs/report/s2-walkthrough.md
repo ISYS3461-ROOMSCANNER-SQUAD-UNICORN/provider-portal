@@ -25,6 +25,8 @@ This walkthrough traces the 2 features below through across the following:
     8. `Property` service then calls `Discount` module to save the assigned discount package - room listing record to `room_discount`: 
         - `Property` service → `Discount` public interface (in-process) → `Discount` service → repository → database (table `room_discount`)
 
+**Note - Need to re-discuss with team:** Room listing photos uploads were originally thought to be from the frontend as PR [#101](https://github.com/ISYS3461-ROOMSCANNER-SQUAD-UNICORN/provider-portal/pull/101#pullrequestreview-6124818517) states that frontend diagram include "Cloudflare R2 as a grey box (images loaded by link)", so this is the current design. However, [A09](../entities-architecture.md) states "only the backend can upload or delete", so unsure on this how this would work. Also, image resizing is only required for provider avatar uploads (PP-PROFILE-M01), so room listing photos may not be necessary.
+
 ## 2. Feature: Delete room listing
 - Objective: Delete (Archive) room listing
 - Steps:

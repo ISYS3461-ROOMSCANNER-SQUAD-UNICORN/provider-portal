@@ -638,8 +638,9 @@ Shared plumbing such as partner sign-in checks, the CP sender and outgoing messa
 | Redis | 2 | Login and cache. Official `redis` image as a private service; Redis: login has a disk for its save file |
 
 - **No front-door server of our own.** Render's router gives HTTPS and spreads requests across backend instances (D22).
-- **Plan for:** a paid always-on plan for the backend (free services sleep after about 15 minutes, so PayPal's messages and CP's calls would wait); a service with a disk runs only one instance; room images can no longer sit on a disk shared by both backend instances, so they go to Cloudflare R2 (A09).
-- **To check with Dr. Tri:** do separate Render services count as separate machines for DEP-M01?
+- **Plan for:** a paid always-on plan for the backend (free services sleep after about 15 minutes, so CP's calls and the scheduled jobs would wait); a service with a disk runs only one instance; room images can no longer sit on a disk shared by both backend instances, so they go to Cloudflare R2 (A09).
+- ~~**To check with Dr. Tri:** do separate Render services count as separate machines for DEP-M01?~~ 🔄 4 Dec: confirmed, Render is fine.
+- 🔄 4 Dec: a nightly job copies the three PostgreSQL databases (`pg_dump`) to R2, because self-run databases have no automatic backups.
 
 **Decide with:** CP (they need our machine's address)
 
@@ -722,7 +723,7 @@ Shared plumbing such as partner sign-in checks, the CP sender and outgoing messa
 ## Open Questions
 
 - Maven or Gradle for the whole team (A01)?
-- Is CP happy to use a STOMP client for the live event connection (A11)?
-- Which Render plan does each service need? Free services sleep; the backend must stay awake for PayPal and CP (A17).
-- Do we want the receptionist to see live booking updates on their screen? Not required by the SRS; skip unless there's time.
+- ~~Is CP happy to use a STOMP client for the live event connection (A11)?~~ Yes; in v0.5 both the event request and reply go over it (D23).
+- Which Render plan does each service need? Free services sleep; the backend must stay awake for CP and its scheduled jobs (A17).
+- ~~Do we want the receptionist to see live booking updates on their screen?~~ 🔄 4 Dec: no, dropped (S09).
 - What does "max guests per room" mean for the quantity rule? The SRS only requires rooms ≤ adults + children. Decide whether we also cap guests per room.

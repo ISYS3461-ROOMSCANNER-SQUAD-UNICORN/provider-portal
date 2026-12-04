@@ -624,7 +624,7 @@ Right now each uses a different set of fields, and none include what CP needs fo
 
 **🔄 Update (4 Dec 2026, design review):** two changes.
 
-- **Never give up.** Gaps grow 10 s, 30 s, 1 min, 2 min, 5 min, then every 10 min, with no limit. After 10 failures the team is told, and PP keeps trying. CP keeps its own copy of bookings with no expiry, so a dropped notice would leave it wrong for good. Each notice is first sent right after the change is saved, so CP normally hears within a second.
+- **Never give up.** Gaps grow 10 s, 30 s, 1 min, 2 min, 5 min, then every 10 min, with no limit. After 10 failures the team is told, and PP keeps trying. CP records the payout status of a refused booking only from our notices, so a dropped notice would leave it wrong for good. CP also learns of a receptionist's decline or cancellation only when the notice arrives. (CP's cached booking list is cleared by each notice and expires after 10 minutes.) Each notice is first sent right after the change is saved, so CP normally hears within a second.
 - **Order by `version`, not time.** Each notice carries the full booking and its `version`. The version goes up once per saved change to the booking or its payout status. CP keeps the highest and ignores older ones, so a late "confirmed" can't undo a "cancelled". A payout with no booking (D04) has its own version; CP keeps the highest per payment reference.
 - Both are in contract v0.5.
 

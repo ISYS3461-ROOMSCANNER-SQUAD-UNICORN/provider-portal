@@ -7,6 +7,31 @@ table { border-collapse: collapse; width: 100%; margin: 6px 0; font-size: 10px; 
 th, td { border: 1px solid #bbb; padding: 3px 5px; vertical-align: top; } th { background: #eef2f7; } tr { break-inside: avoid; }
 code { font-size: 10px; background: #f3f3f3; padding: 0 2px; } pre { white-space: pre-wrap; font-size: 9.5px; background: #f6f6f6; padding: 6px; }
 blockquote { margin: 6px 0; padding: 4px 10px; border-left: 3px solid #ccc; color: #333; }
-#TOC { break-after: page; } #TOC ul { list-style: none; padding-left: 14px; } #TOC > ul { padding-left: 0; }
+#TOC { break-after: page; padding-top: 4mm; }
+#TOC::before { content: "Contents"; display: block; font-size: 22px; font-weight: bold; margin-bottom: 8mm; }
+#TOC h2, #TOC #toc-title { display: none; }
+#TOC ul { list-style: none; margin: 0; padding: 0; }
+#TOC ul ul { padding-left: 8mm; }
+#TOC a { display: flex; align-items: baseline; color: #1a1a1a; text-decoration: none; font-size: 11px; line-height: 1.75; }
+#TOC a::after { content: none; }
+#TOC .toc-t { order: 1; }
+#TOC a::before { content: ""; order: 2; flex: 1; border-bottom: 1px dotted #999; margin: 0 2mm; transform: translateY(-3px); }
+#TOC .toc-p { order: 3; min-width: 7mm; text-align: right; font-variant-numeric: tabular-nums; }
+#TOC > ul > li { margin-top: 2.2mm; }
+#TOC > ul > li > a { font-weight: bold; font-size: 12px; }
 img { max-height: 250mm; width: auto; object-fit: contain; }
 h1 + h2, h1 + p + h2 { break-before: avoid; }
+.cover { height: 255mm; display: flex; flex-direction: column; break-after: page; padding: 0 6mm; font-family: Arial, Helvetica, sans-serif; }
+.cover-top { flex: 0 0 95mm; }
+.cover-logo { width: 58mm; max-height: none; margin: 0 0 6mm 8mm; display: block; }
+.cover-unit { font-weight: bold; font-size: 12px; margin: 0 0 3mm 16mm; }
+.cover-rule { border: 0; border-top: 1.5px solid #000; margin: 0; }
+.cover-title { font-weight: bold; font-size: 20px; line-height: 1.6; margin: 26mm 0 0 0; }
+.cover-meta { margin-top: auto; font-size: 12px; }
+.cover-meta p { margin: 0 0 4mm 0; }
+.cover-rule-bottom { margin: 3mm 0 0 4mm; }
+@page :first { @bottom-center { content: none; } }
+.refs p { font-weight: bold; margin: 5mm 0 1.5mm; break-after: avoid; }
+.refs ul { list-style: none; padding: 0; margin: 4mm 0 0; }
+.refs li { padding-left: 8mm; text-indent: -8mm; margin-bottom: 2mm; line-height: 1.5; }
+.refs a { color: #1a1a1a; text-decoration: none; overflow-wrap: break-word; }

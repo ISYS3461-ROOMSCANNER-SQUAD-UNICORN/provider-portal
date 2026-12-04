@@ -40,7 +40,7 @@ Deliver the Milestone 1 design: the data model, the six C4 diagrams plus the sys
 - **Logos and room images moved to Cloudflare R2** (29 Nov), because two backend copies on Render cannot share a disk (A09).
 - **No slides** (2 Dec). Slides are optional (M1-P04); we present straight from the design report and the diagrams and spend the time on reviews.
 - **Data model review** (27 Nov): the activation link became two fields on the account, and a refund now links to its quote so a customer can be repaid even when the booking failed.
-- **CP meeting:** CP keeps a cached copy of bookings, updated by our BOOK-04 notices, so notices must be sent straight away.
+- **CP meeting:** CP keeps a cached copy of bookings, cleared by our BOOK-04 notices (with a 10-minute safety expiry), so notices must be sent straight away.
 
 ## 3. Retrospective
 

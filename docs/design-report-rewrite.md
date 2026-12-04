@@ -1,6 +1,4 @@
-# RoomScanner Provider Portal: Milestone 1 Design Report
-
-## 1. Cover
+## 1. Team and Scope
 
 | | |
 |---|---|
@@ -12,9 +10,11 @@
 | **Level chosen** | Medium in every requirement group, plus the stretch items in section 8 |
 | **Service countries** | USA and Canada. All prices are in US dollars. |
 
-**Authorship.** Each slice owner designed their slice and wrote its content: tables, walk-through and quality attributes. Each section names whose content it holds. `[TEAM: add the course's AI-use declaration here if required.]`
+**Authorship.** Each slice owner designed their slice and wrote its content: tables, walk-through and quality attributes. Each section names whose content it holds.
 
-**How to read it.** Each design decision is stated together with the requirement that forces it and the alternative we rejected. Requirement IDs (e.g. `BE-M07`, `PP-MONEY-M02`) refer to the Common Requirements and the PP SRS; decision numbers (e.g. D27) refer to our decision log, `decisions.md`. Every table and column is justified field by field in `entities-rationale.md`.
+**Use of AI.** We used Claude (Anthropic 2026) to check our design against the requirements, compare options for open decisions, draft and edit text in this report and our decision log, review sections for consistency with each other, and turn our designs into draw.io diagram files. The team made every design decision: decisions D01–D31 were agreed in team meetings and with CP, and every change was reviewed in a pull request before it was merged. We kept our prompts and the outputs, and can provide them on request, as the RMIT Library AI guidelines advise (RMIT University Library 2026).
+
+**How to read it.** Each design decision is stated together with the requirement that forces it and the alternative we rejected. Requirement IDs (e.g. `BE-M07`, `PP-MONEY-M02`) refer to the Common Requirements (RMIT University 2026a) and the PP SRS (RMIT University 2026c), and what CP needs from us to the CP SRS (RMIT University 2026b); decision numbers (e.g. D27) refer to our decision log, `decisions.md`. Every table and column is justified field by field in `entities-rationale.md`.
 
 **Terms we use**
 
@@ -46,13 +46,13 @@ The Provider Portal is the half of RoomScanner that accommodation providers use 
 | PayPal (sandbox) | Instructions on the provider's behalf | Payment confirmation, return payouts sent from the provider's account, payout status, PMS fee | REST/JSON over HTTPS |
 | Email delivery service | Nothing | Activation emails | SMTP; the provider is chosen in Milestone 2 |
 | Google | Nothing | Identity for Google sign-in (stretch S07) | OAuth 2.0 authorization code flow |
-| Cloudflare R2 | Nothing | Logo and room image storage | S3-compatible API over HTTPS |
+| Cloudflare R2 | Nothing | Logo and room image storage (Cloudflare n.d.) | S3-compatible API over HTTPS |
 
 ![System context diagram](diagrams/system-context.drawio.png)
 
 **Six choices that shape the design.** The rest of the report follows from these.
 
-1. **Modular monolith with one-way dependencies.** BE-M01 asks for modules as bounded contexts. We build one Spring Boot application with nine modules that follow the SRS feature groups (section 4.1 maps them). Each module owns its tables, others use only its exposed interface, dependencies point in one direction only, and a Spring Modulith test fails the build if any of this is broken (section 4.1).
+1. **Modular monolith with one-way dependencies.** BE-M01 asks for modules as bounded contexts. We build one Spring Boot application with nine modules that follow the SRS feature groups (section 4.1 maps them). Each module owns its tables, others use only its exposed interface, dependencies point in one direction only, and a Spring Modulith (Spring n.d.a) test fails the build if any of this is broken (section 4.1).
 2. **Bookings sharded by branch country.** BE-M07 asks us to shard the primary resource and query only the relevant shards. Quotes, bookings, return payouts and notices live in one database per country (USA, Canada), because a room's bookings must sit together for availability to be counted safely (section 3.2).
 3. **Save the change and its notice together, then deliver.** PP-MONEY-S01 and M03 require CP to learn about every booking and payout change. Each notice is written in the same transaction as the change and retried until CP accepts it. Each notice carries the full current booking or payout and its version number, so CP keeps the highest version and order does not matter.
 4. **PP never holds booking money.** PP-MONEY-M01 and M02 say the customer pays the provider directly and the provider pays the customer back from its own account. PP only instructs PayPal on the provider's behalf, and every money address comes from PayPal, never from typed input.
@@ -132,10 +132,10 @@ S1 covers registration, email activation, login and lockout, sessions, Google si
   - password: at least 8 characters with a number, a special character and an uppercase letter;
   - email: under 255 characters, exactly one `@`; local part and domain labels use only letters, digits, `-` and `_`; the domain has at least one dot;
   - phone: a valid international dialing code followed by fewer than 13 digits, checked with Google's libphonenumber and stored in E.164 form (`+14155550123`), so registration and phone login compare the same string.
-- **Where the website keeps tokens** (open item 8, decided). The access token is kept in memory only, so a script injected into the page cannot read it from storage. The refresh token is an `httpOnly`, `Secure`, `SameSite=Strict` cookie: page scripts cannot read it and other sites cannot send it. A page reload uses the cookie to get a new access token.
+- **Where the website keeps tokens** (open item 8, decided). The access token is kept in memory only, so a script injected into the page cannot read it from storage. The refresh token is an `httpOnly`, `Secure`, `SameSite=Strict` cookie (Mozilla n.d.a): page scripts cannot read it and other sites cannot send it. A page reload uses the cookie to get a new access token.
 - **The activation token lives on the account.** The data model review on 27 November removed a separate activation table. The account holds the hash of the one live token and its 24-hour expiry; resending overwrites both, which kills the old link. A table only kept history nobody needed, and Redis would strand accounts if it lost data.
 - **Google accounts have no password** (stretch S07). They are found by Google's permanent user ID, not by email, which can change at Google. If the email already belongs to a password account, sign-in is refused instead of silently joining the two.
-- **Refresh tokens are in PostgreSQL** (stretch S06). Each refresh token works once; if a used one is presented again, every session of that account is revoked, because reuse means the token was copied. PostgreSQL keeps sessions alive through a Redis restart. Two open tabs share one refresh token, so the website lets only one tab refresh at a time (the browser's Web Locks API) and the others read the new token; a legitimate second tab never triggers the reuse rule.
+- **Refresh tokens are in PostgreSQL** (stretch S06). Each refresh token works once; if a used one is presented again, every session of that account is revoked, because reuse means the token was copied. PostgreSQL keeps sessions alive through a Redis restart. Two open tabs share one refresh token, so the website lets only one tab refresh at a time (the browser's Web Locks API; Mozilla n.d.b) and the others read the new token; a legitimate second tab never triggers the reuse rule.
 - **The logo is stored at one standard size** (PP-PROFILE-M01): the backend resizes it to 256 × 256 px and compresses it to WebP at quality 80 before storing it in R2; uploads over 5 MB are refused.
 - **The PMS fee is PP's own income.** The receptionist approves the $200 on PayPal's page; Payment captures the order into PP's own PayPal sandbox app with PP's keys and saves the subscription year.
 - **PMS expiry is calculated, not stored.** A subscription is active while its status is active and its end date has not passed. A stored "expired" status would need a scheduled job and would be wrong between runs.
@@ -193,7 +193,7 @@ S3 covers search with filters and paging, the receptionist's rating statistics p
 | Rating | Rating summaries, statistics and comments from CP | CP owns reviews and calculates statistics; PP-RATING-S01 forbids recalculating them. |
 | Event | Branches and cheapest prices from Property; provider name, logo, category and joined date from Profile; ratings from Rating | CP owns events and favourites. Nothing about a request is needed after the reply. |
 
-**The search column.** Keyword search across room name, bed type, amenities, provider name and category would otherwise mean matching text across five tables on every search, with no index. City is not in it: it is a required filter of its own. Instead each room has one indexed full-text column, `search_text`, built from those fields' display labels ("Single/twin bed", "Free WiFi", "Homestay"), so every word of "Single Bed Free WiFi Homestay" can match. It is a deliberate copy, owned by Property:
+**The search column.** Keyword search across room name, bed type, amenities, provider name and category would otherwise mean matching text across five tables on every search, with no index. City is not in it: it is a required filter of its own. Instead each room has one indexed full-text column (PostgreSQL Global Development Group n.d.b), `search_text`, built from those fields' display labels ("Single/twin bed", "Free WiFi", "Homestay"), so every word of "Single Bed Free WiFi Homestay" can match. It is a deliberate copy, owned by Property:
 
 - rebuilt in the same transaction when the room or its amenities change;
 - rebuilt for all of a provider's rooms, a few seconds later, when Profile announces "profile changed" (category) or Auth announces "company name changed" (the name lives on the account).
@@ -233,12 +233,12 @@ S4 covers quotes and room holds, creating bookings, repeated requests, reception
 |---|---|---|
 | `price_quote` | Customer and membership, room, dates, guest and room counts, locked price and discount in cents, expiry (15 min), time it was used | Fixes the price before payment and holds the rooms meanwhile (PP-BOOK-S01) |
 | `booking` | Its quote, contact and stay details, amounts, payment reference, payer's PayPal account ID, status, version, who cancelled and why, CP's cancel request ID and a hash of its content, workflow-archive time, `updated_at`, and the record of sale: provider, branch and room names and address | The record of what was sold |
-| `shedlock` | One row per scheduled job: who holds it and until when | Only one instance runs each scheduled job |
+| `shedlock` | One row per scheduled job: who holds it and until when | Only one instance runs each scheduled job (Krecan n.d.) |
 
 **Key choices**
 
 - **Holds live in the shard, not Redis.** A hold and a booking must be counted in the same transaction under the same lock, or two customers can both take the last room. PostgreSQL also keeps a record of expired quotes.
-- **One lock per room.** Rooms live in the main database, so there is no room row to lock inside the shard. Every quote and every booking insert takes a PostgreSQL advisory lock on the room ID for the length of its transaction; it needs no table and is released automatically. Whether a hold is still live, and the room's quantity and archived state, are read inside that lock, against the clock at that moment (`clock_timestamp()`), never earlier in the request. Property's room delete and quantity change take the same lock (section 3.4).
+- **One lock per room.** Rooms live in the main database, so there is no room row to lock inside the shard. Every quote and every booking insert takes a PostgreSQL advisory lock on the room ID for the length of its transaction (PostgreSQL Global Development Group n.d.a); it needs no table and is released automatically. Whether a hold is still live, and the room's quantity and archived state, are read inside that lock, against the clock at that moment (`clock_timestamp()`), never earlier in the request. Property's room delete and quantity change take the same lock (section 3.4).
 - **Rooms requested may not exceed adults plus children** (PP-BOOK-S02); the quote is refused with `422 QUANTITY_EXCEEDS_GUESTS` otherwise.
 - **A booking copies names and the address** (R4): the shard cannot reference the main database, and the booking must stay as sold.
 - **Approval is a status change only** (PP-MONEY-M01): the customer has already paid.
@@ -263,7 +263,7 @@ S4 covers quotes and room holds, creating bookings, repeated requests, reception
 **BOOK-01, from quote to booking.** CP sends BOOK-01 after the customer has paid. PP must never create two bookings for one request and never keep money it cannot honour (D04, D19). The database enforces the first part: per shard, a quote, a CP request ID and a PayPal payment reference can each appear on at most one booking. PP then handles each request in this order:
 
 1. **Same request ID?** A booking or return payout with this request ID exists → return it with its stored reply. Same ID with different content → `409 DUPLICATE_REQUEST_CONFLICT`.
-2. **Check the payment** with PayPal through Payment, before any lock, so no lock is held across the network. CP puts the quote ID in the PayPal order's `custom_id` when it creates the order.
+2. **Check the payment** with PayPal through Payment, before any lock, so no lock is held across the network. CP puts the quote ID in the PayPal order's `custom_id` when it creates the order (PayPal n.d.b).
    - Not captured, or not paid to this provider → `422 PAYMENT_NOT_VERIFIED`. There is nothing of the provider's to return.
    - `custom_id` is not the quote in this request → `422 PAYMENT_NOT_VERIFIED`, no payout. The payment still belongs to its own quote, so CP must send BOOK-01 again with that quote. This also stops one payment from being used in the other country's shard.
    - Otherwise save the payer's PayPal account ID and continue.
@@ -295,11 +295,11 @@ S5 covers how providers are paid, how a customer's money goes back after a cance
 
 - **The provider gives PP its PayPal keys once.** On the profile page the receptionist enters the sandbox app keys; PP checks them with PayPal, encrypts them, and never shows them again. Only the Payment module can read them. One step gives both directions: where customers pay in, and permission to pay customers back. In production, PayPal's partner programme replaces raw keys with permission tokens and the flow stays the same; a student project cannot get partner approval.
 - **Refunds go to whoever paid.** The payer's PayPal account ID comes from PayPal when we confirm the payment (BOOK-01), so nobody types where money goes. A typed email would let one typo send money to a stranger.
-- **The payout is saved first, then sent by a job.** Cancelling saves the booking change and an unsent payout row in one transaction. A scheduled job then sends unsent payouts, with our payout ID both as PayPal's batch ID and as the `PayPal-Request-Id` header. If the instance dies after PayPal accepted a payout but before PP saved PayPal's batch ID, the retry sends the same request ID and PayPal returns the original answer, batch ID included. So it never pays twice and the status can still be checked. If the sandbox instead rejects the repeat as a duplicate (open item 6), PP sets the sent time without a batch ID, which takes it off the sending list and puts it on the team's list to check, so it is still never sent twice. The same job asks PayPal for the status until the payout succeeds or fails. Calling PayPal inside or right after the transaction was rejected: a crash between the save and the call would leave a payout that is never sent.
+- **The payout is saved first, then sent by a job.** Cancelling saves the booking change and an unsent payout row in one transaction. A scheduled job then sends unsent payouts, with our payout ID both as PayPal's batch ID and as the `PayPal-Request-Id` header (PayPal n.d.a, n.d.c). If the instance dies after PayPal accepted a payout but before PP saved PayPal's batch ID, the retry sends the same request ID and PayPal returns the original answer, batch ID included. So it never pays twice and the status can still be checked. If the sandbox instead rejects the repeat as a duplicate (open item 6), PP sets the sent time without a batch ID, which takes it off the sending list and puts it on the team's list to check, so it is still never sent twice. The same job asks PayPal for the status until the payout succeeds or fails. Calling PayPal inside or right after the transaction was rejected: a crash between the save and the call would leave a payout that is never sent.
 - **One row per payout attempt.** A retry never erases why the first attempt failed (PP-MONEY-M03). Attempt numbers are unique per payment, so the first payout for a payment can only exist once.
 - **Booking owns payouts; Payment talks to PayPal.** A cancellation changes three rows at once (booking, payout, notice), which only one shard can do atomically, and only Booking knows the shards. Payment holds the keys and makes the PayPal calls; it answers Booking's calls directly and never calls Booking back.
-- **Notices: saved with the change, delivered until accepted.** Each notice is written in the same transaction as the change it reports. PP tries to send it as soon as that transaction commits, so CP normally hears within a second (PP-MONEY-M03 asks for real-time cancellation notice). If that try fails or the instance dies, a scheduled sender retries with growing gaps (10 s, 30 s, 1 min, … then every 10 min) and **never gives up**; after 10 failures it flags the notice for the team and keeps trying. A notice can be late but not lost. Giving up was rejected: CP's booking copy has no expiry, so a dropped notice would leave it wrong indefinitely.
-- **Order does not matter.** Each notice carries a stable event ID and the full current booking, which includes its payout, and the booking's version. **The version rises once per transaction that changes the booking or its payout's status**: approving, cancelling (with its new payout), a payout succeeding or failing, a retry creating the next attempt. Saving PayPal's batch ID does not raise it. CP keeps the highest and ignores repeats (BOOK-04; the version field is proposed in v0.5). The one exception is a payout with no booking (BOOK-01 refused after payment): its notice carries the contract's `returnPayout` with the quote ID, the original payment reference and the payout's own version, which follows the same rule and continues across attempts for that payment (attempt 2 starts after attempt 1's last version), so CP keeps the highest per payment reference. Two different payments for one quote can each be returned, so the quote alone would not tell them apart. A late "confirmed" with version 2 arriving after "cancelled" with version 3 is discarded. CP can always re-read a booking with BOOK-02 or BOOK-05.
+- **Notices: saved with the change, delivered until accepted.** Each notice is written in the same transaction as the change it reports. PP tries to send it as soon as that transaction commits, so CP normally hears within a second (PP-MONEY-M03 asks for real-time cancellation notice). If that try fails or the instance dies, a scheduled sender retries with growing gaps (10 s, 30 s, 1 min, … then every 10 min) and **never gives up**; after 10 failures it flags the notice for the team and keeps trying. A notice can be late but not lost. Giving up was rejected: CP records the payout status of a refused booking only from our notices, so a dropped notice would leave it wrong for good, and CP learns of a receptionist's decline or cancellation only when the notice arrives. CP's cached booking list is cleared by each notice and also expires after 10 minutes.
+- **Order does not matter.** Each notice carries a stable event ID and the full current booking, which includes its payout, and the booking's version. **The version rises once per transaction that changes the booking or its payout's status**: approving, cancelling (with its new payout), a payout succeeding or failing, a retry creating the next attempt. Saving PayPal's batch ID does not raise it. CP keeps the highest and ignores repeats (BOOK-04; the version field is new in v0.5). The one exception is a payout with no booking (BOOK-01 refused after payment): its notice carries the contract's `returnPayout` with the quote ID, the original payment reference and the payout's own version, which follows the same rule and continues across attempts for that payment (attempt 2 starts after attempt 1's last version), so CP keeps the highest per payment reference. Two different payments for one quote can each be returned, so the quote alone would not tell them apart. A late "confirmed" with version 2 arriving after "cancelled" with version 3 is discarded. CP can always re-read a booking with BOOK-02 or BOOK-05.
 
 **Payout status.** `PENDING` from the moment the cancellation is saved, through sending, until PayPal reports a result; then `SUCCEEDED` or `FAILED` with PayPal's reason. The status changes only if it is still `PENDING`, so a repeated status check changes nothing. Every status change raises the booking's version (or, with no booking, the payout's own) and writes a "payout updated" notice in the same transaction. A failed payout can be retried by the receptionist: from the cancelled booking, or, for a payment returned with no booking, from the same Cancelled list, where it is shown as "payment returned, no booking".
 
@@ -392,7 +392,7 @@ The build checks Java boundaries, not SQL ones; section 6.1 discusses that gap.
 
 | Path | Caller | Check |
 |---|---|---|
-| `/api/v1/...` | PP website (receptionist) | Encrypted access token (JWE, PP-LOGIN-M01); its ID is checked against the revocation list in Redis: login on every request |
+| `/api/v1/...` | PP website (receptionist) | Encrypted access token (JWE, PP-LOGIN-M01; Jones and Hildebrand 2015); its ID is checked against the revocation list in Redis: login on every request |
 | `/partner/v1/...` | CP's backend | Partner token signed with CP's private key, valid about one minute, checked with CP's public key; it names the sender, the receiver and what it allows (D21) |
 
 Each path prefix has its own Spring Security filter chain, so a partner token is refused on `/api/v1` and a receptionist's token is refused on `/partner/v1`. In each module the partner controller sits next to the website controller and calls the same services.
@@ -405,7 +405,7 @@ Only Booking's repository layer (the Shard Router) knows there are two booking d
 
 ### 4.5 Event suggestions on one connection
 
-PP-EVENT-M01 requires the top two to reach CP as a real-time socket message. CP holds one STOMP-over-WebSocket connection to PP, authenticated with its partner token. CP sends the event request down that connection, and PP replies on the same connection, only to CP, with the same `requestId`.
+PP-EVENT-M01 requires the top two to reach CP as a real-time socket message. CP holds one STOMP-over-WebSocket connection to PP (STOMP n.d.; Spring n.d.b), authenticated with its partner token. CP sends the event request down that connection, and PP replies on the same connection, only to CP, with the same `requestId`.
 
 This matters because we run two backend instances. CP's connection is attached to one of them. If the request arrived as a separate REST call, it could land on the other instance, which has no way to push to CP's connection; about half the replies would be lost. Asking and answering on the same connection means the instance that receives the request is always the one holding the connection, with nothing to pass between instances. If that instance dies, the connection drops, CP reconnects (to the other instance) and resends with the same `requestId`; the request only reads data, so repeating it is safe.
 
@@ -445,11 +445,11 @@ PP and CP each run on Render and talk over the internet. DEP-M02 asks us to dock
 
 | Render service | Count | Note |
 |---|---|---|
-| PP Backend | 1 web service, 2 instances | Identical and stateless. Render's router removes an instance that fails its health check. |
+| PP Backend | 1 web service, 2 instances | Identical and stateless. Render's router removes an instance that fails its health check (Render n.d.a, n.d.c). |
 | PP Website | 1 web service | Serves the built website |
-| PostgreSQL 16 | 3 private services with disks | Main, booking USA, booking Canada |
-| Redis 7 | 2 private services | Login: with a disk, saved, never evicts. Cache: no disk, evicts least-recently-used keys; losing it only means asking CP again. |
-| Backup job | 1 cron job | Nightly `pg_dump` of the three databases, stored in R2. Needed because self-run databases have no managed backups. |
+| PostgreSQL 16 | 3 private services with disks (Render n.d.b) | Main, booking USA, booking Canada |
+| Redis 7 | 2 private services | Login: with a disk, saved, never evicts. Cache: no disk, evicts least-recently-used (Redis n.d.) keys; losing it only means asking CP again. |
+| Backup job | 1 cron job | Nightly `pg_dump` (PostgreSQL Global Development Group n.d.c) of the three databases, stored in R2. Needed because self-run databases have no managed backups. |
 
 Images go to Cloudflare R2 (MinIO in development) because instances share no disk. Scheduled jobs (notice retries, payout sending and status checks) take a ShedLock lease so exactly one instance runs each.
 
@@ -457,7 +457,7 @@ The second backend instance, ShedLock, R2 instead of a local disk and answering 
 
 ### 4.9 The six C4 diagrams
 
-All six use C4 notation at a consistent level of detail. Other containers, CP and outside systems are plain boxes with no insides. Every box states its job and technology, and every arrow names its protocol. Colours: PP blue, CP light blue with a dashed border, outside systems grey.
+All six use C4 notation (Brown n.d.) at a consistent level of detail. Other containers, CP and outside systems are plain boxes with no insides. Every box states its job and technology, and every arrow names its protocol. Colours: PP blue, CP light blue with a dashed border, outside systems grey.
 
 **Which modules get component diagrams (ARCH-D02).** The rubric asks for two modules "whose internal components communicate with each other AND interact with the partner subsystem AND an external system". We read this as the two selected modules together: Booking and Payment call each other, Booking serves CP, and Payment calls PayPal. Each diagram shows the path through the other module as a plain box (CP → Booking → Payment → PayPal). No single module in our design talks to both CP and PayPal directly, and moving PayPal calls into Booking just to satisfy one reading would spread provider keys across modules (section 4.1). The other modules that talk to CP (Search, Rating, Event) call no outside system, and the ones that call outside systems (Auth: email and Google; Payment: PayPal; Profile and Property: R2) do not talk to CP. We have asked the lecturer to confirm the reading (open item 3).
 
@@ -704,7 +704,7 @@ For each quality we give two advantages and two limitations of our design. These
 
 ## 7. Partner Integration Summary
 
-PP and CP share one API contract in the `api-contract` repository. Version 0.4, published 2 December 2026, contains all of PP's earlier decisions. The changes from this review are proposed to CP as v0.5 (open item 5) and marked below. All REST paths are under `/partner/v1`, over HTTPS, with partner tokens.
+PP and CP share one API contract in the `api-contract` repository (Squad Unicorn 2026). Version 0.4, published 2 December 2026, contains all of PP's earlier decisions. The changes from this review are in v0.5, agreed with CP on 4 December (open item 5), and marked below. All REST paths are under `/partner/v1`, over HTTPS, with partner tokens.
 
 | ID | Endpoint | Caller → owner | What it does | What we decided |
 |---|---|---|---|---|
@@ -753,7 +753,7 @@ PP and CP share one API contract in the `api-contract` repository. Version 0.4, 
 | 2 | The rating percentage rule was agreed on 28 November; CP's written confirmation in the contract is still to come. | RATING-01, statistics page | CP |
 | 3 | Render services as the machines of DEP-M01: closed 4 December, accepted. Still open: whether our reading of ARCH-D02 (the two modules together reach CP and PayPal) is accepted | Sections 4.8, 4.9 | Lecturer |
 | 4 | Closed: PP-PMS-S02 (PMS access for a partner squad) is an Ultimo requirement (SRS 2.9.3); 2.9.2 defines no extra Medium feature. If it is ever needed, one "subscription active?" check in Payment gates it. | `pms_subscription` | Settled |
-| 5 | Contract v0.5: EVENT-01 sent on the STOMP connection and EVENT-02 replied to CP's own queue; CP creates the event `requestId` and reuses it on resend; PP closes the connection hourly; `payoutEmail` removed from BOOK-01 and the shared booking format; quote ID in the PayPal order's `custom_id`; CP resends BOOK-01 with the same request ID after a timeout; `version` in BOOK-04 replaces `updatedAt` (and in `returnPayout` for a payout with no booking); notices retried with no limit (gaps capped at 10 minutes); ratings removed from SEARCH-01 (`ProviderSummary` split so EVENT-02 keeps them); room name added to the full-text fields; DISCOUNT-01's leftover overview row removed | Sections 3.6, 3.7, 4.5, 7 | CP, asked 4 December |
+| 5 | Contract v0.5: EVENT-01 sent on the STOMP connection and EVENT-02 replied to CP's own queue; CP creates the event `requestId` and reuses it on resend; PP closes the connection hourly; `payoutEmail` removed from BOOK-01 and the shared booking format; quote ID in the PayPal order's `custom_id`; CP resends BOOK-01 with the same request ID after a timeout; `version` in BOOK-04 replaces `updatedAt` (and in `returnPayout` for a payout with no booking); notices retried with no limit (gaps capped at 10 minutes); ratings removed from SEARCH-01 (`ProviderSummary` split so EVENT-02 keeps them); room name added to the full-text fields; DISCOUNT-01's leftover overview row removed | Sections 3.6, 3.7, 4.5, 7 | Closed: agreed with CP 4 December |
 | 6 | Sandbox checks: how to read a provider's verified merchant ID from their keys; that PP can read a payment created by CP's checkout; that Payouts honours `PayPal-Request-Id` (if it rejects the repeat instead, PP marks the payout sent and flags it) | Sections 3.7, 5.4, 5.5 | S5, Milestone 2 |
 | 7 | How to rank the event top two when CP is down and no ratings are cached | Section 6.3 | Team and CP |
 | 8 | Closed 4 December: the profile row is created on first save; access token in memory, refresh token in an `httpOnly` cookie | Section 3.3 | Settled |
@@ -761,7 +761,42 @@ PP and CP share one API contract in the `api-contract` repository. Version 0.4, 
 
 ---
 
-## 10. Appendix: Requirement Map
+## 10. References
+
+The references follow RMIT Harvard (RMIT University Library n.d.); the AI acknowledgement follows the RMIT Library AI guidelines. Requirement IDs in this report come from the three course specifications.
+
+<div class="refs">
+
+- Anthropic (2026) *Claude* [Large language model], accessed 4 December 2026. <https://claude.ai/>
+- Brown S (n.d.) *The C4 model for visualising software architecture*, C4 model website, accessed 4 December 2026. <https://c4model.com/>
+- Cloudflare (n.d.) *Cloudflare R2*, Cloudflare Docs website, accessed 4 December 2026. <https://developers.cloudflare.com/r2/>
+- Jones M and Hildebrand J (2015) *JSON Web Encryption (JWE)*, RFC 7516, RFC Editor website, accessed 4 December 2026. <https://www.rfc-editor.org/rfc/rfc7516>
+- Krecan L (n.d.) *ShedLock: distributed lock for your scheduled tasks*, GitHub website, accessed 4 December 2026. <https://github.com/lukas-krecan/ShedLock>
+- Mozilla (n.d.a) *Set-Cookie header*, MDN Web Docs website, accessed 4 December 2026. <https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Set-Cookie>
+- Mozilla (n.d.b) *Web Locks API*, MDN Web Docs website, accessed 4 December 2026. <https://developer.mozilla.org/en-US/docs/Web/API/Web_Locks_API>
+- PayPal (n.d.a) *Idempotency*, PayPal Developer website, accessed 4 December 2026. <https://developer.paypal.com/api/rest/reference/idempotency/>
+- PayPal (n.d.b) *Orders v2*, PayPal Developer website, accessed 4 December 2026. <https://developer.paypal.com/docs/api/orders/v2/>
+- PayPal (n.d.c) *Payouts v1*, PayPal Developer website, accessed 4 December 2026. <https://developer.paypal.com/docs/api/payments.payouts-batch/v1/>
+- PostgreSQL Global Development Group (n.d.a) *Explicit locking*, PostgreSQL 16 documentation, PostgreSQL website, accessed 4 December 2026. <https://www.postgresql.org/docs/16/explicit-locking.html>
+- PostgreSQL Global Development Group (n.d.b) *Full text search*, PostgreSQL 16 documentation, PostgreSQL website, accessed 4 December 2026. <https://www.postgresql.org/docs/16/textsearch.html>
+- PostgreSQL Global Development Group (n.d.c) *pg_dump*, PostgreSQL 16 documentation, PostgreSQL website, accessed 4 December 2026. <https://www.postgresql.org/docs/16/app-pgdump.html>
+- Redis (n.d.) *Key eviction*, Redis website, accessed 4 December 2026. <https://redis.io/docs/latest/develop/reference/eviction/>
+- Render (n.d.a) *Health checks*, Render website, accessed 4 December 2026. <https://render.com/docs/health-checks>
+- Render (n.d.b) *Private services*, Render website, accessed 4 December 2026. <https://render.com/docs/private-services>
+- Render (n.d.c) *Scaling Render services*, Render website, accessed 4 December 2026. <https://render.com/docs/scaling>
+- RMIT University (2026a) 'RoomScanner System: Common Technical Requirements Specification' [course material, ISYS3461, version 1.0], RMIT University, Ho Chi Minh City.
+- RMIT University (2026b) 'RoomScanner System: Customer Portal Software Requirements Specification' [course material, ISYS3461, version 1.0], RMIT University, Ho Chi Minh City.
+- RMIT University (2026c) 'RoomScanner System: Provider Portal Software Requirements Specification' [course material, ISYS3461, version 1.0], RMIT University, Ho Chi Minh City.
+- RMIT University Library (n.d.) *RMIT Harvard style guide*, Easy Cite referencing guide, RMIT University Library website, accessed 4 December 2026. <https://www.lib.rmit.edu.au/easy-cite/?styleguide=styleguide-1>
+- RMIT University Library (2026) *Artificial intelligence (AI): acknowledgement and referencing guidelines*, RMIT University Library website, accessed 4 December 2026. <https://rmit.libguides.com/referencing_AI_tools/introduction>
+- Spring (n.d.a) *Spring Modulith*, Spring website, accessed 4 December 2026. <https://docs.spring.io/spring-modulith/reference/>
+- Spring (n.d.b) *STOMP*, Spring Framework reference documentation, Spring website, accessed 4 December 2026. <https://docs.spring.io/spring-framework/reference/web/websocket/stomp.html>
+- Squad Unicorn (2026) *api-contract* [GitHub repository, version 0.5], GitHub website, accessed 4 December 2026. <https://github.com/ISYS3461-ROOMSCANNER-SQUAD-UNICORN/api-contract>
+- STOMP (n.d.) *STOMP Protocol Specification, Version 1.2*, STOMP website, accessed 4 December 2026. <https://stomp.github.io/stomp-specification-1.2.html>
+
+</div>
+
+## 11. Appendix: Requirement Map
 
 | Requirement | What it asks | Where it is answered |
 |---|---|---|

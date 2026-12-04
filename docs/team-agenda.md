@@ -3,7 +3,7 @@
 **Team:** Provider Portal (PP)
 **Prepared:** 26 Nov 2026
 **For:** the team session on Thu 27 Nov 2026 (about 2 hours)
-**Milestone 1 is due:** Thu 4 Dec 2026, 18:00. We submit by **noon**.
+**Milestone 1 is due:** Fri 4 Dec 2026, 18:00. We submit by **noon**.
 
 **Purpose:** after this session everyone knows what is decided, what they own, what "done" looks like and when it is due. Nobody should need to ask the scrum master what to do next.
 
@@ -225,7 +225,7 @@ Each person owns one slice from data to screen.
 | **Mon 1 Dec** | All reviews done. |
 | **Tue 2 Dec** | Fixes done. Report and slides put together. |
 | **Wed 3 Dec** | Practice run. Sprint review notes and contribution declaration. |
-| **Thu 4 Dec, noon** | Submit. (Deadline 18:00.) |
+| **Fri 4 Dec, noon** | Submit. (Deadline 18:00.) |
 
 **Wrap-up, one sentence each:** what I own, my first ticket, and anything blocking me.
 

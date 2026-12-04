@@ -1,7 +1,7 @@
 # Sprint 1 Review and Retrospective (Milestone 1)
 
-**Team:** Provider Portal (PP) · **Sprint:** up to Milestone 1 (due Thu 4 Dec 2026) · **Prepared:** 29 Nov 2026, updated 4 Dec 2026 · **Ticket:** #48
-**Status:** Final numbers from the board on 4 Dec (all report pull requests merged). `[TEAM]` marks what the team fills in together.
+**Team:** Provider Portal (PP) · **Sprint:** up to Milestone 1 (due Fri 4 Dec 2026) · **Prepared:** 29 Nov 2026, updated 4 Dec 2026 · **Ticket:** #48
+**Status:** Final numbers from the board on 4 Dec (all report pull requests merged).
 
 ## 1. Sprint Goal
 
@@ -49,21 +49,18 @@ Deliver the Milestone 1 design: the data model, the six C4 diagrams plus the sys
 - **Deciding early.** Writing every open question as a numbered decision (D01–D31) with a recommendation let the team settle 29 of them in one session (22 Nov).
 - **One source of truth.** `entities-rationale.md` gave every slice the same table and column names, which made reviews faster.
 - **Small, fixed-format tickets.** Every ticket has the same parts (Summary, Read first, Make, Must include, Not in scope, If unsure), so owners could work without waiting for meetings.
-- `[TEAM]` add your own.
 
 ### Barriers
 
 - **Slow replies from CP.** We sent our proposal as final with a reply deadline, so work could continue.
 - **Late infrastructure change.** Moving to Render on 29 Nov meant updating decisions, diagrams and walk-throughs that already mentioned the old front-door server.
 - **Uneven progress.** Two slices had not started most of their tickets by 29 Nov, three days before reviews were due.
-- `[TEAM]` add your own.
 
 ### Risks for the submission
 
 - The API contract v0.4 was published on 2 Dec, two days after the date promised to CP, because three slices opened their contract work late.
 - Reviews were the bottleneck: on 2 Dec, 14 report sections were still in review. The last ones merged on the night of 3–4 Dec; two diagrams (#99, #101) had their final small fixes made by billybean93 so the report could be rebuilt in time.
 - **Stand-up records:** TW-S04 asks for at least two per week. Week 4 has two (#42), week 5 has three (#82) and week 6 has one so far (#111). They were uploaded as files on one ticket per week rather than one ticket per stand-up.
-- `[TEAM]` add your own.
 
 ### Improvements for Sprint 2 (Milestone 2)
 
@@ -72,8 +69,12 @@ Deliver the Milestone 1 design: the data model, the six C4 diagrams plus the sys
 3. **Open a draft pull request on the first day** of a ticket, so others can see progress early.
 4. **Review within one day,** and request the reviewer named on the ticket when opening a pull request.
 5. **Confirm hosting and tools before drawing diagrams,** to avoid redrawing.
-6. `[TEAM]` add your own.
 
 ## 4. Session With the Lecturer (TW-S05)
 
-`[TEAM]` Date, who attended, and the main points from the squad session the lecturer runs in the week before submission.
+No separate minutes were kept of a squad session with the lecturer. What the lecturer settled during the sprint:
+
+- **30 Nov:** search results need no ratings or comments from PP; CP adds its own. Recorded in the 2 Dec minutes and applied in contract v0.5 (SEARCH-01).
+- **4 Dec:** Render services are accepted as the separate machines of DEP-M01 (report section 4.8).
+
+Still waiting for the lecturer: our reading of ARCH-D02 (the two selected modules together reach CP and PayPal) and of PP-SEARCH-M01's "OR semantics" (report open items 3 and 9).

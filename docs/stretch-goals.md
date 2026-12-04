@@ -3,7 +3,9 @@
 **Team:** Provider Portal (PP)
 **Base target:** Medium across the board
 **Prepared:** 22 Nov 2026
-**Status:** ✅ Decided 26 Nov 2026: we take **every stretch goal except S05 (headless UI)**. S08 is already core work (D05). Still start each one only after its Medium work is done.
+**Status:** ✅ Decided 26 Nov 2026: we take **every stretch goal except S05 (headless UI)**. Still start each one only after its Medium work is done.
+
+**🔄 Update (4 Dec 2026, design review):** S08 (PayPal webhook) and S09 (live receptionist updates) are **dropped**. We take S02, S03, S04, S06 and S07. The design report (section 8) shows what each one changes.
 
 This doc lists small step-ups above Medium (Ultimo items, plus a few ungraded extras) that we might add once Medium is safe. For the core decisions, see [decisions.md](decisions.md). For data and system design, see [entities-architecture.md](entities-architecture.md).
 
@@ -135,6 +137,13 @@ Do we commit to it?
 
 **🔄 Update (29 Nov 2026): on Render.** The backend runs as one Render service with two instances. Render's router spreads requests and skips an instance that fails its health check, so there is no front-door server of our own (D22). Two things to settle: (1) **the demo:** Render does not let us stop one chosen instance, so we need a way to show "the main copy is down", for example a hidden admin switch that makes one instance fail its health check; (2) **uploaded images:** the two instances cannot share a disk on Render, so images go to Cloudflare R2 (A09).
 
+**🔄 Update (4 Dec 2026):** what S04 needs, all in the design:
+
+- **Two identical backend instances** on one Render service. Nothing is kept inside the app: logins in Redis and PostgreSQL, images in R2.
+- **ShedLock** so each background job (payout sender, notice sender) runs on one instance at a time. If that instance dies, its lock runs out and the other takes over.
+- **Event requests answered on the connection they came in on** (D23), so either instance can hold CP's STOMP connection.
+- **Demo:** take one instance down and show bookings from our website and from CP still go through.
+
 **Effort:** 2–3 days
 
 **Decide with:** PP only (CP keeps calling the same address)
@@ -180,6 +189,14 @@ This is the one step-up where *timing* matters more than effort.
 
 **Recommendation:** Only if S01 says single Ultimo items count.
 
+**🔄 Update (4 Dec 2026): taken; design settled.**
+
+- **Lengths:** 15-minute access pass, 7-day refresh pass.
+- **Stored in PostgreSQL** (`refresh_token` table, hash only), so sessions survive a Redis restart.
+- **Each refresh pass works once.** If a used one comes back, every session of that account is signed out, because reuse means it was copied.
+- **One tab refreshes at a time.** Open tabs share one refresh pass, so the website lets one tab refresh (the browser's Web Locks API) and the others pick up the new pass. A normal second tab never trips the reuse rule.
+- **In the browser:** access pass in memory only; refresh pass in an `httpOnly` cookie.
+
 **Effort:** 1–2 days
 
 **Decide with:** PP only
@@ -215,7 +232,7 @@ This is the one step-up where *timing* matters more than effort.
 
 ### S08. PayPal webhook for payout status
 
-**Status:** ✅ Moved into D05. The team chose to deploy publicly and use the webhook, so this is now core work, not a stretch goal. Kept below for the record.
+**Status:** ❌ Dropped (4 Dec 2026). On 22 Nov we moved it into D05 as core work. The design review dropped it: each provider sends payouts from its own PayPal app, so a webhook would have to be registered in every provider's app. The payout job checks PayPal for the status instead (D05), which meets PP-MONEY-M03. Kept below for the record.
 
 **What we're deciding:** Use PayPal's webhook (instant notice) on top of checking PayPal ourselves (D05).
 
@@ -249,6 +266,8 @@ This is the one step-up where *timing* matters more than effort.
 | Push over the live connection we already run for CP (STOMP, A11) | Impressive in a demo, especially next to CP's live notifications. Reuses existing setup. | More frontend work. Must make sure each provider only gets its own bookings. No marks. |
 
 **Recommendation:** Skip unless there's spare time in the final week. It's the most demo-friendly extra on this list.
+
+**❌ Dropped (4 Dec 2026).** Not a Medium requirement. With two backend instances (S04), the new booking may land on one instance while the receptionist's connection is held by the other, so pushing it needs extra work for no marks. The list loads fresh each time the receptionist opens it.
 
 **Effort:** 1–2 days
 
@@ -289,12 +308,12 @@ This is the one step-up where *timing* matters more than effort.
 | S01 | Ask how partial Ultimo is marked | 10 min | Ask this week | High |
 | S02 | Teamwork at Ultimo | ~10 min/week each | Commit | High |
 | S03 | JSON examples for every endpoint | ½ day | Do in contract v0.3 | Medium |
-| S04 | Backup booking backend | 2–3 days | Do after Medium booking works | Medium |
-| S05 | Headless UI components | 2–3 days if early | Decide before frontend build | High (timing) |
-| S06 | Refresh tokens | 1–2 days | Only if S01 says partial counts | Low |
-| S07 | Google sign-in | 3–4 days | Only if ahead and S01 says yes | Low |
-| S08 | PayPal webhook | — | Moved to D05 (core work) | — |
-| S09 | Live receptionist updates | 1–2 days | Skip unless spare time | Low |
+| S04 | Backup booking backend | 2–3 days | Taken; two Render instances + ShedLock | Medium |
+| S05 | Headless UI components | 2–3 days if early | ❌ Not taken (26 Nov) | — |
+| S06 | Refresh tokens | 1–2 days | Taken; one-tab refresh (4 Dec) | Low |
+| S07 | Google sign-in | 3–4 days | Taken | Low |
+| S08 | PayPal webhook | — | ❌ Dropped 4 Dec; payout job checks status (D05) | — |
+| S09 | Live receptionist updates | 1–2 days | ❌ Dropped 4 Dec | — |
 | S10 | Skip list | n/a | Agree as a team | Low |
 
 ## Open Questions

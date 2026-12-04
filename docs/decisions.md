@@ -3,7 +3,7 @@
 **Team:** Provider Portal (PP)
 **Target level:** Medium
 **Prepared:** 22 Nov 2026
-**Status:** PP team decided 29 of 31 on 22 Nov 2026 (D08 and D16 still pending, due 28 Nov 2026). Decided items marked "Decide with: CP" were sent to CP as final on 26 Nov 2026; CP follows them unless they raise a problem.
+**Status:** PP team decided 29 of 31 on 22 Nov 2026; D08 and D16 were agreed with CP on 28 Nov 2026, so all 31 are closed. Decided items marked "Decide with: CP" were sent to CP as final on 26 Nov 2026; CP follows them unless they raise a problem. Updates from the design review are marked 🔄 (4 Dec 2026); the contract changes they need are in v0.5.
 
 Each item below has three parts:
 
@@ -147,6 +147,14 @@ With A, the separate "get discount policy" request (DISCOUNT-01) is no longer ne
 
 **✅ PP team decision (22 Nov 2026):** As recommended: hold rooms for 15 minutes at quote time; money back only as the rare fallback.
 
+**🔄 Update (4 Dec 2026, design review):** the hold stays; the fallback is now exact.
+
+- **Where the money goes:** back to the PayPal account that paid. PayPal tells us that account when PP checks the payment. CP no longer sends a `payoutEmail`, so a typo can't send money to a stranger.
+- **Which quote was paid:** CP puts our quote ID in the PayPal order's `custom_id`. A payment for a different quote gets `422 PAYMENT_NOT_VERIFIED` and no money back, because it still belongs to its own quote.
+- **When the room is checked:** inside the room's lock, so two bookings can't both take the last room. An expired hold is not an automatic refund: PP counts again, and if a room is still free the booking goes ahead.
+- **Room gone:** money back, and CP gets `409 ROOM_NOT_AVAILABLE` with the return-payout reference. **Wrong amount or currency:** money back, and `422 PAYMENT_AMOUNT_MISMATCH`.
+- **How it is sent:** the payout is saved first and sent by the same payout job as cancellations. Its result reaches CP as a `returnPayout` notice (D20).
+
 **Decide with:** CP
 
 ---
@@ -166,6 +174,8 @@ With A, the separate "get discount policy" request (DISCOUNT-01) is no longer ne
 **Recommendation:** PP checks every minute and stops once the payment is final (succeeded or failed).
 
 **✅ PP team decision (22 Nov 2026):** PayPal webhook. We deploy on public servers (D22), so PayPal can call PP directly when a payout succeeds or fails. PP checks PayPal's signature on every notice before trusting it. Suggested safety net: if a payout is still pending after 10 minutes, PP asks PayPal once.
+
+**🔄 Update (4 Dec 2026, design review):** **back to checking; no webhook.** Each provider sends payouts from its own PayPal app (its own keys), so a webhook would have to be registered in every provider's app. Instead the payout job, which already sends the payouts, asks PayPal for the status of each pending payout on every run until it succeeds or fails. It then saves the result and tells CP (D20). This still meets PP-MONEY-M03. The webhook stretch goal (S08) is dropped.
 
 **Decide with:** PP only
 
@@ -232,7 +242,7 @@ With A, the separate "get discount policy" request (DISCOUNT-01) is no longer ne
 
 **Recommendation:** One result per branch. "Show rooms" asks for the rooms of that branch, not the whole provider.
 
-**⏳ PP team decision:** Pending. Needs more discussion before we decide.
+**✅ Decision with CP (28 Nov 2026):** As recommended: one result per branch.
 
 **Decide with:** CP
 
@@ -375,6 +385,8 @@ The contract only lets PP ask for one provider at a time.
 
 **✅ PP team decision (22 Nov 2026):** As recommended: Ask for many at once, keep 10 min.
 
+**🔄 Update (4 Dec 2026, design review):** search no longer needs ratings (D14), so PP asks for them in two places only: ranking the event top two and the provider's statistics page. Both are kept for 10 minutes.
+
 **Decide with:** CP
 
 ---
@@ -394,6 +406,8 @@ The contract only lets PP ask for one provider at a time.
 **Recommendation:** Drop them. CP already has the comments and shows them itself. Note the reason in the contract.
 
 **✅ PP team decision (22 Nov 2026):** As recommended: Drop.
+
+**🔄 Update (30 Nov 2026):** the lecturer confirmed search results need **no ratings either**. The ratings and comments in PP-SEARCH-S02 are for providers to see reviews of their own branches. CP adds its own ratings to its results. So SEARCH-01 carries no ratings (contract v0.5); event suggestions keep them (PP-EVENT-S02).
 
 **Decide with:** CP
 
@@ -506,7 +520,7 @@ Suggested shape for one subcategory (exact names go in the contract):
 }
 ```
 
-**⏳ PP team decision:** Pending. Needs more discussion before we decide.
+**✅ Decision with CP (28 Nov 2026):** As recommended: each option's percentage is out of the reviews in that option's star group. Added to the contract on 4 Dec (api-contract PR #10).
 
 **Decide with:** CP
 
@@ -557,6 +571,8 @@ Right now each uses a different set of fields, and none include what CP needs fo
 
 **✅ PP team decision (22 Nov 2026):** As recommended: One shared shape.
 
+**🔄 Update (4 Dec 2026, design review):** two fields change in v0.5. `payoutEmail` is removed (money goes back to the account that paid, D04). `version` replaces "last updated" as the way to order changes (D20).
+
 **Decide with:** CP
 
 ---
@@ -578,6 +594,13 @@ Right now each uses a different set of fields, and none include what CP needs fo
 
 **✅ PP team decision (22 Nov 2026):** As recommended: Database blocks them.
 
+**🔄 Update (4 Dec 2026, design review):** the same rule now covers every request that moves money.
+
+- **BOOK-01:** if CP times out, it resends with the same request ID. Same ID and same details → the stored answer. Same ID, different details → `409 DUPLICATE_REQUEST_CONFLICT`. This also holds when the first try ended in money back, so a resend never pays out twice.
+- **One payment, one booking:** a payment already used → the stored answer for the same request, otherwise `409 PAYMENT_ALREADY_USED`.
+- **Cancel (BOOK-03):** the booking stores CP's cancel request ID (unique). A resend gets the same result; different details → `409`.
+- These checks run inside the room's lock where it matters, so two copies of one request can't both get through.
+
 **Decide with:** CP (they need to know to reuse the request ID on retry)
 
 ---
@@ -598,6 +621,12 @@ Right now each uses a different set of fields, and none include what CP needs fo
 **Recommendation:** Save, then retry with growing gaps (10s, 30s, 1 min… up to 10 tries). Every message carries a unique ID so CP can ignore repeats.
 
 **✅ PP team decision (22 Nov 2026):** As recommended: Save, then retry.
+
+**🔄 Update (4 Dec 2026, design review):** two changes.
+
+- **Never give up.** Gaps grow 10 s, 30 s, 1 min, 2 min, 5 min, then every 10 min, with no limit. After 10 failures the team is told, and PP keeps trying. CP keeps its own copy of bookings with no expiry, so a dropped notice would leave it wrong for good. Each notice is first sent right after the change is saved, so CP normally hears within a second.
+- **Order by `version`, not time.** Each notice carries the full booking and its `version`. The version goes up once per saved change to the booking or its payout status. CP keeps the highest and ignores older ones, so a late "confirmed" can't undo a "cancelled". A payout with no booking (D04) has its own version; CP keeps the highest per payment reference.
+- Both are in contract v0.5.
 
 **Decide with:** CP
 
@@ -622,6 +651,11 @@ Right now each uses a different set of fields, and none include what CP needs fo
 
 **✅ PP team decision (22 Nov 2026):** As recommended: Signed short-lived passes.
 
+**🔄 Update (4 Dec 2026, design review):** clearer reason, one addition.
+
+- **Why passes and not a shared password:** INT-M03 only asks that nobody but the partner gets in, and a shared password per direction would meet it. We keep signed passes because both teams agreed them, and because neither team then holds a secret that would let it act as the other.
+- **The live connection (D23):** CP's pass is checked when CP connects. PP closes the connection after an hour and CP reconnects with a fresh pass, so a connection never lives long past its pass check.
+
 **Decide with:** CP
 
 ---
@@ -645,6 +679,12 @@ Right now each uses a different set of fields, and none include what CP needs fo
 
 **🔄 Update (29 Nov 2026): we host on Render.** Every part of PP runs as its own Docker service on Render. Render gives each public service a web address with free, trusted HTTPS that renews itself, and spreads requests across the backend's instances. So we no longer run our own front-door server (Caddy): Render's built-in router does that job. PayPal can still reach our webhook (D05) because the backend has a public HTTPS address. Still to check with Dr. Tri: do separate Render services count as separate machines for DEP-M01? See A17.
 
+**🔄 Update (4 Dec 2026, design review):**
+
+- **Render is fine for DEP-M01** (confirmed 4 Dec): each Render service counts as its own machine. The open question above is closed.
+- **No webhook any more** (D05), so nothing outside needs to call PP except CP.
+- **We run our own databases** as private Docker services on Render: three PostgreSQL 16 (main, bookings USA, bookings Canada) and two Redis 7 (logins, with a disk; cache, without). Only the website and backend are public. Self-run databases have no automatic backups, so a nightly job copies all three PostgreSQL databases to Cloudflare R2.
+
 **Decide with:** CP
 
 ---
@@ -666,6 +706,13 @@ Right now each uses a different set of fields, and none include what CP needs fo
 **Recommendation:** Option 1. PP runs the connection using Spring's WebSocket with STOMP, and CP connects with its pass (D21) using a STOMP client. PP sends no customer details. CP decides which customers see the notification.
 
 **✅ PP team decision (22 Nov 2026):** As recommended: Normal request, then push over STOMP; PP runs connection.
+
+**🔄 Update (4 Dec 2026, design review):** **one channel now.** CP sends the event request on the STOMP connection it already has with PP (`/app/events.recommendation-requests`), and PP replies to CP's own queue on that same connection (`/user/queue/event.recommendations`). This is option 2 without Socket.IO: STOMP does it with Spring's official tools.
+
+- **Why:** we run two backend copies. With a normal request, the copy that got the request might not be the one holding CP's connection, so it couldn't push the answer. Replying on the connection the request came in on always works.
+- **Request ID:** CP creates it and reuses it if it resends after a reconnect. A resend is worked out again, so the answer can differ if a rating changed in between.
+- **Connection:** PP closes it every hour; CP reconnects with a fresh pass (D21).
+- In contract v0.5.
 
 **Decide with:** CP
 
@@ -767,6 +814,8 @@ Right now each uses a different set of fields, and none include what CP needs fo
 
 **✅ PP team decision (22 Nov 2026):** As recommended: By branch country.
 
+**🔄 Update (4 Dec 2026, design review):** same choice, stronger reason. All bookings and holds of one room must sit in the same database part, so PP can count free rooms and save a new hold under one lock. That rules out splitting by customer. Between provider and country, country wins because the request already names the branch, so no lookup table is needed. Booking IDs start with `US-` or `CA-`, so a later call with only the ID goes straight to the right part. The receptionist's list reads only the countries where that provider has branches. A customer's own bookings (BOOK-05) are the only lookup that reads both parts, and it reads them at the same time.
+
 **Decide with:** PP only
 
 ---
@@ -832,6 +881,8 @@ Right now each uses a different set of fields, and none include what CP needs fo
 
 **✅ PP team decision (22 Nov 2026):** As recommended: Publish v0.3 with change list.
 
+**🔄 Update (4 Dec 2026):** v0.4 was published on 2 Dec with all five slices. The design review changes (D04, D14, D18, D19, D20, D21, D23) go into v0.5, asked of CP on 4 Dec. Each version keeps its change list.
+
 **Decide with:** CP
 
 ---
@@ -854,6 +905,8 @@ Right now each uses a different set of fields, and none include what CP needs fo
 
 **✅ PP team decision (22 Nov 2026):** As recommended: Ask lecturer.
 
+**🔄 Update (4 Dec 2026): closed.** PP-PMS-S02 (PMS access for a partner squad) is an Ultimo requirement (SRS 2.9.3), and 2.9.2 adds no Medium feature, so no partner squad is needed. We keep the $200 subscription. If partner access is ever needed, one "subscription active?" check in Payment covers it.
+
 **Decide with:** Lecturer
 
 ---
@@ -865,34 +918,34 @@ Right now each uses a different set of fields, and none include what CP needs fo
 | D01 | Countries | Vietnam + neighbour, USD prices | CP | ✅ USA + Canada, USD prices |
 | D02 | Payment provider | PayPal for both collect and send back (test this week) | CP | ✅ As recommended |
 | D03 | Who calculates price | PP quote that also holds rooms (A); CP calculates + PP checks (B) is the fallback | CP | ✅ As recommended |
-| D04 | Paid but room gone | Hold rooms 15 min at quote; money back only as rare fallback | CP | ✅ As recommended |
-| D05 | Money-back status | PP checks PayPal every minute | PP | ✅ Webhook (public deploy, see D22) |
+| D04 | Paid but room gone | Hold rooms 15 min at quote; money back only as rare fallback | CP | ✅ As recommended. 🔄 4 Dec: money back to the payer's account; checked inside the room lock |
+| D05 | Money-back status | PP checks PayPal every minute | PP | ✅ Webhook (public deploy, see D22). 🔄 4 Dec: back to checking; payout job asks PayPal |
 | D06 | Cancellation | Full refund until day before check-in | CP | ✅ As recommended |
 | D07 | Discounts | Percentage only, locked at quote | CP | ✅ As recommended |
-| D08 | Branches in search | One result per branch | CP | ⏳ Pending |
+| D08 | Branches in search | One result per branch | CP | ✅ As recommended (28 Nov) |
 | D09 | Fixed lists | Shared codes in the contract | CP | ✅ As recommended |
 | D10 | Filters | OR inside group, AND between | CP | ✅ As recommended |
 | D11 | Availability | Quantity minus overlapping bookings and unexpired holds | PP | ✅ As recommended |
 | D12 | Loading more | "Next page" token, 20 per chunk | CP | ✅ As recommended |
 | D13 | Ratings for PP | Ask for many at once, keep 10 min | CP | ✅ As recommended |
-| D14 | Comments in search | Drop | CP | ✅ As recommended |
+| D14 | Comments in search | Drop | CP | ✅ As recommended. 🔄 30 Nov: no ratings in search either |
 | D15 | Review check | Use booking list; remove REVIEW-01 | CP | ✅ As recommended |
-| D16 | Rating stats rules | 1 decimal; % of reviews that saw the comment; send text | CP | ⏳ Pending |
+| D16 | Rating stats rules | 1 decimal; % of reviews that saw the comment; send text | CP | ✅ As recommended (28 Nov) |
 | D17 | My bookings | CP asks PP when needed | CP | ✅ As recommended |
 | D18 | Booking shape | One shared shape | CP | ✅ As recommended |
-| D19 | Duplicates | Database blocks them | CP | ✅ As recommended |
-| D20 | Change notices | Save, then retry | CP | ✅ As recommended |
-| D21 | System identity | Signed short-lived passes | CP | ✅ As recommended |
-| D22 | Encryption | Front-door server with own certificate | CP | ✅ Public servers, free trusted certificates. 🔄 29 Nov: hosted on Render, whose router gives HTTPS; no own front-door server |
-| D23 | Live events | Normal request, then push over STOMP; PP runs connection | CP | ✅ As recommended |
+| D19 | Duplicates | Database blocks them | CP | ✅ As recommended. 🔄 4 Dec: also covers cancel and money-back resends |
+| D20 | Change notices | Save, then retry | CP | ✅ As recommended. 🔄 4 Dec: no retry limit; order by `version` |
+| D21 | System identity | Signed short-lived passes | CP | ✅ As recommended. 🔄 4 Dec: live connection closed hourly |
+| D22 | Encryption | Front-door server with own certificate | CP | ✅ Public servers, free trusted certificates. 🔄 29 Nov: hosted on Render, whose router gives HTTPS; no own front-door server. 🔄 4 Dec: Render confirmed; own databases on Render with nightly backup |
+| D23 | Live events | Normal request, then push over STOMP; PP runs connection | CP | ✅ As recommended. 🔄 4 Dec: request and reply both on the STOMP connection |
 | D24 | Top-two rules | Tie → more reviews; send 0–2 | CP | ✅ As recommended |
 | D25 | Membership check | Remove MEMBER-01 | CP | ✅ As recommended |
 | D26 | Errors | Fixed error names | CP | ✅ As recommended |
 | D27 | Data split | By branch country | PP | ✅ As recommended |
 | D28 | Short-term copies | Ratings only to start | PP | ✅ As recommended |
 | D29 | Dates | Property-local stay dates | CP | ✅ As recommended |
-| D30 | Contract | Publish v0.3 with change list | CP | ✅ As recommended |
-| D31 | PMS | Ask lecturer | Lecturer | ✅ As recommended |
+| D30 | Contract | Publish v0.3 with change list | CP | ✅ As recommended. 🔄 v0.4 out 2 Dec; v0.5 asked 4 Dec |
+| D31 | PMS | Ask lecturer | Lecturer | ✅ As recommended. 🔄 4 Dec: closed, partner squad is Ultimo only |
 
 ## Sources
 
@@ -910,5 +963,7 @@ Right now each uses a different set of fields, and none include what CP needs fo
 ## Open Questions
 
 - Confirm USA + Canada is inside our assigned sub-region (D01).
-- Whether Payouts is enabled on a fresh PayPal sandbox business account (test for D02).
-- The lecturer's answer on PMS scope (D31).
+- PayPal sandbox checks (D02, D04, D05): whether Payouts is enabled on a fresh sandbox business account; how to read a provider's merchant ID from their keys; that PP can read a payment made by CP's checkout; that Payouts honours `PayPal-Request-Id`. Report open item 6, S5 in Milestone 2.
+- CP's yes to contract v0.5 (D30).
+- ~~The lecturer's answer on PMS scope (D31).~~ Closed 4 Dec: Ultimo only.
+- ~~Whether Render services count as separate machines (D22).~~ Closed 4 Dec: Render is fine.

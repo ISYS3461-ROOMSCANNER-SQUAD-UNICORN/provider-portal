@@ -98,7 +98,7 @@ The GitHub board, stand-up minutes and contribution records are graded throughou
 - **HTTPS.** ✅ Deploy on Render. Every public service gets free, trusted HTTPS from Render, so we run no front-door server of our own (D22, updated 29 Nov).
 - **Images.** ✅ Provider logos and room photos are stored in Cloudflare R2, because the two backend instances on Render cannot share a disk. The backend still resizes them (A09, updated 29 Nov).
 - **Socket for event recommendations.** Decide who hosts the server: PP as host with CP as client, or a Socket.IO ack that replaces the EVENT-01/02 pair.
-- **Payout status updates.** ✅ PayPal webhook to our public server, with PayPal's signature checked on every notice (D05).
+- **Payout status updates.** ✅ The payout job asks PayPal for each pending payout's status until it succeeds or fails (D05, updated 4 Dec: webhook dropped, as each provider's own PayPal app would need one).
 - **Delivery and retry for BOOK-04 notifications.** We propose an outbox table on PP with retries, and CP de-duplicating on `eventId`.
 
 ### Process and scope

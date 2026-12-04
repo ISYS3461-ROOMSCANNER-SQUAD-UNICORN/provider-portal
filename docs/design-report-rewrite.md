@@ -453,7 +453,7 @@ PP and CP each run on Render and talk over the internet. DEP-M02 asks us to dock
 
 Images go to Cloudflare R2 (MinIO in development) because instances share no disk. Scheduled jobs (notice retries, payout sending and status checks) take a ShedLock lease so exactly one instance runs each.
 
-The second backend instance, ShedLock, R2 instead of a local disk and answering events on CP's own connection exist only for the backup-backend stretch goal (PP-BOOK-U01). Without that goal, one instance would need none of them. Whether Render services count as the "physical PCs or VMs" of DEP-M01 is open item 3; if the lecturer says no, PP moves to one VM running the same containers with Docker Compose, behind a Caddy front server that provides HTTPS and spreads requests over the two backend containers.
+The second backend instance, ShedLock, R2 instead of a local disk and answering events on CP's own connection exist only for the backup-backend stretch goal (PP-BOOK-U01). Without that goal, one instance would need none of them. Render services count as the separate machines of DEP-M01 (confirmed 4 December, open item 3): each runs in its own container and reaches the others only over the network.
 
 ### 4.9 The six C4 diagrams
 
@@ -751,7 +751,7 @@ PP and CP share one API contract in the `api-contract` repository. Version 0.4, 
 |---|---|---|---|
 | 1 | Closed 30 November: the lecturer confirmed search results need no ratings or comments from PP. Event suggestions keep their ratings (PP-EVENT-S02). | SEARCH-01 (contract v0.5) | Settled |
 | 2 | The rating percentage rule was agreed on 28 November; CP's written confirmation in the contract is still to come. | RATING-01, statistics page | CP |
-| 3 | Whether Render services count as "physical PCs or VMs" (DEP-M01), and whether our reading of ARCH-D02 (the two modules together reach CP and PayPal) is accepted | Sections 4.8, 4.9 | Lecturer |
+| 3 | Render services as the machines of DEP-M01: closed 4 December, accepted. Still open: whether our reading of ARCH-D02 (the two modules together reach CP and PayPal) is accepted | Sections 4.8, 4.9 | Lecturer |
 | 4 | Closed: PP-PMS-S02 (PMS access for a partner squad) is an Ultimo requirement (SRS 2.9.3); 2.9.2 defines no extra Medium feature. If it is ever needed, one "subscription active?" check in Payment gates it. | `pms_subscription` | Settled |
 | 5 | Contract v0.5: EVENT-01 sent on the STOMP connection and EVENT-02 replied to CP's own queue; CP creates the event `requestId` and reuses it on resend; PP closes the connection hourly; `payoutEmail` removed from BOOK-01 and the shared booking format; quote ID in the PayPal order's `custom_id`; CP resends BOOK-01 with the same request ID after a timeout; `version` in BOOK-04 replaces `updatedAt` (and in `returnPayout` for a payout with no booking); notices retried with no limit (gaps capped at 10 minutes); ratings removed from SEARCH-01 (`ProviderSummary` split so EVENT-02 keeps them); room name added to the full-text fields; DISCOUNT-01's leftover overview row removed | Sections 3.6, 3.7, 4.5, 7 | CP, asked 4 December |
 | 6 | Sandbox checks: how to read a provider's verified merchant ID from their keys; that PP can read a payment created by CP's checkout; that Payouts honours `PayPal-Request-Id` (if it rejects the repeat instead, PP marks the payout sent and flags it) | Sections 3.7, 5.4, 5.5 | S5, Milestone 2 |
@@ -782,7 +782,7 @@ PP and CP share one API contract in the `api-contract` repository. Version 0.4, 
 | BE-M07 | Shard the primary resource; query only relevant shards | Sections 3.2 and 4.4 |
 | BE-M08 | Redis caching with stated expiry | Sections 3.5 and 4.6 |
 | FE-L01–L05, FE-M01–M03 | Website layers, shared components, feature folders | Section 4.7 |
-| DEP-M01, DEP-M02 | Several machines; everything in Docker | Section 4.8; open item 3 |
+| DEP-M01, DEP-M02 | Several machines; everything in Docker | Section 4.8 |
 | INT-M01 | Use the real partner's data over REST | Sections 4.6 and 7 |
 | INT-M02 | Give the partner what it needs | Section 7 |
 | INT-M03 | Only the trusted partner may call | Section 4.3 |

@@ -62,14 +62,14 @@ This declaration states what each member delivered for Milestone 1, with the tic
 
 ## 3. Agreement
 
-Every member reads this declaration and comments **"agree"** on ticket #48, or names what is wrong. Anything found incorrect after submission is reported to the lecturer within 24 hours (TW-S09).
+Every member has read this declaration and agrees with it. Anything found incorrect after submission is reported to the lecturer within 24 hours (TW-S09).
 
-| Member | Agreed on #48 |
+| Member | Agreed |
 |---|---|
-| billybean93 | ☐ |
-| LAnh-Huy | ☐ |
-| s4053653 | ☐ |
-| XwolveX | ☐ |
-| quangdong26 | ☐ |
+| billybean93 | ☑ 4 Dec 2026 |
+| LAnh-Huy | ☑ 4 Dec 2026 |
+| s4053653 | ☑ 4 Dec 2026 |
+| XwolveX | ☑ 4 Dec 2026 |
+| quangdong26 | ☑ 4 Dec 2026 |
 
 Peer scores (TW-S08) are submitted by each member separately and are not part of this file.

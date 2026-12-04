@@ -19,7 +19,7 @@ Deliver the Milestone 1 design: the data model, the six C4 diagrams plus the sys
 | Final proposal sent to CP | n/a | Sent 26 Nov |
 | System context diagram | n/a | Done |
 | API contract update to v0.4 | #43 | Published 2 Dec, two days late; all five slices merged. D16 rule added 4 Dec |
-| Design report assembly | #45 | Done 4 Dec (PR #108): 41-page PDF with every merged section and the squad data model |
+| Design report assembly | #45 | First version 3 Dec (PR #108). Rewritten after review rounds on 4 Dec (PRs #115, #117): 41-page PDF with cover, contents, references and the squad data model |
 | Slides | #46 and slice slide tickets | Dropped 2 Dec: we present from the report and diagrams |
 | Practice run | #47 | Due 3 Dec |
 | Submission | #49 | Due 4 Dec |
@@ -62,7 +62,7 @@ Deliver the Milestone 1 design: the data model, the six C4 diagrams plus the sys
 
 - The API contract v0.4 was published on 2 Dec, two days after the date promised to CP, because three slices opened their contract work late.
 - Reviews were the bottleneck: on 2 Dec, 14 report sections were still in review. The last ones merged on the night of 3–4 Dec; two diagrams (#99, #101) had their final small fixes made by billybean93 so the report could be rebuilt in time.
-- **Stand-up records:** TW-S04 asks for at least two per week on the board. The board shows one per week (#42 week 4, #82 week 5).
+- **Stand-up records:** TW-S04 asks for at least two per week. Week 4 has two (#42), week 5 has three (#82) and week 6 has one so far (#111). They were uploaded as files on one ticket per week rather than one ticket per stand-up.
 - `[TEAM]` add your own.
 
 ### Improvements for Sprint 2 (Milestone 2)

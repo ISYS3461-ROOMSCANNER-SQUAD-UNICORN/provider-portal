@@ -5,7 +5,7 @@
 
 GitHub usernames do not show full names, so the table below gives each member's full name (TW-E01). Proof of GitHub contribution: `[TEAM]` add the screenshot of each repository's Insights → Contributors page once the repositories are public (TW-E02).
 
-This declaration states what each member delivered for Milestone 1, with the ticket and pull request that show it (TW-S09). It must match the team's Project Charter. `[TEAM]` Link to the Project Charter: ______
+This declaration states what each member delivered for Milestone 1, with the ticket and pull request that show it (TW-S09). It must match the team's Project Charter. Project Charter: `squad2_team3_projectcharter.docx`. The task sheet `squad2_team3_contribution.xlsx` lists each member's tasks with target and completion dates.
 
 ## 1. Summary
 

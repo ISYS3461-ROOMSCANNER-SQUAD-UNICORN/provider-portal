@@ -1,0 +1,84 @@
+number,title,state,assignees,labels,created,closed,url
+1,[Decision] D01 Which two countries we serve,CLOSED,billybean93 LAnh-Huy quangdong26 s4053653 XwolveX,decision with-cp,2026-11-22,2026-11-26,https://github.com/ISYS3461-ROOMSCANNER-SQUAD-UNICORN/provider-portal/issues/1
+2,[Decision] D02 Which payment provider (test mode),CLOSED,billybean93 LAnh-Huy quangdong26 s4053653 XwolveX,decision with-cp,2026-11-22,2026-11-26,https://github.com/ISYS3461-ROOMSCANNER-SQUAD-UNICORN/provider-portal/issues/2
+3,[Decision] D03 Who calculates the booking price,CLOSED,billybean93 LAnh-Huy quangdong26 s4053653 XwolveX,decision with-cp,2026-11-22,2026-11-26,https://github.com/ISYS3461-ROOMSCANNER-SQUAD-UNICORN/provider-portal/issues/3
+4,[Decision] D04 Stopping customers paying for a room that's gone,CLOSED,billybean93 LAnh-Huy quangdong26 s4053653 XwolveX,decision with-cp,2026-11-22,2026-11-26,https://github.com/ISYS3461-ROOMSCANNER-SQUAD-UNICORN/provider-portal/issues/4
+5,[Decision] D05 How PP finds out if the money-back payment worked,CLOSED,billybean93 LAnh-Huy quangdong26 s4053653 XwolveX,decision,2026-11-22,2026-11-26,https://github.com/ISYS3461-ROOMSCANNER-SQUAD-UNICORN/provider-portal/issues/5
+6,[Decision] D06 Cancellation rules,CLOSED,billybean93 LAnh-Huy quangdong26 s4053653 XwolveX,decision with-cp,2026-11-22,2026-11-26,https://github.com/ISYS3461-ROOMSCANNER-SQUAD-UNICORN/provider-portal/issues/6
+7,[Decision] D07 Discount rules,CLOSED,billybean93 LAnh-Huy quangdong26 s4053653 XwolveX,decision with-cp,2026-11-22,2026-11-26,https://github.com/ISYS3461-ROOMSCANNER-SQUAD-UNICORN/provider-portal/issues/7
+8,[Decision] D08 How branches appear in search,CLOSED,billybean93 LAnh-Huy quangdong26 s4053653 XwolveX,decision with-cp,2026-11-22,2026-12-02,https://github.com/ISYS3461-ROOMSCANNER-SQUAD-UNICORN/provider-portal/issues/8
+9,[Decision] D09 One shared list of fixed values,CLOSED,billybean93 LAnh-Huy quangdong26 s4053653 XwolveX,decision with-cp,2026-11-22,2026-11-26,https://github.com/ISYS3461-ROOMSCANNER-SQUAD-UNICORN/provider-portal/issues/9
+10,[Decision] D10 How search filters combine,CLOSED,billybean93 LAnh-Huy quangdong26 s4053653 XwolveX,decision with-cp,2026-11-22,2026-11-26,https://github.com/ISYS3461-ROOMSCANNER-SQUAD-UNICORN/provider-portal/issues/10
+11,"[Decision] D11 How ""available rooms"" is worked out",CLOSED,billybean93 LAnh-Huy quangdong26 s4053653 XwolveX,decision,2026-11-22,2026-11-26,https://github.com/ISYS3461-ROOMSCANNER-SQUAD-UNICORN/provider-portal/issues/11
+12,[Decision] D12 Loading more search results,CLOSED,billybean93 LAnh-Huy quangdong26 s4053653 XwolveX,decision with-cp,2026-11-22,2026-11-26,https://github.com/ISYS3461-ROOMSCANNER-SQUAD-UNICORN/provider-portal/issues/12
+13,[Decision] D13 How PP gets rating numbers,CLOSED,billybean93 LAnh-Huy quangdong26 s4053653 XwolveX,decision with-cp,2026-11-22,2026-11-26,https://github.com/ISYS3461-ROOMSCANNER-SQUAD-UNICORN/provider-portal/issues/13
+14,[Decision] D14 Review comments in search results,CLOSED,billybean93 LAnh-Huy quangdong26 s4053653 XwolveX,decision with-cp,2026-11-22,2026-11-26,https://github.com/ISYS3461-ROOMSCANNER-SQUAD-UNICORN/provider-portal/issues/14
+15,[Decision] D15 Checking if a customer may write a review,CLOSED,billybean93 LAnh-Huy quangdong26 s4053653 XwolveX,decision with-cp,2026-11-22,2026-11-26,https://github.com/ISYS3461-ROOMSCANNER-SQUAD-UNICORN/provider-portal/issues/15
+16,[Decision] D16 Rating statistics: what exactly CP returns,CLOSED,billybean93 LAnh-Huy quangdong26 s4053653 XwolveX,decision with-cp,2026-11-22,2026-12-03,https://github.com/ISYS3461-ROOMSCANNER-SQUAD-UNICORN/provider-portal/issues/16
+17,"[Decision] D17 How CP shows ""my bookings""",CLOSED,billybean93 LAnh-Huy quangdong26 s4053653 XwolveX,decision with-cp,2026-11-22,2026-11-26,https://github.com/ISYS3461-ROOMSCANNER-SQUAD-UNICORN/provider-portal/issues/17
+18,[Decision] D18 What a booking looks like when shared,CLOSED,billybean93 LAnh-Huy quangdong26 s4053653 XwolveX,decision with-cp,2026-11-22,2026-11-26,https://github.com/ISYS3461-ROOMSCANNER-SQUAD-UNICORN/provider-portal/issues/18
+19,[Decision] D19 Sending the same booking twice,CLOSED,billybean93 LAnh-Huy quangdong26 s4053653 XwolveX,decision with-cp,2026-11-22,2026-11-26,https://github.com/ISYS3461-ROOMSCANNER-SQUAD-UNICORN/provider-portal/issues/19
+20,[Decision] D20 How PP tells CP about booking changes,CLOSED,billybean93 LAnh-Huy quangdong26 s4053653 XwolveX,decision with-cp,2026-11-22,2026-11-26,https://github.com/ISYS3461-ROOMSCANNER-SQUAD-UNICORN/provider-portal/issues/20
+21,[Decision] D21 How each system proves who it is,CLOSED,billybean93 LAnh-Huy quangdong26 s4053653 XwolveX,decision with-cp,2026-11-22,2026-11-26,https://github.com/ISYS3461-ROOMSCANNER-SQUAD-UNICORN/provider-portal/issues/21
+22,[Decision] D22 Secure connections between our machines,CLOSED,billybean93 LAnh-Huy quangdong26 s4053653 XwolveX,decision with-cp,2026-11-22,2026-11-26,https://github.com/ISYS3461-ROOMSCANNER-SQUAD-UNICORN/provider-portal/issues/22
+23,[Decision] D23 Live event recommendations,CLOSED,billybean93 LAnh-Huy quangdong26 s4053653 XwolveX,decision with-cp,2026-11-22,2026-11-26,https://github.com/ISYS3461-ROOMSCANNER-SQUAD-UNICORN/provider-portal/issues/23
+24,[Decision] D24 Top-two rules for events,CLOSED,billybean93 LAnh-Huy quangdong26 s4053653 XwolveX,decision with-cp,2026-11-22,2026-11-26,https://github.com/ISYS3461-ROOMSCANNER-SQUAD-UNICORN/provider-portal/issues/24
+25,[Decision] D25 Membership check (keep or remove MEMBER-01),CLOSED,billybean93 LAnh-Huy quangdong26 s4053653 XwolveX,decision with-cp,2026-11-22,2026-11-26,https://github.com/ISYS3461-ROOMSCANNER-SQUAD-UNICORN/provider-portal/issues/25
+26,[Decision] D26 Error replies,CLOSED,billybean93 LAnh-Huy quangdong26 s4053653 XwolveX,decision with-cp,2026-11-22,2026-11-26,https://github.com/ISYS3461-ROOMSCANNER-SQUAD-UNICORN/provider-portal/issues/26
+27,"[Decision] D27 How we split booking data (required ""sharding"")",CLOSED,billybean93 LAnh-Huy quangdong26 s4053653 XwolveX,decision,2026-11-22,2026-11-26,https://github.com/ISYS3461-ROOMSCANNER-SQUAD-UNICORN/provider-portal/issues/27
+28,[Decision] D28 What we keep a short-term copy of,CLOSED,billybean93 LAnh-Huy quangdong26 s4053653 XwolveX,decision,2026-11-22,2026-11-26,https://github.com/ISYS3461-ROOMSCANNER-SQUAD-UNICORN/provider-portal/issues/28
+29,[Decision] D29 Dates and time zones,CLOSED,billybean93 LAnh-Huy quangdong26 s4053653 XwolveX,decision with-cp,2026-11-22,2026-11-26,https://github.com/ISYS3461-ROOMSCANNER-SQUAD-UNICORN/provider-portal/issues/29
+30,[Decision] D30 Contract version and deadline,CLOSED,billybean93 LAnh-Huy quangdong26 s4053653 XwolveX,decision with-cp,2026-11-22,2026-11-26,https://github.com/ISYS3461-ROOMSCANNER-SQUAD-UNICORN/provider-portal/issues/30
+31,[Decision] D31 Shared property system with another squad (PMS),CLOSED,billybean93 LAnh-Huy quangdong26 s4053653 XwolveX,decision,2026-11-22,2026-11-26,https://github.com/ISYS3461-ROOMSCANNER-SQUAD-UNICORN/provider-portal/issues/31
+32,[Stretch] S01 How partial Ultimo is marked,OPEN,,stretch,2026-11-22,,https://github.com/ISYS3461-ROOMSCANNER-SQUAD-UNICORN/provider-portal/issues/32
+33,[Stretch] S02 Teamwork at Ultimo level,OPEN,,stretch,2026-11-22,,https://github.com/ISYS3461-ROOMSCANNER-SQUAD-UNICORN/provider-portal/issues/33
+34,[Stretch] S03 JSON examples for every endpoint,OPEN,,stretch,2026-11-22,,https://github.com/ISYS3461-ROOMSCANNER-SQUAD-UNICORN/provider-portal/issues/34
+35,[Stretch] S04 Backup booking backend,OPEN,,stretch,2026-11-22,,https://github.com/ISYS3461-ROOMSCANNER-SQUAD-UNICORN/provider-portal/issues/35
+36,[Stretch] S05 Headless UI components,OPEN,,stretch,2026-11-22,,https://github.com/ISYS3461-ROOMSCANNER-SQUAD-UNICORN/provider-portal/issues/36
+37,[Stretch] S06 Refresh tokens for login,OPEN,,stretch,2026-11-22,,https://github.com/ISYS3461-ROOMSCANNER-SQUAD-UNICORN/provider-portal/issues/37
+38,[Stretch] S07 Google sign-in,OPEN,,stretch,2026-11-22,,https://github.com/ISYS3461-ROOMSCANNER-SQUAD-UNICORN/provider-portal/issues/38
+39,[Stretch] S08 PayPal webhook for payout status,CLOSED,,stretch,2026-11-22,2026-11-22,https://github.com/ISYS3461-ROOMSCANNER-SQUAD-UNICORN/provider-portal/issues/39
+40,[Stretch] S09 Live updates on the receptionist's screen,OPEN,,stretch,2026-11-22,,https://github.com/ISYS3461-ROOMSCANNER-SQUAD-UNICORN/provider-portal/issues/40
+41,[Stretch] S10 Ultimo items we won't do,OPEN,,stretch,2026-11-22,,https://github.com/ISYS3461-ROOMSCANNER-SQUAD-UNICORN/provider-portal/issues/41
+42,[PP]  week 4 meeting minute,OPEN,billybean93,documentation,2026-11-23,,https://github.com/ISYS3461-ROOMSCANNER-SQUAD-UNICORN/provider-portal/issues/42
+43,[PP] Update the API contract with the agreed decisions,CLOSED,billybean93,documentation,2026-11-26,2026-12-02,https://github.com/ISYS3461-ROOMSCANNER-SQUAD-UNICORN/provider-portal/issues/43
+44,[PP] Data model session: walk the ER diagram and rationale together,CLOSED,billybean93 LAnh-Huy quangdong26 s4053653 XwolveX,documentation m1 group,2026-11-26,2026-12-02,https://github.com/ISYS3461-ROOMSCANNER-SQUAD-UNICORN/provider-portal/issues/44
+45,[PP] Design report: put the pieces together,CLOSED,XwolveX,documentation m1 group,2026-11-26,2026-12-03,https://github.com/ISYS3461-ROOMSCANNER-SQUAD-UNICORN/provider-portal/issues/45
+46,[PP] Slides: template and final deck,CLOSED,s4053653,documentation m1 group,2026-11-26,2026-12-02,https://github.com/ISYS3461-ROOMSCANNER-SQUAD-UNICORN/provider-portal/issues/46
+47,[PP] Practice run of the presentation,OPEN,billybean93 LAnh-Huy quangdong26 s4053653 XwolveX,m1 group,2026-11-26,,https://github.com/ISYS3461-ROOMSCANNER-SQUAD-UNICORN/provider-portal/issues/47
+48,[PP] Sprint review notes and contribution declaration,OPEN,billybean93,documentation m1 group,2026-11-26,,https://github.com/ISYS3461-ROOMSCANNER-SQUAD-UNICORN/provider-portal/issues/48
+49,[PP] Submit Milestone 1,OPEN,billybean93,m1 group,2026-11-26,,https://github.com/ISYS3461-ROOMSCANNER-SQUAD-UNICORN/provider-portal/issues/49
+50,"[PP] S1 Accounts, Security & PMS: explain my tables",CLOSED,LAnh-Huy,documentation m1 slice-1,2026-11-26,2026-12-03,https://github.com/ISYS3461-ROOMSCANNER-SQUAD-UNICORN/provider-portal/issues/50
+51,"[PP] S1 Accounts, Security & PMS: update my API contract sections",CLOSED,LAnh-Huy,documentation m1 slice-1,2026-11-26,2026-12-02,https://github.com/ISYS3461-ROOMSCANNER-SQUAD-UNICORN/provider-portal/issues/51
+52,"[PP] S1 Accounts, Security & PMS: backend container diagram",CLOSED,LAnh-Huy,documentation m1 slice-1,2026-11-26,2026-12-03,https://github.com/ISYS3461-ROOMSCANNER-SQUAD-UNICORN/provider-portal/issues/52
+53,"[PP] S1 Accounts, Security & PMS: feature walk-through",CLOSED,LAnh-Huy,documentation m1 slice-1,2026-11-26,2026-12-03,https://github.com/ISYS3461-ROOMSCANNER-SQUAD-UNICORN/provider-portal/issues/53
+54,[PP] S1: quality — security,CLOSED,LAnh-Huy,documentation m1 slice-1,2026-11-26,2026-12-03,https://github.com/ISYS3461-ROOMSCANNER-SQUAD-UNICORN/provider-portal/issues/54
+55,"[PP] S1 Accounts, Security & PMS: slides",CLOSED,LAnh-Huy,documentation m1 slice-1,2026-11-26,2026-12-02,https://github.com/ISYS3461-ROOMSCANNER-SQUAD-UNICORN/provider-portal/issues/55
+56,"[PP] S2 Rooms, Branches & Discounts: explain my tables",CLOSED,s4053653,documentation m1 slice-2,2026-11-26,2026-12-02,https://github.com/ISYS3461-ROOMSCANNER-SQUAD-UNICORN/provider-portal/issues/56
+57,"[PP] S2 Rooms, Branches & Discounts: update my API contract sections",CLOSED,s4053653,documentation m1 slice-2,2026-11-26,2026-12-02,https://github.com/ISYS3461-ROOMSCANNER-SQUAD-UNICORN/provider-portal/issues/57
+58,"[PP] S2 Rooms, Branches & Discounts: frontend component diagram ""Property""",CLOSED,s4053653,documentation m1 slice-2,2026-11-26,2026-12-03,https://github.com/ISYS3461-ROOMSCANNER-SQUAD-UNICORN/provider-portal/issues/58
+59,"[PP] S2 Rooms, Branches & Discounts: feature walk-through",CLOSED,s4053653,documentation m1 slice-2,2026-11-26,2026-12-03,https://github.com/ISYS3461-ROOMSCANNER-SQUAD-UNICORN/provider-portal/issues/59
+60,[PP] S2: quality — maintainability,CLOSED,s4053653,documentation m1 slice-2,2026-11-26,2026-12-03,https://github.com/ISYS3461-ROOMSCANNER-SQUAD-UNICORN/provider-portal/issues/60
+61,[PP] S2: quality — extensibility,CLOSED,s4053653,documentation m1 slice-2,2026-11-26,2026-12-03,https://github.com/ISYS3461-ROOMSCANNER-SQUAD-UNICORN/provider-portal/issues/61
+62,"[PP] S2 Rooms, Branches & Discounts: slides",CLOSED,s4053653,documentation m1 slice-2,2026-11-26,2026-12-02,https://github.com/ISYS3461-ROOMSCANNER-SQUAD-UNICORN/provider-portal/issues/62
+63,"[PP] S3 Search, Ratings & Events: explain what Search/Rating/Event read and the rating cache",CLOSED,XwolveX,documentation m1 slice-3,2026-11-26,2026-12-03,https://github.com/ISYS3461-ROOMSCANNER-SQUAD-UNICORN/provider-portal/issues/63
+64,"[PP] S3 Search, Ratings & Events: update my API contract sections",CLOSED,XwolveX,documentation m1 slice-3,2026-11-26,2026-12-02,https://github.com/ISYS3461-ROOMSCANNER-SQUAD-UNICORN/provider-portal/issues/64
+65,"[PP] S3 Search, Ratings & Events: frontend container diagram",CLOSED,XwolveX,documentation m1 slice-3,2026-11-26,2026-12-02,https://github.com/ISYS3461-ROOMSCANNER-SQUAD-UNICORN/provider-portal/issues/65
+66,"[PP] S3 Search, Ratings & Events: feature walk-through",CLOSED,XwolveX,documentation m1 slice-3,2026-11-26,2026-12-02,https://github.com/ISYS3461-ROOMSCANNER-SQUAD-UNICORN/provider-portal/issues/66
+67,[PP] S3: quality — performance,CLOSED,XwolveX,documentation m1 slice-3,2026-11-26,2026-12-02,https://github.com/ISYS3461-ROOMSCANNER-SQUAD-UNICORN/provider-portal/issues/67
+68,"[PP] S3 Search, Ratings & Events: slides",CLOSED,XwolveX,documentation m1 slice-3,2026-11-26,2026-12-02,https://github.com/ISYS3461-ROOMSCANNER-SQUAD-UNICORN/provider-portal/issues/68
+69,[PP] S4 Booking: explain my tables,CLOSED,quangdong26,documentation m1 slice-4,2026-11-26,2026-11-29,https://github.com/ISYS3461-ROOMSCANNER-SQUAD-UNICORN/provider-portal/issues/69
+70,[PP] S4 Booking: update my API contract sections,CLOSED,quangdong26,documentation m1 slice-4,2026-11-26,2026-12-02,https://github.com/ISYS3461-ROOMSCANNER-SQUAD-UNICORN/provider-portal/issues/70
+71,"[PP] S4 Booking: backend component diagram ""Booking""",CLOSED,quangdong26,documentation m1 slice-4,2026-11-26,2026-12-02,https://github.com/ISYS3461-ROOMSCANNER-SQUAD-UNICORN/provider-portal/issues/71
+72,"[PP] S4 Booking: frontend component diagram ""Bookings""",CLOSED,quangdong26,documentation m1 slice-4,2026-11-26,2026-12-02,https://github.com/ISYS3461-ROOMSCANNER-SQUAD-UNICORN/provider-portal/issues/72
+73,[PP] S4 Booking: feature walk-through,CLOSED,quangdong26,documentation m1 slice-4,2026-11-26,2026-12-02,https://github.com/ISYS3461-ROOMSCANNER-SQUAD-UNICORN/provider-portal/issues/73
+74,[PP] S4: quality — scalability,CLOSED,quangdong26,documentation m1 slice-4,2026-11-26,2026-12-02,https://github.com/ISYS3461-ROOMSCANNER-SQUAD-UNICORN/provider-portal/issues/74
+75,[PP] S4 Booking: slides,CLOSED,quangdong26,documentation m1 slice-4,2026-11-26,2026-12-02,https://github.com/ISYS3461-ROOMSCANNER-SQUAD-UNICORN/provider-portal/issues/75
+76,[PP] S5 Payments & Cancellation: explain my tables,CLOSED,billybean93,documentation m1 slice-5,2026-11-26,2026-12-02,https://github.com/ISYS3461-ROOMSCANNER-SQUAD-UNICORN/provider-portal/issues/76
+77,[PP] S5 Payments & Cancellation: update my API contract sections,CLOSED,billybean93,documentation m1 slice-5,2026-11-26,2026-12-02,https://github.com/ISYS3461-ROOMSCANNER-SQUAD-UNICORN/provider-portal/issues/77
+78,"[PP] S5 Payments & Cancellation: backend component diagram ""Payment""",CLOSED,billybean93,documentation m1 slice-5,2026-11-26,2026-12-02,https://github.com/ISYS3461-ROOMSCANNER-SQUAD-UNICORN/provider-portal/issues/78
+79,[PP] S5 Payments & Cancellation: feature walk-through,CLOSED,billybean93,documentation m1 slice-5,2026-11-26,2026-12-02,https://github.com/ISYS3461-ROOMSCANNER-SQUAD-UNICORN/provider-portal/issues/79
+80,[PP] S5: quality — resilience,CLOSED,billybean93,documentation m1 slice-5,2026-11-26,2026-12-02,https://github.com/ISYS3461-ROOMSCANNER-SQUAD-UNICORN/provider-portal/issues/80
+81,[PP] S5 Payments & Cancellation: slides,CLOSED,billybean93,documentation m1 slice-5,2026-11-26,2026-12-02,https://github.com/ISYS3461-ROOMSCANNER-SQUAD-UNICORN/provider-portal/issues/81
+82,[PP]  meeting minutes week 5,OPEN,quangdong26,documentation,2026-11-26,,https://github.com/ISYS3461-ROOMSCANNER-SQUAD-UNICORN/provider-portal/issues/82
+111,[PP] meeting minutes week 6,OPEN,,,2026-12-02,,https://github.com/ISYS3461-ROOMSCANNER-SQUAD-UNICORN/provider-portal/issues/111

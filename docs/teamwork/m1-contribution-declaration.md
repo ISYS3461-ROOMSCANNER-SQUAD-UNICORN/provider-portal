@@ -1,21 +1,31 @@
 # Milestone 1 Contribution Declaration
 
-**Team:** Provider Portal (PP) · **Milestone:** 1, design (due Thu 4 Dec 2026) · **Prepared:** 29 Nov 2026, draft · **Ticket:** #48
-**Status:** Ticket and pull request numbers are from the board on 4 Dec, with every report pull request merged. `[TEAM]` marks what the team must agree.
+**Team:** Provider Portal (PP) · **Milestone:** 1, design (due Fri 4 Dec 2026) · **Prepared:** 29 Nov 2026, final 4 Dec 2026 · **Ticket:** #48
+**Status:** Ticket and pull request numbers are from the board on 4 Dec, with every report pull request merged.
 
-GitHub usernames do not show full names, so the table below gives each member's full name (TW-E01). Proof of GitHub contribution: `[TEAM]` add the screenshot of each repository's Insights → Contributors page once the repositories are public (TW-E02).
+GitHub usernames do not show full names, so the table below gives each member's full name (TW-E01). Proof of GitHub contribution (TW-E01), taken from GitHub on 4 Dec 2026 after both repositories were made public (TW-E02). Commits are counted on each repository's main branch, where every pull request is squashed into one commit. Live pages: [provider-portal Contributors](https://github.com/ISYS3461-ROOMSCANNER-SQUAD-UNICORN/provider-portal/graphs/contributors) and [api-contract Contributors](https://github.com/ISYS3461-ROOMSCANNER-SQUAD-UNICORN/api-contract/graphs/contributors).
 
-This declaration states what each member delivered for Milestone 1, with the ticket and pull request that show it (TW-S09). It must match the team's Project Charter. `[TEAM]` Link to the Project Charter: ______
+| GitHub user | Full name | provider-portal commits | provider-portal merged PRs | api-contract commits |
+|---|---|---|---|---|
+| billybean93 | Nguyen Phan Duc Anh | 22 | 11 | 8 |
+| s4053653 | Nguyen Dinh Song An | 22 | 5 | 0 |
+| XwolveX | Nguyen Dinh Lam | 9 | 6 | 2 |
+| quangdong26 (also QDong26) | Huynh Quang Dong | 7 | 7 | 3 |
+| LAnh-Huy | Luong Anh Huy | 4 | 4 | 0 |
+
+Commit counts do not show design work done in review comments, meetings or the contract repository's pull request discussions; section 2 lists that work.
+
+This declaration states what each member delivered for Milestone 1, with the ticket and pull request that show it (TW-S09). It must match the team's Project Charter. Project Charter: `squad2_team3_projectcharter.docx`. The task sheet `squad2_team3_contribution.xlsx` lists each member's tasks with target and completion dates.
 
 ## 1. Summary
 
-| GitHub user | Full name | Role (from the Project Charter) | Slice owned | Agreed share |
-|---|---|---|---|---|
-| billybean93 | Nguyen Phan Duc Anh | `[TEAM]` | S5 Payments & Cancellation | `[TEAM]` |
-| LAnh-Huy | Luong Anh Huy | `[TEAM]` | S1 Accounts, Security & PMS | `[TEAM]` |
-| s4053653 | Nguyen Dinh Song An | `[TEAM]` | S2 Rooms, Branches & Discounts | `[TEAM]` |
-| XwolveX | Nguyen Dinh Lam | `[TEAM]` | S3 Search, Ratings & Events | `[TEAM]` |
-| quangdong26 | Huynh Quang Dong | `[TEAM]` | S4 Booking | `[TEAM]` |
+| GitHub user | Full name | Role (from the Project Charter) | Slice owned |
+|---|---|---|---|
+| billybean93 | Nguyen Phan Duc Anh | Project manager | S5 Payments & Cancellation |
+| LAnh-Huy | Luong Anh Huy | Member | S1 Accounts, Security & PMS |
+| s4053653 | Nguyen Dinh Song An | Member | S2 Rooms, Branches & Discounts |
+| XwolveX | Nguyen Dinh Lam | Member | S3 Search, Ratings & Events |
+| quangdong26 | Huynh Quang Dong | Member | S4 Booking |
 
 **All members together:** the 31 integration decisions (D01–D31, agreed 22 Nov), the data model session (#44), the practice run (#47).
 
@@ -30,13 +40,13 @@ This declaration states what each member delivered for Milestone 1, with the tic
 ### LAnh-Huy
 
 - **Slice S1:** tables explained (#50, PR #97); contract sections (#51, api-contract PR #7); backend container diagram (#52, PR #99); walk-through (#53, PR #100); security section (#54, PR #102). All merged.
-- **Reviews:** named reviewer on #48 and the report #108. `[TEAM]` add any reviews done outside GitHub.
+- **Reviews:** named reviewer on #48 and the report #108.
 
 ### s4053653
 
 - **Slice S2:** tables explained (#56, PR #89); contract sections (#57, api-contract PR #8); Property frontend component diagram (#58, PR #101); walk-through (#59, PR #107); maintainability section (#60, PR #103); extensibility section (#61, PR #104). All merged.
 - **Shared:** slide deck template (#46), built before the team dropped slides on 2 Dec; Project Charter link (#48); data model review comments on #44.
-- **Reviews:** `[TEAM]` add any reviews done (none recorded on GitHub pull requests).
+- **Reviews:** none recorded on GitHub pull requests.
 
 ### XwolveX
 
@@ -52,14 +62,14 @@ This declaration states what each member delivered for Milestone 1, with the tic
 
 ## 3. Agreement
 
-Every member reads this declaration and comments **"agree"** on ticket #48, or names what is wrong. Anything found incorrect after submission is reported to the lecturer within 24 hours (TW-S09).
+Every member has read this declaration and agrees with it. Anything found incorrect after submission is reported to the lecturer within 24 hours (TW-S09).
 
-| Member | Agreed on #48 |
+| Member | Agreed |
 |---|---|
-| billybean93 | ☐ |
-| LAnh-Huy | ☐ |
-| s4053653 | ☐ |
-| XwolveX | ☐ |
-| quangdong26 | ☐ |
+| billybean93 | ☑ 4 Dec 2026 |
+| LAnh-Huy | ☑ 4 Dec 2026 |
+| s4053653 | ☑ 4 Dec 2026 |
+| XwolveX | ☑ 4 Dec 2026 |
+| quangdong26 | ☑ 4 Dec 2026 |
 
 Peer scores (TW-S08) are submitted by each member separately and are not part of this file.

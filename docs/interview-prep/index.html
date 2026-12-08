@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PP Interview Prep</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* VOICE everyday study: a revision booklet you work through, calm and exact
+   IDEA a transit network map for your slice: requests travel stations (modules) to depots (stores)
+   PICTURE the S3 route map: CP → Search / Event / Rating → owner modules → databases and Redis
+   COLOUR deep green ground for the first screen, lime-white for your modules, coral for traps; white below
+   TYPE Inter Tight 700 display + Inter text
+   LAYOUT title and route map stacked in the green band; study sections below; phone: title, map as a list, cards */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c1714);--ink:light-dark(#101615,#e8efec);--mute:light-dark(#4d5b57,#a8b7b2);--line:light-dark(#d5ddd9,#27413a);--panel:light-dark(#f2f7f4,#12231f);--g:#00463c;--lime:#e6f5c8;--coral:#ff6f59;--acc:light-dark(#00704f,#7ddcb0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;letter-spacing:-.02em;line-height:1.1;margin:0}
+h1{font-size:clamp(32px,5vw,48px);text-wrap:balance}
+h2{font-size:clamp(24px,3vw,32px);margin-bottom:10px}
+h3{font-size:19px;margin:22px 0 6px}
+p{margin:0 0 12px;max-width:72ch}
+a{color:var(--acc)}
+code{font:14px/1.4 ui-monospace,Consolas,monospace;background:var(--panel);padding:1px 4px;border-radius:4px;overflow-wrap:anywhere}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.hero{background:var(--g);color:#fff}
+.hero p{color:#d6ebe2;font-size:17px}
+.hero .meta{display:flex;flex-wrap:wrap;gap:8px 18px;margin:14px 0 22px;font-size:14px;color:#cfe5dc}
+.hero .meta b{color:var(--lime);font-weight:600}
+.fig{position:relative;height:420px;border-top:1px solid #2c6b5f;margin-top:8px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.flow{display:none;list-style:none;margin:14px 0 0;padding:0;border-top:1px solid #2c6b5f}
+.flow li{padding:10px 0;border-bottom:1px solid #2c6b5f;display:grid;grid-template-columns:90px minmax(0,1fr);gap:10px;font-size:15px;color:#e2f1ea}
+.flow b{color:var(--lime);font-family:"Inter Tight",sans-serif}
+nav.links{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav.links .scroll{display:flex;gap:6px;overflow-x:auto;padding:10px max(5vw,16px);max-width:1240px;margin:0 auto}
+nav.links a{flex:none;text-decoration:none;color:var(--ink);font-size:14px;font-weight:500;padding:8px 12px;border-radius:999px;border:1px solid var(--line)}
+nav.links a:hover,nav.links a:focus-visible{border-color:var(--acc);color:var(--acc)}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}
+.tablewrap{overflow-x:auto;margin:10px 0 18px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:9px 10px;border-bottom:1px solid var(--line)}
+th{font-weight:600;color:var(--mute);font-size:14px;border-bottom:2px solid var(--ink)}
+td.n{white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:600}
+.me td{background:color-mix(in srgb,var(--lime) 55%,transparent);color:#101615}
+.choices{counter-reset:c;list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.choices li{padding:12px 14px 12px 52px;position:relative;background:var(--panel);border-radius:10px}
+.choices li::before{counter-increment:c;content:counter(c);position:absolute;left:14px;top:10px;width:26px;height:26px;border-radius:50%;background:var(--g);color:var(--lime);display:grid;place-items:center;font:600 14px Inter,sans-serif}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:10px;margin:12px 0 20px}
+.figs div{border-top:3px solid var(--g);padding:8px 0}
+.figs b{display:block;font:700 28px/1.1 "Inter Tight",sans-serif}
+.figs span{font-size:14px;color:var(--mute)}
+.ex{background:var(--panel);border-radius:10px;padding:14px 16px;margin:10px 0 16px}
+.ex b{color:var(--acc)}
+.nights{display:grid;grid-template-columns:110px repeat(4,minmax(0,1fr));gap:4px;margin:10px 0;font-size:14px}
+.nights div{padding:6px;border-radius:6px;text-align:center;background:var(--panel)}
+.nights .lab{text-align:left;background:none;color:var(--mute)}
+.nights .on{background:var(--g);color:var(--lime);font-weight:600}
+.nights .peak{outline:2px solid var(--coral)}
+.trap td:first-child{color:var(--mute)}
+.trap td:last-child{font-weight:600}
+.say{border-left:4px solid var(--g);padding:10px 14px;background:var(--panel);border-radius:0 10px 10px 0;font-size:17px}
+.quizbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}
+.quizbar button,.card button{font:500 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.quizbar button[aria-pressed=true]{background:var(--g);color:var(--lime);border-color:var(--g)}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.prog{flex:1 1 200px;display:flex;align-items:center;gap:10px;font-size:14px;color:var(--mute)}
+.prog .bar{flex:1;height:10px;background:var(--panel);border-radius:6px;overflow:hidden}
+.prog .bar i{display:block;height:100%;background:var(--g);width:0;transition:width .3s}
+.deck{display:grid;gap:14px}
+.card{border:1px solid var(--line);border-radius:12px;padding:16px 18px;background:var(--bg)}
+.card.known{border-color:var(--acc)}
+.card .tag{font-size:13px;color:var(--mute)}
+.card h3{margin:4px 0 10px;font-size:19px}
+.card .ans{display:none;border-top:1px solid var(--line);padding-top:12px;margin-top:6px}
+.card.open .ans{display:block}
+.card .ans .en{font-size:16px}
+.card .ans .vn{color:var(--mute);font-size:15px;margin-top:8px}
+.card .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.card .ok{background:var(--g);color:var(--lime);border-color:var(--g)}
+.dir td:first-child{white-space:nowrap}
+.dir td:first-child code{overflow-wrap:normal}
+.dia{margin:6px 0 18px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px;overflow-x:auto}
+.dia img{display:block;width:100%;min-width:640px;height:auto}
+.dia figcaption{font-size:13px;color:#4d5b57;margin-top:6px}
+.empty{padding:20px;color:var(--mute);text-align:center;border:1px dashed var(--line);border-radius:12px}
+footer{color:var(--mute);font-size:14px}
+@media(max-width:900px){.cols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){.fig{display:none}.flow{display:block}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--mute);flex:none;max-width:45%}.nights{grid-template-columns:70px repeat(4,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){.prog .bar i{transition:none}}
+</style>
+</head>
+<body>
+
+<header class="band hero">
+ <div class="wrap">
+  <h1>Ôn phỏng vấn Milestone 1: Provider Portal và slice S3 của bạn</h1>
+  <div class="meta"><span><b>Bạn:</b> Nguyen Dinh Lam · S3990403 · XwolveX</span><span><b>Slice:</b> S3 Search, Ratings &amp; Events</span><span><b>Team:</b> Team 3, Squad 2 (GitHub: Squad Unicorn)</span><span><b>Nguồn:</b> báo cáo bản cuối (PR #115), contract v0.4, biên bản 28/11</span></div>
+  <p>Bản đồ dưới đây là đường đi của các request trong slice của bạn. Ô màu chanh là ba module bạn sở hữu; chúng không có bảng nào, chỉ đọc qua module chủ sở hữu và hỏi CP khi cần rating.</p>
+  <div class="fig" id="map"><svg id="mapsvg" role="img" aria-label="Sơ đồ luồng S3: CP gọi Search và Event, Rating gọi CP, các module đọc qua Property, Booking và Redis"></svg></div>
+  <ol class="flow">
+   <li><b>SEARCH-01</b><span>CP → <strong>Search</strong> (REST qua Render) → Property/Profile đọc Main DB → Booking đếm phòng trống trong Booking DB của nước đó → trả 20 kết quả + cursor. Không gọi CP.</span></li>
+   <li><b>EVENT-01/02</b><span>CP gửi trên kết nối STOMP → <strong>Event</strong> → Property/Profile (branch, giá rẻ nhất) → Rating → trả top 2 trên cùng kết nối.</span></li>
+   <li><b>RATING-02</b><span><strong>Rating</strong> đọc Redis: cache; thiếu thì gọi CP một lần cho cả danh sách, lưu 10 phút.</span></li>
+   <li><b>RATING-01</b><span>Trang thống kê của lễ tân: Rating đọc <code>rating-stats:</code> hoặc gọi CP.</span></li>
+  </ol>
+ </div>
+</header>
+
+<nav class="links" aria-label="Các phần"><div class="scroll">
+ <a href="#tong-quan">Tổng quan</a><a href="#kien-truc">Kiến trúc</a><a href="#s3">Slice S3</a><a href="#frontend">Frontend container</a><a href="#hieu-nang">Performance</a><a href="#bay">Bẫy: cũ và cuối</a><a href="#dong-gop">Đóng góp</a><a href="#so-lieu">Số liệu</a><a href="#the">Thẻ ôn tập</a>
+</div></nav>
+
+<main>
+<section class="band" id="tong-quan"><div class="wrap">
+ <h2>Dự án trong một phút</h2>
+ <p class="say"><strong>Nói được câu này:</strong> "RoomScanner has two halves. Our team builds the Provider Portal, where a hotel's receptionist manages branches, rooms, discounts and bookings. The Customer Portal, built by our partner team, keeps no rooms or bookings of its own: when a customer searches, books or cancels, CP calls our API. So PP owns rooms, prices and bookings, and CP owns customers, memberships, reviews and events."</p>
+ <div class="cols">
+  <div>
+   <h3>Ai sở hữu gì</h3>
+   <div class="tablewrap"><table class="stack"><thead><tr><th></th><th>Provider Portal (team bạn)</th><th>Customer Portal</th></tr></thead><tbody>
+    <tr><td data-l="">Người dùng</td><td data-l="PP">Receptionist, 1 tài khoản / provider</td><td data-l="CP">Khách hàng</td></tr>
+    <tr><td data-l="">Sở hữu</td><td data-l="PP">Provider, branch, phòng, giá, booking, discount, PMS</td><td data-l="CP">Khách, membership, review, rating, event</td></tr>
+    <tr><td data-l="">Mức</td><td data-l="PP" colspan="2">Medium mọi nhóm yêu cầu, cộng stretch S02, S03, S04, S06, S07</td></tr>
+    <tr><td data-l="">Phạm vi</td><td data-l="PP" colspan="2">USA và Canada, mọi giá bằng USD (D01)</td></tr>
+   </tbody></table></div>
+   <h3>Năm slice, năm người</h3>
+   <div class="tablewrap"><table class="stack"><thead><tr><th>Slice</th><th>Người</th><th>Phần trong báo cáo</th></tr></thead><tbody>
+    <tr><td data-l="Slice">S1 Accounts, Security &amp; PMS</td><td data-l="Người">Luong Anh Huy</td><td data-l="Báo cáo">Backend container, Security</td></tr>
+    <tr><td data-l="Slice">S2 Rooms, Branches &amp; Discounts</td><td data-l="Người">Nguyen Dinh Song An</td><td data-l="Báo cáo">Property component, Maintainability, Extensibility</td></tr>
+    <tr class="me"><td data-l="Slice">S3 Search, Ratings &amp; Events</td><td data-l="Người">Nguyen Dinh Lam (bạn)</td><td data-l="Báo cáo">Frontend container, Performance</td></tr>
+    <tr><td data-l="Slice">S4 Booking</td><td data-l="Người">Huynh Quang Dong</td><td data-l="Báo cáo">Booking + Bookings component, Scalability</td></tr>
+    <tr><td data-l="Slice">S5 Payments &amp; Cancellation</td><td data-l="Người">Nguyen Phan Duc Anh (scrum master)</td><td data-l="Báo cáo">Payment component, Resilience</td></tr>
+   </tbody></table></div>
+  </div>
+  <div>
+   <h3>Sáu lựa chọn định hình thiết kế</h3>
+   <ol class="choices">
+    <li><strong>Modular monolith:</strong> 1 ứng dụng Spring Boot 3 / Java 21, 9 module, phụ thuộc một chiều, test Spring Modulith làm hỏng build nếu vi phạm (BE-M01).</li>
+    <li><strong>Booking shard theo nước của branch:</strong> 1 DB cho USA, 1 cho Canada (BE-M07, D27).</li>
+    <li><strong>Lưu thay đổi và notice cùng transaction, rồi gửi lại tới khi CP nhận;</strong> notice mang <code>version</code>, CP giữ bản cao nhất.</li>
+    <li><strong>PP không bao giờ giữ tiền:</strong> khách trả thẳng provider; khi huỷ, provider trả lại từ tài khoản PayPal của họ (PP-MONEY-M01/M02).</li>
+    <li><strong>Rating là đồ đi mượn:</strong> CP sở hữu; PP chỉ lấy cho trang thống kê và xếp hạng event, cache 10 phút. Search không có rating.</li>
+    <li><strong>Backend không trạng thái, 2 instance</strong> sau router của Render, cho stretch S04 (PP-BOOK-U01).</li>
+   </ol>
+  </div>
+ </div>
+</div></section>
+
+<section class="band" id="kien-truc" style="background:var(--panel)"><div class="wrap">
+ <h2>Kiến trúc cần thuộc</h2>
+ <div class="cols">
+  <div>
+   <h3>9 module (mỗi module sở hữu bảng của mình, R2)</h3>
+   <div class="tablewrap"><table class="stack"><thead><tr><th>Module</th><th>Sở hữu</th></tr></thead><tbody>
+    <tr><td data-l="Module">Auth</td><td data-l="Sở hữu">Tài khoản, đăng nhập, lockout, refresh token, Google</td></tr>
+    <tr><td data-l="Module">Profile</td><td data-l="Sở hữu">Profile công khai, logo</td></tr>
+    <tr><td data-l="Module">Property</td><td data-l="Sở hữu">Thành phố, branch, phòng, ảnh, amenity, archive, cột <code>search_text</code></td></tr>
+    <tr><td data-l="Module">Discount</td><td data-l="Sở hữu">Gói giảm giá, phòng–gói</td></tr>
+    <tr><td data-l="Module">Booking</td><td data-l="Sở hữu">Quote, booking, duyệt, huỷ, return payout, notice, định tuyến shard</td></tr>
+    <tr><td data-l="Module">Payment</td><td data-l="Sở hữu">Khoá PayPal của provider, mọi lệnh PayPal, phí PMS</td></tr>
+    <tr class="me"><td data-l="Module">Search</td><td data-l="Sở hữu">Không có bảng. Kết quả search cho CP</td></tr>
+    <tr class="me"><td data-l="Module">Rating</td><td data-l="Sở hữu">Không có bảng. Cache rating, trang thống kê</td></tr>
+    <tr class="me"><td data-l="Module">Event</td><td data-l="Sở hữu">Không có bảng. Top 2 qua STOMP</td></tr>
+   </tbody></table></div>
+  </div>
+  <div>
+   <h3>Dữ liệu nằm ở đâu</h3>
+   <div class="tablewrap"><table class="stack"><thead><tr><th>Nơi lưu</th><th>Chứa</th></tr></thead><tbody>
+    <tr><td data-l="Nơi lưu">Main DB (PostgreSQL)</td><td data-l="Chứa">Tài khoản, profile, branch, phòng, amenity, discount, PMS, tài khoản PayPal</td></tr>
+    <tr><td data-l="Nơi lưu">Booking DB: USA / Canada</td><td data-l="Chứa"><code>price_quote</code>, <code>booking</code>, <code>return_payout</code>, <code>outgoing_message</code></td></tr>
+    <tr><td data-l="Nơi lưu">Redis: login</td><td data-l="Chứa">Token bị thu hồi, lockout. Lưu đĩa, không tự xoá key</td></tr>
+    <tr class="me"><td data-l="Nơi lưu">Redis: cache</td><td data-l="Chứa">Rating từ CP, 10 phút. Không đĩa; mất chỉ là hỏi CP lại</td></tr>
+    <tr><td data-l="Nơi lưu">Cloudflare R2</td><td data-l="Chứa">File logo, ảnh phòng</td></tr>
+   </tbody></table></div>
+   <h3>Những câu hay bị hỏi</h3>
+   <p><strong>Vì sao shard theo nước?</strong> Mọi booking của một phòng phải nằm cùng một DB để đếm phòng trống và giữ phòng trong một transaction có khoá. Shard theo khách bị loại vì hai khách đặt cùng phòng sẽ ở hai DB. Chọn nước thay vì provider: không cần bảng tra cứu, ID có tiền tố <code>US-</code>/<code>CA-</code>, thêm nước không phải chuyển dữ liệu. Giá phải trả: DB USA lớn hơn.</p>
+   <p><strong>Hai cổng API:</strong> <code>/api/v1</code> cho website (token JWE, kiểm tra danh sách thu hồi mỗi request); <code>/partner/v1</code> cho CP (token do CP ký, sống ~1 phút, D21). Mỗi cổng một filter chain riêng.</p>
+   <p><strong>Hosting:</strong> Render, mỗi phần là một service Docker; không có front-door riêng; ShedLock để mỗi job chỉ chạy trên một instance.</p>
+  </div>
+ </div>
+</div></section>
+
+<section class="band" id="s3"><div class="wrap">
+ <h2>Slice S3 theo bản cuối</h2>
+ <p class="say">"S3 covers search with filters and paging, the receptionist's rating statistics from CP's data, and the event top-two suggestions. Search, Rating and Event own no tables: every fact they show already has an owner, so they ask that owner."</p>
+ <div class="cols">
+  <div>
+   <h3>Search (SEARCH-01, SEARCH-02)</h3>
+   <p><strong>Cột tìm kiếm:</strong> mỗi phòng có một cột full-text có index, <code>search_text</code>, ghép từ tên phòng, loại giường, amenity, tên provider và loại chỗ ở. Property sở hữu và tạo lại trong cùng transaction khi phòng đổi; đổi tên công ty hay loại thì tạo lại vài giây sau (qua event "profile changed", "company name changed").</p>
+   <p><strong>Hai cột sao chép trên phòng:</strong> <code>provider_category</code> và <code>provider_bookable</code> (provider có loại và khoá PayPal đã xác minh), để một search có lọc vẫn là một truy vấn có index. Search chỉ hiện provider nhận đặt được.</p>
+   <p><strong>Từ khoá:</strong> mỗi từ được khớp với bất kỳ trường nào (OR giữa các trường), nhưng mọi từ phải khớp (AND giữa các từ). Trong một bộ lọc, các giá trị là "hoặc" (hotel hoặc resort). Đây là cách hiểu "OR semantics" của PP-SEARCH-M01, đang chờ giảng viên xác nhận (open item 9).</p>
+   <p><strong>Một kết quả mỗi branch</strong> (D08, chốt với CP 28/11). Giá khởi điểm là giá phòng rẻ nhất; sắp theo: khớp từ khoá nhất, rồi giá thấp nhất, rồi branch ID. <strong>Không có rating hay comment</strong>: giảng viên xác nhận 30/11, CP tự thêm.</p>
+   <h3>Đếm phòng trống: đêm bận nhất</h3>
+   <p>Với các đêm khách ở (không tính đêm trả phòng), đếm phòng bị chiếm mỗi đêm bởi booking pending/confirmed và quote còn hiệu lực; lấy <strong>đêm bận nhất</strong> trừ đi số phòng.</p>
+   <div class="ex">
+    <div class="nights" aria-label="Ví dụ 2 phòng">
+     <div class="lab"></div><div class="lab">Đêm 1</div><div class="lab">Đêm 2</div><div class="lab">Đêm 3</div><div class="lab">Đêm 4</div>
+     <div class="lab">Booking A</div><div class="on">1</div><div class="on">1</div><div></div><div></div>
+     <div class="lab">Booking B</div><div></div><div></div><div class="on">1</div><div class="on">1</div>
+     <div class="lab">Đang dùng</div><div class="peak">1</div><div class="peak">1</div><div class="peak">1</div><div class="peak">1</div>
+    </div>
+    Phòng có <b>2</b> chiếc, khách hỏi đêm 1–4: đêm bận nhất dùng 1, nên <b>còn 1</b>. Nếu trừ mọi booking chồng lấn sẽ ra 0, sai.
+   </div>
+   <p><strong>Phân trang qua hai database:</strong> đọc một lô branch ứng viên từ Main DB theo thứ tự cố định, đếm phòng trống trong Booking DB của nước đó, giữ branch còn phòng, đọc lô tiếp cho đủ 20. Cursor ghi vị trí đọc tới, nên instance nào cũng phục vụ được trang sau. 20/trang, tối đa 50.</p>
+  </div>
+  <div>
+   <h3>Rating (RATING-01, RATING-02)</h3>
+   <div class="tablewrap"><table class="stack"><thead><tr><th>Key</th><th>Chứa</th><th>Hết hạn</th></tr></thead><tbody>
+    <tr><td data-l="Key"><code>rating:{providerId}</code></td><td data-l="Chứa">Rating tổng và số review, để xếp hạng event; cả provider chưa có review</td><td data-l="Hết hạn" class="n">10 phút</td></tr>
+    <tr><td data-l="Key"><code>rating-stats:{providerId}</code></td><td data-l="Chứa">Số liệu trang thống kê của lễ tân</td><td data-l="Hết hạn" class="n">10 phút</td></tr>
+   </tbody></table></div>
+   <p>Lấy theo lô: thiếu bao nhiêu provider thì gọi <strong>một</strong> RATING-02. Comment trên trang thống kê đọc thẳng từ RATING-01 từng trang, không cache. Kết quả search không cache.</p>
+   <div class="ex"><b>D16, phần trăm nhận xét có sẵn:</b> chia cho số review <em>trong nhóm sao của lựa chọn đó</em>. 20 review chấm Service, 10 review cho 4–5★, 6 người tick "Very friendly" → <b>60%</b>, không phải 6/20 = 30%, vì 10 người kia không hề thấy lựa chọn này. CP tính, PP chỉ hiển thị.</div>
+   <h3>Event (EVENT-01, EVENT-02)</h3>
+   <p>CP giữ <strong>một kết nối STOMP-over-WebSocket</strong>, xác thực bằng token đối tác. CP gửi EVENT-01 trên kết nối đó với <code>requestId</code> do CP tạo; PP trả EVENT-02 <strong>trên cùng kết nối</strong>, chỉ cho CP.</p>
+   <p><strong>Vì sao:</strong> có 2 instance, kết nối của CP gắn vào một instance. Nếu yêu cầu đến bằng REST, nó có thể rơi vào instance kia, không đẩy được câu trả lời; khoảng một nửa câu trả lời sẽ mất. Đã loại: chuyển tiếp qua Redis, dồn về instance chính, chạy 1 instance. Kết nối đóng mỗi giờ, CP kết nối lại với token mới; instance chết thì CP kết nối lại và gửi lại cùng <code>requestId</code> (chỉ đọc, gửi lại an toàn).</p>
+   <p><strong>Xếp hạng (D24):</strong> rating cao hơn → nhiều review hơn → provider tham gia PP sớm hơn; chưa có review xếp cuối; tối đa 2, mỗi provider 1 branch, kèm giá phòng rẻ nhất.</p>
+   <h3>Khi có lỗi</h3>
+   <p>Ngày trả phòng trước ngày nhận → <code>400 VALIDATION_FAILED</code> nêu trường <code>checkOut</code>, trước khi đọc DB. CP sập và rating chưa có trong cache → search không bị ảnh hưởng; event xếp provider đó cuối (open item 7). Instance giữ kết nối chết → CP kết nối lại và gửi lại.</p>
+  </div>
+ </div>
+</div></section>
+
+<section class="band" id="frontend" style="background:var(--panel)"><div class="wrap">
+ <h2>Frontend container: sơ đồ của bạn (Figure 2)</h2>
+ <p>Ticket #65, PR #86; báo cáo ghi "content: Nguyen Dinh Lam". Bản nộp là bản scrum master vẽ lại ở PR #115, chỉ ở mức container. Hãy ôn đúng bản này.</p>
+ <figure class="dia"><img src="frontend-container.png" alt="Sơ đồ frontend container bản cuối: Receptionist dùng PP Website, website gọi PP Backend qua Render, chuyển hướng tới Google và PayPal, tải ảnh từ Cloudflare R2" width="1600" height="949"><figcaption>Bản cuối trong báo cáo, <code>docs/diagrams/frontend-container.drawio.png</code></figcaption></figure>
+ <p class="say">"The receptionist uses the PP Website, a React and Vite single-page app running in Docker. All feature calls, login and token refresh go to PP Backend on /api/v1 as REST over HTTPS, through Render's router. The website redirects to Google for sign-in and to PayPal to approve the 200-dollar PMS payment, and it loads logos and room images straight from Cloudflare R2 by public link."</p>
+ <div class="cols">
+  <div>
+   <h3>Các khối</h3>
+   <div class="tablewrap"><table class="stack"><thead><tr><th>Khối</th><th>Loại</th><th>Việc</th></tr></thead><tbody>
+    <tr><td data-l="Khối">Receptionist</td><td data-l="Loại">Person</td><td data-l="Việc">Nhân viên provider, 1 tài khoản / provider</td></tr>
+    <tr class="me"><td data-l="Khối">PP Website</td><td data-l="Loại">Container: React + Vite SPA, Docker</td><td data-l="Việc">Giao diện profile, khoá PayPal, branch, phòng, discount, booking, rating, PMS; thư mục feature có ui / hooks / services</td></tr>
+    <tr><td data-l="Khối">PP Backend</td><td data-l="Loại">Container: Java 21, Spring Boot + Spring Modulith, 2 instance trên Render</td><td data-l="Việc">Quy tắc và dữ liệu; kiểm tra access token. Chi tiết ở sơ đồ backend</td></tr>
+    <tr><td data-l="Khối">Google</td><td data-l="Loại">External system</td><td data-l="Việc">Đăng nhập Google (S07)</td></tr>
+    <tr><td data-l="Khối">PayPal</td><td data-l="Loại">External system</td><td data-l="Việc">Duyệt phí PMS $200</td></tr>
+    <tr><td data-l="Khối">Cloudflare R2</td><td data-l="Loại">External system: file store</td><td data-l="Việc">Logo và ảnh phòng, đọc bằng link công khai</td></tr>
+   </tbody></table></div>
+   <h3>Các mũi tên (mang gì, giao thức gì, ARCH-D05)</h3>
+   <div class="tablewrap"><table class="stack"><thead><tr><th>Từ → tới</th><th>Nhãn</th></tr></thead><tbody>
+    <tr><td data-l="Từ → tới">Receptionist → Website</td><td data-l="Nhãn">Uses the website [HTTPS, browser]</td></tr>
+    <tr><td data-l="Từ → tới">Website → Backend</td><td data-l="Nhãn">Feature calls to /api/v1, login and token refresh [REST, HTTPS, JSON] via Render router</td></tr>
+    <tr><td data-l="Từ → tới">Website → Google</td><td data-l="Nhãn">Redirect to sign in [OAuth 2.0 authorization code, HTTPS]</td></tr>
+    <tr><td data-l="Từ → tới">Website → PayPal</td><td data-l="Nhãn">Redirect to approve the $200 PMS payment [HTTPS]</td></tr>
+    <tr><td data-l="Từ → tới">Website → R2</td><td data-l="Nhãn">Loads logo and room images by public link [HTTPS]</td></tr>
+   </tbody></table></div>
+  </div>
+  <div>
+   <h3>Vì sao vẽ như vậy</h3>
+   <p><strong>Không có Customer Portal:</strong> website của lễ tân không bao giờ gọi CP; chỉ backend nói chuyện với CP, nên CP nằm ở sơ đồ backend container.</p>
+   <p><strong>Backend là một khối:</strong> ở mức container, container khác chỉ là hộp, không vẽ bên trong (ARCH-D04). Chi tiết nằm ở sơ đồ backend container và component.</p>
+   <p><strong>Không có front-door:</strong> từ 29/11 chạy trên Render; router của Render lo HTTPS và chia request cho 2 instance (D22).</p>
+   <p><strong>PayPal chỉ cho phí PMS:</strong> khách trả tiền booking ở trang thanh toán của CP, không qua website PP.</p>
+   <p><strong>Ảnh tải thẳng từ R2:</strong> 2 instance không chung ổ đĩa nên file ở R2; trình duyệt đọc bằng link công khai, lưu lượng ảnh không qua backend (A09).</p>
+   <h3>Bên trong website (nói bằng lời, báo cáo §4.7)</h3>
+   <div class="tablewrap"><table class="stack dir"><thead><tr><th>Thư mục</th><th>Chứa</th></tr></thead><tbody>
+    <tr><td data-l="Thư mục"><code>components/common</code></td><td data-l="Chứa">Thành phần hiển thị dùng chung (FE-M01)</td></tr>
+    <tr><td data-l="Thư mục"><code>features/&lt;area&gt;/</code> × 7</td><td data-l="Chứa"><code>ui/</code>, <code>hooks/</code>, <code>services/</code>, <code>styles/</code> (FE-M02/M03): auth, profile, property, bookings, discounts, ratings, subscription; khớp module backend</td></tr>
+    <tr><td data-l="Thư mục"><code>state/</code></td><td data-l="Chứa">Đăng nhập trong store nhỏ (Zustand); dữ liệu server qua TanStack Query (FE-L05)</td></tr>
+    <tr><td data-l="Thư mục"><code>shared/http</code></td><td data-l="Chứa">Gắn access token, làm mới token ở một tab mỗi lần, gửi request</td></tr>
+    <tr><td data-l="Thư mục"><code>config/</code></td><td data-l="Chứa">Địa chỉ gốc của API</td></tr>
+   </tbody></table></div>
+   <p><strong>Quy tắc quan trọng nhất:</strong> file UI không bao giờ gọi backend; UI gọi hook, hook gọi service (FE-L01–L04). Feature này chỉ dùng feature khác qua phần công khai (form property hiện dropdown discount qua service của discounts). Website nói "property", backend nói "branch".</p>
+   <p><strong>Token:</strong> access token 15 phút giữ trong bộ nhớ; refresh token 7 ngày trong cookie <code>httpOnly</code> (chốt 4/12).</p>
+  </div>
+ </div>
+ <h3>Lịch sử thay đổi (dùng khi hỏi về feedback)</h3>
+ <div class="tablewrap"><table class="stack trap"><thead><tr><th>Lần</th><th>Thay đổi</th></tr></thead><tbody>
+  <tr><td data-l="Lần">Bản đầu của bạn</td><td data-l="Thay đổi">Vẽ thư mục feature bên trong website, front-door Caddy, mũi tên live update S09</td></tr>
+  <tr><td data-l="Lần">Review #86</td><td data-l="Thay đổi">Thêm <code>styles/</code>; bỏ Caddy, gọi thẳng backend "via Render"; thêm Cloudflare R2</td></tr>
+  <tr><td data-l="Lần">Bản cuối #115</td><td data-l="Thay đổi">Chỉ mức container, khớp sơ đồ backend; bỏ S09; PayPal chỉ còn phí PMS</td></tr>
+ </tbody></table></div>
+ <p class="say">"My first version drew the feature folders inside the website and a Caddy front server. After review we moved to Render, so I removed the Caddy box, sent calls straight to the backend via Render's router, and added Cloudflare R2. In the final version we kept the diagram at pure container level, consistent with the backend container diagram, and described the folders in the report text."</p>
+</div></section>
+
+<section class="band" id="hieu-nang"><div class="wrap">
+ <h2>Performance: hai ưu điểm, hai hạn chế (bản cuối)</h2>
+ <div class="tablewrap"><table class="stack"><thead><tr><th></th><th>Ý</th><th>Ví dụ để nói</th><th>Vì sao chấp nhận / cách giảm</th></tr></thead><tbody>
+  <tr><td data-l="">+</td><td data-l="Ý">Search không bao giờ gọi CP</td><td data-l="Ví dụ">CP chậm cũng không làm search chậm. Event lấy rating theo lô RATING-02, giữ 10 phút: một thành phố đông chỉ tốn 1 lần gọi CP mỗi 10 phút.</td><td data-l="Cách giảm">—</td></tr>
+  <tr><td data-l="">+</td><td data-l="Ý">Một cột có index, trang được lấp đầy</td><td data-l="Ví dụ">"Single Bed Free WiFi Homestay" là một lần tra full-text trên <code>search_text</code> thay vì khớp chữ qua 5 bảng; 20 kết quả mỗi lần, cursor đi tiếp nên trang sau không tốn hơn trang đầu.</td><td data-l="Cách giảm">—</td></tr>
+  <tr><td data-l="">−</td><td data-l="Ý">Xếp hạng event dùng rating cũ tới 10 phút</td><td data-l="Ví dụ">Review mới trong CP chưa đổi top 2 cho tới khi cache hết hạn.</td><td data-l="Cách giảm">SRS không cần real-time, đổi lại bớt một lần gọi CP; giảm thời hạn hoặc để CP báo khi rating đổi.</td></tr>
+  <tr><td data-l="">−</td><td data-l="Ý">Đếm phòng trống mỗi lần search, ở database thứ hai</td><td data-l="Ví dụ">Mỗi lô đọc ở Main DB rồi đếm ở Booking DB, hai lượt không join; khi gần hết phòng phải đọc nhiều lô cho đủ một trang.</td><td data-l="Cách giảm">Số đếm luôn đúng, không có bảng tồn kho trùng lặp; có thể cache theo thành phố và ngày 1 phút, xoá khi có thay đổi.</td></tr>
+ </tbody></table></div>
+</div></section>
+
+<section class="band" id="bay" style="background:var(--panel)"><div class="wrap">
+ <h2>Bẫy: bản bạn viết và bản cuối khác nhau</h2>
+ <p>Khi trả lời, luôn nói theo cột bên phải. Nếu được hỏi vì sao đổi, nói thật: nhóm sửa qua 7 vòng review và theo câu trả lời của giảng viên và CP.</p>
+ <div class="tablewrap"><table class="stack trap"><thead><tr><th>Chủ đề</th><th>Bản cũ (PR của bạn)</th><th>Bản cuối (sẽ bị hỏi)</th></tr></thead><tbody>
+  <tr><td data-l="Chủ đề">Rating trong search</td><td data-l="Bản cũ">Search lấy rating qua RATING-02</td><td data-l="Bản cuối">Không có rating; search không gọi CP (giảng viên 30/11)</td></tr>
+  <tr><td data-l="Chủ đề">EVENT-01</td><td data-l="Bản cũ">REST POST, trả 202, PP tạo requestId</td><td data-l="Bản cuối">Gửi trên kết nối STOMP, CP tạo requestId (v0.5)</td></tr>
+  <tr><td data-l="Chủ đề">EVENT-02</td><td data-l="Bản cũ">Broadcast topic <code>event.recommendations</code></td><td data-l="Bản cuối">Trả lời vào queue riêng của CP, cùng kết nối</td></tr>
+  <tr><td data-l="Chủ đề">Phòng trống</td><td data-l="Bản cũ">Trừ mọi booking chồng lấn</td><td data-l="Bản cuối">Trừ đêm bận nhất</td></tr>
+  <tr><td data-l="Chủ đề">D16</td><td data-l="Bản cũ">Chia cho số review chấm subcategory</td><td data-l="Bản cuối">Chia cho số review trong nhóm sao</td></tr>
+  <tr><td data-l="Chủ đề">Sơ đồ frontend</td><td data-l="Bản cũ">Có thư mục feature bên trong, mũi tên live update S09</td><td data-l="Bản cuối">"PP Website" và "PP Backend" ở mức container; S09 đã bỏ</td></tr>
+  <tr><td data-l="Chủ đề">Hạ tầng</td><td data-l="Bản cũ">Front-door Caddy</td><td data-l="Bản cuối">Router của Render; R2 cho ảnh</td></tr>
+  <tr><td data-l="Chủ đề">Slide</td><td data-l="Bản cũ">2 slide S3 (#68)</td><td data-l="Bản cuối">Bỏ slide từ 2/12, trình bày từ báo cáo</td></tr>
+ </tbody></table></div>
+</div></section>
+
+<section class="band" id="dong-gop"><div class="wrap">
+ <h2>Đóng góp của bạn</h2>
+ <div class="cols">
+  <div>
+   <div class="tablewrap"><table class="stack"><thead><tr><th>Ticket</th><th>Việc</th><th>PR</th></tr></thead><tbody>
+    <tr><td data-l="Ticket" class="n">#63</td><td data-l="Việc">Search/Rating/Event đọc gì, cache rating</td><td data-l="PR" class="n">#85</td></tr>
+    <tr><td data-l="Ticket" class="n">#64</td><td data-l="Việc">Phần S3 của API contract; quy tắc D16</td><td data-l="PR" class="n">api #5, #10</td></tr>
+    <tr><td data-l="Ticket" class="n">#65</td><td data-l="Việc">Sơ đồ frontend container</td><td data-l="PR" class="n">#86</td></tr>
+    <tr><td data-l="Ticket" class="n">#66</td><td data-l="Việc">Walk-through S3</td><td data-l="PR" class="n">#87</td></tr>
+    <tr><td data-l="Ticket" class="n">#67</td><td data-l="Việc">Quality: performance</td><td data-l="PR" class="n">#88</td></tr>
+    <tr><td data-l="Ticket" class="n">#68</td><td data-l="Việc">Slide S3 (sau đó bỏ)</td><td data-l="PR" class="n">#84</td></tr>
+    <tr><td data-l="Ticket" class="n">#45</td><td data-l="Việc">Ghép báo cáo, xuất PDF</td><td data-l="PR" class="n">#108</td></tr>
+   </tbody></table></div>
+  </div>
+  <div>
+   <h3>Review bạn đã làm</h3>
+   <p>S2 maintainability (#103), extensibility (#104), walk-through (#107); backend container của S1 (#99).</p>
+   <h3>Góp ý bạn nhận và đã sửa (dùng khi bị hỏi "feedback")</h3>
+   <p>#85: đổi ví dụ "Việt Trì" sang "Montréal" (chỉ phục vụ USA, Canada); D16 sửa sang nhóm sao theo biên bản. #86: thêm <code>styles/</code>, bỏ khối Caddy, thêm Cloudflare R2. #87: dùng mã <code>HOTEL</code>, <code>FREE_WIFI</code>; "20 kết quả, mỗi branch một"; Render thay front-door. #88: chỉ chữ gõ vào mới dùng <code>search_text</code>, bộ lọc vẫn qua các bảng.</p>
+   <p class="say">"My mistake on D16 was picking CP's denominator before the meeting notes were checked; the reviewer showed the notes said star group, so I fixed the data file and opened a follow-up contract PR the same day."</p>
+  </div>
+ </div>
+</div></section>
+
+<section class="band" id="so-lieu" style="background:var(--panel)"><div class="wrap">
+ <h2>Số liệu phải thuộc</h2>
+ <div class="figs">
+  <div><b>9</b><span>module backend</span></div>
+  <div><b>2</b><span>booking shard (US, CA)</span></div>
+  <div><b>3 + 2</b><span>PostgreSQL + Redis</span></div>
+  <div><b>2</b><span>instance backend</span></div>
+  <div><b>10 phút</b><span>cache rating</span></div>
+  <div><b>20 / 50</b><span>mỗi trang / tối đa</span></div>
+  <div><b>15 phút</b><span>quote giữ phòng</span></div>
+  <div><b>~1 phút</b><span>token đối tác</span></div>
+  <div><b>15 phút / 7 ngày</b><span>access / refresh</span></div>
+  <div><b>6</b><span>sơ đồ C4</span></div>
+  <div><b>31</b><span>quyết định D01–D31</span></div>
+  <div><b>28/11 · 30/11</b><span>họp CP · giảng viên trả lời</span></div>
+ </div>
+</div></section>
+
+<section class="band" id="the"><div class="wrap">
+ <h2>Thẻ ôn tập</h2>
+ <p>Đọc câu hỏi, tự trả lời thành tiếng bằng tiếng Anh, rồi mở đáp án. Đánh dấu thẻ đã thuộc; trình duyệt này nhớ tiến độ của bạn.</p>
+ <div class="quizbar" role="group" aria-label="Lọc thẻ">
+  <button type="button" data-f="all" aria-pressed="true">Tất cả</button>
+  <button type="button" data-f="p" aria-pressed="false">Dự án</button>
+  <button type="button" data-f="s" aria-pressed="false">Slice S3</button>
+  <button type="button" data-f="f" aria-pressed="false">Frontend container</button>
+  <button type="button" data-f="w" aria-pressed="false">Quy trình &amp; đóng góp</button>
+  <button type="button" id="onlyNew" aria-pressed="false">Chỉ thẻ chưa thuộc</button>
+  <button type="button" id="shuffle">Xáo thẻ</button>
+  <button type="button" id="reset">Làm lại</button>
+  <div class="prog"><div class="bar"><i id="bar"></i></div><span id="count"></span></div>
+ </div>
+ <div class="deck" id="deck"></div>
+</div></section>
+</main>
+
+<footer class="band"><div class="wrap">Soạn từ <code>docs/design-report-rewrite.md</code> (PR #115), <code>decisions.md</code>, contract v0.4 + đề xuất v0.5, sprint review và Project Charter, ngày 5/12/2026. Nếu báo cáo đổi tiếp, bản báo cáo luôn đúng hơn trang này.</div></footer>
+
+<script>
+{
+const cards = [
+ {t:'p',q:'What is RoomScanner, and what does the Provider Portal own?',a:'RoomScanner has two halves. We build the Provider Portal, which a hotel receptionist uses to register, manage branches, rooms and discounts, and approve or cancel bookings. The Customer Portal keeps no rooms or bookings; it calls our API. So PP owns providers, rooms, prices and bookings, and CP owns customers, memberships, reviews and events.',v:'Hai nửa; CP không lưu phòng hay booking; PP là nguồn duy nhất về phòng và booking.'},
+ {t:'p',q:'Why a modular monolith, and how do you enforce the boundaries?',a:'BE-M01 asks for modules as bounded contexts, and one deployable is far simpler for a five-person team. We have nine Spring Modulith modules that follow the SRS feature groups. Each module exposes only interfaces from its top package and hides the rest in an internal package; dependencies point one way; an ApplicationModules.verify() test fails the build on any violation or cycle.',v:'9 module, gói internal, test Modulith, phụ thuộc một chiều. Hạn chế: build không chặn SQL đọc bảng module khác.'},
+ {t:'p',q:'Why are bookings sharded by branch country?',a:'Checking whether a room is free and holding it must happen in one transaction under one lock, so all bookings of a room must live in the same database. Sharding by customer breaks that. Between provider and country, country needs no lookup table, booking IDs carry a US- or CA- prefix, and a new country gets its own database without moving data. The cost is uneven size: the US shard will be busier.',v:'Booking của một phòng phải cùng DB; loại shard theo khách; tiền tố ID; giá phải trả là lệch tải.'},
+ {t:'p',q:'What goes in Redis and what goes in PostgreSQL?',a:'Rule R6: short-lived data with an expiry goes in Redis, anything we may have to explain later goes in PostgreSQL. Redis: login holds revoked tokens and lockouts, saves to disk and never evicts. Redis: cache holds CP ratings for 10 minutes, no disk, so losing it only means asking CP again. Bookings, quotes and payouts are in PostgreSQL.',v:'Hai Redis tách nhau: xoá cache không bao giờ làm ai bị đăng xuất.'},
+ {t:'p',q:'How do PP and CP authenticate each other?',a:'Each side signs a short-lived partner token, about one minute, with its own private key; the other side checks it with the public key (D21). The token names sender, receiver and permissions. /partner/v1 accepts only partner tokens and /api/v1 only receptionist JWE tokens, each with its own Spring Security filter chain. Neither team holds a secret that lets it act as the other.',v:'Token ký bằng private key, ~1 phút, hai chiều; hai filter chain.'},
+ {t:'p',q:'How does CP never miss a booking change?',a:'Each change and its notice are written in the same transaction, then a job sends the notice and retries until CP accepts it. Each notice carries the full booking or payout with a version number, so CP keeps the highest version and order or duplicates do not matter.',v:'Lưu notice cùng transaction (outbox), gửi lại, version.'},
+ {t:'p',q:'Why run two backend instances, and what did that cost?',a:'It is the backup-backend stretch goal (PP-BOOK-U01). It forced rule R8, nothing in memory between requests, ShedLock so each scheduled job runs once, images in Cloudflare R2 because instances share no disk, and event replies on CP own STOMP connection. Without the goal, one instance would need none of them.',v:'S04; R8; ShedLock; R2; event trả trên cùng kết nối.'},
+ {t:'p',q:'Which C4 diagrams did the team draw, and why Booking and Payment for components?',a:'Backend container (Huy), frontend container (me), Booking and Bookings components (Dong), Payment component (Duc Anh), Property component (An). For ARCH-D02 we read the two modules together: Booking serves CP and calls Payment, Payment calls PayPal. Moving PayPal calls into Booking would spread provider keys across modules. We asked the lecturer to confirm that reading.',v:'6 sơ đồ và người vẽ; cách đọc ARCH-D02 đang chờ giảng viên.'},
+ {t:'s',q:'Search, Rating and Event own no tables. Why are they still modules?',a:'A module is defined by the rules it owns, not its tables. Each maps to its own SRS feature group, 2.5, 2.7 and 2.10, and owns rules no other module has: Search the word matching, one result per branch and page filling; Rating the CP connection, batching and cache; Event the top-two ranking and the STOMP exchange. The dependency order also forces it: Search needs Booking, so putting it inside Property would make Property call Booking, upward, and create a cycle.',v:'Module = quy tắc, không phải bảng; nhóm tính năng SRS; tránh vòng phụ thuộc.'},
+ {t:'s',q:'How does keyword search work?',a:'Each room has one indexed full-text column, search_text, built from room name, bed type, amenities, provider name and category labels. Property owns it and rebuilds it in the same transaction when the room changes, and a few seconds later when the profile or company name changes. Each word may match any field, and every word must match, which is how we read the OR semantics in PP-SEARCH-M01; the lecturer is confirming that reading.',v:'Một cột có index; OR giữa các trường, AND giữa các từ; open item 9.'},
+ {t:'s',q:'Why are there copies of category and "bookable" on the room row?',a:'So a filtered search stays one indexed query. provider_category and provider_bookable, true when the provider has a category and verified PayPal keys, are set when a room is created and refreshed when Profile or Payment announce a change. Search shows only bookable providers, because CP cannot take payment for a provider without verified PayPal keys.',v:'Bản sao có chủ đích, có quy tắc làm mới qua event.'},
+ {t:'s',q:'How do you count free rooms for a date range?',a:'For the nights requested, excluding the check-out night, count rooms taken each night by pending or confirmed bookings and live quote holds, take the busiest night, and subtract it from the quantity. Example: 2 rooms, one booked nights 1 to 2, one booked nights 3 to 4; a request for nights 1 to 4 must show 1 free, not 0. The count runs in the booking database of the branch country.',v:'Đêm bận nhất; ví dụ 2 phòng ra 1 chứ không phải 0.'},
+ {t:'s',q:'How does paging work when rooms and bookings are in different databases?',a:'We cannot filter and page in one query, so Search reads candidate branches from the main database in a fixed order, best match, lowest price, branch ID, counts free rooms for that batch in the booking database, keeps branches with a free room, and reads the next batch until it has 20. The cursor records where reading stopped, so any instance can serve the next page. 20 per page, at most 50.',v:'Đọc theo lô; cursor là vị trí đọc; không phụ thuộc instance.'},
+ {t:'s',q:'Why one result per branch, and why no ratings in search results?',a:'One result per branch, agreed with CP on 28 November, so city, price and free rooms always belong to one property. No ratings or comments: on 30 November the lecturer confirmed those in PP-SEARCH-S02 are for providers to see their reviews; CP owns them and adds them to its own results, so search never waits on CP.',v:'D08 chốt 28/11; giảng viên trả lời 30/11.'},
+ {t:'s',q:'What exactly is cached, and why for 10 minutes?',a:'rating:{providerId} holds the overall rating and review count for event ranking, and rating-stats:{providerId} the statistics page figures, both for 10 minutes in Redis: cache. Missing providers are fetched in one RATING-02 call, and empty answers are cached too. Entries simply expire because CP does not notify us and the SRS says rating displays need no real-time updates. Search results and review comments are not cached.',v:'Hai key; theo lô; không có invalidation; thứ không cache.'},
+ {t:'s',q:'How is a preset feedback percentage calculated (D16)?',a:'Out of the reviews in that option star group, because only those reviewers saw the option. If 20 reviews rated Service, 10 gave 4 to 5 stars and 6 ticked Very friendly, it is 60 percent, not 6 of 20, 30 percent. CP calculates it; PP only displays it, as PP-RATING-S01 requires.',v:'60% chứ không phải 30%; CP tính.'},
+ {t:'s',q:'How does the event top two reach CP, and why on one connection?',a:'CP holds one STOMP-over-WebSocket connection, authenticated with its partner token. It sends the event request down that connection with a requestId it creates, and PP replies on the same connection. With two instances, a REST request could land on the instance that does not hold CP connection and cannot push the reply, losing about half the answers. We rejected relaying through Redis, routing to a primary, and running one instance.',v:'Cùng kết nối vì 2 instance; v0.5; các phương án bị loại.'},
+ {t:'s',q:'How are the top two ranked, and what if CP is down?',a:'Highest rating, then more reviews, then the provider that joined PP first; providers with no reviews come last. We keep up to two, one branch each, with the cheapest room price. If CP is down and a rating is not cached, that provider is ranked as if it had no reviews; that is open item 7.',v:'D24; open item 7.'},
+ {t:'s',q:'Give the two performance advantages and two limitations of your design.',a:'Advantages: search never calls CP, so a slow CP cannot slow search, and event ratings come in one batch kept 10 minutes; and one indexed search column with filled pages, so later pages cost no more than the first. Limitations: event ranking can use ratings up to 10 minutes old, accepted because the SRS needs no real-time; and free rooms are counted on every search in a second database, accepted because the count is always correct, reducible with a one-minute cache per city and dates.',v:'2 cộng, 2 trừ, mỗi hạn chế có lý do chấp nhận và cách giảm.'},
+ {t:'s',q:'Walk us through your frontend container diagram.',a:'The receptionist uses the PP Website, a React and Vite single-page app in Docker. It calls PP Backend on /api/v1 over HTTPS through Render router, including login and token refresh. It redirects to Google for sign-in and to PayPal to approve the 200 dollar PMS payment, and loads logos and room images from Cloudflare R2 by public link. Inside the website, every feature has ui, hooks, services and styles, and a UI file never calls the backend directly.',v:'Bản cuối chỉ ở mức container; cấu trúc thư mục nói bằng lời (báo cáo §4.7).'},
+ {t:'f',q:'Why is the Customer Portal not on your frontend container diagram?',a:'Because the website never talks to CP. Only the backend does, through /partner/v1 and the STOMP connection, so CP appears on the backend container diagram. Drawing it here would suggest a call that does not exist.',v:'Website không gọi CP; CP ở sơ đồ backend.'},
+ {t:'f',q:'Why is the backend drawn as one plain box?',a:'At container level every other container is a box with no insides, so all six diagrams keep one level of detail (ARCH-D04). The nine modules are on the backend container diagram, and Booking and Payment get component diagrams.',v:'ARCH-D04, cùng mức chi tiết.'},
+ {t:'f',q:'Why does the website load images straight from Cloudflare R2?',a:'Our two backend instances share no disk, so logo and room image files live in R2, and PostgreSQL keeps only each file key. The browser reads them by public link, so image traffic does not pass through the backend.',v:'2 instance không chung đĩa; link công khai; nhẹ backend.'},
+ {t:'f',q:'Why does the website only redirect to PayPal for the PMS fee?',a:'Customers pay for bookings in the Customer Portal checkout, straight to the provider. The receptionist website only uses PayPal for the provider own 200 dollar yearly PMS subscription.',v:'Tiền booking đi qua CP, không qua website PP.'},
+ {t:'f',q:'How is the website layered, and where does state live?',a:'Every feature folder has ui, hooks, services and styles. A UI file never calls the backend: it calls a hook, and the hook calls a service. Login state is in a small Zustand store and server data in TanStack Query, both in the state folder. A shared http utility adds the access token and refreshes it in one tab at a time.',v:'FE-L01–L05; state/; shared/http.'},
+ {t:'f',q:'Where does the website keep the tokens?',a:'The 15-minute access token is kept in memory, and the 7-day refresh token is in an httpOnly cookie, so page scripts cannot read it. When the access token expires, the http utility refreshes it in one tab at a time and retries.',v:'Chốt 4/12; httpOnly.'},
+ {t:'f',q:'What changed in your diagram after review?',a:'My first version drew the feature folders inside the website and a Caddy front server. After review we moved to Render, so I removed the Caddy box, sent calls straight to the backend via Render router and added Cloudflare R2, plus a styles folder. The final version keeps pure container level, consistent with the backend container diagram, and the folders are described in the report text. Live booking updates (S09) were dropped.',v:'Kể theo thứ tự: bản đầu → review → bản cuối.'},
+ {t:'s',q:'What can go wrong in your walk-through?',a:'Check-out before check-in returns 400 VALIDATION_FAILED naming checkOut before any database read. If CP is down, search is unaffected, but an uncached provider is ranked last in the event top two. If the instance holding CP connection dies, CP reconnects to the other one and resends with the same requestId, which is safe because the request only reads.',v:'Ba tình huống; tên lỗi D26.'},
+ {t:'w',q:'How did your team work?',a:'Two stand-ups a week. Every ticket had an owner, due date, estimate, acceptance criteria and a definition of done. The board flows Sprint Backlog, In Progress, Review, Staging, Done. All changes go through a feature branch and pull request, another member reviews, and the owner replies to every comment. Open questions became numbered decisions, D01 to D31, each with a recommendation.',v:'Theo Project Charter và team-workflow.'},
+ {t:'w',q:'What did you personally contribute?',a:'Slice S3: what Search, Rating and Event read and the rating cache, the S3 contract sections and the D16 rule, the frontend container diagram, the S3 walk-through and the performance section. I also assembled the first full design report and PDF, and reviewed S2 maintainability, extensibility and walk-through and the S1 backend container.',v:'#63, #64, #65, #66, #67, #45; review #99, #103, #104, #107.'},
+ {t:'w',q:'Tell us about feedback you received and what you changed.',a:'On the frontend diagram, the reviewer asked for a styles folder and, after the move to Render, to remove the front-door box; I redrew it and updated the slide copy. On my data file, I had used CP formula for D16; the reviewer showed the meeting notes said star group, so I fixed the file and opened a follow-up contract PR the same day.',v:'Kể thật, ngắn, có hành động sửa.'},
+ {t:'w',q:'What is one weakness in your slice and how would you fix it?',a:'Event ranking depends on CP for ratings. If CP is down for more than 10 minutes, uncached providers cannot be ranked fairly. I would let Rating keep serving the last value past expiry while CP is unreachable, marked as possibly out of date, and agree with CP how to rank in that case.',v:'Gắn với open item 7 và resilience.'}
+];
+const key='pp-interview-known';
+let known={};try{known=JSON.parse(localStorage.getItem(key)||'{}')}catch(e){known={}}
+let filter='all',onlyNew=false,order=cards.map((_,i)=>i);
+const deck=document.getElementById('deck'),bar=document.getElementById('bar'),count=document.getElementById('count');
+const label={p:'Dự án',s:'Slice S3',f:'Frontend container',w:'Quy trình & đóng góp'};
+function save(){try{localStorage.setItem(key,JSON.stringify(known))}catch(e){}}
+function render(){
+ const list=order.filter(i=>(filter==='all'||cards[i].t===filter)&&(!onlyNew||!known[i]));
+ deck.innerHTML=list.length?list.map(i=>{const c=cards[i];return `<article class="card${known[i]?' known':''}" id="c${i}"><div class="tag">${label[c.t]}${known[i]?' · đã thuộc':''}</div><h3>${c.q}</h3><button type="button" data-a="toggle" data-i="${i}" aria-expanded="false">Xem đáp án</button><div class="ans"><div class="en">${c.a}</div><div class="vn">Ý chính: ${c.v}</div><div class="row"><button type="button" class="ok" data-a="know" data-i="${i}">Thuộc rồi</button><button type="button" data-a="again" data-i="${i}">Ôn lại</button></div></div></article>`}).join(''):'<div class="empty">Không còn thẻ nào ở đây. Bấm "Làm lại" để ôn từ đầu.</div>';
+ const n=Object.keys(known).filter(k=>known[k]).length;
+ bar.style.width=(100*n/cards.length)+'%';count.textContent=n+' / '+cards.length+' thẻ đã thuộc';
+}
+deck.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i,card=document.getElementById('c'+i);
+ if(b.dataset.a==='toggle'){const o=card.classList.toggle('open');b.textContent=o?'Ẩn đáp án':'Xem đáp án';b.setAttribute('aria-expanded',o)}
+ if(b.dataset.a==='know'){known[i]=true;save();render()}
+ if(b.dataset.a==='again'){delete known[i];save();render()}});
+document.querySelectorAll('[data-f]').forEach(b=>b.addEventListener('click',()=>{filter=b.dataset.f;document.querySelectorAll('[data-f]').forEach(x=>x.setAttribute('aria-pressed',x===b));render()}));
+document.getElementById('onlyNew').addEventListener('click',e=>{onlyNew=!onlyNew;e.currentTarget.setAttribute('aria-pressed',onlyNew);render()});
+document.getElementById('shuffle').addEventListener('click',()=>{for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]]}render()});
+document.getElementById('reset').addEventListener('click',()=>{known={};save();order=cards.map((_,i)=>i);render()});
+render();
+
+const s=document.getElementById('mapsvg');
+const nodes=[
+ {id:'cp',x:0,y:1.5,w:.15,t:['Customer','Portal'],k:'cp'},
+ {id:'se',x:.3,y:.5,w:.17,t:['Search'],k:'me'},
+ {id:'ev',x:.3,y:2,w:.17,t:['Event'],k:'me'},
+ {id:'ra',x:.3,y:3,w:.17,t:['Rating'],k:'me'},
+ {id:'bo',x:.57,y:0,w:.17,t:['Booking'],k:'mod'},
+ {id:'pr',x:.57,y:1,w:.17,t:['Property','Profile'],k:'mod'},
+ {id:'bd',x:.83,y:0,w:.17,t:['Booking DB','US · CA'],k:'db'},
+ {id:'md',x:.83,y:1,w:.17,t:['Main DB'],k:'db'},
+ {id:'rc',x:.83,y:3,w:.17,t:['Redis: cache','10 min'],k:'db'}];
+const edges=[['cp','se','SEARCH-01','REST',0],['cp','ev','EVENT-01/02','STOMP',1],['ra','cp','RATING-02','REST',0],['se','bo','',''],['se','pr','',''],['ev','pr','',''],['ev','ra','',''],['bo','bd','',''],['pr','md','',''],['ra','rc','','']];
+const draw=()=>{const W=s.clientWidth,H=s.clientHeight;if(W<10)return;
+ const pad=14,rowH=(H-2*pad)/4,bh=Math.min(56,rowH-14);
+ const P={};nodes.forEach(n=>{P[n.id]={x:n.x*(W-2)+1,y:pad+n.y*rowH+(rowH-bh)/2,w:n.w*W,h:bh,n}});
+ const c=(id)=>({x:P[id].x+P[id].w/2,y:P[id].y+bh/2});
+ let o='<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="#e6f5c8"/></marker></defs>';
+ edges.forEach(([a,b,l1,l2,dash])=>{const A=P[a],B=P[b];let x1,y1,x2,y2;
+  const off={se:-16,ev:0,ra:16};
+  if(Math.abs(A.x-B.x)<5){x1=x2=A.x+A.w/2;y1=A.y+bh;y2=B.y}
+  else if(A.x<B.x){x1=A.x+A.w;y1=A.y+bh/2;x2=B.x;y2=B.y+bh/2}else{x1=A.x;y1=A.y+bh/2;x2=B.x+B.w;y2=B.y+bh/2}
+  if(a==='cp')y1+=off[b]||0;if(b==='cp')y2+=off[a]||0;
+  const mx=(x1+x2)/2;
+  o+=`<path d="M${x1},${y1}C${mx},${y1} ${mx},${y2} ${x2},${y2}" fill="none" stroke="#e6f5c8" stroke-width="2" ${dash?'stroke-dasharray="6 5"':''} marker-end="url(#ah)" ${dash?'marker-start="url(#ah)"':''} opacity=".9"/>`;
+  if(l1){const mod=a==='cp'?P[b]:P[a],px=mod.x-10,py=mod.y+bh/2;o+=`<text x="${px}" y="${py-24}" text-anchor="end" font-size="13" font-weight="600" fill="#e6f5c8" style="paint-order:stroke;stroke:#00463c;stroke-width:5px">${l1}</text><text x="${px}" y="${py-9}" text-anchor="end" font-size="12" fill="#bfe0d3" style="paint-order:stroke;stroke:#00463c;stroke-width:5px">${l2}</text>`}});
+ nodes.forEach(n=>{const p=P[n.id];const fill=n.k==='me'?'#e6f5c8':n.k==='cp'?'none':n.k==='db'?'#0b5a4d':'#ffffff';const ink=n.k==='me'||n.k==='mod'?'#00463c':'#ffffff';
+  const r=n.k==='db'?18:8;
+  o+=`<rect x="${p.x}" y="${p.y}" width="${p.w}" height="${bh}" rx="${r}" fill="${fill}" stroke="${n.k==='cp'?'#e6f5c8':n.k==='db'?'#7fbfae':'none'}" stroke-width="1.5" ${n.k==='cp'?'stroke-dasharray="5 4"':''}/>`;
+  const lines=n.t,fs=n.k==='me'?15:13;lines.forEach((t,i)=>{o+=`<text x="${p.x+p.w/2}" y="${p.y+bh/2+(i-(lines.length-1)/2)*16+5}" text-anchor="middle" font-size="${i?12:fs}" font-weight="${i?400:600}" fill="${ink}">${t}</text>`})});
+ o+=`<text x="${W-2}" y="${H-4}" text-anchor="end" font-size="12" fill="#bfe0d3">Ô chanh: module của bạn · nét đứt: STOMP hai chiều</text>`;
+ s.innerHTML=o};
+const ro=new ResizeObserver(draw);ro.observe(s);
+}
+</script>
+</body>
+</html>

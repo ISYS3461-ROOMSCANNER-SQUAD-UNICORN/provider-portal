@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mock: Ratings statistics</title>
+<style>
+  :root {
+    --bg: #f5f6f8; --panel: #fff; --line: #e4e7ec; --text: #1d2433; --muted: #667085;
+    --brand: #2f5bea; --brand-soft: #eaf0ff; --side: #141a2e; --side-text: #c4cad8;
+    --star: #f5a524; --good: #17a34a; --warn: #d97706; --bad: #dc2626;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.45 "Segoe UI", system-ui, sans-serif; color: var(--text); background: var(--bg); }
+  .app { display: grid; grid-template-columns: 232px 1fr; min-height: 100vh; }
+
+  /* Sidebar */
+  .side { background: var(--side); color: var(--side-text); display: flex; flex-direction: column; padding: 20px 14px; }
+  .brand { display: flex; align-items: center; gap: 10px; padding: 0 8px 22px; color: #fff; font-weight: 600; }
+  .brand .logo { width: 32px; height: 32px; border-radius: 8px; background: var(--brand); display: grid; place-items: center; font-size: 13px; }
+  .brand small { display: block; font-weight: 400; color: var(--side-text); font-size: 12px; }
+  .nav a { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 8px; color: var(--side-text); text-decoration: none; margin-bottom: 2px; }
+  .nav a:hover { background: #1f2740; }
+  .nav a.active { background: var(--brand); color: #fff; }
+  .nav .ico { width: 18px; text-align: center; }
+  .nav .badge { margin-left: auto; background: var(--bad); color: #fff; border-radius: 10px; font-size: 11px; padding: 0 7px; }
+  .side .user { margin-top: auto; border-top: 1px solid #262f4a; padding: 14px 8px 0; display: flex; gap: 10px; align-items: center; }
+  .avatar { width: 34px; height: 34px; border-radius: 50%; background: #3b4566; display: grid; place-items: center; color: #fff; font-weight: 600; }
+  .user div { font-size: 13px; color: #fff; } .user small { color: var(--side-text); display: block; }
+
+  /* Main */
+  main { padding: 26px 32px 40px; }
+  .top { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  .sub { color: var(--muted); }
+  .states { display: flex; flex-wrap: wrap; gap: 4px; background: #fff; border: 1px dashed #b8c0d0; border-radius: 10px; padding: 4px; }
+  .states span { font-size: 11px; color: var(--muted); align-self: center; padding: 0 6px; }
+  .states button { border: 0; background: none; padding: 6px 10px; border-radius: 7px; cursor: pointer; font: inherit; font-size: 12px; color: var(--muted); white-space: nowrap; }
+  .states button.on { background: var(--brand-soft); color: var(--brand); font-weight: 600; }
+
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; }
+  .card h2 { font-size: 15px; margin: 0 0 14px; display: flex; justify-content: space-between; align-items: center; }
+  .card h2 small { font-weight: 400; color: var(--muted); font-size: 12px; }
+
+  .kpis { display: grid; grid-template-columns: 1.3fr 1fr 1fr 1fr; gap: 14px; margin-bottom: 16px; }
+  .kpi .label { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+  .kpi .val { font-size: 30px; font-weight: 700; margin: 4px 0 2px; }
+  .kpi .val small { font-size: 14px; color: var(--muted); font-weight: 400; }
+  .kpi.main { background: linear-gradient(135deg, #2f5bea, #5b7cf0); color: #fff; border: 0; }
+  .kpi.main .label, .kpi.main .val small, .kpi.main .meta { color: #dfe6ff; }
+  .stars { color: var(--star); letter-spacing: 1px; }
+  .kpi.main .stars { color: #ffd479; }
+  .meta { font-size: 12px; color: var(--muted); white-space: nowrap; }
+  .bar { height: 6px; background: #eef0f4; border-radius: 4px; overflow: hidden; margin-top: 10px; }
+  .bar i { display: block; height: 100%; background: var(--brand); border-radius: 4px; }
+
+  .grid2 { display: grid; grid-template-columns: 1fr 1.5fr; gap: 16px; margin-bottom: 16px; }
+  .dist .row { display: grid; grid-template-columns: 34px 1fr 70px; gap: 10px; align-items: center; margin: 9px 0; font-size: 13px; }
+  .dist .track { height: 10px; background: #eef0f4; border-radius: 6px; overflow: hidden; }
+  .dist .track i { display: block; height: 100%; background: var(--star); }
+  .dist .n { text-align: right; color: var(--muted); }
+
+  .tabs { display: flex; gap: 6px; margin-bottom: 12px; }
+  .tabs button { border: 1px solid var(--line); background: #fff; border-radius: 20px; padding: 5px 12px; font: inherit; font-size: 13px; cursor: pointer; }
+  .tabs button.on { background: var(--text); color: #fff; border-color: var(--text); }
+  .opt { display: grid; grid-template-columns: 180px 1fr 48px; gap: 12px; align-items: center; margin: 10px 0; font-size: 13px; }
+  .opt .track { height: 10px; background: #eef0f4; border-radius: 6px; overflow: hidden; }
+  .opt .track i { display: block; height: 100%; background: var(--good); }
+  .opt.neg .track i { background: var(--bad); }
+  .opt b { text-align: right; }
+  .note { font-size: 12px; color: var(--muted); background: #f8f9fb; border-radius: 8px; padding: 8px 10px; margin-top: 12px; }
+
+  .filters { display: flex; gap: 8px; }
+  select { font: inherit; font-size: 13px; padding: 5px 8px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+  .comment { border-top: 1px solid var(--line); padding: 14px 0; display: grid; grid-template-columns: 40px 1fr; gap: 12px; }
+  .comment:first-of-type { border-top: 0; }
+  .comment .head { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .comment .who { font-weight: 600; }
+  .comment p { margin: 6px 0 8px; }
+  .tag { display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 12px; background: #ecfdf3; color: #067647; margin: 0 4px 4px 0; }
+  .tag.neg { background: #fef3f2; color: #b42318; }
+  .scores { font-size: 12px; color: var(--muted); white-space: nowrap; }
+  .pager { display: flex; justify-content: space-between; align-items: center; padding-top: 12px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
+  .pager .btns button { border: 1px solid var(--line); background: #fff; border-radius: 8px; padding: 5px 12px; font: inherit; margin-left: 6px; cursor: pointer; }
+
+  .empty { text-align: center; padding: 60px 20px; }
+  .empty .big { font-size: 54px; color: #d0d5dd; letter-spacing: 4px; }
+  .empty h3 { margin: 10px 0 6px; font-size: 18px; }
+  .empty p { color: var(--muted); max-width: 440px; margin: 0 auto 16px; }
+  .banner { display: flex; gap: 10px; align-items: center; background: #fffaeb; border: 1px solid #fedf89; color: #93370d; border-radius: 10px; padding: 10px 14px; margin-bottom: 16px; }
+  .banner button, .btn { margin-left: auto; border: 1px solid #d0d5dd; background: #fff; border-radius: 8px; padding: 6px 12px; font: inherit; cursor: pointer; }
+  .skel { background: linear-gradient(90deg, #eef0f4 25%, #f6f7f9 50%, #eef0f4 75%); background-size: 200% 100%; animation: sh 1.2s infinite; border-radius: 8px; }
+  @keyframes sh { to { background-position: -200% 0; } }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand"><div class="logo">PP</div><div>Provider Portal<small>Saigon Riverside Hotel</small></div></div>
+    <nav class="nav">
+      <a href="#"><span class="ico">▦</span>Bookings <span class="badge">3</span></a>
+      <a href="#"><span class="ico">⌂</span>Properties</a>
+      <a href="#"><span class="ico">%</span>Discounts</a>
+      <a href="#" class="active"><span class="ico">★</span>Ratings</a>
+      <a href="#"><span class="ico">☺</span>Profile</a>
+    </nav>
+    <div class="user"><div class="avatar">R</div><div>Receptionist<small>Log out</small></div></div>
+  </aside>
+
+  <main>
+    <div class="top">
+      <div>
+        <h1>Rating statistics</h1>
+        <div class="sub">Reviews from Customer Portal for all your properties · figures may be up to 10 minutes old</div>
+      </div>
+      <div class="states" id="states">
+        <span>Mock state:</span>
+        <button data-s="data" class="on">With data</button>
+        <button data-s="loading">Loading</button>
+        <button data-s="empty">No rating yet</button>
+        <button data-s="error">CP error</button>
+      </div>
+    </div>
+
+    <!-- ===== Loading ===== -->
+    <section data-view="loading" hidden>
+      <div class="kpis">
+        <div class="card skel" style="height:118px"></div><div class="card skel" style="height:118px"></div>
+        <div class="card skel" style="height:118px"></div><div class="card skel" style="height:118px"></div>
+      </div>
+      <div class="grid2"><div class="card skel" style="height:240px"></div><div class="card skel" style="height:240px"></div></div>
+      <div class="card skel" style="height:220px"></div>
+    </section>
+
+    <!-- ===== No rating yet (no reviews) ===== -->
+    <section data-view="empty" hidden>
+      <div class="card empty">
+        <div class="big">☆☆☆☆☆</div>
+        <h3>No rating yet</h3>
+        <p>No customer has reviewed your properties on Customer Portal yet. Statistics and comments appear here after the first review.</p>
+      </div>
+    </section>
+
+    <!-- ===== CP error ===== -->
+    <section data-view="error" hidden>
+      <div class="banner">⚠ Customer Portal is not responding, so ratings cannot be loaded right now. <button>Try again</button></div>
+      <div class="card empty">
+        <div class="big">☆☆☆☆☆</div>
+        <h3>No rating yet</h3>
+        <p>Ratings come from Customer Portal. They will show again when it is reachable.</p>
+      </div>
+    </section>
+
+    <!-- ===== Data ===== -->
+    <section data-view="data">
+      <div class="kpis">
+        <div class="card kpi main">
+          <div class="label">Overall</div>
+          <div class="val">4.3 <small>/ 5</small></div>
+          <div class="stars">★★★★☆</div>
+          <div class="meta">from 128 reviews</div>
+        </div>
+        <div class="card kpi">
+          <div class="label">Service</div>
+          <div class="val">4.5 <small>/ 5</small></div>
+          <div class="stars">★★★★½</div>
+          <div class="bar"><i style="width:90%"></i></div>
+        </div>
+        <div class="card kpi">
+          <div class="label">Friendliness</div>
+          <div class="val">4.6 <small>/ 5</small></div>
+          <div class="stars">★★★★½</div>
+          <div class="bar"><i style="width:92%"></i></div>
+        </div>
+        <div class="card kpi">
+          <div class="label">Room</div>
+          <div class="val">3.9 <small>/ 5</small></div>
+          <div class="stars">★★★★☆</div>
+          <div class="bar"><i style="width:78%;background:var(--warn)"></i></div>
+        </div>
+      </div>
+
+      <div class="grid2">
+        <div class="card dist">
+          <h2>Reviews by stars <small>128 reviews</small></h2>
+          <div class="row"><span>5 ★</span><div class="track"><i style="width:55%"></i></div><span class="n">70 · 55%</span></div>
+          <div class="row"><span>4 ★</span><div class="track"><i style="width:25%"></i></div><span class="n">32 · 25%</span></div>
+          <div class="row"><span>3 ★</span><div class="track"><i style="width:11%"></i></div><span class="n">14 · 11%</span></div>
+          <div class="row"><span>2 ★</span><div class="track"><i style="width:6%"></i></div><span class="n">8 · 6%</span></div>
+          <div class="row"><span>1 ★</span><div class="track"><i style="width:3%"></i></div><span class="n">4 · 3%</span></div>
+        </div>
+
+        <div class="card">
+          <h2>Feedback options by star group <small id="grpinfo">70 reviews with 5 ★</small></h2>
+          <div class="tabs" id="grp">
+            <button class="on" data-g="5">5 ★</button><button data-g="4">4 ★</button><button data-g="3">3 ★</button>
+            <button data-g="2">2 ★</button><button data-g="1">1 ★</button>
+          </div>
+          <div id="opts"></div>
+          <div class="note">Each percentage is out of the reviews in the selected star group (D16), so the bars in one group do not add up to 100%.</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Comments
+          <span class="filters">
+            <select><option>All properties</option><option>Riverside – District 1</option><option>Riverside – Thao Dien</option></select>
+            <select><option>All stars</option><option>5 ★</option><option>4 ★</option><option>3 ★</option><option>2 ★</option><option>1 ★</option></select>
+          </span>
+        </h2>
+        <div class="comment">
+          <div class="avatar" style="background:#7a8bc8">MT</div>
+          <div>
+            <div class="head"><span class="who">Minh Tran</span><span class="stars">★★★★★</span><span class="meta">Riverside – District 1 · Deluxe Double · 2 Dec 2026</span></div>
+            <p>Staff were super helpful with late check-in, and the river view from the room was amazing. Would stay again.</p>
+            <span class="tag">Friendly staff</span><span class="tag">Great view</span><span class="tag">Clean room</span>
+            <div class="scores">Service 5 · Friendliness 5 · Room 5</div>
+          </div>
+        </div>
+        <div class="comment">
+          <div class="avatar" style="background:#c88b7a">SL</div>
+          <div>
+            <div class="head"><span class="who">Sarah Lee</span><span class="stars">★★★★☆</span><span class="meta">Riverside – Thao Dien · Family Suite · 28 Nov 2026</span></div>
+            <p>Good location and breakfast. The room was a little small for four people.</p>
+            <span class="tag">Good location</span><span class="tag neg">Small room</span>
+            <div class="scores">Service 4 · Friendliness 5 · Room 3</div>
+          </div>
+        </div>
+        <div class="comment">
+          <div class="avatar" style="background:#8bc87a">DN</div>
+          <div>
+            <div class="head"><span class="who">Duc Nguyen</span><span class="stars">★★☆☆☆</span><span class="meta">Riverside – District 1 · Standard Twin · 20 Nov 2026</span></div>
+            <p>Air conditioner was noisy all night and nobody came to fix it.</p>
+            <span class="tag neg">Noisy</span><span class="tag neg">Slow response</span>
+            <div class="scores">Service 2 · Friendliness 3 · Room 2</div>
+          </div>
+        </div>
+        <div class="pager"><span>Showing 1–3 of 128 comments</span><span class="btns"><button disabled>‹ Previous</button><button>Next ›</button></span></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+  // Mock-only: switch between screen states.
+  document.getElementById('states').addEventListener('click', e => {
+    const s = e.target.dataset.s; if (!s) return;
+    document.querySelectorAll('#states button').forEach(b => b.classList.toggle('on', b === e.target));
+    document.querySelectorAll('[data-view]').forEach(v => v.hidden = v.dataset.view !== s);
+  });
+
+  // Fake preset-option percentages per star group (D16: % of that group's reviews).
+  const groups = {
+    5: { n: 70, opts: [['Friendly staff', 86], ['Clean room', 79], ['Great view', 64], ['Good location', 58], ['Good breakfast', 41]] },
+    4: { n: 32, opts: [['Good location', 72], ['Friendly staff', 66], ['Clean room', 50], ['Small room', 28, 1], ['Slow Wi-Fi', 16, 1]] },
+    3: { n: 14, opts: [['Good location', 57], ['Small room', 50, 1], ['Noisy', 36, 1], ['Slow response', 21, 1]] },
+    2: { n: 8,  opts: [['Noisy', 75, 1], ['Slow response', 63, 1], ['Dirty bathroom', 38, 1]] },
+    1: { n: 4,  opts: [['Slow response', 100, 1], ['Dirty bathroom', 75, 1], ['Noisy', 50, 1]] },
+  };
+  function showGroup(g) {
+    const d = groups[g];
+    document.getElementById('grpinfo').textContent = `${d.n} reviews with ${g} ★`;
+    document.getElementById('opts').innerHTML = d.opts.map(([name, p, neg]) =>
+      `<div class="opt ${neg ? 'neg' : ''}"><span>${name}</span><div class="track"><i style="width:${p}%"></i></div><b>${p}%</b></div>`).join('');
+    document.querySelectorAll('#grp button').forEach(b => b.classList.toggle('on', b.dataset.g == g));
+  }
+  document.getElementById('grp').addEventListener('click', e => e.target.dataset.g && showGroup(e.target.dataset.g));
+  showGroup(5);
+</script>
+</body>
+</html>

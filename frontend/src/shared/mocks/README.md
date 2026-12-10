@@ -38,14 +38,14 @@ The Receptionist is the only user. Search and Event have no screens in PP becaus
 - [ ] New bookings appearing live
 
 ### Ratings (S3)
-- [ ] Rating statistics (overall, service, friendliness, room; option percentages by star group)
-- [ ] Comments
-- [ ] "No rating yet"
+- [x] Rating statistics (overall, service, friendliness, room; option percentages by star group)
+- [x] Comments
+- [x] "No rating yet"
 
 ### Subscription (S1)
-- [ ] PMS status and active period
-- [ ] Pay $200 with PayPal
-- [ ] Return page for payment success or cancel
+- [x] PMS status and active period
+- [x] Pay $200 with PayPal
+- [x] Return page for payment success or cancel
 
 ### Shared (all)
 - [ ] Layout and navigation

@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mock: PMS subscription</title>
+<style>
+  :root {
+    --bg: #f5f6f8; --panel: #fff; --line: #e4e7ec; --text: #1d2433; --muted: #667085;
+    --brand: #2f5bea; --brand-soft: #eaf0ff; --side: #141a2e; --side-text: #c4cad8;
+    --good: #17a34a; --warn: #d97706; --bad: #dc2626; --paypal: #ffc439;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.45 "Segoe UI", system-ui, sans-serif; color: var(--text); background: var(--bg); }
+  .app { display: grid; grid-template-columns: 232px 1fr; min-height: 100vh; }
+
+  /* Sidebar (same as other mocks) */
+  .side { background: var(--side); color: var(--side-text); display: flex; flex-direction: column; padding: 20px 14px; }
+  .brand { display: flex; align-items: center; gap: 10px; padding: 0 8px 22px; color: #fff; font-weight: 600; }
+  .brand .logo { width: 32px; height: 32px; border-radius: 8px; background: var(--brand); display: grid; place-items: center; font-size: 13px; }
+  .brand small { display: block; font-weight: 400; color: var(--side-text); font-size: 12px; }
+  .nav a { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 8px; color: var(--side-text); text-decoration: none; margin-bottom: 2px; }
+  .nav a:hover { background: #1f2740; }
+  .nav a.active { background: var(--brand); color: #fff; }
+  .nav .ico { width: 18px; text-align: center; }
+  .nav .badge { margin-left: auto; background: var(--bad); color: #fff; border-radius: 10px; font-size: 11px; padding: 0 7px; }
+  .side .user { margin-top: auto; border-top: 1px solid #262f4a; padding: 14px 8px 0; display: flex; gap: 10px; align-items: center; }
+  .avatar { width: 34px; height: 34px; border-radius: 50%; background: #3b4566; display: grid; place-items: center; color: #fff; font-weight: 600; }
+  .user div { font-size: 13px; color: #fff; } .user small { color: var(--side-text); display: block; }
+
+  main { padding: 26px 32px 40px; }
+  .top { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  .sub { color: var(--muted); }
+  .states { display: flex; gap: 4px; background: #fff; border: 1px dashed #b8c0d0; border-radius: 10px; padding: 4px; flex-wrap: wrap; }
+  .states span { font-size: 11px; color: var(--muted); align-self: center; padding: 0 6px; }
+  .states button { border: 0; background: none; padding: 6px 10px; border-radius: 7px; cursor: pointer; font: inherit; font-size: 12px; color: var(--muted); white-space: nowrap; }
+  .states button.on { background: var(--brand-soft); color: var(--brand); font-weight: 600; }
+
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 20px 22px; }
+  .card h2 { font-size: 15px; margin: 0 0 14px; }
+  .grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 16px; margin-bottom: 16px; }
+
+  .status { display: flex; gap: 18px; align-items: center; }
+  .ring { width: 108px; height: 108px; border-radius: 50%; display: grid; place-items: center; flex-shrink: 0; }
+  .ring div { width: 86px; height: 86px; border-radius: 50%; background: #fff; display: grid; place-items: center; text-align: center; font-size: 12px; color: var(--muted); white-space: nowrap; }
+  .ring b { display: block; font-size: 24px; color: var(--text); }
+  .pill { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 20px; }
+  .pill::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+  .pill.ok { background: #ecfdf3; color: #067647; }
+  .pill.off { background: #fef3f2; color: #b42318; }
+  .pill.soon { background: #fffaeb; color: #b54708; }
+  .status h3 { margin: 8px 0 4px; font-size: 20px; }
+  dl { display: grid; grid-template-columns: 120px 1fr; gap: 6px 12px; margin: 12px 0 0; font-size: 13px; }
+  dt { color: var(--muted); } dd { margin: 0; font-weight: 500; }
+
+  .plan .price { font-size: 34px; font-weight: 700; } .plan .price small { font-size: 14px; color: var(--muted); font-weight: 400; }
+  .plan ul { padding-left: 18px; margin: 10px 0 16px; color: #344054; } .plan li { margin: 4px 0; }
+  .pp-btn { width: 100%; border: 0; background: var(--paypal); border-radius: 22px; padding: 11px; font: inherit; font-weight: 700; font-size: 15px; cursor: pointer; color: #003087; }
+  .pp-btn i { font-style: italic; color: #009cde; }
+  .pp-btn[disabled] { opacity: .55; cursor: not-allowed; }
+  .fine { font-size: 12px; color: var(--muted); text-align: center; margin-top: 8px; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { text-align: left; color: var(--muted); font-weight: 500; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+  td { padding: 10px; border-bottom: 1px solid var(--line); }
+  code { font-size: 12px; background: #f2f4f7; padding: 1px 6px; border-radius: 5px; }
+
+  .banner { display: flex; gap: 10px; align-items: center; border-radius: 10px; padding: 10px 14px; margin-bottom: 16px; }
+  .banner.warn { background: #fffaeb; border: 1px solid #fedf89; color: #93370d; }
+  .banner.bad { background: #fef3f2; border: 1px solid #fecdca; color: #912018; }
+
+  /* Return pages */
+  .center { max-width: 520px; margin: 40px auto; text-align: center; }
+  .center .icon { width: 72px; height: 72px; border-radius: 50%; display: grid; place-items: center; font-size: 34px; margin: 0 auto 14px; color: #fff; }
+  .center h2 { font-size: 20px; margin: 0 0 6px; }
+  .center p { color: var(--muted); margin: 0 0 18px; }
+  .center dl { text-align: left; background: #f8f9fb; border-radius: 10px; padding: 14px 16px; margin-bottom: 18px; }
+  .btn { border: 1px solid #d0d5dd; background: #fff; border-radius: 8px; padding: 8px 16px; font: inherit; cursor: pointer; margin: 0 4px; }
+  .btn.primary { background: var(--brand); border-color: var(--brand); color: #fff; }
+  .spinner { width: 46px; height: 46px; border: 4px solid #e4e7ec; border-top-color: var(--brand); border-radius: 50%; margin: 0 auto 16px; animation: spin 1s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand"><div class="logo">PP</div><div>Provider Portal<small>Saigon Riverside Hotel</small></div></div>
+    <nav class="nav">
+      <a href="#"><span class="ico">▦</span>Bookings <span class="badge">3</span></a>
+      <a href="#"><span class="ico">⌂</span>Properties</a>
+      <a href="#"><span class="ico">%</span>Discounts</a>
+      <a href="#" class="active"><span class="ico">◈</span>Subscription</a>
+      <a href="#"><span class="ico">☺</span>Profile</a>
+    </nav>
+    <div class="user"><div class="avatar">R</div><div>Receptionist<small>Log out</small></div></div>
+  </aside>
+
+  <main>
+    <div class="top">
+      <div>
+        <h1>PMS subscription</h1>
+        <div class="sub">Yearly Property Management System plan, paid with PayPal</div>
+      </div>
+      <div class="states" id="states">
+        <span>Mock state:</span>
+        <button data-s="active" class="on">Active</button>
+        <button data-s="inactive">Not active</button>
+        <button data-s="redirect">Redirecting</button>
+        <button data-s="success">Return: success</button>
+        <button data-s="cancel">Return: cancelled</button>
+      </div>
+    </div>
+
+    <!-- ===== Active ===== -->
+    <section data-view="active">
+      <div class="grid">
+        <div class="card">
+          <h2>Current status</h2>
+          <div class="status">
+            <div class="ring" style="background:conic-gradient(var(--good) 0 61%, #eef0f4 61% 100%)"><div><span><b>222</b>days left</span></div></div>
+            <div>
+              <span class="pill ok">Active</span>
+              <h3>Active until 19 Jul 2027</h3>
+              <dl>
+                <dt>Period</dt><dd>20 Jul 2026 – 19 Jul 2027</dd>
+                <dt>Paid</dt><dd>$200.00 on 20 Jul 2026</dd>
+                <dt>PayPal order</dt><dd><code>5O190127TN364715T</code></dd>
+              </dl>
+            </div>
+          </div>
+        </div>
+        <div class="card plan">
+          <h2>Renew</h2>
+          <div class="price">$200 <small>/ year</small></div>
+          <ul><li>Renewing now adds one year after 19 Jul 2027</li><li>Paid once through PayPal, no auto-renew</li></ul>
+          <button class="pp-btn">Pay with <i>PayPal</i></button>
+          <div class="fine">You will be taken to PayPal to approve the payment.</div>
+        </div>
+      </div>
+      <div class="card" id="history"></div>
+    </section>
+
+    <!-- ===== Not active / expired ===== -->
+    <section data-view="inactive" hidden>
+      <div class="banner bad">✕ Your PMS subscription is not active. It expired on 19 Jul 2026.</div>
+      <div class="grid">
+        <div class="card">
+          <h2>Current status</h2>
+          <div class="status">
+            <div class="ring" style="background:#eef0f4"><div><span><b>0</b>days left</span></div></div>
+            <div>
+              <span class="pill off">Not active</span>
+              <h3>Expired 19 Jul 2026</h3>
+              <dl>
+                <dt>Last period</dt><dd>20 Jul 2025 – 19 Jul 2026</dd>
+                <dt>Next period</dt><dd>Starts the day you pay</dd>
+              </dl>
+            </div>
+          </div>
+        </div>
+        <div class="card plan">
+          <h2>Subscribe</h2>
+          <div class="price">$200 <small>/ year</small></div>
+          <ul><li>Active for one year from the day you pay</li><li>Paid once through PayPal, no auto-renew</li></ul>
+          <button class="pp-btn" data-go="redirect">Pay with <i>PayPal</i></button>
+          <div class="fine">You will be taken to PayPal to approve the payment.</div>
+        </div>
+      </div>
+      <div class="card" data-history></div>
+    </section>
+
+    <!-- ===== Redirecting to PayPal ===== -->
+    <section data-view="redirect" hidden>
+      <div class="card center">
+        <div class="spinner"></div>
+        <h2>Taking you to PayPal…</h2>
+        <p>Approve the $200.00 payment on PayPal's page. You will come back here when you finish or cancel.</p>
+        <button class="btn">Cancel</button>
+      </div>
+    </section>
+
+    <!-- ===== PayPal return: success ===== -->
+    <section data-view="success" hidden>
+      <div class="card center">
+        <div class="icon" style="background:var(--good)">✓</div>
+        <h2>Payment successful</h2>
+        <p>Your PMS subscription is active.</p>
+        <dl>
+          <dt>Amount</dt><dd>$200.00</dd>
+          <dt>Active period</dt><dd>9 Dec 2026 – 8 Dec 2027</dd>
+          <dt>PayPal order</dt><dd><code>8VK21443LA582941X</code></dd>
+        </dl>
+        <button class="btn primary" data-go="active">Back to subscription</button>
+      </div>
+    </section>
+
+    <!-- ===== PayPal return: cancelled ===== -->
+    <section data-view="cancel" hidden>
+      <div class="card center">
+        <div class="icon" style="background:var(--warn)">!</div>
+        <h2>Payment cancelled</h2>
+        <p>You cancelled on PayPal, so nothing was charged. Your subscription has not changed.</p>
+        <button class="btn" data-go="inactive">Back to subscription</button>
+        <button class="pp-btn" style="width:auto;padding:8px 18px" data-go="redirect">Try again with <i>PayPal</i></button>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+  // Mock-only: switch between screen states.
+  function show(s) {
+    document.querySelectorAll('#states button').forEach(b => b.classList.toggle('on', b.dataset.s === s));
+    document.querySelectorAll('[data-view]').forEach(v => v.hidden = v.dataset.view !== s);
+  }
+  document.addEventListener('click', e => {
+    const t = e.target.closest('[data-s],[data-go]'); if (t) show(t.dataset.s || t.dataset.go);
+  });
+
+  const history = `
+    <h2>Payment history</h2>
+    <table>
+      <tr><th>Period</th><th>Paid on</th><th>Amount</th><th>PayPal order</th><th>Status</th></tr>
+      <tr><td>20 Jul 2026 – 19 Jul 2027</td><td>20 Jul 2026</td><td>$200.00</td><td><code>5O190127TN364715T</code></td><td><span class="pill ok">Active</span></td></tr>
+      <tr><td>20 Jul 2025 – 19 Jul 2026</td><td>20 Jul 2025</td><td>$200.00</td><td><code>3C679366HH908993F</code></td><td><span class="pill off">Ended</span></td></tr>
+    </table>`;
+  document.getElementById('history').innerHTML = history;
+  document.querySelector('[data-history]').innerHTML = history
+    .replace('<tr><td>20 Jul 2026 – 19 Jul 2027</td><td>20 Jul 2026</td><td>$200.00</td><td><code>5O190127TN364715T</code></td><td><span class="pill ok">Active</span></td></tr>', '');
+</script>
+</body>
+</html>

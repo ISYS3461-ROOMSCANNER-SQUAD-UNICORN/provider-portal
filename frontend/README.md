@@ -1,16 +1,23 @@
-# React + Vite
+# Provider Portal frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+React/Vite with JavaScript/JSX. Use Node 24.21.0 from the root .nvmrc.
 
-Currently, two official plugins are available:
+```sh
+# Run nvm use at the repository root first.
+npm ci
+npm run dev
+npm run lint
+npm test
+npm run build
+```
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Vite serves http://127.0.0.1:5173 and proxies API/health requests to the backend.
+The root .env supplies VITE_API_BASE_URL and API_PROXY_TARGET. Only VITE_ values may
+reach the browser; never place credentials in them.
 
-## React Compiler
+app owns the router and layout; features holds each slice's pages, hooks and API
+services; shared holds reusable components and the HTTP client. Existing HTML mocks
+are under src/shared/mocks. The overview is the working connection example; the other
+routes are feature workspaces awaiting their owners' implementation.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+See [the development guide](../docs/development.md) for the full stack and conventions.

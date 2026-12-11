@@ -1,0 +1,15 @@
+app:
+  datasource:
+    main:
+      jdbc-url: ${MAIN_DB_URL:jdbc:postgresql://127.0.0.1:${MAIN_DB_PORT:5432}/roomscanner}
+    booking-us:
+      jdbc-url: ${BOOKING_US_DB_URL:jdbc:postgresql://127.0.0.1:${BOOKING_US_DB_PORT:5433}/booking_us}
+    booking-ca:
+      jdbc-url: ${BOOKING_CA_DB_URL:jdbc:postgresql://127.0.0.1:${BOOKING_CA_DB_PORT:5434}/booking_ca}
+  redis:
+    login:
+      host: ${REDIS_LOGIN_HOST:127.0.0.1}
+      port: ${REDIS_LOGIN_PORT:6379}
+    cache:
+      host: ${REDIS_CACHE_HOST:127.0.0.1}
+      port: ${REDIS_CACHE_PORT:6380}

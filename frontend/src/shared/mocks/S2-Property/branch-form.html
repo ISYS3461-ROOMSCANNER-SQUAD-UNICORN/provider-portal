@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Branch form · Provider Portal mock</title>
+<link rel="stylesheet" href="../_design/mock.css">
+</head>
+<body>
+<!-- PP-ROOM-S01: create / edit a branch. City is a seeded list filtered by country; time zone comes from city.time_zone. -->
+<div class="app">
+  <aside class="side" data-active="properties"></aside>
+  <div class="main">
+    <header class="topbar">
+      <nav class="crumbs" aria-label="Breadcrumb">
+        <a href="branches.html">Properties</a><span aria-hidden="true">›</span>
+        <b data-state="new invalid">New branch</b>
+        <b data-state="edit saving">Edit New York Midtown</b>
+      </nav>
+      <div class="spacer"></div>
+      <div class="states" data-states="New:new,Edit:edit,Validation error:invalid,Saving:saving"></div>
+    </header>
+
+    <main class="content">
+      <div class="page-head">
+        <div data-state="new invalid">
+          <h1>Add branch</h1>
+          <p class="sub">A branch is one property at one address. You add rooms to it next.</p>
+        </div>
+        <div data-state="edit saving">
+          <h1>Edit branch</h1>
+          <p class="sub">Changes show on the Customer Portal right away.</p>
+        </div>
+      </div>
+
+      <div class="split">
+        <form class="card" action="branches.html" novalidate>
+          <div class="card-body form">
+            <!-- 400 VALIDATION_FAILED: summary + per-field messages from details[] -->
+            <div class="alert alert-danger" role="alert" data-state="invalid">
+              <i data-lucide="circle-alert"></i>
+              <div><strong>2 fields need fixing.</strong> Nothing was saved.</div>
+            </div>
+
+            <!-- Each field has one variant per state; ids stay unique per variant so label[for] works. -->
+            <div class="field" data-state="new">
+              <label for="b-name-n">Branch name <span class="req">*</span></label>
+              <input class="input" id="b-name-n" placeholder="e.g. New York Midtown">
+              <span class="hint">Customers see this next to your hotel name.</span>
+            </div>
+            <div class="field" data-state="edit saving">
+              <label for="b-name-e">Branch name <span class="req">*</span></label>
+              <input class="input" id="b-name-e" value="New York Midtown">
+              <span class="hint">Customers see this next to your hotel name.</span>
+            </div>
+            <div class="field" data-state="invalid">
+              <label for="b-name-i">Branch name <span class="req">*</span></label>
+              <input class="input" id="b-name-i" aria-invalid="true" aria-describedby="b-name-err">
+              <span class="err" id="b-name-err"><i data-lucide="circle-alert"></i>Enter a branch name so you can tell branches apart.</span>
+            </div>
+
+            <div class="field" data-state="new">
+              <label for="b-addr-n">Street address <span class="req">*</span></label>
+              <input class="input" id="b-addr-n" placeholder="Street, number, ZIP or postal code">
+            </div>
+            <div class="field" data-state="edit saving invalid">
+              <label for="b-addr-e">Street address <span class="req">*</span></label>
+              <input class="input" id="b-addr-e" value="245 W 44th St, New York, NY 10036">
+            </div>
+
+            <div class="grid-2" data-state="new">
+              <div class="field">
+                <label for="b-country-n">Country <span class="req">*</span></label>
+                <select class="select" id="b-country-n">
+                  <option value="">Choose a country</option><option>USA</option><option>Canada</option>
+                </select>
+                <span class="hint">RoomScanner serves the USA and Canada only.</span>
+              </div>
+              <div class="field">
+                <label for="b-city-n">City <span class="req">*</span></label>
+                <select class="select" id="b-city-n" disabled><option>Choose a country first</option></select>
+              </div>
+            </div>
+            <div class="grid-2" data-state="edit saving invalid">
+              <div class="field">
+                <label for="b-country-e">Country <span class="req">*</span></label>
+                <select class="select" id="b-country-e">
+                  <option selected>USA</option><option>Canada</option>
+                </select>
+                <span class="hint">RoomScanner serves the USA and Canada only.</span>
+              </div>
+              <div class="field" data-state="edit saving">
+                <label for="b-city-e">City <span class="req">*</span></label>
+                <select class="select" id="b-city-e">
+                  <option>Boston</option><option>Chicago</option><option>Los Angeles</option>
+                  <option selected>New York</option><option>San Francisco</option><option>Seattle</option>
+                </select>
+              </div>
+              <div class="field" data-state="invalid">
+                <label for="b-city-i">City <span class="req">*</span></label>
+                <select class="select" id="b-city-i" aria-invalid="true" aria-describedby="b-city-err">
+                  <option value="">Choose a city</option>
+                  <option>Boston</option><option>Chicago</option><option>Los Angeles</option>
+                  <option>New York</option><option>San Francisco</option><option>Seattle</option>
+                </select>
+                <span class="err" id="b-city-err"><i data-lucide="circle-alert"></i>Choose a city from the list.</span>
+              </div>
+            </div>
+
+            <!-- Read-only: derived from the chosen city, never typed -->
+            <div class="field">
+              <span class="label">Time zone</span>
+              <div class="row muted" data-state="new"><i data-lucide="clock"></i>Shown after you choose a city</div>
+              <div class="row" data-state="edit saving"><i data-lucide="clock"></i>America/New_York (Eastern Time)</div>
+              <div class="row muted" data-state="invalid"><i data-lucide="clock"></i>Shown after you choose a city</div>
+              <span class="hint">Set from the city. Booking dates use this time zone.</span>
+            </div>
+          </div>
+
+          <div class="card-foot">
+            <a class="btn btn-ghost" href="branches.html">Cancel</a>
+            <button type="submit" class="btn btn-primary" data-state="new invalid">Save branch</button>
+            <button type="submit" class="btn btn-primary" data-state="edit">Save changes</button>
+            <button type="button" class="btn btn-primary" data-state="saving" aria-busy="true"><span class="spinner" aria-hidden="true"></span>Saving…</button>
+          </div>
+        </form>
+
+        <aside class="card card-pad stack">
+          <h2>Before you save</h2>
+          <p class="muted">Pick the city from the list so customers searching that city find this branch.</p>
+          <p class="muted">Need a city that isn't listed? Contact the RoomScanner team. Only USA and Canada cities are available.</p>
+          <a href="rooms.html" data-state="edit saving">View rooms in this branch</a>
+        </aside>
+      </div>
+    </main>
+  </div>
+</div>
+
+<script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+<script src="../_design/mock.js"></script>
+</body>
+</html>

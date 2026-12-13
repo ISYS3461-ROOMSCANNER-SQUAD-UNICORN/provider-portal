@@ -1,0 +1,129 @@
+/*
+  Provider Portal design tokens. Apple-style system colors with one pink accent.
+  Source of truth for colors, type, spacing, radius and motion.
+  Rules and reasons: docs/design/design-guidelines.md
+  The real React app should import this file as-is.
+*/
+:root {
+  color-scheme: light dark;
+
+  /* Neutrals: Apple system grays */
+  --page: #F5F5F7;          /* window background */
+  --card: #FFFFFF;          /* grouped sections, dialogs */
+  --raised: #F2F2F7;        /* fills: inputs, tags, hover rows */
+  --fill: rgba(120, 120, 128, 0.12);  /* gray button and segmented control track */
+  --fill-hover: rgba(120, 120, 128, 0.2);
+  --line: #E5E5EA;          /* separators inside a section */
+  --line-strong: #D2D2D7;   /* input borders */
+  --text: #1D1D1F;          /* labels, 16.0:1 on page */
+  --text-2: #6E6E73;        /* secondary labels, 4.7:1 on page */
+  --text-3: #6E6E73;        /* hints (kept readable, never lighter) */
+
+  /* Sidebar: light, translucent, like a Mac app */
+  --side: rgba(236, 236, 240, 0.72);
+  --side-solid: #ECECF0;
+  --side-text: #1D1D1F;
+  --side-text-on: #1D1D1F;
+  --side-hover: rgba(0, 0, 0, 0.05);
+  --side-on: rgba(0, 0, 0, 0.08);
+
+  /* Accent: pink. The only loud color on screen. */
+  --accent: #FF2D78;        /* marks only: sidebar icons of the open section, focus ring, live dot */
+  --accent-fill: #E11D74;   /* main button fill, white text 4.5:1 */
+  --accent-fill-hover: #BE185D;
+  --accent-text: #BE185D;   /* links and accent words, 6.0:1 on white, 5.5:1 on page */
+  --accent-strong: #BE185D; /* accent words on the pink tint */
+  --accent-tint: #FFF0F5;   /* new row, selected chip */
+
+  /* Status dots. Text inside a status tag stays --tag-text. */
+  --st-waiting: #FF9500;
+  --st-approved: #34C759;
+  --st-cancelled: #FF3B30;
+  --st-refunded: #8E8E93;
+  --st-done: #C7C7CC;
+  --tag-bg: rgba(120, 120, 128, 0.12);
+  --tag-text: #3A3A3C;
+
+  /* Messages */
+  --danger-text: #D70015;
+  --danger-tint: #FFF1F0;
+  --success-text: #1A7F37;
+  --success-tint: #EFFAF2;
+  --warning-text: #A15C00;
+  --warning-tint: #FFF7E8;
+
+  --on-fill: #FFFFFF;       /* text and icons on pink, red and other solid fills */
+  --shadow-tab: 0 1px 3px rgba(0, 0, 0, 0.12), 0 0 0 0.5px rgba(0, 0, 0, 0.04);
+  --star: #FF9F0A;
+  --scrim: rgba(0, 0, 0, 0.32);
+  --shadow-card: none;
+  --shadow-float: 0 20px 48px rgba(0, 0, 0, 0.16), 0 2px 8px rgba(0, 0, 0, 0.06);
+
+  /* Type: San Francisco on Apple devices, size-specific tracking */
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", Roboto, sans-serif;
+  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --fs-xs: 0.8125rem;   /* 13px badges, column labels */
+  --fs-sm: 0.875rem;    /* 14px secondary lines */
+  --fs-md: 1rem;        /* 16px body, rows */
+  --fs-lg: 1.25rem;     /* 20px section titles */
+  --fs-xl: 2.25rem;     /* 36px large page titles */
+  --fs-2xl: 2.5rem;     /* 40px big numbers */
+
+  /* Spacing: 4px steps */
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 20px; --s6: 24px; --s8: 32px; --s10: 40px; --s12: 48px;
+
+  --r-sm: 8px;   /* buttons, inputs */
+  --r-md: 12px;  /* sections */
+  --r-lg: 16px;  /* dialogs */
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --t-fast: 120ms;  /* press, hover */
+  --t-base: 240ms;  /* dialogs, toasts */
+
+  --side-w: 284px;
+  --gutter: clamp(24px, 4vw, 72px);  /* page side padding, grows with the window */
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #000000;
+    --card: #1C1C1E;
+    --raised: #2C2C2E;
+    --fill: rgba(118, 118, 128, 0.24);
+    --fill-hover: rgba(118, 118, 128, 0.32);
+    --line: #38383A;
+    --line-strong: #48484A;
+    --text: #F5F5F7;
+    --text-2: #98989D;
+    --text-3: #98989D;
+
+    --side: rgba(30, 30, 32, 0.72);
+    --side-solid: #1E1E20;
+    --side-text: #F5F5F7;
+    --side-text-on: #F5F5F7;
+    --side-hover: rgba(255, 255, 255, 0.06);
+    --side-on: rgba(255, 255, 255, 0.1);
+
+    --accent: #FF5C93;
+    --accent-text: #FF5C93;
+    --accent-strong: #FF5C93;
+    --accent-tint: rgba(255, 45, 120, 0.14);
+
+    --st-waiting: #FF9F0A;
+    --st-approved: #30D158;
+    --st-cancelled: #FF453A;
+    --st-refunded: #98989D;
+    --st-done: #636366;
+    --tag-bg: rgba(118, 118, 128, 0.24);
+    --tag-text: #E5E5EA;
+
+    --danger-text: #FF6961;  --danger-tint: rgba(255, 69, 58, 0.14);
+    --success-text: #30D158; --success-tint: rgba(48, 209, 88, 0.14);
+    --warning-text: #FFB340; --warning-tint: rgba(255, 159, 10, 0.14);
+
+    --scrim: rgba(0, 0, 0, 0.5);
+    --shadow-float: 0 20px 48px rgba(0, 0, 0, 0.6);
+  }
+}

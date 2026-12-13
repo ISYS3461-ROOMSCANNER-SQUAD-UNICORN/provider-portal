@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ratings · Provider Portal mock</title>
+<link rel="stylesheet" href="../_design/mock.css">
+<style>
+  /* ponytail: page-local bars + comment rows; promote to mock.css if another page needs them */
+  .track { height: 6px; background: var(--fill); border-radius: 3px; overflow: hidden; }
+  .track i { display: block; height: 100%; background: var(--text-2); border-radius: 3px; }
+  /* Overall: App Store style. Big score left, star split right. */
+  .overall { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: var(--s10); align-items: center; padding: var(--s8); }
+  .overall .score { font-family: var(--font-display); font-size: 64px; line-height: 1; font-weight: 700; letter-spacing: -0.04em; }
+  .overall .rating { font-size: 15px; margin: var(--s3) 0 var(--s2); }
+  .dist { display: grid; grid-template-columns: 36px minmax(0, 1fr) 72px; gap: 12px var(--s4); white-space: nowrap; align-items: center; font-size: var(--fs-sm); }
+  .dist .num, .opt .num { text-align: right; color: var(--text-2); }
+  .sub-score { padding: var(--s6); display: flex; flex-direction: column; gap: var(--s2); }
+  .sub-score .big { margin-top: var(--s1); }
+  .sub-score .big small { font-size: var(--fs-md); font-weight: 500; color: var(--text-2); letter-spacing: 0; }
+  /* Feedback options */
+  .opts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s10); }
+  .opts h3 { font-size: var(--fs-md); }
+  .opts .hint { margin: 2px 0 var(--s5); }
+  .opt { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s2) var(--s3); font-size: var(--fs-sm); margin-bottom: var(--s5); }
+  .opt .track { grid-column: 1 / -1; }
+  .note { color: var(--text-2); font-size: var(--fs-sm); padding-top: var(--s5); margin-top: var(--s2); box-shadow: inset 0 1px 0 var(--line); max-width: 72ch; }
+  /* Comments */
+  .comment { display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: var(--s4); padding: var(--s6) 0; box-shadow: inset 0 1px 0 var(--line); }
+  .comment:first-child { box-shadow: none; padding-top: var(--s2); }
+  .comment .avatar { width: 36px; height: 36px; }
+  .comment .who { display: flex; align-items: baseline; gap: var(--s3); flex-wrap: wrap; }
+  .comment .meta { font-size: var(--fs-sm); color: var(--text-2); margin-top: 2px; }
+  .comment p { margin: var(--s3) 0 var(--s4); line-height: 1.55; max-width: 70ch; }
+  .comment .scores { font-size: var(--fs-sm); color: var(--text-2); margin-top: var(--s3); }
+  @media (max-width: 900px) {
+    .overall { grid-template-columns: 1fr; gap: var(--s6); padding: var(--s6); }
+    .opts { grid-template-columns: 1fr; gap: var(--s6); }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side" data-active="ratings"></aside>
+  <div class="main">
+    <header class="topbar">
+      <nav class="crumbs" aria-label="Breadcrumb"><b>Ratings</b></nav>
+      <div class="spacer"></div>
+      <div class="states" data-states="With data:ready,Loading:loading,No reviews yet:empty,Offline (saved copy):cached,Offline:error"></div>
+    </header>
+
+    <main class="content">
+      <div class="page-head">
+        <div>
+          <h1>Rating statistics</h1>
+          <p class="sub">Reviews from Customer Portal for all your properties. Figures may be up to 10 minutes old.</p>
+        </div>
+      </div>
+
+      <!-- CP down, cached answer still valid (rating-stats:{providerId}, 10 min) -->
+      <div class="alert alert-warning" role="status" data-state="cached" style="margin-bottom: var(--s6)">
+        <i data-lucide="cloud-off"></i>
+        <div><strong>Customer Portal isn't responding.</strong> Showing ratings saved at 10:42. New reviews show up when it's back.</div>
+      </div>
+
+      <!-- ===== Loading ===== -->
+      <section class="stack" data-state="loading" aria-busy="true" aria-label="Loading ratings">
+        <div class="card overall"><div class="stack"><span class="skeleton" style="height: 56px; width: 70%"></span><span class="skeleton" style="width: 60%"></span></div><div class="stack"><span class="skeleton"></span><span class="skeleton"></span><span class="skeleton"></span><span class="skeleton" style="width: 70%"></span></div></div>
+        <div class="grid-3">
+          <div class="card sub-score"><span class="skeleton" style="width: 40%"></span><span class="skeleton" style="height: 28px; width: 50%"></span></div>
+          <div class="card sub-score"><span class="skeleton" style="width: 40%"></span><span class="skeleton" style="height: 28px; width: 50%"></span></div>
+          <div class="card sub-score"><span class="skeleton" style="width: 40%"></span><span class="skeleton" style="height: 28px; width: 50%"></span></div>
+        </div>
+        <div class="card card-pad stack"><span class="skeleton" style="width: 30%"></span><span class="skeleton"></span><span class="skeleton" style="width: 85%"></span></div>
+      </section>
+
+      <!-- ===== No rating yet (no reviews) ===== -->
+      <section class="card" data-state="empty">
+        <div class="empty">
+          <span class="ico"><i data-lucide="star"></i></span>
+          <h2>No reviews yet</h2>
+          <p>No customer has reviewed your properties on Customer Portal yet. Statistics and comments appear here after the first review.</p>
+        </div>
+      </section>
+
+      <!-- ===== CP down, nothing cached ===== -->
+      <section class="stack" data-state="error">
+        <div class="alert alert-danger" role="alert">
+          <i data-lucide="circle-alert"></i>
+          <div><strong>Couldn't load ratings.</strong> Customer Portal isn't responding right now. Try again in a few minutes.
+            <div style="margin-top: 8px"><a class="btn btn-sm" href="ratings.html">Try again</a></div></div>
+        </div>
+        <div class="card">
+          <div class="empty">
+            <span class="ico"><i data-lucide="star"></i></span>
+            <h2>Ratings unavailable right now</h2>
+            <p>Ratings come from Customer Portal. They show again when it's reachable.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== Data (also shown under the cached banner) ===== -->
+      <section class="stack" data-state="ready cached">
+        <!-- PP-RATING-S01 overall + PP-RATING-M01 subcategories. Numbers come from CP (RATING-01); PP never recalculates. -->
+        <div class="card overall">
+          <div>
+            <div class="score num">4.3</div>
+            <span class="rating" style="--r: 4.3" role="img" aria-label="Rated 4.3 out of 5"></span>
+            <div class="hint">out of 5 · 128 reviews</div>
+          </div>
+          <div class="dist" aria-label="Reviews by stars">
+            <span>5 ★</span><div class="track"><i style="width: 55%"></i></div><span class="num">70 · 55%</span>
+            <span>4 ★</span><div class="track"><i style="width: 25%"></i></div><span class="num">32 · 25%</span>
+            <span>3 ★</span><div class="track"><i style="width: 11%"></i></div><span class="num">14 · 11%</span>
+            <span>2 ★</span><div class="track"><i style="width: 6%"></i></div><span class="num">8 · 6%</span>
+            <span>1 ★</span><div class="track"><i style="width: 3%"></i></div><span class="num">4 · 3%</span>
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div class="card sub-score">
+            <span class="muted">Service</span>
+            <div class="big num">4.5 <small>/ 5</small></div>
+            <span class="rating" style="--r: 4.5" role="img" aria-label="Rated 4.5 out of 5"></span>
+          </div>
+          <div class="card sub-score">
+            <span class="muted">Friendliness</span>
+            <div class="big num">4.6 <small>/ 5</small></div>
+            <span class="rating" style="--r: 4.6" role="img" aria-label="Rated 4.6 out of 5"></span>
+          </div>
+          <div class="card sub-score">
+            <span class="muted">Room</span>
+            <div class="big num">3.9 <small>/ 5</small></div>
+            <span class="rating" style="--r: 3.9" role="img" aria-label="Rated 3.9 out of 5"></span>
+          </div>
+        </div>
+
+        <!-- Feedback options: two per subcategory per star group (1–2, 3, 4–5). % is out of that group's reviews (D16). -->
+        <div class="card">
+          <div class="card-head">
+            <h2>What guests mention</h2>
+            <div class="tabs" id="grp" role="group" aria-label="Star group">
+              <button type="button" class="on" value="45" aria-pressed="true" aria-label="4 to 5 stars">4–5 stars</button>
+              <button type="button" value="3" aria-pressed="false" aria-label="3 stars">3 stars</button>
+              <button type="button" value="12" aria-pressed="false" aria-label="1 to 2 stars">1–2 stars</button>
+            </div>
+          </div>
+          <div class="card-body">
+            <div id="opts" class="opts"></div>
+            <p class="note">Each percentage is out of the reviews in that star group. Guests can pick none, one or both options, so a group doesn't add up to 100%.</p>
+          </div>
+        </div>
+
+        <!-- Comments (PP-RATING-S01) -->
+        <div class="card">
+          <div class="card-head">
+            <h2>Comments</h2>
+            <div class="row">
+              <select class="select" aria-label="Property" style="width: auto"><option>All properties</option><option>New York Midtown</option><option>Toronto Harbourfront</option></select>
+              <select class="select" aria-label="Stars" style="width: auto"><option>All stars</option><option>5 stars</option><option>4 stars</option><option>3 stars</option><option>2 stars</option><option>1 star</option></select>
+            </div>
+          </div>
+          <div class="card-body">
+            <article class="comment">
+              <span class="avatar">MT</span>
+              <div>
+                <div class="who"><strong>Minh Tran</strong><span class="rating" style="--r: 5" role="img" aria-label="Rated 5 out of 5"></span></div>
+                <div class="meta">New York Midtown · Deluxe King · 2 Dec 2026</div>
+                <p>Staff were super helpful with late check-in, and the view from the room was amazing. Would stay again.</p>
+                <div class="chips"><span class="tag plain">Friendly staff</span><span class="tag plain">Great view</span><span class="tag plain">Clean room</span></div>
+                <div class="scores num">Service 5 · Friendliness 5 · Room 5</div>
+              </div>
+            </article>
+            <article class="comment">
+              <span class="avatar">SL</span>
+              <div>
+                <div class="who"><strong>Sarah Lee</strong><span class="rating" style="--r: 4" role="img" aria-label="Rated 4 out of 5"></span></div>
+                <div class="meta">Toronto Harbourfront · Family Suite · 28 Nov 2026</div>
+                <p>Good location and breakfast. The room was a little small for four people.</p>
+                <div class="chips"><span class="tag plain">Good location</span><span class="tag plain">Small room</span></div>
+                <div class="scores num">Service 4 · Friendliness 5 · Room 3</div>
+              </div>
+            </article>
+            <article class="comment">
+              <span class="avatar">DN</span>
+              <div>
+                <div class="who"><strong>Duc Nguyen</strong><span class="rating" style="--r: 2" role="img" aria-label="Rated 2 out of 5"></span></div>
+                <div class="meta">New York Midtown · Twin Room · 20 Nov 2026</div>
+                <p>Air conditioner was noisy all night and nobody came to fix it.</p>
+                <div class="chips"><span class="tag plain">Noisy</span><span class="tag plain">Slow response</span></div>
+                <div class="scores num">Service 2 · Friendliness 3 · Room 2</div>
+              </div>
+            </article>
+          </div>
+          <div class="card-foot" style="justify-content: space-between; align-items: center">
+            <span class="hint">Showing 1–3 of 128 comments</span>
+            <div class="row"><button type="button" class="btn btn-sm" disabled>Previous</button><button type="button" class="btn btn-sm">Next</button></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<script>
+{
+  // Mock-only: fake CP answer. n = reviews that gave that subcategory a star in the group; % out of n (D16).
+  const groups = {
+    45: [['Service', 112, [['Good location', 58], ['Good breakfast', 41]], 12],
+         ['Friendliness', 115, [['Friendly staff', 86], ['Helpful at check-in', 47]], 9],
+         ['Room', 98, [['Clean room', 79], ['Great view', 64]], 11]],
+    3:  [['Service', 10, [['Slow response', 40], ['Slow Wi-Fi', 30]], 40],
+         ['Friendliness', 8, [['Polite but slow', 50], ['Hard to reach', 25]], 38],
+         ['Room', 17, [['Small room', 50], ['Noisy', 36]], 24]],
+    12: [['Service', 6, [['Slow response', 83], ['Slow Wi-Fi', 33]], 0],
+         ['Friendliness', 5, [['Rude staff', 60], ['Hard to reach', 40]], 20],
+         ['Room', 13, [['Noisy', 69], ['Dirty bathroom', 54]], 8]],
+  }
+  const row = (name, p) => `<div class="opt"><span>${name}</span><span class="num">${p}%</span><div class="track"><i style="width: ${p}%"></i></div></div>`
+  function showGroup(g) {
+    document.getElementById('opts').innerHTML = groups[g].map(([sub, n, opts, none]) =>
+      `<div><h3>${sub}</h3><p class="hint num">${n} reviews</p>${opts.map(([o, p]) => row(o, p)).join('')}${row('No option picked', none)}</div>`).join('')
+    document.querySelectorAll('#grp button').forEach((b) => {
+      b.classList.toggle('on', b.value == g)
+      b.setAttribute('aria-pressed', String(b.value == g))
+    })
+  }
+  document.getElementById('grp').addEventListener('click', (e) => e.target.value && showGroup(e.target.value))
+  showGroup(45)
+}
+</script>
+<script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+<script src="../_design/mock.js"></script>
+</body>
+</html>

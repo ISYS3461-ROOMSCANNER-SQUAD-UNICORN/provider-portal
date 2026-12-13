@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Refund for US-1044 · Provider Portal mock</title>
+<link rel="stylesheet" href="../_design/mock.css">
+<style>
+  /* Narrow side column: shorter label column so references fit */
+  .split > :last-child .kv { grid-template-columns: 112px minmax(0, 1fr); }
+  .kv .mono { overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+<!--
+  Real app: this is the refund section of a cancelled booking at /bookings/:bookingId.
+  One return_payout row per attempt (E08). Booking status (Cancelled) and payout status
+  (Pending / Sent / Failed) are shown separately (PP-MONEY-M03, E07).
+-->
+<div class="app">
+  <aside class="side" data-active="bookings"></aside>
+  <div class="main">
+    <header class="topbar">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="../S4-Booking/bookings.html">Bookings</a><span aria-hidden="true">›</span><a href="../S4-Booking/booking-detail.html?state=cancelled">US-1044</a><span aria-hidden="true">›</span><b>Refund</b></nav>
+      <div class="spacer"></div>
+      <div class="states" data-states="Pending:pending,Sent:sent,Failed:failed,Attempt 2:retry,Loading:loading,Error:error"></div>
+    </header>
+
+    <main class="content">
+      <div class="page-head" data-state="pending sent failed retry">
+        <div>
+          <div class="row">
+            <h1>Emma Tran</h1>
+            <span class="tag cancelled">Cancelled</span>
+          </div>
+          <p class="sub"><span class="mono">US-1044</span> · Cancelled by you on 14 Dec 2026, 09:45</p>
+        </div>
+        <div class="actions" data-state="failed">
+          <button type="button" class="btn btn-primary" data-open="dlg-retry"><i data-lucide="rotate-cw"></i>Try again</button>
+        </div>
+      </div>
+
+      <div class="split" data-state="pending sent failed retry">
+        <div class="stack">
+          <section class="card">
+            <div class="card-head">
+              <h2>Refund to guest</h2>
+              <span class="tag waiting" data-state="pending retry">Pending</span>
+              <span class="tag refunded" data-state="sent">Sent</span>
+              <span class="tag cancelled" data-state="failed">Failed</span>
+            </div>
+            <div class="card-body stack">
+              <div class="alert" data-state="pending" role="status">
+                <i data-lucide="clock"></i>
+                <div><strong>Refund on its way.</strong> PayPal usually confirms within a few minutes. This page updates when it does.</div>
+              </div>
+              <div class="alert alert-success" data-state="sent" role="status">
+                <i data-lucide="circle-check"></i>
+                <div><strong>Refund sent.</strong> PayPal confirmed the $216.00 reached Emma's PayPal account on 14 Dec 2026, 09:47.</div>
+              </div>
+              <!-- Failure cause comes from PayPal (return_payout.failure_cause) -->
+              <div class="alert alert-danger" data-state="failed" role="alert">
+                <i data-lucide="circle-alert"></i>
+                <div><strong>Refund failed. PayPal said: "Receiver account is restricted."</strong> Emma hasn't received the money. Ask her to sort out her PayPal account, then try again.</div>
+              </div>
+              <div class="alert" data-state="retry" role="status">
+                <i data-lucide="clock"></i>
+                <div><strong>Attempt 2 is on its way.</strong> Attempt 1 failed: "Receiver account is restricted."</div>
+              </div>
+
+              <dl class="kv">
+                <dt>Amount</dt><dd class="num">$216.00 USD<div class="hint">The full amount Emma paid</div></dd>
+                <dt>From</dt><dd>Your PayPal account</dd>
+                <dt>To</dt><dd>emma.tran@example.com (PayPal)</dd>
+                <dt>Payout reference</dt>
+                <dd><span class="mono" data-state="pending sent failed">US-return-777</span><span class="mono" data-state="retry">US-return-778</span><div class="hint">A new payment, separate from the original</div></dd>
+                <dt>PayPal batch ID</dt>
+                <dd><span class="mono" data-state="sent failed">5UXD2E8A7EBQJ</span><span class="mono" data-state="retry">7HZK4R2M9QWEP</span><span class="muted" data-state="pending">Waiting for PayPal</span></dd>
+                <dt>Original payment</dt><dd><span class="mono">8MC585209K746392H</span><div class="hint">PayPal, $216.00, 14 Dec 2026, 09:30</div></dd>
+              </dl>
+            </div>
+          </section>
+
+          <section class="card table-wrap">
+            <div class="card-head"><h2>Attempts</h2></div>
+            <table class="table">
+              <thead>
+                <tr><th>Attempt</th><th>Status</th><th>Payout reference</th><th>Started</th><th>Result</th><th class="r">Amount</th></tr>
+              </thead>
+              <tbody>
+                <tr data-state="retry">
+                  <td class="num">2</td>
+                  <td><span class="tag waiting">Pending</span></td>
+                  <td class="mono">US-return-778</td>
+                  <td>14 Dec, 10:20</td>
+                  <td class="muted">Waiting for PayPal</td>
+                  <td class="r">$216.00</td>
+                </tr>
+                <tr data-state="pending">
+                  <td class="num">1</td>
+                  <td><span class="tag waiting">Pending</span></td>
+                  <td class="mono">US-return-777</td>
+                  <td>14 Dec, 09:45</td>
+                  <td class="muted">Waiting for PayPal</td>
+                  <td class="r">$216.00</td>
+                </tr>
+                <tr data-state="sent">
+                  <td class="num">1</td>
+                  <td><span class="tag refunded">Sent</span></td>
+                  <td class="mono">US-return-777</td>
+                  <td>14 Dec, 09:45</td>
+                  <td>Sent 14 Dec, 09:47</td>
+                  <td class="r">$216.00</td>
+                </tr>
+                <tr data-state="failed retry">
+                  <td class="num">1</td>
+                  <td><span class="tag cancelled">Failed</span></td>
+                  <td class="mono">US-return-777</td>
+                  <td>14 Dec, 09:45</td>
+                  <td>Receiver account is restricted</td>
+                  <td class="r">$216.00</td>
+                </tr>
+              </tbody>
+            </table>
+          </section>
+        </div>
+
+        <section class="card">
+          <div class="card-head"><h2>Booking</h2></div>
+          <div class="card-body stack">
+            <dl class="kv">
+              <dt>Room</dt><dd>Deluxe King<div class="hint">New York Midtown</div></dd>
+              <dt>Dates</dt><dd>15–17 Dec 2026<div class="hint">2 nights, room released</div></dd>
+              <dt>Guests</dt><dd class="num">2 adults, 1 room</dd>
+              <dt>Paid</dt><dd class="num">$216.00 USD</dd>
+              <dt>Cancelled by</dt><dd>You</dd>
+              <dt>Reason</dt><dd>Room out of service</dd>
+            </dl>
+            <a href="../S4-Booking/booking-detail.html?state=cancelled">Full booking details</a>
+          </div>
+        </section>
+      </div>
+
+      <div class="page-head" data-state="loading error"><div><h1>Refund for US-1044</h1></div></div>
+
+      <!-- Loading -->
+      <section class="card" data-state="loading" aria-busy="true" aria-label="Loading refund status">
+        <div class="card-body stack">
+          <span class="skeleton" style="width: 35%"></span>
+          <span class="skeleton"></span>
+          <span class="skeleton" style="width: 75%"></span>
+        </div>
+      </section>
+
+      <!-- Error -->
+      <section data-state="error">
+        <div class="alert alert-danger" role="alert">
+          <i data-lucide="circle-alert"></i>
+          <div><strong>Couldn't load the refund status.</strong> The refund itself isn't affected. Check your connection and try again.
+            <div style="margin-top: 8px"><a class="btn btn-sm" href="refund-status.html">Try again</a></div></div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<!--
+  Try again = new return_payout row, attempt 2, PENDING, same amount and payout email.
+  Allowed only while the latest attempt is FAILED; no automatic retry, so money is never sent twice (rationale §10).
+  Disable the button while the request is in flight.
+-->
+<dialog class="dialog" id="dlg-retry" aria-labelledby="dlg-retry-title">
+  <div class="dlg-body">
+    <h2 id="dlg-retry-title">Send the refund again?</h2>
+    <p>This sends <strong>$216.00</strong> from your PayPal account to <strong>emma.tran@example.com</strong> as attempt 2.</p>
+    <p class="muted">Attempt 1 failed, so Emma hasn't been paid yet. If her PayPal account is still restricted, this attempt fails too.</p>
+  </div>
+  <div class="dlg-foot">
+    <button type="button" class="btn" data-close>Not now</button>
+    <a class="btn btn-primary" href="refund-status.html?state=retry">Send $216.00 again</a>
+  </div>
+</dialog>
+
+<script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+<script src="../_design/mock.js"></script>
+</body>
+</html>

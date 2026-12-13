@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Profile · Provider Portal mock</title>
+<link rel="stylesheet" href="../_design/mock.css">
+<style>
+  /* ponytail: page-local layout only, tokens only */
+  .phone { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: var(--s2); }
+  .narrow .kv { grid-template-columns: 104px minmax(0, 1fr); }
+  .kv dd { overflow-wrap: anywhere; }
+  .logo-big { width: 96px; height: 96px; border-radius: var(--r-md); font-size: var(--fs-xl); }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side" data-active="profile"></aside>
+  <div class="main">
+    <header class="topbar">
+      <nav class="crumbs" aria-label="Breadcrumb"><b>Profile</b></nav>
+      <div class="spacer"></div>
+      <div class="states" data-states="Ready:ready,Saving:saving,Saved:saved,Validation error:invalid,Google account:google,No PayPal yet:nopaypal"></div>
+    </header>
+
+    <main class="content">
+      <div class="page-head">
+        <div>
+          <h1>Profile</h1>
+          <p class="sub">Your company details, logo and PayPal account. Guests see your company name and logo.</p>
+        </div>
+      </div>
+
+      <div class="alert alert-success" role="status" data-state="saved" style="margin-bottom: var(--s4)">
+        <i data-lucide="circle-check"></i>
+        <div><strong>Profile saved.</strong> Guests see the new details right away.</div>
+      </div>
+      <div class="alert alert-danger" role="alert" data-state="invalid" style="margin-bottom: var(--s4)">
+        <i data-lucide="circle-alert"></i>
+        <div><strong>Couldn't save. Fix 2 fields.</strong> The problems are marked below.</div>
+      </div>
+
+      <div class="split">
+        <div class="stack">
+          <!-- Company details (PP-PROFILE-S01) -->
+          <form class="card" action="profile.html" novalidate>
+            <input type="hidden" name="state" value="saved">
+            <div class="card-head"><h2>Company details</h2></div>
+            <div class="card-body form">
+              <div class="field">
+                <label for="email">Email</label>
+                <input class="input" id="email" type="email" value="frontdesk@harbormist.com" readonly data-state="ready saving saved invalid nopaypal">
+                <input class="input" id="email-g" type="email" value="harbormist.frontdesk@gmail.com" readonly aria-label="Email" data-state="google">
+                <span class="hint" data-state="ready saving saved invalid nopaypal">You log in with this email, so it can't be changed here.</span>
+                <span class="hint" data-state="google">Comes from your Google account.</span>
+              </div>
+
+              <div class="grid-2">
+                <div class="field">
+                  <label for="company">Company name <span class="req">*</span></label>
+                  <input class="input" id="company" value="Harbor Mist Hotel" data-state="ready saving saved google nopaypal">
+                  <input class="input" id="company-bad" value="" aria-label="Company name" aria-invalid="true" aria-describedby="company-err" data-state="invalid">
+                  <span class="err" id="company-err" data-state="invalid"><i data-lucide="circle-alert"></i>Enter your company name.</span>
+                </div>
+                <div class="field">
+                  <label for="category">Provider type <span class="req">*</span></label>
+                  <select class="select" id="category">
+                    <option>Resort</option>
+                    <option selected>Hotel</option>
+                    <option>Motel/Hostel</option>
+                    <option>Homestay</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="phone">Phone <span class="req">*</span></label>
+                <div class="phone">
+                  <select class="select" id="phone-code" aria-label="Country calling code">
+                    <option selected>US +1</option>
+                    <option>CA +1</option>
+                    <option>UK +44</option>
+                    <option>AU +61</option>
+                    <option>VN +84</option>
+                  </select>
+                  <input class="input" id="phone" type="tel" value="212 555 0148" data-state="ready saving saved google nopaypal">
+                  <input class="input" id="phone-bad" type="tel" value="212 555 0148 99001" aria-label="Phone" aria-invalid="true" aria-describedby="phone-err" data-state="invalid">
+                </div>
+                <span class="err" id="phone-err" data-state="invalid"><i data-lucide="circle-alert"></i>Phone number is too long. Use up to 12 digits after the country code.</span>
+              </div>
+
+              <div class="field">
+                <label for="country">Country of residence <span class="req">*</span></label>
+                <select class="select" id="country">
+                  <option selected>United States</option>
+                  <option>Canada</option>
+                  <option>United Kingdom</option>
+                  <option>Australia</option>
+                  <option>Vietnam</option>
+                </select>
+                <span class="hint">Where you live. Each branch has its own country in Properties.</span>
+              </div>
+
+              <div class="field">
+                <label for="address">Address <span class="req">*</span></label>
+                <input class="input" id="address" value="221 W 44th St, New York, NY 10036">
+              </div>
+
+              <div class="field">
+                <label for="desc">About your hotel</label>
+                <textarea class="textarea" id="desc">Boutique hotel steps from Times Square and on the Toronto waterfront. Rooftop bar, 24-hour front desk.</textarea>
+                <span class="hint">Optional. Guests see this on your page.</span>
+              </div>
+            </div>
+            <div class="card-foot">
+              <a class="btn btn-ghost" href="profile.html">Discard changes</a>
+              <button class="btn btn-primary" type="submit" data-state="ready saved invalid google nopaypal">Save profile</button>
+              <button class="btn btn-primary" type="button" aria-busy="true" data-state="saving"><span class="spinner" aria-hidden="true"></span>Saving…</button>
+            </div>
+          </form>
+
+          <!-- Password: local accounts only. Google accounts have no password (PP-REG-U02) -->
+          <form class="card" data-state="ready saving saved invalid nopaypal" action="profile.html" novalidate>
+            <input type="hidden" name="state" value="saved">
+            <div class="card-head"><h2>Password</h2></div>
+            <div class="card-body form">
+              <div class="field">
+                <label for="pw-now">Current password</label>
+                <input class="input" id="pw-now" type="password" autocomplete="current-password">
+              </div>
+              <div class="grid-2">
+                <div class="field">
+                  <label for="pw-new">New password</label>
+                  <input class="input" id="pw-new" type="password" autocomplete="new-password">
+                </div>
+                <div class="field">
+                  <label for="pw-new2">Repeat new password</label>
+                  <input class="input" id="pw-new2" type="password" autocomplete="new-password">
+                </div>
+              </div>
+              <span class="hint">At least 8 characters, with 1 uppercase letter, 1 number and 1 special character.</span>
+            </div>
+            <div class="card-foot"><button class="btn" type="submit">Change password</button></div>
+          </form>
+          <section class="card card-pad" data-state="google">
+            <div class="row"><i data-lucide="shield-check"></i><div><h3>You sign in with Google</h3><p class="hint">There's no password for this account. Manage your sign-in in your Google account.</p></div></div>
+          </section>
+        </div>
+
+        <div class="stack narrow">
+          <!-- Logo: resized to 256 x 256 and compressed on upload (PP-PROFILE-M01) -->
+          <section class="card">
+            <div class="card-head"><h2>Logo</h2></div>
+            <div class="card-body stack">
+              <div class="row">
+                <span class="avatar logo-big" role="img" aria-label="Current logo">HM</span>
+                <div>
+                  <p>harbor-mist-logo.png</p>
+                  <p class="hint">Shown at 256 × 256</p>
+                </div>
+              </div>
+              <div class="drop">
+                <div class="stack" style="align-items: center; gap: var(--s2)">
+                  <i data-lucide="image-up"></i>
+                  <span>Drag a logo here, or</span>
+                  <button type="button" class="btn btn-sm" onclick="document.getElementById('logo').click()">Upload a new logo</button>
+                  <input id="logo" type="file" accept="image/png,image/jpeg" hidden>
+                  <span class="hint">PNG or JPG, up to 5 MB. We resize and compress it for you.</span>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- PayPal: receives guest payments, sends refunds (PP-MONEY-M01, M02) -->
+          <section class="card">
+            <div class="card-head"><h2>PayPal account</h2>
+              <span class="tag approved" data-state="ready saving saved invalid google">Connected</span>
+              <span class="tag waiting" data-state="nopaypal">Not connected</span>
+            </div>
+            <div class="card-body stack" data-state="ready saving saved invalid google">
+              <dl class="kv">
+                <dt>Payout email</dt><dd>payouts@harbormist.com</dd>
+                <dt>Merchant ID</dt><dd class="mono">7XQ4LNB2K9WEC</dd>
+              </dl>
+              <p class="hint">Guests pay into this account. Refunds for cancelled bookings are sent from it.</p>
+              <div class="row">
+                <a class="btn" href="profile.html?state=nopaypal">Change account</a>
+              </div>
+            </div>
+            <div class="card-body stack" data-state="nopaypal">
+              <div class="alert alert-warning">
+                <i data-lucide="triangle-alert"></i>
+                <div>Guests can't pay for bookings until you connect PayPal.</div>
+              </div>
+              <p class="hint">Sign in to PayPal and it confirms the account for you. Guests pay into it and refunds are sent from it.</p>
+              <a class="btn" href="profile.html?state=saved"><i data-lucide="wallet"></i>Connect with PayPal</a>
+            </div>
+          </section>
+
+          <!-- PMS subscription status (PP-PMS-S01) -->
+          <section class="card">
+            <div class="card-head"><h2>PMS subscription</h2><span class="tag approved">Active</span></div>
+            <div class="card-body stack">
+              <dl class="kv">
+                <dt>Active until</dt><dd>19 Jul 2027</dd>
+                <dt>Period</dt><dd>20 Jul 2026 – 19 Jul 2027</dd>
+              </dl>
+              <a class="btn" href="subscription.html">View subscription</a>
+            </div>
+          </section>
+
+          <!-- Log out (PP-LOGIN-M03). Also the only Log out on narrow screens, where the sidebar footer is hidden. -->
+          <section class="card">
+            <div class="card-head"><h2>Session</h2></div>
+            <div class="card-body stack">
+              <p class="hint">Logged in as frontdesk@harbormist.com on this device.</p>
+              <a class="btn" href="login.html"><i data-lucide="log-out"></i>Log out</a>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+<script src="../_design/mock.js"></script>
+</body>
+</html>

@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Booking US-1044 · Provider Portal mock</title>
+<link rel="stylesheet" href="../_design/mock.css">
+<style>
+  /* Narrow side column: shorter label column so references fit */
+  .split > :last-child .kv { grid-template-columns: 132px minmax(0, 1fr); }
+  .kv .mono { overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side" data-active="bookings"></aside>
+  <div class="main">
+    <header class="topbar">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="bookings.html">Bookings</a><span aria-hidden="true">›</span><b>US-1044</b></nav>
+      <div class="spacer"></div>
+      <div class="states" data-states="Waiting:waiting,Approved:approved,Cancelled:cancelled,Loading:loading,Error:error"></div>
+    </header>
+
+    <main class="content">
+      <!-- Page head: one view per booking status -->
+      <div class="page-head" data-state="waiting approved cancelled">
+        <div>
+          <div class="row">
+            <h1>Emma Tran</h1>
+            <span class="tag waiting" data-state="waiting">Waiting</span>
+            <span class="tag approved" data-state="approved">Approved</span>
+            <span class="tag cancelled" data-state="cancelled">Cancelled</span>
+          </div>
+          <p class="sub"><span class="mono">US-1044</span> · Received 14 Dec 2026, 09:31</p>
+        </div>
+        <!-- PP-MONEY-S01: only the receptionist approves. Decline = cancel a pending booking (D06). -->
+        <div class="actions" data-state="waiting">
+          <a class="btn" href="../S5-Payments/cancel-booking.html?state=decline">Decline</a>
+          <a class="btn btn-primary" href="booking-detail.html?state=approved"><i data-lucide="check"></i>Approve booking</a>
+        </div>
+        <div class="actions" data-state="approved">
+          <a class="btn btn-danger" href="../S5-Payments/cancel-booking.html?state=cancel"><i data-lucide="x"></i>Cancel booking</a>
+        </div>
+        <!-- PP-ROOM-M02: archiving only hides the booking from the lists; it never cancels or deletes -->
+        <div class="actions" data-state="cancelled">
+          <button type="button" class="btn btn-ghost" data-open="dlg-archive"><i data-lucide="archive"></i>Archive</button>
+          <a class="btn" href="../S5-Payments/refund-status.html?state=pending"><i data-lucide="receipt"></i>See refund status</a>
+        </div>
+      </div>
+
+      <!-- Status banner -->
+      <div class="stack" style="margin-bottom: var(--s4)" data-state="waiting approved cancelled">
+        <!-- PP-BOOK-S02: pending bookings hold the room and never expire on their own -->
+        <div class="alert alert-warning" data-state="waiting">
+          <i data-lucide="clock"></i>
+          <div><strong>Waiting for your decision.</strong> The room stays held for Emma until you approve or decline. This booking doesn't expire on its own.</div>
+        </div>
+        <!-- PP-MONEY-M01: approval confirms without charging again -->
+        <div class="alert alert-success" data-state="approved">
+          <i data-lucide="circle-check"></i>
+          <div><strong>Approved on 14 Dec 2026, 09:40.</strong> Emma was told her booking is confirmed. She wasn't charged again.</div>
+        </div>
+        <div class="alert" data-state="cancelled">
+          <i data-lucide="circle-x"></i>
+          <div><strong>Cancelled by you on 14 Dec 2026, 09:45.</strong> Reason: Room out of service. The room is free again for 15–17 Dec.</div>
+        </div>
+      </div>
+
+      <div class="split" data-state="waiting approved cancelled">
+        <div class="stack">
+          <section class="card">
+            <div class="card-head"><h2>Stay</h2></div>
+            <div class="card-body">
+              <dl class="kv">
+                <dt>Room</dt><dd>Deluxe King</dd>
+                <dt>Branch</dt><dd>Harbor Mist Hotel · New York Midtown<div class="hint">245 W 44th St, New York, NY 10036, USA</div></dd>
+                <dt>Check-in</dt><dd>Tue 15 Dec 2026</dd>
+                <dt>Check-out</dt><dd>Thu 17 Dec 2026</dd>
+                <dt>Nights</dt><dd class="num">2</dd>
+                <dt>Guests</dt><dd class="num">2 adults, 0 children</dd>
+                <!-- PP-BOOK-S02: room quantity <= adults + children -->
+                <dt>Rooms</dt><dd class="num">1<div class="hint">Up to 2 allowed, one per guest</div></dd>
+              </dl>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-head"><h2>Guest and contact</h2></div>
+            <div class="card-body">
+              <dl class="kv">
+                <dt>Name</dt><dd>Emma Tran</dd>
+                <dt>Email</dt><dd><a href="mailto:emma.tran@example.com">emma.tran@example.com</a></dd>
+                <dt>Phone</dt><dd class="num">+1 212 555 0148</dd>
+                <dt>Membership</dt><dd>Premium</dd>
+                <dt>Refunds go to</dt><dd>emma.tran@example.com<div class="hint">Emma's PayPal email, used only if this booking is cancelled</div></dd>
+              </dl>
+            </div>
+          </section>
+        </div>
+
+        <div class="stack">
+          <section class="card">
+            <div class="card-head"><h2>Price</h2></div>
+            <!-- Price is locked at quote time (D03); amounts in USD -->
+            <table class="table">
+              <tbody>
+                <tr><td>$120.00 × 2 nights</td><td class="r">$240.00</td></tr>
+                <tr><td>Premium discount (10%)</td><td class="r">−$24.00</td></tr>
+                <tr><td class="strong">Total paid</td><td class="r strong">$216.00 USD</td></tr>
+              </tbody>
+            </table>
+          </section>
+
+          <section class="card">
+            <div class="card-head"><h2>Payment</h2><span class="tag plain">Captured</span></div>
+            <div class="card-body">
+              <dl class="kv">
+                <dt>Method</dt><dd>PayPal</dd>
+                <dt>Paid to</dt><dd>Your PayPal account</dd>
+                <dt>Paid on</dt><dd>14 Dec 2026, 09:30</dd>
+                <dt>Payment reference</dt><dd class="mono">8MC585209K746392H</dd>
+              </dl>
+            </div>
+          </section>
+
+          <!-- Cancelled only: payout summary, full detail on the refund page -->
+          <section class="card" data-state="cancelled">
+            <div class="card-head"><h2>Refund to guest</h2><span class="tag waiting">Pending</span></div>
+            <div class="card-body stack">
+              <p class="big num">$216.00</p>
+              <p class="muted">On its way to emma.tran@example.com as a new PayPal payout.</p>
+              <a href="../S5-Payments/refund-status.html?state=pending">See refund status</a>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <!-- Loading and error keep the h1: the booking ID is known from the URL -->
+      <div class="page-head" data-state="loading error"><div><h1>Booking US-1044</h1></div></div>
+
+      <!-- Loading -->
+      <section class="split" data-state="loading" aria-busy="true" aria-label="Loading booking">
+        <div class="card"><div class="card-body stack">
+          <span class="skeleton" style="width: 30%"></span>
+          <span class="skeleton"></span>
+          <span class="skeleton" style="width: 80%"></span>
+          <span class="skeleton" style="width: 60%"></span>
+        </div></div>
+        <div class="card"><div class="card-body stack">
+          <span class="skeleton" style="width: 50%"></span>
+          <span class="skeleton"></span>
+        </div></div>
+      </section>
+
+      <!-- Error -->
+      <section data-state="error">
+        <div class="alert alert-danger" role="alert">
+          <i data-lucide="circle-alert"></i>
+          <div><strong>Couldn't load this booking.</strong> Check your connection and try again.
+            <div class="row" style="margin-top: 8px">
+              <a class="btn btn-sm" href="booking-detail.html">Try again</a>
+              <a class="btn btn-sm btn-ghost" href="bookings.html">Back to bookings</a>
+            </div></div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<dialog class="dialog" id="dlg-archive" aria-labelledby="dlg-archive-title">
+  <div class="dlg-body">
+    <h2 id="dlg-archive-title">Archive this booking?</h2>
+    <p class="muted">US-1044 leaves your booking lists. The booking, payment and refund records are kept, and the refund carries on as normal.</p>
+  </div>
+  <div class="dlg-foot">
+    <button type="button" class="btn" data-close>Keep in lists</button>
+    <a class="btn btn-primary" href="bookings.html">Archive booking</a>
+  </div>
+</dialog>
+
+<script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+<script src="../_design/mock.js"></script>
+</body>
+</html>

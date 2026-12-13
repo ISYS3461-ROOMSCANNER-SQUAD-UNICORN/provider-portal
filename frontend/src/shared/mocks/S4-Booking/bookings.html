@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bookings · Provider Portal mock</title>
+<link rel="stylesheet" href="../_design/mock.css">
+</head>
+<body>
+<div class="app">
+  <aside class="side" data-active="bookings"></aside>
+  <div class="main">
+    <header class="topbar">
+      <nav class="crumbs" aria-label="Breadcrumb"><b>Bookings</b></nav>
+      <div class="spacer"></div>
+      <div class="states" data-states="Waiting:ready,Approved:approved,Cancelled:cancelled,Past:past,Loading:loading,Empty:empty,Error:error"></div>
+    </header>
+
+    <main class="content">
+      <div class="page-head">
+        <div>
+          <h1>Bookings</h1>
+          <p class="sub">Approve or cancel bookings for all your branches. New bookings show up here as they arrive.</p>
+        </div>
+        <nav class="tabs" aria-label="Booking status">
+          <a href="bookings.html?state=ready">Waiting <span class="n">3</span></a>
+          <a href="bookings.html?state=approved">Approved <span class="n">18</span></a>
+          <a href="bookings.html?state=cancelled">Cancelled <span class="n">4</span></a>
+          <a href="bookings.html?state=past">Past <span class="n">62</span></a>
+        </nav>
+      </div>
+
+      <!-- Waiting (default tab) -->
+      <section class="card table-wrap" data-state="ready">
+        <table class="table">
+          <thead>
+            <tr><th>Booking</th><th>Room</th><th>Dates</th><th class="r">Guests</th><th class="r">Total</th><th>Status</th><th>Received</th></tr>
+          </thead>
+          <tbody>
+            <tr class="link new" onclick="location.href='booking-detail.html'">
+              <td><a class="strong" href="booking-detail.html">Emma Tran</a><br><span class="hint mono">US-1044</span></td>
+              <td>Deluxe King<div class="hint">New York, Midtown</div></td>
+              <td>15–17 Dec<div class="hint">2 nights</div></td>
+              <td class="r">2</td>
+              <td class="r strong">$216.00</td>
+              <td><span class="tag waiting">Waiting</span></td>
+              <td><span class="tag accent">Just now</span></td>
+            </tr>
+            <tr class="link" onclick="location.href='booking-detail.html'">
+              <td><a class="strong" href="booking-detail.html">Liam Carter</a><br><span class="hint mono">US-1042</span></td>
+              <td>Twin Room<div class="hint">New York, Midtown</div></td>
+              <td>18–20 Dec<div class="hint">2 nights</div></td>
+              <td class="r">2</td>
+              <td class="r strong">$240.00</td>
+              <td><span class="tag waiting">Waiting</span></td>
+              <td class="muted">2 h ago</td>
+            </tr>
+            <tr class="link" onclick="location.href='booking-detail.html'">
+              <td><a class="strong" href="booking-detail.html">Sophie Martin</a><br><span class="hint mono">CA-0388</span></td>
+              <td>Family Suite<div class="hint">Toronto, Harbourfront</div></td>
+              <td>20–24 Dec<div class="hint">4 nights</div></td>
+              <td class="r">4</td>
+              <td class="r strong">$812.00</td>
+              <td><span class="tag waiting">Waiting</span></td>
+              <td class="muted">Yesterday</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- Approved -->
+      <section class="card table-wrap" data-state="approved">
+        <table class="table">
+          <thead>
+            <tr><th>Booking</th><th>Room</th><th>Dates</th><th class="r">Guests</th><th class="r">Total</th><th>Status</th><th>Received</th></tr>
+          </thead>
+          <tbody>
+            <tr class="link" onclick="location.href='booking-detail.html?state=approved'">
+              <td><a class="strong" href="booking-detail.html?state=approved">Noah Williams</a><br><span class="hint mono">US-1039</span></td>
+              <td>Deluxe King<div class="hint">New York, Midtown</div></td>
+              <td>13–15 Dec<div class="hint">2 nights</div></td>
+              <td class="r">2</td>
+              <td class="r strong">$240.00</td>
+              <td><span class="tag approved">Approved</span></td>
+              <td class="muted">9 Dec</td>
+            </tr>
+            <tr class="link" onclick="location.href='booking-detail.html?state=approved'">
+              <td><a class="strong" href="booking-detail.html?state=approved">Olivia Chen</a><br><span class="hint mono">CA-0385</span></td>
+              <td>Harbour View Queen<div class="hint">Toronto, Harbourfront</div></td>
+              <td>16–19 Dec<div class="hint">3 nights</div></td>
+              <td class="r">2</td>
+              <td class="r strong">$486.00</td>
+              <td><span class="tag approved">Approved</span></td>
+              <td class="muted">10 Dec</td>
+            </tr>
+            <tr class="link" onclick="location.href='booking-detail.html?state=approved'">
+              <td><a class="strong" href="booking-detail.html?state=approved">James Patel</a><br><span class="hint mono">US-1036</span></td>
+              <td>Family Suite<div class="hint">New York, Midtown</div></td>
+              <td>22–26 Dec<div class="hint">4 nights</div></td>
+              <td class="r">4</td>
+              <td class="r strong">$1,120.00</td>
+              <td><span class="tag approved">Approved</span></td>
+              <td class="muted">5 Dec</td>
+            </tr>
+            <tr class="link" onclick="location.href='booking-detail.html?state=approved'">
+              <td><a class="strong" href="booking-detail.html?state=approved">Chloe Nguyen</a><br><span class="hint mono">CA-0381</span></td>
+              <td>Twin Room<div class="hint">Toronto, Harbourfront</div></td>
+              <td>30 Dec – 2 Jan<div class="hint">3 nights</div></td>
+              <td class="r">2</td>
+              <td class="r strong">$378.00</td>
+              <td><span class="tag approved">Approved</span></td>
+              <td class="muted">2 Dec</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- Cancelled -->
+      <section class="card table-wrap" data-state="cancelled">
+        <table class="table">
+          <thead>
+            <tr><th>Booking</th><th>Room</th><th>Dates</th><th class="r">Guests</th><th class="r">Total</th><th>Status</th><th>Received</th></tr>
+          </thead>
+          <tbody>
+            <tr class="link" onclick="location.href='booking-detail.html?state=cancelled'">
+              <td><a class="strong" href="booking-detail.html?state=cancelled">Ethan Brooks</a><br><span class="hint mono">US-1041</span></td>
+              <td>Twin Room<div class="hint">New York, Midtown</div></td>
+              <td>19–21 Dec<div class="hint">2 nights</div></td>
+              <td class="r">1</td>
+              <td class="r strong">$240.00</td>
+              <td><span class="tag cancelled">Cancelled</span></td>
+              <td class="muted">12 Dec</td>
+            </tr>
+            <tr class="link" onclick="location.href='booking-detail.html?state=cancelled'">
+              <td><a class="strong" href="booking-detail.html?state=cancelled">Ava Robinson</a><br><span class="hint mono">CA-0386</span></td>
+              <td>Family Suite<div class="hint">Toronto, Harbourfront</div></td>
+              <td>27–29 Dec<div class="hint">2 nights</div></td>
+              <td class="r">3</td>
+              <td class="r strong">$406.00</td>
+              <td><span class="tag cancelled">Cancelled</span></td>
+              <td class="muted">11 Dec</td>
+            </tr>
+            <tr class="link" onclick="location.href='booking-detail.html?state=cancelled'">
+              <td><a class="strong" href="booking-detail.html?state=cancelled">Lucas Martin</a><br><span class="hint mono">US-1033</span></td>
+              <td>Deluxe King<div class="hint">New York, Midtown</div></td>
+              <td>7–9 Dec<div class="hint">2 nights</div></td>
+              <td class="r">2</td>
+              <td class="r strong">$216.00</td>
+              <td><span class="tag cancelled">Cancelled</span></td>
+              <td class="muted">28 Nov</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- Past (check-out before today) -->
+      <section class="card table-wrap" data-state="past">
+        <table class="table">
+          <thead>
+            <tr><th>Booking</th><th>Room</th><th>Dates</th><th class="r">Guests</th><th class="r">Total</th><th>Status</th><th>Received</th></tr>
+          </thead>
+          <tbody>
+            <tr class="link" onclick="location.href='booking-detail.html?state=approved'">
+              <td><a class="strong" href="booking-detail.html?state=approved">Mia Johnson</a><br><span class="hint mono">US-1035</span></td>
+              <td>Deluxe King<div class="hint">New York, Midtown</div></td>
+              <td>10–12 Dec<div class="hint">2 nights</div></td>
+              <td class="r">2</td>
+              <td class="r strong">$240.00</td>
+              <td><span class="tag">Completed</span></td>
+              <td class="muted">1 Dec</td>
+            </tr>
+            <tr class="link" onclick="location.href='booking-detail.html?state=approved'">
+              <td><a class="strong" href="booking-detail.html?state=approved">Daniel Kim</a><br><span class="hint mono">CA-0379</span></td>
+              <td>Harbour View Queen<div class="hint">Toronto, Harbourfront</div></td>
+              <td>5–8 Dec<div class="hint">3 nights</div></td>
+              <td class="r">2</td>
+              <td class="r strong">$486.00</td>
+              <td><span class="tag">Completed</span></td>
+              <td class="muted">24 Nov</td>
+            </tr>
+            <tr class="link" onclick="location.href='booking-detail.html?state=approved'">
+              <td><a class="strong" href="booking-detail.html?state=approved">Grace Lee</a><br><span class="hint mono">US-1028</span></td>
+              <td>Family Suite<div class="hint">New York, Midtown</div></td>
+              <td>28 Nov – 2 Dec<div class="hint">4 nights</div></td>
+              <td class="r">4</td>
+              <td class="r strong">$1,120.00</td>
+              <td><span class="tag">Completed</span></td>
+              <td class="muted">15 Nov</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- Loading -->
+      <section class="card" data-state="loading" aria-busy="true" aria-label="Loading bookings">
+        <div class="card-body stack">
+          <span class="skeleton" style="width: 40%"></span>
+          <span class="skeleton"></span>
+          <span class="skeleton" style="width: 85%"></span>
+          <span class="skeleton" style="width: 70%"></span>
+        </div>
+      </section>
+
+      <!-- Empty -->
+      <section class="card" data-state="empty">
+        <div class="empty">
+          <span class="ico"><i data-lucide="inbox"></i></span>
+          <h2>No bookings waiting</h2>
+          <p>New bookings from the Customer Portal show up here for you to approve.</p>
+        </div>
+      </section>
+
+      <!-- Error -->
+      <section data-state="error">
+        <div class="alert alert-danger" role="alert">
+          <i data-lucide="circle-alert"></i>
+          <div><strong>Couldn't load bookings.</strong> Check your connection and try again.
+            <div style="margin-top: 8px"><a class="btn btn-sm" href="bookings.html">Try again</a></div></div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<!-- New booking arriving live (PP-BOOK, stretch S09) -->
+<div class="toast" data-state="ready" data-delay="1500" role="status" hidden>
+  <span class="live" aria-hidden="true"></span>
+  New booking from Emma Tran · Deluxe King, 15–17 Dec
+  <a href="booking-detail.html">View</a>
+</div>
+
+<script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+<script src="../_design/mock.js"></script>
+</body>
+</html>

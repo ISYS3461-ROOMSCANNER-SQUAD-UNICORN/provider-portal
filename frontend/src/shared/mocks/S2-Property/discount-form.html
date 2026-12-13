@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Discount form · Provider Portal mock</title>
+<link rel="stylesheet" href="../_design/mock.css">
+</head>
+<body>
+<!--
+  PP-DISCOUNT-S01 create / edit / cancel a package. Status ACTIVE → CANCELLED is one-way (sets cancelled_at).
+  PP-DISCOUNT-S02 effect of cancelling on existing bookings: team's proposed rule, shown in the dialog.
+-->
+<div class="app">
+  <aside class="side" data-active="discounts"></aside>
+  <div class="main">
+    <header class="topbar">
+      <nav class="crumbs" aria-label="Breadcrumb">
+        <a href="discounts.html">Discounts</a><span aria-hidden="true">›</span>
+        <b data-state="new invalid">New discount</b>
+        <b data-state="edit saving">Winter Escape</b>
+      </nav>
+      <div class="spacer"></div>
+      <div class="states" data-states="New:new,Edit:edit,Validation error:invalid,Saving:saving"></div>
+    </header>
+
+    <main class="content">
+      <div class="page-head">
+        <div data-state="new invalid">
+          <h1>New discount</h1>
+          <p class="sub">Create it here, then choose it on the rooms it applies to.</p>
+        </div>
+        <div data-state="edit saving">
+          <h1>Edit Winter Escape</h1>
+          <p class="sub">Changes apply to new bookings only.</p>
+        </div>
+      </div>
+
+      <div class="split">
+        <form class="card" action="discounts.html" novalidate>
+          <div class="card-body form">
+            <div class="alert alert-danger" role="alert" data-state="invalid">
+              <i data-lucide="circle-alert"></i>
+              <div><strong>2 fields need fixing.</strong> Nothing was saved.</div>
+            </div>
+
+            <div class="field" data-state="new">
+              <label for="d-name-n">Name <span class="req">*</span></label>
+              <input class="input" id="d-name-n" placeholder="e.g. Winter Escape">
+              <span class="hint">Customers see this name next to the price.</span>
+            </div>
+            <div class="field" data-state="edit saving">
+              <label for="d-name-e">Name <span class="req">*</span></label>
+              <input class="input" id="d-name-e" value="Winter Escape">
+              <span class="hint">Customers see this name next to the price.</span>
+            </div>
+            <div class="field" data-state="invalid">
+              <label for="d-name-i">Name <span class="req">*</span></label>
+              <input class="input" id="d-name-i" aria-invalid="true" aria-describedby="d-name-err">
+              <span class="err" id="d-name-err"><i data-lucide="circle-alert"></i>Enter a name for this discount.</span>
+            </div>
+
+            <div class="grid-2">
+              <div class="field" data-state="new">
+                <label for="d-pct-n">Percent off <span class="req">*</span></label>
+                <input class="input num" id="d-pct-n" type="number" min="1" max="99" placeholder="10">
+                <span class="hint">Whole number from 1 to 99</span>
+              </div>
+              <div class="field" data-state="edit saving">
+                <label for="d-pct-e">Percent off <span class="req">*</span></label>
+                <input class="input num" id="d-pct-e" type="number" min="1" max="99" value="15">
+                <span class="hint">Whole number from 1 to 99</span>
+              </div>
+              <div class="field" data-state="invalid">
+                <label for="d-pct-i">Percent off <span class="req">*</span></label>
+                <input class="input num" id="d-pct-i" type="number" min="1" max="99" value="0" aria-invalid="true" aria-describedby="d-pct-err">
+                <span class="err" id="d-pct-err"><i data-lucide="circle-alert"></i>Enter a percent from 1 to 99.</span>
+              </div>
+              <div class="field">
+                <span class="label">Who gets it</span>
+                <div class="row"><i data-lucide="gem"></i>Premium customers</div>
+                <span class="hint">Set by RoomScanner. Other customers pay full price.</span>
+              </div>
+            </div>
+
+            <div class="field" data-state="new invalid">
+              <label for="d-desc-n">Description</label>
+              <textarea class="textarea" id="d-desc-n" placeholder="When it applies, for your own notes"></textarea>
+              <span class="hint">Optional</span>
+            </div>
+            <div class="field" data-state="edit saving">
+              <label for="d-desc-e">Description</label>
+              <textarea class="textarea" id="d-desc-e">Winter offer for Premium members, December to February.</textarea>
+              <span class="hint">Optional</span>
+            </div>
+
+            <!-- Cancel is one-way, so it opens the confirm dialog -->
+            <div class="field" data-state="edit saving">
+              <span class="label">Status</span>
+              <div class="row"><span class="tag approved">Active</span>
+                <button type="button" class="btn btn-danger btn-sm" data-open="dlg-cancel">Cancel discount</button></div>
+              <span class="hint">Cancelling can't be undone. Rooms using it go back to full price.</span>
+            </div>
+            <p class="hint" data-state="new invalid">New discounts are active as soon as you save.</p>
+          </div>
+
+          <div class="card-foot">
+            <a class="btn btn-ghost" href="discounts.html">Discard changes</a>
+            <button type="submit" class="btn btn-primary" data-state="new invalid">Create discount</button>
+            <button type="submit" class="btn btn-primary" data-state="edit">Save changes</button>
+            <button type="button" class="btn btn-primary" data-state="saving" aria-busy="true"><span class="spinner" aria-hidden="true"></span>Saving…</button>
+          </div>
+        </form>
+
+        <aside class="card">
+          <div class="card-head"><h2>Rooms using it</h2></div>
+          <div class="card-body stack">
+            <p class="muted" data-state="new invalid">None yet. After you save, open a room and choose this discount.</p>
+            <dl class="kv" data-state="edit saving">
+              <dt>Midtown</dt><dd><a href="room-form.html?state=edit">Studio with Kitchen</a> · $165.00 → $140.25</dd>
+              <dt>Harbourfront</dt><dd><a href="room-form.html?state=edit">Harbour View King</a> · $180.00 → $153.00</dd>
+            </dl>
+            <p class="hint">Each room can have one discount. Change it on the room's page.</p>
+          </div>
+        </aside>
+      </div>
+    </main>
+  </div>
+</div>
+
+<dialog class="dialog" id="dlg-cancel" aria-labelledby="dlg-cancel-title">
+  <div class="dlg-body">
+    <h2 id="dlg-cancel-title">Cancel Winter Escape?</h2>
+    <p class="muted">2 rooms use it. New bookings for those rooms pay full price from now on.</p>
+    <div class="alert">
+      <i data-lucide="info"></i>
+      <div>Bookings already made keep the price they were booked at.
+        <div class="hint">Team's proposed rule for PP-DISCOUNT-S02, not yet confirmed.</div></div>
+    </div>
+    <p class="muted">You can't undo this. To offer it again, create a new discount.</p>
+  </div>
+  <div class="dlg-foot">
+    <button type="button" class="btn btn-ghost" data-close>Keep discount</button>
+    <a class="btn btn-danger-solid" href="discounts.html?state=cancelled">Cancel discount</a>
+  </div>
+</dialog>
+
+<script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+<script src="../_design/mock.js"></script>
+</body>
+</html>

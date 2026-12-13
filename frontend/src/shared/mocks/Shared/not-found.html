@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Page not found · Provider Portal mock</title>
+<link rel="stylesheet" href="../_design/mock.css">
+</head>
+<body>
+<div class="app">
+  <!-- No menu item is active on the 404 page -->
+  <aside class="side" data-active="none"></aside>
+  <div class="main">
+    <header class="topbar">
+      <nav class="crumbs" aria-label="Breadcrumb"><b>Page not found</b></nav>
+      <div class="spacer"></div>
+      <div class="states" data-states="404:ready"></div>
+    </header>
+
+    <main class="content">
+      <!-- Any URL not in the route list lands here. Shell stays so the menu still works. -->
+      <section class="card" data-state="ready">
+        <div class="empty">
+          <span class="ico"><i data-lucide="map-pin-off"></i></span>
+          <h1>We can't find that page</h1>
+          <p>The link may be old or typed wrong. Use the menu, or go back to your bookings.</p>
+          <a class="btn btn-primary" href="../S4-Booking/bookings.html"><i data-lucide="arrow-left"></i>Back to bookings</a>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+<script src="../_design/mock.js"></script>
+</body>
+</html>

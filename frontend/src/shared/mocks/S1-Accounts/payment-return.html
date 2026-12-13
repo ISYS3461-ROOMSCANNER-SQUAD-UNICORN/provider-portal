@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Subscription payment · Provider Portal mock</title>
+<link rel="stylesheet" href="../_design/mock.css">
+<style>
+  /* ponytail: page-local layout only, tokens only */
+  .center-card { max-width: 520px; margin: var(--s8) auto 0; }
+  .center-card .kv { text-align: left; background: var(--raised); border-radius: var(--r-md); padding: var(--s4); width: 100%; }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side" data-active="subscription"></aside>
+  <div class="main">
+    <header class="topbar">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="subscription.html">Subscription</a><span aria-hidden="true">›</span><b>Payment</b></nav>
+      <div class="spacer"></div>
+      <div class="states" data-states="Confirming:confirming,Success:success,Cancelled:cancelled,Failed:failed"></div>
+    </header>
+
+    <main class="content">
+      <!-- /subscription/return?result=success|cancelled, back from PayPal (PP-PMS-S01). Failed = PayPal approved but capture failed (pms_subscription FAILED). -->
+      <section class="card center-card" data-state="confirming" aria-busy="true">
+        <div class="empty" role="status">
+          <span class="ico"><span class="spinner" aria-hidden="true"></span></span>
+          <h1>Confirming your payment…</h1>
+          <p>PayPal is sending us the result. Don't close this page.</p>
+        </div>
+      </section>
+
+      <section class="card center-card" data-state="success">
+        <div class="empty">
+          <span class="ico"><i data-lucide="circle-check"></i></span>
+          <h1>Payment received</h1>
+          <p>Your PMS subscription now runs to 19 Jul 2028.</p>
+          <dl class="kv">
+            <dt>Amount</dt><dd class="num">$200.00</dd>
+            <dt>New period</dt><dd>20 Jul 2027 – 19 Jul 2028</dd>
+            <dt>PayPal order</dt><dd class="mono">8VK21443LA582941X</dd>
+          </dl>
+          <a class="btn btn-primary" href="subscription.html">Back to subscription</a>
+        </div>
+      </section>
+
+      <section class="card center-card" data-state="cancelled">
+        <div class="empty">
+          <span class="ico"><i data-lucide="circle-x"></i></span>
+          <h1>Payment cancelled</h1>
+          <p>You cancelled on PayPal, so nothing was charged. Your subscription has not changed.</p>
+          <div class="row">
+            <a class="btn" href="subscription.html?state=inactive">Back to subscription</a>
+            <a class="btn btn-primary" href="subscription.html?state=redirect">Try again with PayPal</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="card center-card" data-state="failed">
+        <div class="empty">
+          <span class="ico"><i data-lucide="circle-alert"></i></span>
+          <h1>Payment failed</h1>
+          <p>PayPal couldn't take the $200.00, so nothing was charged. Your subscription has not changed. Try again, or pick another payment method on PayPal.</p>
+          <div class="row">
+            <a class="btn" href="subscription.html">Back to subscription</a>
+            <a class="btn btn-primary" href="subscription.html?state=redirect">Try again</a>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+<script src="../_design/mock.js"></script>
+</body>
+</html>

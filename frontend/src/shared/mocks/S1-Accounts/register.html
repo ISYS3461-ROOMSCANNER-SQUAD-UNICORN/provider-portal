@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Create account · Provider Portal mock</title>
+<link rel="stylesheet" href="../_design/mock.css">
+<style>
+  /* ponytail: page-local layout only, tokens only */
+  .phone { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: var(--s2); }
+  .top-states { display: flex; justify-content: center; margin-bottom: var(--s6); }
+  .auth h1 + p { margin-top: var(--s1); }
+</style>
+</head>
+<body>
+<div class="auth">
+  <div class="auth-card">
+    <div class="top-states">
+      <div class="states" data-states="Ready:ready,Validation error:invalid,Duplicate email:duplicate,Sent:sent"></div>
+    </div>
+    <div class="auth-brand"><span class="logo"><i data-lucide="bed-double"></i></span>RoomScanner Provider Portal</div>
+
+    <!-- Form: ready, invalid, duplicate (PP-REG-S01, S02, S04, M01..M03) -->
+    <section class="card" data-state="ready invalid duplicate">
+      <div class="card-body stack">
+        <div>
+          <h1>Create your provider account</h1>
+          <p class="sub muted">One account for your hotel. You can add branches and rooms after you log in.</p>
+        </div>
+
+        <div class="alert alert-danger" role="alert" data-state="duplicate">
+          <i data-lucide="circle-alert"></i>
+          <div><strong>This email already has an account.</strong> <a href="login.html">Log in</a> or use another email.</div>
+        </div>
+        <div class="alert alert-danger" role="alert" data-state="invalid">
+          <i data-lucide="circle-alert"></i>
+          <div><strong>Fix 3 fields to continue.</strong> The problems are marked below.</div>
+        </div>
+
+        <a class="btn btn-block" href="google-details.html">Sign up with Google</a>
+        <div class="or">or with email</div>
+
+        <!-- ponytail: mock submit just opens the Sent state -->
+        <form class="form" action="register.html" novalidate>
+          <input type="hidden" name="state" value="sent">
+
+          <div class="field">
+            <label for="email" data-state="ready invalid">Email <span class="req">*</span></label>
+            <label for="email-dup" data-state="duplicate">Email <span class="req">*</span></label>
+            <input class="input" id="email" type="email" autocomplete="email" placeholder="frontdesk@harbormist.com" data-state="ready invalid">
+            <input class="input" id="email-dup" type="email" value="frontdesk@harbormist.com" aria-invalid="true" aria-describedby="email-err" data-state="duplicate">
+            <span class="err" id="email-err" data-state="duplicate"><i data-lucide="circle-alert"></i>This email is already registered. Log in or use another email.</span>
+          </div>
+
+          <div class="field">
+            <label for="phone" data-state="ready duplicate">Phone <span class="req">*</span></label>
+            <label for="phone-bad" data-state="invalid">Phone <span class="req">*</span></label>
+            <div class="phone">
+              <select class="select" id="phone-code" aria-label="Country calling code">
+                <option>US +1</option>
+                <option>CA +1</option>
+                <option>UK +44</option>
+                <option>AU +61</option>
+                <option>VN +84</option>
+              </select>
+              <input class="input" id="phone" type="tel" autocomplete="tel-national" placeholder="212 555 0148" data-state="ready duplicate">
+              <input class="input" id="phone-bad" type="tel" value="212 555 0148 99001" aria-invalid="true" aria-describedby="phone-err" data-state="invalid">
+            </div>
+            <span class="hint" data-state="ready duplicate">Digits only after the country code, up to 12.</span>
+            <span class="err" id="phone-err" data-state="invalid"><i data-lucide="circle-alert"></i>Phone number is too long. Use up to 12 digits after the country code.</span>
+          </div>
+
+          <div class="field">
+            <label for="country">Country of residence <span class="req">*</span></label>
+            <select class="select" id="country" autocomplete="country-name">
+              <option value="">Choose a country</option>
+              <option selected>United States</option>
+              <option>Canada</option>
+              <option>United Kingdom</option>
+              <option>Australia</option>
+              <option>Vietnam</option>
+            </select>
+            <span class="hint">Where you live. It can differ from your phone code and your hotel's country.</span>
+          </div>
+
+          <div class="field">
+            <label for="company">Company name <span class="req">*</span></label>
+            <input class="input" id="company" autocomplete="organization" placeholder="Harbor Mist Hotel">
+          </div>
+
+          <div class="field">
+            <label for="address">Address <span class="req">*</span></label>
+            <input class="input" id="address" autocomplete="street-address" placeholder="221 W 44th St, New York, NY 10036">
+          </div>
+
+          <div class="field">
+            <label for="pw" data-state="ready duplicate">Password <span class="req">*</span></label>
+            <label for="pw-bad" data-state="invalid">Password <span class="req">*</span></label>
+            <input class="input" id="pw" type="password" autocomplete="new-password" data-state="ready duplicate">
+            <input class="input" id="pw-bad" type="password" value="harbor12" aria-invalid="true" aria-describedby="pw-err" data-state="invalid">
+            <span class="hint" data-state="ready duplicate">At least 8 characters, with 1 uppercase letter, 1 number and 1 special character.</span>
+            <span class="err" id="pw-err" data-state="invalid"><i data-lucide="circle-alert"></i>Add an uppercase letter and a special character, like ! or #.</span>
+          </div>
+
+          <div class="field">
+            <label for="pw2" data-state="ready duplicate">Repeat password <span class="req">*</span></label>
+            <label for="pw2-bad" data-state="invalid">Repeat password <span class="req">*</span></label>
+            <input class="input" id="pw2" type="password" autocomplete="new-password" data-state="ready duplicate">
+            <input class="input" id="pw2-bad" type="password" value="harbor13" aria-invalid="true" aria-describedby="pw2-err" data-state="invalid">
+            <span class="err" id="pw2-err" data-state="invalid"><i data-lucide="circle-alert"></i>Passwords don't match. Type the same password again.</span>
+          </div>
+
+          <button class="btn btn-primary btn-block" type="submit">Create account</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- Sent: activation email (PP-REG-S03) -->
+    <section class="card" data-state="sent">
+      <div class="empty">
+        <span class="ico"><i data-lucide="mail-check"></i></span>
+        <h1>Check your email</h1>
+        <p>We sent an activation link to <strong>frontdesk@harbormist.com</strong>. Open it within 24 hours to activate your account. You can log in after that.</p>
+        <div class="row">
+          <a class="btn" href="register.html?state=sent">Resend link</a>
+          <a class="btn btn-ghost" href="register.html">Use another email</a>
+        </div>
+        <a class="hint" href="activate.html">Mock: open the link from the email</a>
+      </div>
+    </section>
+
+    <p class="auth-foot">Already have an account? <a href="login.html">Log in</a></p>
+  </div>
+</div>
+
+<script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+<script src="../_design/mock.js"></script>
+</body>
+</html>

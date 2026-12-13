@@ -1,0 +1,51 @@
+spring:
+  application:
+    name: provider-portal
+  config:
+    import: optional:file:../.env[.properties],optional:file:.env[.properties]
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: false # The three named Flyway initializers below are configured explicitly.
+  mvc:
+    problemdetails:
+      enabled: true
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+server:
+  port: ${BACKEND_PORT:8080}
+  shutdown: graceful
+app:
+  datasource:
+    main:
+      jdbc-url: ${MAIN_DB_URL}
+      username: ${POSTGRES_USER}
+      password: ${POSTGRES_PASSWORD}
+      maximum-pool-size: 5
+    booking-us:
+      jdbc-url: ${BOOKING_US_DB_URL}
+      username: ${POSTGRES_USER}
+      password: ${POSTGRES_PASSWORD}
+      maximum-pool-size: 5
+    booking-ca:
+      jdbc-url: ${BOOKING_CA_DB_URL}
+      username: ${POSTGRES_USER}
+      password: ${POSTGRES_PASSWORD}
+      maximum-pool-size: 5
+  redis:
+    login:
+      host: ${REDIS_LOGIN_HOST}
+      port: ${REDIS_LOGIN_PORT:6379}
+      password: ${REDIS_PASSWORD}
+    cache:
+      host: ${REDIS_CACHE_HOST}
+      port: ${REDIS_CACHE_PORT:6379}
+      password: ${REDIS_PASSWORD}

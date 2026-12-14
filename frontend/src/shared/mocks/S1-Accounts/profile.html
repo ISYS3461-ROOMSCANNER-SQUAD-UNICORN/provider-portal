@@ -20,7 +20,7 @@
     <header class="topbar">
       <nav class="crumbs" aria-label="Breadcrumb"><b>Profile</b></nav>
       <div class="spacer"></div>
-      <div class="states" data-states="Ready:ready,Saving:saving,Saved:saved,Validation error:invalid,Google account:google,No PayPal yet:nopaypal"></div>
+      <div class="states" data-states="Ready:ready,Saving:saving,Saved:saved,Validation error:invalid,Google account:google,No PayPal keys yet:nopaypal,PayPal keys rejected:badkeys"></div>
     </header>
 
     <main class="content">
@@ -49,16 +49,16 @@
             <div class="card-body form">
               <div class="field">
                 <label for="email">Email</label>
-                <input class="input" id="email" type="email" value="frontdesk@harbormist.com" readonly data-state="ready saving saved invalid nopaypal">
+                <input class="input" id="email" type="email" value="frontdesk@harbormist.com" readonly data-state="ready saving saved invalid nopaypal badkeys">
                 <input class="input" id="email-g" type="email" value="harbormist.frontdesk@gmail.com" readonly aria-label="Email" data-state="google">
-                <span class="hint" data-state="ready saving saved invalid nopaypal">You log in with this email, so it can't be changed here.</span>
+                <span class="hint" data-state="ready saving saved invalid nopaypal badkeys">You log in with this email, so it can't be changed here.</span>
                 <span class="hint" data-state="google">Comes from your Google account.</span>
               </div>
 
               <div class="grid-2">
                 <div class="field">
                   <label for="company">Company name <span class="req">*</span></label>
-                  <input class="input" id="company" value="Harbor Mist Hotel" data-state="ready saving saved google nopaypal">
+                  <input class="input" id="company" value="Harbor Mist Hotel" data-state="ready saving saved google nopaypal badkeys">
                   <input class="input" id="company-bad" value="" aria-label="Company name" aria-invalid="true" aria-describedby="company-err" data-state="invalid">
                   <span class="err" id="company-err" data-state="invalid"><i data-lucide="circle-alert"></i>Enter your company name.</span>
                 </div>
@@ -83,7 +83,7 @@
                     <option>AU +61</option>
                     <option>VN +84</option>
                   </select>
-                  <input class="input" id="phone" type="tel" value="212 555 0148" data-state="ready saving saved google nopaypal">
+                  <input class="input" id="phone" type="tel" value="212 555 0148" data-state="ready saving saved google nopaypal badkeys">
                   <input class="input" id="phone-bad" type="tel" value="212 555 0148 99001" aria-label="Phone" aria-invalid="true" aria-describedby="phone-err" data-state="invalid">
                 </div>
                 <span class="err" id="phone-err" data-state="invalid"><i data-lucide="circle-alert"></i>Phone number is too long. Use up to 12 digits after the country code.</span>
@@ -114,13 +114,13 @@
             </div>
             <div class="card-foot">
               <a class="btn btn-ghost" href="profile.html">Discard changes</a>
-              <button class="btn btn-primary" type="submit" data-state="ready saved invalid google nopaypal">Save profile</button>
+              <button class="btn btn-primary" type="submit" data-state="ready saved invalid google nopaypal badkeys">Save profile</button>
               <button class="btn btn-primary" type="button" aria-busy="true" data-state="saving"><span class="spinner" aria-hidden="true"></span>Saving…</button>
             </div>
           </form>
 
           <!-- Password: local accounts only. Google accounts have no password (PP-REG-U02) -->
-          <form class="card" data-state="ready saving saved invalid nopaypal" action="profile.html" novalidate>
+          <form class="card" data-state="ready saving saved invalid nopaypal badkeys" action="profile.html" novalidate>
             <input type="hidden" name="state" value="saved">
             <div class="card-head"><h2>Password</h2></div>
             <div class="card-body form">
@@ -171,30 +171,52 @@
             </div>
           </section>
 
-          <!-- PayPal: receives guest payments, sends refunds (PP-MONEY-M01, M02) -->
+          <!-- PayPal: sandbox app keys, entered once (PP-MONEY-M01, M02; data model 4.14, changed 4 Dec).
+               Payment checks them with PayPal, reads the merchant ID, saves them encrypted. Keys are never shown again. -->
           <section class="card">
-            <div class="card-head"><h2>PayPal account</h2>
-              <span class="tag approved" data-state="ready saving saved invalid google">Connected</span>
-              <span class="tag waiting" data-state="nopaypal">Not connected</span>
+            <div class="card-head"><h2>PayPal</h2>
+              <span class="tag approved" data-state="ready saving saved invalid google">Verified</span>
+              <span class="tag waiting" data-state="nopaypal badkeys">Not set up</span>
             </div>
             <div class="card-body stack" data-state="ready saving saved invalid google">
               <dl class="kv">
-                <dt>Payout email</dt><dd>payouts@harbormist.com</dd>
+                <dt>Verified on</dt><dd>4 Dec 2026</dd>
                 <dt>Merchant ID</dt><dd class="mono">7XQ4LNB2K9WEC</dd>
               </dl>
-              <p class="hint">Guests pay into this account. Refunds for cancelled bookings are sent from it.</p>
-              <div class="row">
-                <a class="btn" href="profile.html?state=nopaypal">Change account</a>
-              </div>
+              <p class="hint">Guests pay straight into this PayPal account, and refunds for cancelled bookings are sent from it. Your keys are stored encrypted and never shown again.</p>
+              <div class="row"><button type="button" class="btn" data-open="dlg-keys"><i data-lucide="key-round"></i>Replace keys</button></div>
             </div>
-            <div class="card-body stack" data-state="nopaypal">
-              <div class="alert alert-warning">
+            <form class="card-body form" data-state="nopaypal badkeys" action="profile.html" novalidate>
+              <input type="hidden" name="state" value="saved">
+              <div class="alert alert-warning" data-state="nopaypal">
                 <i data-lucide="triangle-alert"></i>
-                <div>Guests can't pay for bookings until you connect PayPal.</div>
+                <div>Add PayPal keys to receive bookings. Until then your rooms don't show in search.</div>
               </div>
-              <p class="hint">Sign in to PayPal and it confirms the account for you. Guests pay into it and refunds are sent from it.</p>
-              <a class="btn" href="profile.html?state=saved"><i data-lucide="wallet"></i>Connect with PayPal</a>
-            </div>
+              <p class="hint">Paste the client ID and secret of your PayPal sandbox app. We check them with PayPal before saving.</p>
+              <div data-state="nopaypal" class="form">
+              <div class="field">
+                <label for="pk-id">Client ID <span class="req">*</span></label>
+                <input class="input mono" id="pk-id" autocomplete="off" spellcheck="false" placeholder="From your PayPal sandbox app">
+              </div>
+              <div class="field">
+                <label for="pk-secret">Secret <span class="req">*</span></label>
+                <input class="input mono" id="pk-secret" type="password" autocomplete="off" placeholder="From the same app">
+                <span class="hint">Find both in the PayPal developer dashboard, under Apps &amp; Credentials (Sandbox).</span>
+              </div>
+              </div>
+              <div data-state="badkeys" class="form">
+              <div class="field">
+                <label for="pkb-id">Client ID <span class="req">*</span></label>
+                <input class="input mono" id="pkb-id" autocomplete="off" spellcheck="false" placeholder="From your PayPal sandbox app" aria-invalid="true" aria-describedby="pkb-err" value="AYx7…k2Qd">
+              </div>
+              <div class="field">
+                <label for="pkb-secret">Secret <span class="req">*</span></label>
+                <input class="input mono" id="pkb-secret" type="password" autocomplete="off" placeholder="From the same app" aria-invalid="true" aria-describedby="pkb-err" value="xxxxxxxxxxxx">
+                <span class="err" id="pkb-err"><i data-lucide="circle-alert"></i>PayPal didn&#39;t accept these keys. Copy both again from the same sandbox app.</span>
+              </div>
+              </div>
+              <button class="btn btn-primary" type="submit"><i data-lucide="shield-check"></i>Check and save keys</button>
+            </form>
           </section>
 
           <!-- PMS subscription status (PP-PMS-S01) -->
@@ -222,6 +244,27 @@
     </main>
   </div>
 </div>
+
+<dialog class="dialog" id="dlg-keys" aria-labelledby="dlg-keys-title">
+  <form class="dlg-body form" action="profile.html" novalidate>
+    <input type="hidden" name="state" value="saved">
+    <h2 id="dlg-keys-title">Replace PayPal keys</h2>
+    <p class="muted">New keys are checked with PayPal first. If they don't pass, your current keys stay. Refunds already sent aren't affected.</p>
+              <div class="field">
+                <label for="pkr-id">Client ID <span class="req">*</span></label>
+                <input class="input mono" id="pkr-id" autocomplete="off" spellcheck="false" placeholder="From your PayPal sandbox app">
+              </div>
+              <div class="field">
+                <label for="pkr-secret">Secret <span class="req">*</span></label>
+                <input class="input mono" id="pkr-secret" type="password" autocomplete="off" placeholder="From the same app">
+                <span class="hint">Find both in the PayPal developer dashboard, under Apps &amp; Credentials (Sandbox).</span>
+              </div>
+    <div class="row" style="justify-content: flex-end">
+      <button type="button" class="btn" data-close>Keep current keys</button>
+      <button type="submit" class="btn btn-primary">Check and replace</button>
+    </div>
+  </form>
+</dialog>
 
 <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
 <script src="../_design/mock.js"></script>

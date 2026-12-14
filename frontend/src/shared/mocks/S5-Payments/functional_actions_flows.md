@@ -4,7 +4,7 @@
 |---|---|---|---|---|
 | A1 | Decline a waiting booking (and refund the guest) | PP-MONEY-S01, PP-MONEY-M02, PP-BOOK-S02 | `cancel-booking.html?state=decline` | `/bookings/:bookingId` |
 | A2 | Cancel an approved booking (and refund the guest) | PP-MONEY-S01, PP-MONEY-M02 | `cancel-booking.html?state=cancel` | `/bookings/:bookingId` |
-| A3 | Try to cancel on or after the check-in date | PP-MONEY-S01 (rule D06, error D26) | `cancel-booking.html?state=late` | `/bookings/:bookingId` |
+| A3 | Try to cancel an approved booking on or after the check-in date | PP-MONEY-S01 (rule D06, error D26) | `cancel-booking.html?state=late` | `/bookings/:bookingId` |
 | A4 | See refund status | PP-MONEY-M03 | `refund-status.html` | `/bookings/:bookingId` |
 | A5 | Try a failed refund again | PP-MONEY-M02, PP-MONEY-M03 | `refund-status.html?state=failed` | `/bookings/:bookingId` |
 
@@ -23,7 +23,8 @@ Money rules for all actions:
 3. Click **Decline and refund $216.00** (red button). Or click **Keep booking** to close without changes.
 
 **End:** The refund section of the cancelled booking (`refund-status.html?state=pending`): booking tag **Cancelled**, refund tag **Pending**, "Refund on its way". The room is free again and the Customer Portal is told.
-**If it goes wrong:** Check-in date reached → see A3. Server can't be reached → nothing is saved and no money moves; the dialog stays open with an error (not mocked separately).
+**Note:** A waiting booking can be declined at any time, even on or after the check-in date, so a booking you never approved never keeps the guest's money. The check-in limit in A3 is only for approved bookings.
+**If it goes wrong:** Server can't be reached → nothing is saved and no money moves; the dialog stays open with an error (not mocked separately).
 
 ## A2. Cancel an approved booking
 **Start:** Booking details of an approved booking (`../S4-Booking/booking-detail.html?state=approved`).
@@ -32,15 +33,15 @@ Money rules for all actions:
 3. Click **Cancel and refund $216.00** (red button). Or click **Keep booking**.
 
 **End:** Refund section, Pending (`refund-status.html?state=pending`). The booking moves to the Cancelled tab.
-**If it goes wrong:** Same as A1.
+**If it goes wrong:** Check-in date reached → see A3. Server can't be reached → same as A1.
 
-## A3. Try to cancel on or after the check-in date
+## A3. Try to cancel an approved booking on or after the check-in date
 **Start:** Booking details of an approved booking whose check-in is today (`cancel-booking.html?state=late`).
-1. There is no **Cancel booking** button. In its place: "Check-in is today. Bookings can only be cancelled before check-in."
+1. There is no **Cancel booking** button. In its place: "Check-in is today. Approved bookings can only be cancelled before check-in."
 2. The receptionist can still see the booking and its payment, but can't cancel it or refund it from here.
 
 **End:** Booking details, still **Approved**. No refund was created.
-**If it goes wrong:** The page was opened before check-in day and **Cancel booking** is clicked and confirmed after midnight (branch time) → the server refuses (`422 BOOKING_NOT_CANCELLABLE`) and a dialog says "Bookings can only be cancelled before the check-in date." and "Nothing changed and no money moved." Click **Back to booking** (`cancel-booking.html?state=race`). The check uses the property's local date, so a booking for 15 Dec can be cancelled until the end of 14 Dec in New York.
+**If it goes wrong:** The page was opened before check-in day and **Cancel booking** is clicked and confirmed after midnight (branch time) → the server refuses (`422 BOOKING_NOT_CANCELLABLE`) and a dialog says "Approved bookings can only be cancelled before the check-in date." and "Nothing changed and no money moved." Click **Back to booking** (`cancel-booking.html?state=race`). The check uses the property's local date, so a booking for 15 Dec can be cancelled until the end of 14 Dec in New York.
 
 ## A4. See refund status
 **Start:** Booking details of a cancelled booking (`../S4-Booking/booking-detail.html?state=cancelled`), which shows a short "Refund to guest" card.

@@ -63,18 +63,19 @@
             <div class="grid-2">
               <div class="field" data-state="new">
                 <label for="d-pct-n">Percent off <span class="req">*</span></label>
-                <input class="input num" id="d-pct-n" type="number" min="1" max="99" placeholder="10">
-                <span class="hint">Whole number from 1 to 99</span>
+                <input class="input num" id="d-pct-n" type="number" min="1" max="100" placeholder="10">
+                <span class="hint">Whole number from 1 to 100</span>
               </div>
+              <!-- Percent can't be edited (data model 4.12, D07): to change it, cancel this package and create a new one -->
               <div class="field" data-state="edit saving">
-                <label for="d-pct-e">Percent off <span class="req">*</span></label>
-                <input class="input num" id="d-pct-e" type="number" min="1" max="99" value="15">
-                <span class="hint">Whole number from 1 to 99</span>
+                <label for="d-pct-e">Percent off</label>
+                <input class="input num" id="d-pct-e" type="number" value="15" readonly aria-describedby="d-pct-e-hint">
+                <span class="hint" id="d-pct-e-hint">Can't be changed. For a different percent, cancel this discount and create a new one.</span>
               </div>
               <div class="field" data-state="invalid">
                 <label for="d-pct-i">Percent off <span class="req">*</span></label>
-                <input class="input num" id="d-pct-i" type="number" min="1" max="99" value="0" aria-invalid="true" aria-describedby="d-pct-err">
-                <span class="err" id="d-pct-err"><i data-lucide="circle-alert"></i>Enter a percent from 1 to 99.</span>
+                <input class="input num" id="d-pct-i" type="number" min="1" max="100" value="0" aria-invalid="true" aria-describedby="d-pct-err">
+                <span class="err" id="d-pct-err"><i data-lucide="circle-alert"></i>Enter a percent from 1 to 100.</span>
               </div>
               <div class="field">
                 <span class="label">Who gets it</span>

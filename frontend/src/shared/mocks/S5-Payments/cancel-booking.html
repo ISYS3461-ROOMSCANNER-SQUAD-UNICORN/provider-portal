@@ -13,7 +13,7 @@
     <header class="topbar">
       <nav class="crumbs" aria-label="Breadcrumb"><a href="../S4-Booking/bookings.html">Bookings</a><span aria-hidden="true">›</span><b>US-1044</b></nav>
       <div class="spacer"></div>
-      <div class="states" data-states="Decline pending:decline,Cancel approved:cancel,Too late:late,Too late (server 422):race"></div>
+      <div class="states" data-states="Decline waiting:decline,Cancel approved:cancel,Cancel too late:late,Cancel too late (server 422):race"></div>
     </header>
 
     <!-- Background: the booking detail page (S4-Booking/booking-detail.html), shortened -->
@@ -34,8 +34,9 @@
         <div class="actions" data-state="cancel">
           <button type="button" class="btn btn-danger" data-open="dlg-cancel"><i data-lucide="x"></i>Cancel booking</button>
         </div>
-        <!-- Too late: the client knows check-in date + branch time zone, so no Cancel button at all -->
-        <p class="hint" data-state="late">Check-in is today. Bookings can only be cancelled before check-in.</p>
+        <!-- Too late applies only to APPROVED bookings. A waiting booking can be declined at any time, even after check-in (data model: booking status changes). -->
+        <!-- The client knows check-in date + branch time zone, so no Cancel button at all -->
+        <p class="hint" data-state="late">Check-in is today. Approved bookings can only be cancelled before check-in.</p>
         <!-- Race: page loaded before midnight (branch time), receptionist confirms after it; server answers 422 -->
         <div class="actions" data-state="race">
           <button type="button" class="btn btn-danger" data-open="dlg-late"><i data-lucide="x"></i>Cancel booking</button>
@@ -110,7 +111,7 @@
     <h2 id="dlg-late-title">This booking can't be cancelled</h2>
     <div class="alert alert-danger" role="alert">
       <i data-lucide="circle-alert"></i>
-      <div>Bookings can only be cancelled before the check-in date.</div>
+      <div>Approved bookings can only be cancelled before the check-in date.</div>
     </div>
     <p class="muted">Check-in is today, 15 Dec. Nothing changed and no money moved.</p>
   </div>

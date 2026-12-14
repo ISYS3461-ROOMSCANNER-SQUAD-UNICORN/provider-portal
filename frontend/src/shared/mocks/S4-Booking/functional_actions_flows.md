@@ -6,7 +6,7 @@
 | A2 | See a new booking arrive | PP-ROOM-M02 (newest pending first); live toast is stretch S09 | `bookings.html` | `/bookings?status=waiting` |
 | A3 | Open booking details | PP-BOOK-S01, PP-BOOK-S02, PP-MONEY-M01 | `booking-detail.html` | `/bookings/:bookingId` |
 | A4 | Approve a waiting booking | PP-MONEY-S01, PP-MONEY-M01 | `booking-detail.html` | `/bookings/:bookingId` |
-| A5 | Archive a finished booking | PP-ROOM-M02 | `booking-detail.html?state=cancelled` | `/bookings/:bookingId` |
+| A5 | Archive a finished booking | PP-ROOM-M02 | `booking-detail.html?state=cancelled` or `?state=past` | `/bookings/:bookingId` |
 
 Decline and cancel start on the booking details page but belong to S5: see `../S5-Payments/functional_actions_flows.md`.
 
@@ -48,8 +48,8 @@ Decline and cancel start on the booking details page but belong to S5: see `../S
 **If it goes wrong:** The page can't reach the server → error state (`booking-detail.html?state=error`); the booking stays Waiting. Not mocked: the guest cancelled in the Customer Portal while the page was open. The app should reload the booking and show it as Cancelled.
 
 ## A5. Archive a finished booking
-**Start:** Booking details of a cancelled booking (`booking-detail.html?state=cancelled`).
-1. Click **Archive** → a dialog says the booking leaves the lists but all booking, payment and refund records are kept.
+**Start:** Booking details of a cancelled booking (`booking-detail.html?state=cancelled`) or a past one (`booking-detail.html?state=past`, tag **Completed**, opened from the Past tab). Waiting and approved bookings can't be archived.
+1. Click **Archive** → a dialog says the booking leaves the lists but all its records are kept (booking, payment and, for a cancelled booking, refund).
 2. Click **Archive booking** → back to the Bookings page; the booking is no longer listed. Or click **Keep in lists** to close the dialog.
 
 **End:** Bookings page without US-1044. Nothing was cancelled, deleted or refunded by archiving.

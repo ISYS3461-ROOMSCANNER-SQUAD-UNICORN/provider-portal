@@ -28,7 +28,7 @@
 1. Click **Add branch** → empty branch form (state New).
 2. Type the branch name and street address.
 3. Choose **Country**: only USA and Canada are offered.
-4. Choose **City** from the list for that country → the time zone appears under it (read-only, set from the city).
+4. Choose **City**: the list fills with that country's cities once a country is picked. The time zone appears under it (read-only, set from the city).
 5. Click **Save branch** → button shows "Saving…" (state Saving).
 **End:** back on `branches.html` with the new branch in the list.
 **If it goes wrong:** missing name or city → red summary "2 fields need fixing. Nothing was saved." and a message under each field, e.g. "Enter a branch name so you can tell branches apart." (state Validation error). Server answers 400 `VALIDATION_FAILED`.
@@ -36,7 +36,7 @@
 ## A3. Edit a branch
 **Start:** `branches.html`
 1. Click the pencil next to a branch (or **Edit branch** on its rooms page) → form opens filled in (state Edit).
-2. Change any field. Changing the city updates the time zone.
+2. Change the name or street address. Country and city are locked once the branch has rooms (the country decides which booking database is used). To open in another city, add a new branch (A2).
 3. Click **Save changes** → "Saving…" (state Saving).
 **End:** back on `branches.html` with the updated details.
 **If it goes wrong:** same field errors as A2 (state Validation error).
@@ -92,16 +92,16 @@
 ## A10. Create a discount
 **Start:** `discounts.html`
 1. Click **New discount** → empty form (state New).
-2. Type a name and percent off (1 to 99). Description is optional. "Who gets it" is fixed to Premium customers.
+2. Type a name and percent off (1 to 100). Description is optional. "Who gets it" is fixed to Premium customers.
 3. Click **Create discount**.
 **End:** back on `discounts.html` with the new discount, status Active. It is used once chosen on a room (A13).
-**If it goes wrong:** "Enter a name for this discount." / "Enter a percent from 1 to 99." (state Validation error).
+**If it goes wrong:** "Enter a name for this discount." / "Enter a percent from 1 to 100." (state Validation error).
 
 ## A11. Edit a discount
 **Start:** `discounts.html`
 1. Click an active discount → form opens filled in (state Edit; the mock links only Winter Escape). The side card lists the rooms using it, with old and new Premium prices.
-2. Change name, percent or description, click **Save changes**.
-**End:** **Saving…** on the button (state Saving), then back on `discounts.html`. New percent applies to new bookings only.
+2. Change the name or description, click **Save changes**. The percent is shown but locked: "Can't be changed. For a different percent, cancel this discount and create a new one." (data model 4.12).
+**End:** **Saving…** on the button (state Saving), then back on `discounts.html`. Changes apply to new bookings only.
 **If it goes wrong:** field errors as in A10. Cancelled discounts can't be opened for editing.
 
 ## A12. Cancel a discount

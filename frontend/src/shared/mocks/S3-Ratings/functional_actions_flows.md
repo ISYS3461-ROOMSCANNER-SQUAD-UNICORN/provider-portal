@@ -22,10 +22,10 @@ The receptionist only reads ratings. Customer Portal (CP) owns the reviews and c
 
 ## A2. Compare feedback options by star group
 **Start:** Ratings page, With data.
-1. The **Feedback options by star group** card opens on **4–5 ★**. For Service, Friendliness and Room it shows how many reviews gave that star group, the two preset options with their percentage, and **No option picked**.
-2. Click **3 ★** → the same three blocks show the 3-star options (for example Room: Small room 50%, Noisy 36%).
-3. Click **1–2 ★** → the low-score options (for example Service: Slow response 83%).
-4. Read the note: each percentage is out of the reviews in that group (D16), and customers can pick none, one or both options, so a group doesn't add up to 100%.
+1. The **Feedback options by star group** card opens on **4–5 ★**. For Service, Friendliness and Room it shows how many reviews gave that star group, the two preset options and **No option picked**, each with a count and a percentage (for example Good location 65 · 58%).
+2. Click **3 ★** → the same three blocks show the 3-star options (for example Room: Small room 9 · 50%, Noisy 6 · 36%).
+3. Click **1–2 ★** → the low-score options (for example Service: Slow response 5 · 83%).
+4. Read the note: the count is how many reviews picked the option; the percentage is out of the reviews in that group (D16), and customers can pick none, one or both options, so a group doesn't add up to 100%.
 **End:** still on Ratings, chosen group highlighted.
 **If it goes wrong:** nothing to go wrong here; the numbers are already loaded.
 

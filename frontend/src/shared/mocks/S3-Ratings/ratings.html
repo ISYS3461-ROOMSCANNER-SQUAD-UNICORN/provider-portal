@@ -147,7 +147,7 @@
           </div>
           <div class="card-body">
             <div id="opts" class="opts"></div>
-            <p class="note">Each percentage is out of the reviews in that star group. Guests can pick none, one or both options, so a group doesn't add up to 100%.</p>
+            <p class="note">Each option shows how many reviews picked it, then the percentage of reviews in that star group. Guests can pick none, one or both options, so a group doesn't add up to 100%.</p>
           </div>
         </div>
 
@@ -216,10 +216,11 @@
          ['Friendliness', 5, [['Rude staff', 60], ['Hard to reach', 40]], 20],
          ['Room', 13, [['Noisy', 69], ['Dirty bathroom', 54]], 8]],
   }
-  const row = (name, p) => `<div class="opt"><span>${name}</span><span class="num">${p}%</span><div class="track"><i style="width: ${p}%"></i></div></div>`
+  // PP-RATING-M01: count and percent per option; count = round(n * p / 100)
+  const row = (name, p, n) => `<div class="opt"><span>${name}</span><span class="num">${Math.round(n * p / 100)} · ${p}%</span><div class="track"><i style="width: ${p}%"></i></div></div>`
   function showGroup(g) {
     document.getElementById('opts').innerHTML = groups[g].map(([sub, n, opts, none]) =>
-      `<div><h3>${sub}</h3><p class="hint num">${n} reviews</p>${opts.map(([o, p]) => row(o, p)).join('')}${row('No option picked', none)}</div>`).join('')
+      `<div><h3>${sub}</h3><p class="hint num">${n} reviews</p>${opts.map(([o, p]) => row(o, p, n)).join('')}${row('No option picked', none, n)}</div>`).join('')
     document.querySelectorAll('#grp button').forEach((b) => {
       b.classList.toggle('on', b.value == g)
       b.setAttribute('aria-pressed', String(b.value == g))

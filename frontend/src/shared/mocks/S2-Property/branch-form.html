@@ -78,25 +78,32 @@
               </div>
               <div class="field">
                 <label for="b-city-n">City <span class="req">*</span></label>
-                <select class="select" id="b-city-n" disabled><option>Choose a country first</option></select>
+                <select class="select" id="b-city-n" disabled><option value="">Choose a country first</option></select>
+                <span class="hint">Can't be changed once the branch has rooms.</span>
               </div>
             </div>
-            <div class="grid-2" data-state="edit saving invalid">
+            <!-- Country and city are fixed once a branch has rooms: the country picks the booking database (data model 4.7, D27) -->
+            <div class="grid-2" data-state="edit saving">
               <div class="field">
-                <label for="b-country-e">Country <span class="req">*</span></label>
-                <select class="select" id="b-country-e">
-                  <option selected>USA</option><option>Canada</option>
+                <label for="b-country-e">Country</label>
+                <input class="input" id="b-country-e" value="USA" readonly aria-describedby="b-loc-hint">
+              </div>
+              <div class="field">
+                <label for="b-city-e">City</label>
+                <input class="input" id="b-city-e" value="New York" readonly aria-describedby="b-loc-hint">
+                <span class="hint" id="b-loc-hint">Locked because this branch has rooms. To open in another city, add a new branch.</span>
+              </div>
+            </div>
+            <!-- Validation error is the New branch form after a failed save: country picked, city missing -->
+            <div class="grid-2" data-state="invalid">
+              <div class="field">
+                <label for="b-country-i">Country <span class="req">*</span></label>
+                <select class="select" id="b-country-i">
+                  <option value="">Choose a country</option><option selected>USA</option><option>Canada</option>
                 </select>
                 <span class="hint">RoomScanner serves the USA and Canada only.</span>
               </div>
-              <div class="field" data-state="edit saving">
-                <label for="b-city-e">City <span class="req">*</span></label>
-                <select class="select" id="b-city-e">
-                  <option>Boston</option><option>Chicago</option><option>Los Angeles</option>
-                  <option selected>New York</option><option>San Francisco</option><option>Seattle</option>
-                </select>
-              </div>
-              <div class="field" data-state="invalid">
+              <div class="field">
                 <label for="b-city-i">City <span class="req">*</span></label>
                 <select class="select" id="b-city-i" aria-invalid="true" aria-describedby="b-city-err">
                   <option value="">Choose a city</option>
@@ -136,6 +143,19 @@
   </div>
 </div>
 
+<script>
+{
+  // Mock-only: the real list comes from PP's country and city tables (data model 4.6).
+  const cities = { USA: ['Boston', 'Chicago', 'Los Angeles', 'New York', 'San Francisco', 'Seattle'], Canada: ['Calgary', 'Montreal', 'Toronto', 'Vancouver'] }
+  const country = document.getElementById('b-country-n')
+  const city = document.getElementById('b-city-n')
+  country?.addEventListener('change', () => {
+    const list = cities[country.value] || []
+    city.innerHTML = list.length ? '<option value="">Choose a city</option>' + list.map((c) => `<option>${c}</option>`).join('') : '<option value="">Choose a country first</option>'
+    city.disabled = !list.length
+  })
+}
+</script>
 <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
 <script src="../_design/mock.js"></script>
 </body>

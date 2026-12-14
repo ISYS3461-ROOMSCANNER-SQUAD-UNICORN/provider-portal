@@ -18,18 +18,19 @@
     <header class="topbar">
       <nav class="crumbs" aria-label="Breadcrumb"><a href="bookings.html">Bookings</a><span aria-hidden="true">›</span><b>US-1044</b></nav>
       <div class="spacer"></div>
-      <div class="states" data-states="Waiting:waiting,Approved:approved,Cancelled:cancelled,Loading:loading,Error:error"></div>
+      <div class="states" data-states="Waiting:waiting,Approved:approved,Cancelled:cancelled,Past:past,Loading:loading,Error:error"></div>
     </header>
 
     <main class="content">
       <!-- Page head: one view per booking status -->
-      <div class="page-head" data-state="waiting approved cancelled">
+      <div class="page-head" data-state="waiting approved cancelled past">
         <div>
           <div class="row">
             <h1>Emma Tran</h1>
             <span class="tag waiting" data-state="waiting">Waiting</span>
             <span class="tag approved" data-state="approved">Approved</span>
             <span class="tag cancelled" data-state="cancelled">Cancelled</span>
+            <span class="tag" data-state="past">Completed</span>
           </div>
           <p class="sub"><span class="mono">US-1044</span> · Received 14 Dec 2026, 09:31</p>
         </div>
@@ -46,10 +47,14 @@
           <button type="button" class="btn btn-ghost" data-open="dlg-archive"><i data-lucide="archive"></i>Archive</button>
           <a class="btn" href="../S5-Payments/refund-status.html?state=pending"><i data-lucide="receipt"></i>See refund status</a>
         </div>
+        <!-- Past (checked out): no Cancel, only Archive (PP-ROOM-M02: cancelled or past bookings) -->
+        <div class="actions" data-state="past">
+          <button type="button" class="btn btn-ghost" data-open="dlg-archive"><i data-lucide="archive"></i>Archive</button>
+        </div>
       </div>
 
       <!-- Status banner -->
-      <div class="stack" style="margin-bottom: var(--s4)" data-state="waiting approved cancelled">
+      <div class="stack" style="margin-bottom: var(--s4)" data-state="waiting approved cancelled past">
         <!-- PP-BOOK-S02: pending bookings hold the room and never expire on their own -->
         <div class="alert alert-warning" data-state="waiting">
           <i data-lucide="clock"></i>
@@ -64,9 +69,14 @@
           <i data-lucide="circle-x"></i>
           <div><strong>Cancelled by you on 14 Dec 2026, 09:45.</strong> Reason: Room out of service. The room is free again for 15–17 Dec.</div>
         </div>
+        <!-- Mock: the same booking seen after the stay (after 17 Dec), so the other states can share one set of details -->
+        <div class="alert" data-state="past">
+          <i data-lucide="circle-check"></i>
+          <div><strong>Stay completed on 17 Dec 2026.</strong> Emma has checked out. Nothing else to do. You can archive it to clear it from your lists.</div>
+        </div>
       </div>
 
-      <div class="split" data-state="waiting approved cancelled">
+      <div class="split" data-state="waiting approved cancelled past">
         <div class="stack">
           <section class="card">
             <div class="card-head"><h2>Stay</h2></div>
@@ -170,7 +180,7 @@
 <dialog class="dialog" id="dlg-archive" aria-labelledby="dlg-archive-title">
   <div class="dlg-body">
     <h2 id="dlg-archive-title">Archive this booking?</h2>
-    <p class="muted">US-1044 leaves your booking lists. The booking, payment and refund records are kept, and the refund carries on as normal.</p>
+    <p class="muted">US-1044 leaves your booking lists. <span data-state="cancelled">The booking, payment and refund records are kept, and the refund carries on as normal.</span><span data-state="past">The booking and payment records are kept.</span></p>
   </div>
   <div class="dlg-foot">
     <button type="button" class="btn" data-close>Keep in lists</button>

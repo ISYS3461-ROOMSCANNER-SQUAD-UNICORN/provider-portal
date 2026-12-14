@@ -11,7 +11,7 @@
 | A7 | Log out | PP-LOGIN-M03, M04 | sidebar on any in-app page, or `profile.html` | any page → `/login` |
 | A8 | View and edit the profile | PP-PROFILE-S01 | `profile.html` | `/profile` |
 | A9 | Upload a logo | PP-PROFILE-M01 | `profile.html` | `/profile` |
-| A10 | Connect or change the PayPal account | PP-MONEY-M01, M02 | `profile.html` | `/profile` |
+| A10 | Add or replace PayPal keys | PP-MONEY-M01, M02 | `profile.html` | `/profile` |
 | A11 | View the subscription | PP-PMS-S01 | `profile.html`, `subscription.html` | `/profile`, `/subscription` |
 | A12 | Pay the $200 subscription | PP-PMS-S01 | `subscription.html` | `/subscription` |
 | A13 | Come back from PayPal | PP-PMS-S01 | `payment-return.html` | `/subscription/return?result=success\|cancelled` |
@@ -88,14 +88,16 @@ Same action as Shared A2.
 **End:** New logo shown on the Profile page and to guests.
 **If it goes wrong:** A file that is too big or not PNG/JPG shows a message under the upload box. (Not drawn as its own mock state; uses the same `.err` pattern.)
 
-## A10. Connect or change the PayPal account
-**Start:** Profile page, PayPal account card.
-1. No account yet: card shows "Not connected" and "Guests can't pay for bookings until you connect PayPal." (state No PayPal yet).
-2. Click **Connect with PayPal** → PayPal sign-in (outside the portal) → back on Profile.
-3. Card shows "Connected" with payout email and merchant ID.
-4. To switch accounts, click **Change account** and repeat step 2.
-**End:** Profile page with the PayPal account connected. Guest payments go into it and refunds for cancelled bookings are sent from it.
-**If it goes wrong:** Cancelling on PayPal leaves the card as it was.
+## A10. Add or replace PayPal keys
+**Start:** Profile page, PayPal card. (Changed 4 Dec, data model 4.14: "Connect with PayPal" was dropped because it couldn't send refunds from the hotel's own account.)
+1. No keys yet: card shows **Not set up** and "Add PayPal keys to receive bookings. Until then your rooms don't show in search." (state No PayPal keys yet).
+2. Paste the **Client ID** and **Secret** of the hotel's PayPal sandbox app → click **Check and save keys**.
+3. The portal checks the keys with PayPal and reads the account's merchant ID, then saves the keys encrypted.
+4. Card shows **Verified**, the date and the merchant ID. The keys are never shown again.
+5. To change account: click **Replace keys** → dialog with the same two fields → **Check and replace**. Or **Keep current keys**.
+
+**End:** Profile page with PayPal **Verified**. Guests pay into this account and refunds are sent from it.
+**If it goes wrong:** PayPal rejects the keys → "PayPal didn't accept these keys. Copy both again from the same sandbox app." and nothing is saved (state PayPal keys rejected). When replacing, the old keys stay until the new ones pass.
 
 ## A11. View the subscription
 **Start:** Profile page, PMS subscription card, or sidebar → **Subscription**.

@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Discounts · Provider Portal mock</title>
+<link rel="stylesheet" href="../_design/mock.css">
+</head>
+<body>
+<!-- PP-DISCOUNT-S01: discount packages for the whole provider. Cancel, never delete (old bookings name the package). -->
+<div class="app">
+  <aside class="side" data-active="discounts"></aside>
+  <div class="main">
+    <header class="topbar">
+      <nav class="crumbs" aria-label="Breadcrumb"><b>Discounts</b></nav>
+      <div class="spacer"></div>
+      <div class="states" data-states="Ready:ready,Just cancelled:cancelled,Loading:loading,Empty:empty,Error:error"></div>
+    </header>
+
+    <main class="content">
+      <div class="page-head">
+        <div>
+          <h1>Discounts</h1>
+          <p class="sub">Premium customers get these discounts on the rooms you choose. Each room can have one.</p>
+        </div>
+        <div class="actions">
+          <a class="btn btn-primary" href="discount-form.html"><i data-lucide="plus"></i>New discount</a>
+        </div>
+      </div>
+
+      <div class="alert alert-success" role="status" data-state="cancelled" style="margin-bottom: var(--s4)">
+        <i data-lucide="circle-check"></i>
+        <div><strong>Winter Escape cancelled.</strong> Its 2 rooms now show full price. Bookings already made keep their price.</div>
+      </div>
+
+      <section class="card table-wrap" data-state="ready cancelled">
+        <table class="table">
+          <thead>
+            <tr><th>Discount</th><th class="r">Percent off</th><th>Who gets it</th><th>Rooms using it</th><th>Status</th></tr>
+          </thead>
+          <tbody>
+            <!-- ponytail: only Winter Escape has an edit mock -->
+            <tr>
+              <td><span class="strong">Premium Member</span></td>
+              <td class="r strong">10%</td>
+              <td>Premium customers</td>
+              <td>3 rooms<div class="hint">Deluxe King, Family Suite +1</div></td>
+              <td><span class="tag approved">Active</span></td>
+            </tr>
+            <tr class="link" onclick="location.href='discount-form.html?state=edit'" data-state="ready">
+              <td><a class="strong" href="discount-form.html?state=edit">Winter Escape</a></td>
+              <td class="r strong">15%</td>
+              <td>Premium customers</td>
+              <td>2 rooms<div class="hint">Studio with Kitchen, Harbour View King</div></td>
+              <td><span class="tag approved">Active</span></td>
+            </tr>
+            <tr data-state="cancelled">
+              <td><span class="strong">Winter Escape</span></td>
+              <td class="r muted">15%</td>
+              <td class="muted">Premium customers</td>
+              <td class="muted">None</td>
+              <td><span class="tag cancelled">Cancelled</span><div class="hint">Today</div></td>
+            </tr>
+            <tr>
+              <td><span class="strong">Summer 2026</span></td>
+              <td class="r muted">20%</td>
+              <td class="muted">Premium customers</td>
+              <td class="muted">None</td>
+              <td><span class="tag cancelled">Cancelled</span><div class="hint">1 Sep 2026</div></td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- Loading -->
+      <section class="card" data-state="loading" aria-busy="true" aria-label="Loading discounts">
+        <div class="card-body stack">
+          <span class="skeleton" style="width: 40%"></span>
+          <span class="skeleton"></span>
+          <span class="skeleton" style="width: 85%"></span>
+        </div>
+      </section>
+
+      <section class="card" data-state="empty">
+        <div class="empty">
+          <span class="ico"><i data-lucide="badge-percent"></i></span>
+          <h2>No discounts yet</h2>
+          <p>Create a discount, then choose it on a room. Premium customers see the lower price.</p>
+          <a class="btn" href="discount-form.html"><i data-lucide="plus"></i>New discount</a>
+        </div>
+      </section>
+
+      <!-- Error -->
+      <section data-state="error">
+        <div class="alert alert-danger" role="alert">
+          <i data-lucide="circle-alert"></i>
+          <div><strong>Couldn't load your discounts.</strong> Check your connection and try again.
+            <div style="margin-top: 8px"><a class="btn btn-sm" href="discounts.html">Try again</a></div></div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+<script src="../_design/mock.js"></script>
+</body>
+</html>

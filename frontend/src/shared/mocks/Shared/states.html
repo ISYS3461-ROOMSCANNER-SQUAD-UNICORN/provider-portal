@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loading, empty and error states · Provider Portal mock</title>
+<link rel="stylesheet" href="../_design/mock.css">
+<style>
+  /* Demo only: show the toast inside its card instead of floating */
+  .card .toast { position: static; display: inline-flex; }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side" data-active="none"></aside>
+  <div class="main">
+    <header class="topbar">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="layout.html">Shared</a><span aria-hidden="true">›</span><b>States</b></nav>
+      <div class="spacer"></div>
+      <div class="states" data-states="All:all,Loading:loading,Empty:empty,Error:error,Offline / session:session,Success:success"></div>
+    </header>
+
+    <main class="content">
+      <div class="page-head">
+        <div>
+          <h1>Standard states</h1>
+          <p class="sub">Copy these into every slice. Same classes, same wording style.</p>
+        </div>
+      </div>
+
+      <div class="stack">
+        <!-- ===== Loading ===== -->
+        <section class="card" data-state="all loading">
+          <div class="card-head"><h2>Loading</h2><span class="hint">.skeleton · .spinner · aria-busy</span></div>
+          <div class="card-body grid-2">
+            <div class="stack">
+              <h3>Page or list loading</h3>
+              <div class="card card-body stack" aria-busy="true" aria-label="Loading bookings">
+                <span class="skeleton" style="width: 40%"></span>
+                <span class="skeleton"></span>
+                <span class="skeleton" style="width: 85%"></span>
+                <span class="skeleton" style="width: 70%"></span>
+              </div>
+              <p class="hint">Shape the bars like the content that's coming. Put <span class="mono">aria-busy="true"</span> and an <span class="mono">aria-label</span> on the wrapper.</p>
+            </div>
+            <div class="stack">
+              <h3>Button working</h3>
+              <div class="row">
+                <button type="button" class="btn btn-primary" aria-busy="true" disabled><span class="spinner" aria-hidden="true"></span>Saving branch</button>
+                <button type="button" class="btn" aria-busy="true" disabled><span class="spinner" aria-hidden="true"></span>Cancelling</button>
+              </div>
+              <p class="hint">Keep the button's label, add the spinner, set <span class="mono">aria-busy="true"</span> and <span class="mono">disabled</span> so it can't be clicked twice.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===== Empty ===== -->
+        <section class="card" data-state="all empty">
+          <div class="card-head"><h2>Empty</h2><span class="hint">.empty · .ico</span></div>
+          <div class="empty">
+            <span class="ico"><i data-lucide="building-2"></i></span>
+            <h3>No branches yet</h3>
+            <p>Add your first branch so customers can find your rooms.</p>
+            <a class="btn btn-primary" href="../S2-Property/branch-form.html"><i data-lucide="plus"></i>Add branch</a>
+          </div>
+          <p class="hint card-body" style="border-top: 1px solid var(--line)">Say what's missing, why it matters, and give the one action that fixes it. No action if the user can't fix it (e.g. "No rating yet").</p>
+        </section>
+
+        <!-- ===== Error ===== -->
+        <section class="card" data-state="all error">
+          <div class="card-head"><h2>Error</h2><span class="hint">.alert.alert-danger · role="alert"</span></div>
+          <div class="card-body stack">
+            <div class="alert alert-danger" role="alert">
+              <i data-lucide="circle-alert"></i>
+              <div><strong>Couldn't load bookings.</strong> Check your connection and try again.
+                <div style="margin-top: 8px"><a class="btn btn-sm" href="states.html?state=loading">Try again</a></div></div>
+            </div>
+            <p class="hint">Say what happened, then what to do. "Try again" reloads the same data and shows the loading state while it works. Field errors go under the field instead (<span class="mono">.err</span> + <span class="mono">aria-invalid</span>).</p>
+          </div>
+        </section>
+
+        <!-- ===== Offline / session ended ===== -->
+        <section class="card" data-state="all session">
+          <div class="card-head"><h2>Offline and session ended</h2><span class="hint">.alert.alert-warning · dialog.dialog</span></div>
+          <div class="card-body grid-2">
+            <div class="stack">
+              <h3>Offline</h3>
+              <div class="alert alert-warning" role="status">
+                <i data-lucide="wifi-off"></i>
+                <div><strong>You're offline.</strong> Check your connection. We'll reload this page when you're back.</div>
+              </div>
+              <p class="hint">Shown at the top of the content when the browser goes offline. Disappears by itself.</p>
+            </div>
+            <div class="stack">
+              <h3>Session ended</h3>
+              <div class="alert" role="alert">
+                <i data-lucide="lock"></i>
+                <div><strong>Your session ended.</strong> Log in again.
+                  <div style="margin-top: 8px"><a class="btn btn-sm" href="../S1-Accounts/login.html">Log in</a></div></div>
+              </div>
+              <div class="row"><button type="button" class="btn btn-sm" data-open="dlg-session">Show as dialog</button></div>
+              <p class="hint">When the server rejects the token (expired or revoked, PP-LOGIN-M03), open this dialog over the page. After login, return to the same URL.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===== Success ===== -->
+        <section class="card" data-state="all success">
+          <div class="card-head"><h2>Success</h2><span class="hint">.toast · role="status"</span></div>
+          <div class="card-body stack">
+            <div><div class="toast" role="status"><i data-lucide="check"></i>Branch saved</div></div>
+            <div class="alert alert-success" role="status"><i data-lucide="circle-check"></i><div><strong>Payment received.</strong> Your subscription is active until 14 Dec 2027.</div></div>
+            <p class="hint">Toast for quick confirmations (bottom right, hides after 4 seconds). Green alert for results the user should read, like a payment or refund. Name the thing: "Branch saved", not "Saved successfully".</p>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+</div>
+
+<dialog class="dialog" id="dlg-session" aria-labelledby="dlg-session-title">
+  <div class="dlg-body">
+    <h2 id="dlg-session-title">Your session ended</h2>
+    <p class="muted">Log in again to keep working. Anything you didn't save is lost.</p>
+  </div>
+  <div class="dlg-foot">
+    <a class="btn btn-primary" href="../S1-Accounts/login.html">Log in again</a>
+  </div>
+</dialog>
+
+<script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+<script src="../_design/mock.js"></script>
+</body>
+</html>

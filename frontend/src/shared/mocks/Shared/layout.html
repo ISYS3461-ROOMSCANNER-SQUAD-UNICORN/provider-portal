@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Layout and navigation · Provider Portal mock</title>
+<link rel="stylesheet" href="../_design/mock.css">
+</head>
+<body>
+<div class="app">
+  <!-- Sidebar: filled by mock.js from NAV. In React: <Sidebar active="bookings" />. -->
+  <aside class="side" data-active="bookings"></aside>
+  <div class="main">
+    <!-- Topbar: sticky, frosted (78% page color + blur). Content scrolls under it. -->
+    <header class="topbar">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="../S2-Property/branches.html">Properties</a><span aria-hidden="true">›</span><b>Toronto Harbourfront</b></nav>
+      <div class="spacer"></div>
+      <div class="states" data-states="Desktop:ready,Narrow screen:narrow"></div>
+    </header>
+
+    <main class="content">
+      <div class="page-head">
+        <div>
+          <h1>Layout and navigation</h1>
+          <p class="sub">The app shell every signed-in page uses: sidebar, topbar with crumbs, then the page.</p>
+        </div>
+      </div>
+
+      <div class="stack">
+        <section class="card" data-state="ready narrow">
+          <div class="card-head"><h2>Menu items</h2><span class="hint">Order is fixed. Bookings is the home page after login.</span></div>
+          <div class="table-wrap">
+            <table class="table">
+              <thead><tr><th>Item</th><th>Goes to</th><th>Mock page</th><th>Notes</th></tr></thead>
+              <tbody>
+                <tr><td class="strong">Bookings</td><td class="mono">/bookings?status=waiting</td><td><a href="../S4-Booking/bookings.html">bookings.html</a></td><td>Pink count = bookings waiting for approval. Hidden at 0.</td></tr>
+                <tr><td class="strong">Properties</td><td class="mono">/properties</td><td><a href="../S2-Property/branches.html">branches.html</a></td><td>Branches, then rooms per branch.</td></tr>
+                <tr><td class="strong">Discounts</td><td class="mono">/discounts</td><td><a href="../S2-Property/discounts.html">discounts.html</a></td><td>Premium discount packages.</td></tr>
+                <tr><td class="strong">Ratings</td><td class="mono">/ratings</td><td><a href="../S3-Ratings/ratings.html">ratings.html</a></td><td>Read only. Numbers come from Customer Portal.</td></tr>
+                <tr><td class="strong">Profile</td><td class="mono">/profile</td><td><a href="../S1-Accounts/profile.html">profile.html</a></td><td>Hotel details, logo, PayPal account.</td></tr>
+                <tr><td class="strong">Subscription</td><td class="mono">/subscription</td><td><a href="../S1-Accounts/subscription.html">subscription.html</a></td><td>PMS status and the $200.00 payment.</td></tr>
+                <tr><td class="strong">Log out <span class="hint">(icon, sidebar foot)</span></td><td class="mono">/login</td><td><a href="../S1-Accounts/login.html">login.html</a></td><td>Ends the session on the server, then opens login.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="card card-body stack" data-state="ready">
+          <h2>How the shell behaves</h2>
+          <dl class="kv">
+            <dt>Active item</dt><dd>Pink bar on the left, white text, <span class="mono">aria-current="page"</span>. Sub-pages keep their parent active (room form keeps Properties).</dd>
+            <dt>Crumbs</dt><dd>Parent pages are links, the current page is bold. One-level pages show just the page name.</dd>
+            <dt>Topbar</dt><dd>Sticks to the top. Frosted so the page shows through as you scroll. Solid when the user turns on reduce transparency.</dd>
+            <dt>Sidebar foot</dt><dd>Hotel name, role, log out icon (labelled "Log out" for screen readers).</dd>
+            <dt>Unknown URL</dt><dd>Shell stays, content shows the <a href="not-found.html">404 page</a>.</dd>
+            <dt>Patterns</dt><dd>Loading, empty, error, session ended and success: see <a href="states.html">states.html</a>.</dd>
+          </dl>
+        </section>
+
+        <section class="card card-body stack" data-state="narrow">
+          <h2>Narrow screens (under 900px)</h2>
+          <dl class="kv">
+            <dt>Sidebar</dt><dd>Turns into a bar across the top. Menu items sit in one row that scrolls sideways. The active item gets a pink line underneath.</dd>
+            <dt>Hidden</dt><dd>"Provider Portal" tagline and the sidebar foot. Log out moves to Profile.</dd>
+            <dt>Content</dt><dd>Side padding drops to 16px. Two and three column grids stack into one column.</dd>
+            <dt>Tables</dt><dd>Wrapped in <span class="mono">.table-wrap</span> and scroll sideways instead of squashing.</dd>
+          </dl>
+          <p class="hint">Resize the window below 900px to see it.</p>
+        </section>
+
+        <!-- Filler so the frosted topbar has something to scroll over -->
+        <section class="card card-body stack" data-state="ready narrow" aria-hidden="true">
+          <h2>Scroll down</h2>
+          <p class="muted">The cards below are filler. Scroll and watch them blur under the topbar.</p>
+        </section>
+        <div class="grid-3" data-state="ready narrow" aria-hidden="true">
+          <div class="card card-body stack"><span class="skeleton" style="width: 50%"></span><span class="skeleton"></span><span class="skeleton" style="width: 80%"></span></div>
+          <div class="card card-body stack"><span class="skeleton" style="width: 50%"></span><span class="skeleton"></span><span class="skeleton" style="width: 80%"></span></div>
+          <div class="card card-body stack"><span class="skeleton" style="width: 50%"></span><span class="skeleton"></span><span class="skeleton" style="width: 80%"></span></div>
+        </div>
+        <div class="card card-body stack" data-state="ready narrow" aria-hidden="true" style="min-height: 480px">
+          <span class="skeleton" style="width: 30%"></span><span class="skeleton"></span><span class="skeleton" style="width: 90%"></span><span class="skeleton" style="width: 70%"></span>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+<script src="../_design/mock.js"></script>
+</body>
+</html>

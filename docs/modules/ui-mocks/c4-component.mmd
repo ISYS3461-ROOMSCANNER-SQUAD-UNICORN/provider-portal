@@ -1,0 +1,22 @@
+C4Component
+  title Provider Portal UI mocks (ticket #131)
+
+  Container_Boundary(mocks, "frontend/src/shared/mocks") {
+    Component(index, "index.html", "HTML", "Front page that links to every screen")
+    Component(pages, "Page groups", "HTML", "One folder per slice: S1-Accounts, S2-Property, S3-Ratings, S4-Booking, S5-Payments, Shared")
+    Component(tokens, "tokens.css", "CSS", "Colors, type, spacing, radius, motion")
+    Component(mockcss, "mock.css", "CSS", "Buttons, tables, forms, tags, dialogs, layout")
+    Component(mockjs, "mock.js", "JavaScript", "Sidebar, state switcher, dialog openers, toast")
+  }
+
+  System_Ext(lucide, "Lucide icons CDN", "unpkg.com, pinned to 0.469.0")
+  Component(guidelines, "design-guidelines.md", "Markdown", "Design rules: docs/design/design-guidelines.md")
+
+  Rel(index, pages, "Links to")
+  Rel(pages, mockcss, "Loads")
+  Rel(mockcss, tokens, "Imports")
+  Rel(pages, mockjs, "Loads")
+  Rel(pages, lucide, "Loads icons from")
+  Rel(mockjs, pages, "Draws sidebar and state bar in")
+  Rel(guidelines, tokens, "Points to as source of truth")
+  Rel(guidelines, mockcss, "Points to as component rules")

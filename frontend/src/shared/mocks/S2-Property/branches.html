@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Properties · Provider Portal mock</title>
+<link rel="stylesheet" href="../_design/mock.css">
+</head>
+<body>
+<!-- PP-ROOM-S01: list branches. A branch = one property at one address, in a seeded USA/Canada city. -->
+<div class="app">
+  <aside class="side" data-active="properties"></aside>
+  <div class="main">
+    <header class="topbar">
+      <nav class="crumbs" aria-label="Breadcrumb"><b>Properties</b></nav>
+      <div class="spacer"></div>
+      <div class="states" data-states="Ready:ready,Loading:loading,Empty:empty,Error:error"></div>
+    </header>
+
+    <main class="content">
+      <div class="page-head">
+        <div>
+          <h1>Properties</h1>
+          <p class="sub">Each branch is one property at one address. Add rooms to a branch so customers can book them.</p>
+        </div>
+        <div class="actions">
+          <a class="btn btn-primary" href="branch-form.html"><i data-lucide="plus"></i>Add branch</a>
+        </div>
+      </div>
+
+      <!-- Ready -->
+      <section class="card table-wrap" data-state="ready">
+        <table class="table">
+          <thead>
+            <tr><th>Branch</th><th>Address</th><th>Time zone</th><th class="r">Rooms</th><th aria-label="Actions"></th></tr>
+          </thead>
+          <tbody>
+            <tr class="link" onclick="location.href='rooms.html'">
+              <td><a class="strong" href="rooms.html">New York Midtown</a><div class="hint">New York, USA</div></td>
+              <td>245 W 44th St, New York, NY 10036</td>
+              <td class="muted">America/New_York</td>
+              <td class="r strong">4</td>
+              <td class="r">
+                <div class="actions" style="justify-content: flex-end">
+                  <a class="btn btn-sm" href="rooms.html">View rooms</a>
+                  <a class="btn btn-ghost btn-sm icon-btn" href="branch-form.html?state=edit" aria-label="Edit New York Midtown" onclick="event.stopPropagation()"><i data-lucide="pencil"></i></a>
+                </div>
+              </td>
+            </tr>
+            <tr class="link" onclick="location.href='rooms.html'">
+              <td><a class="strong" href="rooms.html">Toronto Harbourfront</a><div class="hint">Toronto, Canada</div></td>
+              <td>88 Queens Quay W, Toronto, ON M5J 0B8</td>
+              <td class="muted">America/Toronto</td>
+              <td class="r strong">3</td>
+              <td class="r">
+                <div class="actions" style="justify-content: flex-end">
+                  <a class="btn btn-sm" href="rooms.html">View rooms</a>
+                  <a class="btn btn-ghost btn-sm icon-btn" href="branch-form.html?state=edit" aria-label="Edit Toronto Harbourfront" onclick="event.stopPropagation()"><i data-lucide="pencil"></i></a>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- Loading -->
+      <section class="card" data-state="loading" aria-busy="true" aria-label="Loading branches">
+        <div class="card-body stack">
+          <span class="skeleton" style="width: 40%"></span>
+          <span class="skeleton"></span>
+          <span class="skeleton" style="width: 85%"></span>
+        </div>
+      </section>
+
+      <!-- Empty: first-time provider -->
+      <section class="card" data-state="empty">
+        <div class="empty">
+          <span class="ico"><i data-lucide="building-2"></i></span>
+          <h2>No branches yet</h2>
+          <p>Add your first branch, then add rooms to it. Branches can be in the USA or Canada.</p>
+          <a class="btn" href="branch-form.html"><i data-lucide="plus"></i>Add branch</a>
+        </div>
+      </section>
+
+      <!-- Error -->
+      <section data-state="error">
+        <div class="alert alert-danger" role="alert">
+          <i data-lucide="circle-alert"></i>
+          <div><strong>Couldn't load your branches.</strong> Check your connection and try again.
+            <div style="margin-top: 8px"><a class="btn btn-sm" href="branches.html">Try again</a></div></div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+<script src="../_design/mock.js"></script>
+</body>
+</html>

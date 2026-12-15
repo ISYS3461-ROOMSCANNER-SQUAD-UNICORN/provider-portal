@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>All screens · Provider Portal mocks</title>
+<link rel="stylesheet" href="_design/mock.css">
+<style>
+  .wrap { max-width: 960px; margin: 0 auto; padding: var(--s10) var(--s6); }
+  .list { list-style: none; margin: 0; padding: 0; }
+  .list li { border-top: 1px solid var(--line); }
+  .list a { display: flex; justify-content: space-between; gap: var(--s3); padding: 10px var(--s5); color: var(--text); font-size: var(--fs-sm); }
+  .list a:hover { background: var(--raised); text-decoration: none; }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="page-head">
+    <div>
+      <div class="auth-brand" style="justify-content: flex-start; margin-bottom: var(--s4)"><span class="logo"><i data-lucide="bed-double"></i></span>RoomScanner Provider Portal</div>
+      <h1>All screens</h1>
+      <p class="sub">Mocks for ticket #131. Click any screen, then use the menu and buttons to walk through a flow. The dashed "Show state" bar switches between loading, empty and error versions.</p>
+    </div>
+    <a class="btn" href="../../../../docs/design/design-guidelines.md">Design guidelines</a>
+  </div>
+
+  <div class="grid-2">
+    <section class="card">
+      <div class="card-head"><h2>S1 Accounts</h2><a class="hint" href="S1-Accounts/functional_actions_flows.md">Flows</a></div>
+      <ul class="list">
+        <li><a href="S1-Accounts/register.html">Register <span class="hint">/register</span></a></li>
+        <li><a href="S1-Accounts/activate.html">Activate account <span class="hint">/activate</span></a></li>
+        <li><a href="S1-Accounts/login.html">Log in <span class="hint">/login</span></a></li>
+        <li><a href="S1-Accounts/google-details.html">Google sign-in details <span class="hint">/login/google/details</span></a></li>
+        <li><a href="S1-Accounts/profile.html">Profile, logo, PayPal <span class="hint">/profile</span></a></li>
+        <li><a href="S1-Accounts/subscription.html">Subscription <span class="hint">/subscription</span></a></li>
+        <li><a href="S1-Accounts/payment-return.html">Payment return <span class="hint">/subscription/return</span></a></li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><h2>S2 Property and discounts</h2><a class="hint" href="S2-Property/functional_actions_flows.md">Flows</a></div>
+      <ul class="list">
+        <li><a href="S2-Property/branches.html">Branches <span class="hint">/properties</span></a></li>
+        <li><a href="S2-Property/branch-form.html">Branch form <span class="hint">/properties/new</span></a></li>
+        <li><a href="S2-Property/rooms.html">Rooms of a branch <span class="hint">/properties/:id/rooms</span></a></li>
+        <li><a href="S2-Property/room-form.html">Room form <span class="hint">/properties/:id/rooms/new</span></a></li>
+        <li><a href="S2-Property/discounts.html">Discount packages <span class="hint">/discounts</span></a></li>
+        <li><a href="S2-Property/discount-form.html">Discount form <span class="hint">/discounts/new</span></a></li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><h2>S4 Booking and S5 Payments</h2><span class="row"><a class="hint" href="S4-Booking/functional_actions_flows.md">S4 flows</a><a class="hint" href="S5-Payments/functional_actions_flows.md">S5 flows</a></span></div>
+      <ul class="list">
+        <li><a href="S4-Booking/bookings.html">Bookings by status, live arrivals <span class="hint">/bookings</span></a></li>
+        <li><a href="S4-Booking/booking-detail.html">Booking details, approve <span class="hint">/bookings/:id</span></a></li>
+        <li><a href="S5-Payments/cancel-booking.html">Cancel or decline <span class="hint">/bookings/:id</span></a></li>
+        <li><a href="S5-Payments/refund-status.html">Refund status <span class="hint">/bookings/:id</span></a></li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><h2>S3 Ratings and shared</h2><span class="row"><a class="hint" href="S3-Ratings/functional_actions_flows.md">S3 flows</a><a class="hint" href="Shared/functional_actions_flows.md">Shared flows</a></span></div>
+      <ul class="list">
+        <li><a href="S3-Ratings/ratings.html">Rating statistics and comments <span class="hint">/ratings</span></a></li>
+        <li><a href="Shared/layout.html">Layout and menu</a></li>
+        <li><a href="Shared/not-found.html">404 page</a></li>
+        <li><a href="Shared/states.html">Loading, empty and error states</a></li>
+      </ul>
+    </section>
+  </div>
+</main>
+<script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+<script src="_design/mock.js"></script>
+</body>
+</html>

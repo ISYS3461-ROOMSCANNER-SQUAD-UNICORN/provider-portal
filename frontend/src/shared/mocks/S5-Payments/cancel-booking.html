@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cancel booking US-1044 · Provider Portal mock</title>
+<link rel="stylesheet" href="../_design/mock.css">
+</head>
+<body>
+<div class="app">
+  <aside class="side" data-active="bookings"></aside>
+  <div class="main">
+    <header class="topbar">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="../S4-Booking/bookings.html">Bookings</a><span aria-hidden="true">›</span><b>US-1044</b></nav>
+      <div class="spacer"></div>
+      <div class="states" data-states="Decline waiting:decline,Cancel approved:cancel,Cancel too late:late,Cancel too late (server 422):race"></div>
+    </header>
+
+    <!-- Background: the booking detail page (S4-Booking/booking-detail.html), shortened -->
+    <main class="content">
+      <div class="page-head">
+        <div>
+          <div class="row">
+            <h1>Emma Tran</h1>
+            <span class="tag waiting" data-state="decline">Waiting</span>
+            <span class="tag approved" data-state="cancel late race">Approved</span>
+          </div>
+          <p class="sub"><span class="mono">US-1044</span> · Deluxe King, New York Midtown · 15–17 Dec 2026</p>
+        </div>
+        <div class="actions" data-state="decline">
+          <button type="button" class="btn" data-open="dlg-decline">Decline</button>
+          <a class="btn btn-primary" href="../S4-Booking/booking-detail.html?state=approved"><i data-lucide="check"></i>Approve booking</a>
+        </div>
+        <div class="actions" data-state="cancel">
+          <button type="button" class="btn btn-danger" data-open="dlg-cancel"><i data-lucide="x"></i>Cancel booking</button>
+        </div>
+        <!-- Too late applies only to APPROVED bookings. A waiting booking can be declined at any time, even after check-in (data model: booking status changes). -->
+        <!-- The client knows check-in date + branch time zone, so no Cancel button at all -->
+        <p class="hint" data-state="late">Check-in is today. Approved bookings can only be cancelled before check-in.</p>
+        <!-- Race: page loaded before midnight (branch time), receptionist confirms after it; server answers 422 -->
+        <div class="actions" data-state="race">
+          <button type="button" class="btn btn-danger" data-open="dlg-late"><i data-lucide="x"></i>Cancel booking</button>
+        </div>
+      </div>
+
+      <section class="card">
+        <div class="card-body">
+          <dl class="kv">
+            <dt>Check-in</dt><dd>Tue 15 Dec 2026 <span class="hint" data-state="late race">· today</span></dd>
+            <dt>Check-out</dt><dd>Thu 17 Dec 2026</dd>
+            <dt>Guests</dt><dd class="num">2 adults, 1 room</dd>
+            <dt>Total paid</dt><dd class="num">$216.00 USD · PayPal <span class="mono">8MC585209K746392H</span></dd>
+          </dl>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<!--
+  One dialog per state. All three call the same cancellation (D06): booking -> CANCELLED,
+  return payout attempt 1 -> PENDING for the full amount, CP notice. Saved together or not at all.
+  The refund is a NEW PayPal payout from the provider's account (PP-MONEY-M02), not a refund of the original capture.
+-->
+
+<!-- Decline a waiting booking -->
+<dialog class="dialog" id="dlg-decline" aria-labelledby="dlg-decline-title" data-state="decline">
+  <div class="dlg-body">
+    <h2 id="dlg-decline-title">Decline Emma Tran's booking?</h2>
+    <p class="muted">The room becomes free again for 15–17 Dec straight away, and Emma is told.</p>
+    <div class="alert">
+      <i data-lucide="banknote"></i>
+      <div>Emma gets the full <strong>$216.00</strong> back. It goes from your PayPal account to <strong>emma.tran@example.com</strong> as a new payout, separate from her original payment.</div>
+    </div>
+    <div class="field">
+      <label for="reason-decline">Reason for the guest</label>
+      <textarea class="textarea" id="reason-decline" aria-describedby="reason-decline-hint" placeholder="For example: the room is closed for repairs on these dates"></textarea>
+      <span class="hint" id="reason-decline-hint">Optional. Emma sees this.</span>
+    </div>
+  </div>
+  <div class="dlg-foot">
+    <button type="button" class="btn" data-close>Keep booking</button>
+    <a class="btn btn-danger-solid" href="refund-status.html?state=pending">Decline and refund $216.00</a>
+  </div>
+</dialog>
+
+<!-- Cancel an approved booking -->
+<dialog class="dialog" id="dlg-cancel" aria-labelledby="dlg-cancel-title" data-state="cancel">
+  <div class="dlg-body">
+    <h2 id="dlg-cancel-title">Cancel Emma Tran's booking?</h2>
+    <p class="muted">This booking is approved. Cancelling frees the room for 15–17 Dec and tells Emma.</p>
+    <div class="alert">
+      <i data-lucide="banknote"></i>
+      <div>Emma gets the full <strong>$216.00</strong> back. It goes from your PayPal account to <strong>emma.tran@example.com</strong> as a new payout, separate from her original payment.</div>
+    </div>
+    <div class="field">
+      <label for="reason-cancel">Reason for the guest</label>
+      <textarea class="textarea" id="reason-cancel" aria-describedby="reason-cancel-hint" placeholder="For example: the room is closed for repairs on these dates"></textarea>
+      <span class="hint" id="reason-cancel-hint">Optional. Emma sees this.</span>
+    </div>
+  </div>
+  <div class="dlg-foot">
+    <button type="button" class="btn" data-close>Keep booking</button>
+    <a class="btn btn-danger-solid" href="refund-status.html?state=pending">Cancel and refund $216.00</a>
+  </div>
+</dialog>
+
+<!-- Race case: server answered 422 BOOKING_NOT_CANCELLABLE (check-in date reached, property's local calendar). Nothing saved, no money moved. -->
+<dialog class="dialog" id="dlg-late" aria-labelledby="dlg-late-title" data-state="race">
+  <div class="dlg-body">
+    <h2 id="dlg-late-title">This booking can't be cancelled</h2>
+    <div class="alert alert-danger" role="alert">
+      <i data-lucide="circle-alert"></i>
+      <div>Approved bookings can only be cancelled before the check-in date.</div>
+    </div>
+    <p class="muted">Check-in is today, 15 Dec. Nothing changed and no money moved.</p>
+  </div>
+  <div class="dlg-foot">
+    <button type="button" class="btn" data-close>Back to booking</button>
+  </div>
+</dialog>
+
+<script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+<script src="../_design/mock.js"></script>
+<script>
+{
+  // Mock-only: open the dialog for the current state on load and after each state switch.
+  // The switcher sits behind the modal, so close the dialog (Esc or Keep booking) to switch.
+  const openVisible = () => document.querySelector('dialog.dialog:not([hidden])')?.showModal()
+  document.querySelector('.states').addEventListener('click', (e) => e.target.value && openVisible())
+  openVisible()
+}
+</script>
+</body>
+</html>

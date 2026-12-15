@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Room form · Provider Portal mock</title>
+<link rel="stylesheet" href="../_design/mock.css">
+<style>
+  /* page-local: photo grid only */
+  .photos { display: flex; flex-wrap: wrap; gap: var(--s3); margin-top: var(--s4); }
+  .photos figure { margin: 0; display: flex; flex-direction: column; align-items: flex-start; gap: var(--s1); }
+  .photos .thumb { width: 112px; height: 80px; }
+</style>
+</head>
+<body>
+<!--
+  PP-ROOM-S02/S03 add/edit a room · PP-ROOM-S05 photos · PP-ROOM-S06/M01 amenities · PP-DISCOUNT-S01 one discount per room.
+  Photos: request presigned R2 URLs → upload → submit image keys with the form (see s2-walkthrough §1).
+  400 VALIDATION_FAILED details[] map to the .err under each field.
+-->
+<div class="app">
+  <aside class="side" data-active="properties"></aside>
+  <div class="main">
+    <header class="topbar">
+      <nav class="crumbs" aria-label="Breadcrumb">
+        <a href="branches.html">Properties</a><span aria-hidden="true">›</span>
+        <a href="rooms.html">New York Midtown</a><span aria-hidden="true">›</span>
+        <b data-state="new invalid">New room</b>
+        <b data-state="edit uploading saved">Deluxe King</b>
+      </nav>
+      <div class="spacer"></div>
+      <div class="states" data-states="New:new,Edit:edit,Validation error:invalid,Uploading photos:uploading,Saved:saved"></div>
+    </header>
+
+    <main class="content">
+      <div class="page-head">
+        <div data-state="new invalid">
+          <h1>Add room</h1>
+          <p class="sub">New York Midtown. One listing covers all identical rooms, so set how many you have.</p>
+        </div>
+        <div data-state="edit uploading saved">
+          <h1>Edit Deluxe King</h1>
+          <p class="sub">New York Midtown. Changes apply to new bookings. Existing bookings keep their price.</p>
+        </div>
+      </div>
+
+      <div class="alert alert-success" role="status" data-state="saved" style="margin-bottom: var(--s4)">
+        <i data-lucide="circle-check"></i>
+        <div><strong>Deluxe King saved.</strong> Customers see the changes now. <a href="rooms.html">Back to rooms</a></div>
+      </div>
+      <div class="alert alert-danger" role="alert" data-state="invalid" style="margin-bottom: var(--s4)">
+        <i data-lucide="circle-alert"></i>
+        <div><strong>2 fields need fixing.</strong> Nothing was saved.</div>
+      </div>
+
+      <form class="split" action="rooms.html" novalidate>
+        <div class="stack">
+          <!-- Details -->
+          <section class="card">
+            <div class="card-head"><h2>Details</h2></div>
+            <div class="card-body form">
+              <div class="field" data-state="new">
+                <label for="r-name-n">Room name <span class="req">*</span></label>
+                <input class="input" id="r-name-n" placeholder="e.g. Deluxe King">
+              </div>
+              <div class="field" data-state="edit uploading saved">
+                <label for="r-name-e">Room name <span class="req">*</span></label>
+                <input class="input" id="r-name-e" value="Deluxe King">
+              </div>
+              <div class="field" data-state="invalid">
+                <label for="r-name-i">Room name <span class="req">*</span></label>
+                <input class="input" id="r-name-i" aria-invalid="true" aria-describedby="r-name-err">
+                <span class="err" id="r-name-err"><i data-lucide="circle-alert"></i>Enter a room name. Customers see it in search.</span>
+              </div>
+
+              <!-- Room type maps to room_listing.bed_type (BUNK, SINGLE_TWIN, DOUBLE) -->
+              <div class="grid-2">
+                <div class="field" data-state="new">
+                  <label for="r-type-n">Room type <span class="req">*</span></label>
+                  <select class="select" id="r-type-n">
+                    <option value="">Choose a type</option><option>Bunk</option><option>Single or twin</option><option>Double</option>
+                  </select>
+                </div>
+                <div class="field" data-state="edit uploading saved invalid">
+                  <label for="r-type-e">Room type <span class="req">*</span></label>
+                  <select class="select" id="r-type-e">
+                    <option>Bunk</option><option>Single or twin</option><option selected>Double</option>
+                  </select>
+                </div>
+                <div class="field" data-state="new">
+                  <label for="r-price-n">Price per night (USD) <span class="req">*</span></label>
+                  <input class="input num" id="r-price-n" type="number" min="1" step="0.01" placeholder="0.00">
+                  <span class="hint">Full price. Discounts apply on top.</span>
+                </div>
+                <div class="field" data-state="edit uploading saved invalid">
+                  <label for="r-price-e">Price per night (USD) <span class="req">*</span></label>
+                  <input class="input num" id="r-price-e" type="number" min="1" step="0.01" value="120.00">
+                  <span class="hint">Full price. Discounts apply on top.</span>
+                </div>
+              </div>
+
+              <div class="grid-3">
+                <div class="field" data-state="new">
+                  <label for="r-qty-n">Quantity <span class="req">*</span></label>
+                  <input class="input num" id="r-qty-n" type="number" min="1" value="1">
+                  <span class="hint">Rooms of this kind</span>
+                </div>
+                <div class="field" data-state="edit uploading saved">
+                  <label for="r-qty-e">Quantity <span class="req">*</span></label>
+                  <input class="input num" id="r-qty-e" type="number" min="1" value="8">
+                  <span class="hint">Rooms of this kind</span>
+                </div>
+                <div class="field" data-state="invalid">
+                  <label for="r-qty-i">Quantity <span class="req">*</span></label>
+                  <input class="input num" id="r-qty-i" type="number" min="1" value="0" aria-invalid="true" aria-describedby="r-qty-err">
+                  <span class="err" id="r-qty-err"><i data-lucide="circle-alert"></i>Quantity must be at least 1.</span>
+                </div>
+                <div class="field">
+                  <label for="r-adults">Max adults <span class="req">*</span></label>
+                  <input class="input num" id="r-adults" type="number" min="1" value="2">
+                </div>
+                <div class="field">
+                  <label for="r-kids">Max children</label>
+                  <input class="input num" id="r-kids" type="number" min="0" value="1">
+                </div>
+              </div>
+
+              <div class="field" data-state="new">
+                <label for="r-desc-n">Description</label>
+                <textarea class="textarea" id="r-desc-n" placeholder="View, bed size, what's in the room"></textarea>
+                <span class="hint">Optional. Shown on the Customer Portal.</span>
+              </div>
+              <div class="field" data-state="edit uploading saved invalid">
+                <label for="r-desc-e">Description</label>
+                <textarea class="textarea" id="r-desc-e">King bed, city view over 44th Street, rain shower. Quiet floor above the 10th.</textarea>
+                <span class="hint">Optional. Shown on the Customer Portal.</span>
+              </div>
+            </div>
+          </section>
+
+          <!-- Photos (PP-ROOM-S05) -->
+          <section class="card">
+            <div class="card-head"><h2>Photos</h2><span class="hint" data-state="edit saved invalid">5 photos</span><span class="hint" data-state="uploading">Uploading 2 photos</span></div>
+            <div class="card-body">
+              <div class="drop">
+                <div class="stack" style="align-items: center; gap: var(--s2)">
+                  <i data-lucide="image-plus"></i>
+                  <span>Drag photos here, or</span>
+                  <button type="button" class="btn btn-sm" onclick="document.getElementById('r-photos').click()">Choose photos</button>
+                  <input type="file" id="r-photos" accept="image/jpeg,image/png,image/webp" multiple hidden>
+                  <span class="hint">JPG, PNG or WebP, up to 5 MB each. The first photo is the cover.</span>
+                </div>
+              </div>
+
+              <div class="photos" data-state="edit saved invalid uploading">
+                <figure><span class="thumb"><i data-lucide="image"></i></span><span class="tag accent">Cover</span></figure>
+                <figure><span class="thumb"><i data-lucide="image"></i></span><button type="button" class="btn btn-ghost btn-sm" aria-label="Remove photo 2"><i data-lucide="x"></i>Remove</button></figure>
+                <figure><span class="thumb"><i data-lucide="image"></i></span><button type="button" class="btn btn-ghost btn-sm" aria-label="Remove photo 3"><i data-lucide="x"></i>Remove</button></figure>
+                <figure data-state="edit saved invalid"><span class="thumb"><i data-lucide="image"></i></span><button type="button" class="btn btn-ghost btn-sm" aria-label="Remove photo 4"><i data-lucide="x"></i>Remove</button></figure>
+                <figure data-state="edit saved invalid"><span class="thumb"><i data-lucide="image"></i></span><button type="button" class="btn btn-ghost btn-sm" aria-label="Remove photo 5"><i data-lucide="x"></i>Remove</button></figure>
+                <figure data-state="uploading" aria-busy="true"><span class="thumb"><span class="spinner" aria-hidden="true"></span></span><span class="hint">bathroom.jpg</span></figure>
+                <figure data-state="uploading" aria-busy="true"><span class="thumb"><span class="spinner" aria-hidden="true"></span></span><span class="hint">view.jpg</span></figure>
+              </div>
+            </div>
+          </section>
+
+          <!-- Amenities (PP-ROOM-S06, M01): fixed list from the amenity table -->
+          <section class="card">
+            <div class="card-head"><h2>Amenities</h2><span class="hint">Tap to add or remove</span></div>
+            <div class="card-body">
+              <div class="chips" role="group" aria-label="Amenities">
+                <button type="button" class="chip" aria-pressed="false" data-on="edit uploading saved invalid"><i data-lucide="wifi"></i>Free WiFi</button>
+                <button type="button" class="chip" aria-pressed="false"><i data-lucide="cooking-pot"></i>Kitchen</button>
+                <button type="button" class="chip" aria-pressed="false"><i data-lucide="washing-machine"></i>Washing machine</button>
+                <button type="button" class="chip" aria-pressed="false"><i data-lucide="paw-print"></i>Pets allowed</button>
+                <button type="button" class="chip" aria-pressed="false" data-on="edit uploading saved invalid"><i data-lucide="bath"></i>Private bathroom</button>
+                <button type="button" class="chip" aria-pressed="false" data-on="edit uploading saved invalid"><i data-lucide="snowflake"></i>Air conditioning</button>
+                <button type="button" class="chip" aria-pressed="false"><i data-lucide="accessibility"></i>Disabled facilities</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- Discount (PP-DISCOUNT-S01): one package per room, None allowed. Cancelled packages are not listed. -->
+          <section class="card">
+            <div class="card-head"><h2>Discount</h2><a class="hint" href="discounts.html">Manage discounts</a></div>
+            <div class="card-body form">
+              <div class="field" data-state="new">
+                <label for="r-disc-n">Discount package</label>
+                <select class="select" id="r-disc-n">
+                  <option selected>None</option><option>Premium Member · 10% off</option><option>Winter Escape · 15% off</option>
+                </select>
+                <span class="hint">Only Premium customers get the discount. One package per room.</span>
+              </div>
+              <div class="field" data-state="edit uploading saved invalid">
+                <label for="r-disc-e">Discount package</label>
+                <select class="select" id="r-disc-e">
+                  <option>None</option><option selected>Premium Member · 10% off</option><option>Winter Escape · 15% off</option>
+                </select>
+                <span class="hint">Only Premium customers get the discount. One package per room.</span>
+              </div>
+            </div>
+          </section>
+
+          <div class="actions" style="justify-content: flex-end">
+            <a class="btn btn-ghost" href="rooms.html">Cancel</a>
+            <button type="submit" class="btn btn-primary" data-state="new invalid">Save room</button>
+            <button type="submit" class="btn btn-primary" data-state="edit saved">Save changes</button>
+            <button type="button" class="btn btn-primary" data-state="uploading" aria-busy="true"><span class="spinner" aria-hidden="true"></span>Uploading photos…</button>
+          </div>
+        </div>
+
+        <!-- What customers see -->
+        <aside class="card">
+          <div class="card-head"><h3>Customers see</h3></div>
+          <div class="card-body stack">
+            <span class="thumb" style="width: 100%; height: 140px"><i data-lucide="image"></i></span>
+            <div data-state="new"><strong class="muted">Room name</strong><div class="hint">Price shows here</div></div>
+            <div data-state="edit uploading saved invalid">
+              <strong data-state="edit uploading saved">Deluxe King</strong>
+              <strong class="muted" data-state="invalid">Room name</strong>
+              <div class="hint">Double · up to 2 adults, 1 child</div>
+              <hr class="divider">
+              <dl class="kv">
+                <dt>Everyone</dt><dd class="num">$120.00 / night</dd>
+                <dt>Premium customers</dt><dd class="num"><strong>$108.00</strong> / night</dd>
+              </dl>
+            </div>
+          </div>
+        </aside>
+      </form>
+    </main>
+  </div>
+</div>
+
+<script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+<script src="../_design/mock.js"></script>
+<script>
+{
+  // mock-only: chips toggle; data-on lists the states where a chip starts selected
+  const set = (c, on) => { c.classList.toggle('on', on); c.setAttribute('aria-pressed', on) }
+  const paint = (state) => document.querySelectorAll('.chip').forEach((c) => set(c, (c.dataset.on || '').split(' ').includes(state)))
+  document.querySelectorAll('.chip').forEach((c) => c.addEventListener('click', () => set(c, !c.classList.contains('on'))))
+  document.querySelector('.states').addEventListener('click', (e) => e.target.value && paint(e.target.value))
+  paint(document.querySelector('.states button.on').value)
+}
+</script>
+</body>
+</html>

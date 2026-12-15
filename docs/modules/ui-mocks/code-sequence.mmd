@@ -1,0 +1,25 @@
+sequenceDiagram
+    autonumber
+    actor U as Receptionist
+    participant B as Browser
+    participant P as Page (e.g. bookings.html)
+    participant C as mock.css
+    participant T as tokens.css
+    participant J as mock.js
+    participant L as Lucide CDN
+
+    B->>P: Open page (optionally ?state=empty)
+    P->>C: Load stylesheet
+    C->>T: @import tokens.css
+    T-->>C: Colors, sizes, spacing
+    P->>L: Load icon script
+    P->>J: Load script at end of page
+    J->>P: Fill aside.side from data-active (sidebar)
+    J->>P: Build state bar from data-states, read ?state=
+    J->>P: Show elements whose data-state matches
+    J->>L: lucide.createIcons()
+    L-->>P: Replace i[data-lucide] with SVG icons
+    U->>J: Click a state button
+    J->>P: Hide other states, show matching data-state elements
+    U->>J: Click data-open button
+    J->>P: showModal() on the named dialog

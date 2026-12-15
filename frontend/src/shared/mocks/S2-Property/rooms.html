@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rooms · New York Midtown · Provider Portal mock</title>
+<link rel="stylesheet" href="../_design/mock.css">
+</head>
+<body>
+<!-- PP-ROOM-S02/S03: rooms of one branch. PP-ROOM-S04: archive (409 if upcoming bookings). PP-DISCOUNT-S01: discount per room. -->
+<div class="app">
+  <aside class="side" data-active="properties"></aside>
+  <div class="main">
+    <header class="topbar">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="branches.html">Properties</a><span aria-hidden="true">›</span><b>New York Midtown</b></nav>
+      <div class="spacer"></div>
+      <div class="states" data-states="Ready:ready,Archived:archived,Archive blocked:blocked,Loading:loading,Empty:empty,Error:error"></div>
+    </header>
+
+    <main class="content">
+      <div class="page-head">
+        <div>
+          <h1>New York Midtown</h1>
+          <p class="sub">245 W 44th St, New York, NY 10036 · America/New_York</p>
+        </div>
+        <div class="actions">
+          <a class="btn" href="branch-form.html?state=edit"><i data-lucide="pencil"></i>Edit branch</a>
+          <a class="btn btn-primary" href="room-form.html"><i data-lucide="plus"></i>Add room</a>
+        </div>
+      </div>
+
+      <!-- Archived: success after confirming Budget Bunk -->
+      <div class="alert alert-success" role="status" data-state="archived" style="margin-bottom: var(--s4)">
+        <i data-lucide="circle-check"></i>
+        <div><strong><span class="room-name">Budget Bunk</span> archived.</strong> It no longer shows in search. Past bookings still show it.</div>
+      </div>
+
+      <!-- Blocked: 409 ROOM_HAS_UPCOMING_BOOKINGS -->
+      <div class="alert alert-danger" role="alert" data-state="blocked" style="margin-bottom: var(--s4)">
+        <i data-lucide="circle-alert"></i>
+        <div><strong>Couldn't archive <span class="room-name">Deluxe King</span>.</strong> This room has upcoming bookings. Cancel or finish them first.
+          <div style="margin-top: 8px"><a class="btn btn-sm" href="../S4-Booking/bookings.html">View bookings</a></div></div>
+      </div>
+
+      <!-- Ready / Archived / Blocked share the list -->
+      <section class="card table-wrap" data-state="ready archived blocked">
+        <table class="table">
+          <thead>
+            <tr><th>Room</th><th class="r">Price / night</th><th class="r">Quantity</th><th>Amenities</th><th>Discount</th><th aria-label="Actions"></th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><div class="row" style="flex-wrap: nowrap">
+                <span class="thumb"><i data-lucide="image"></i></span>
+                <div><a class="strong" href="room-form.html?state=edit">Deluxe King</a><div class="hint">Double · 2 adults, 1 child · 5 photos</div></div>
+              </div></td>
+              <td class="r strong">$120.00</td>
+              <td class="r">8</td>
+              <td><div class="chips"><span class="tag plain">Free WiFi</span><span class="tag plain">Private bathroom</span><span class="tag plain">+1</span></div></td>
+              <td><a href="discounts.html"><span class="tag accent">Premium Member · 10%</span></a></td>
+              <td class="r"><div class="actions" style="justify-content: flex-end; flex-wrap: nowrap">
+                <a class="btn btn-ghost btn-sm icon-btn" href="room-form.html?state=edit" aria-label="Edit Deluxe King"><i data-lucide="pencil"></i></a>
+                <button type="button" class="btn btn-ghost btn-sm icon-btn" data-open="dlg-archive" data-room="Deluxe King" data-result="blocked" aria-label="Archive Deluxe King"><i data-lucide="archive"></i></button>
+              </div></td>
+            </tr>
+            <tr>
+              <td><div class="row" style="flex-wrap: nowrap">
+                <span class="thumb"><i data-lucide="image"></i></span>
+                <div><a class="strong" href="room-form.html?state=edit">Twin Room</a><div class="hint">Single or twin · 2 adults · 4 photos</div></div>
+              </div></td>
+              <td class="r strong">$120.00</td>
+              <td class="r">6</td>
+              <td><div class="chips"><span class="tag plain">Free WiFi</span><span class="tag plain">Air conditioning</span></div></td>
+              <td class="muted">None</td>
+              <td class="r"><div class="actions" style="justify-content: flex-end; flex-wrap: nowrap">
+                <a class="btn btn-ghost btn-sm icon-btn" href="room-form.html?state=edit" aria-label="Edit Twin Room"><i data-lucide="pencil"></i></a>
+                <button type="button" class="btn btn-ghost btn-sm icon-btn" data-open="dlg-archive" data-room="Twin Room" data-result="blocked" aria-label="Archive Twin Room"><i data-lucide="archive"></i></button>
+              </div></td>
+            </tr>
+            <tr>
+              <td><div class="row" style="flex-wrap: nowrap">
+                <span class="thumb"><i data-lucide="image"></i></span>
+                <div><a class="strong" href="room-form.html?state=edit">Studio with Kitchen</a><div class="hint">Double · 2 adults, 2 children · 6 photos</div></div>
+              </div></td>
+              <td class="r strong">$165.00</td>
+              <td class="r">4</td>
+              <td><div class="chips"><span class="tag plain">Kitchen</span><span class="tag plain">Washing machine</span><span class="tag plain">Pets allowed</span></div></td>
+              <td><a href="discounts.html"><span class="tag accent">Winter Escape · 15%</span></a></td>
+              <td class="r"><div class="actions" style="justify-content: flex-end; flex-wrap: nowrap">
+                <a class="btn btn-ghost btn-sm icon-btn" href="room-form.html?state=edit" aria-label="Edit Studio with Kitchen"><i data-lucide="pencil"></i></a>
+                <button type="button" class="btn btn-ghost btn-sm icon-btn" data-open="dlg-archive" data-room="Studio with Kitchen" data-result="blocked" aria-label="Archive Studio with Kitchen"><i data-lucide="archive"></i></button>
+              </div></td>
+            </tr>
+            <tr data-state="ready blocked">
+              <td><div class="row" style="flex-wrap: nowrap">
+                <span class="thumb"><i data-lucide="image-off"></i></span>
+                <div><a class="strong" href="room-form.html?state=edit">Budget Bunk</a><div class="hint">Bunk · 1 adult · No photos</div></div>
+              </div></td>
+              <td class="r strong">$45.00</td>
+              <td class="r">12</td>
+              <td><div class="chips"><span class="tag plain">Free WiFi</span></div></td>
+              <td class="muted">None</td>
+              <td class="r"><div class="actions" style="justify-content: flex-end; flex-wrap: nowrap">
+                <a class="btn btn-ghost btn-sm icon-btn" href="room-form.html?state=edit" aria-label="Edit Budget Bunk"><i data-lucide="pencil"></i></a>
+                <button type="button" class="btn btn-ghost btn-sm icon-btn" data-open="dlg-archive" data-room="Budget Bunk" data-result="archived" aria-label="Archive Budget Bunk"><i data-lucide="archive"></i></button>
+              </div></td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- Empty: new branch -->
+      <section class="card" data-state="empty">
+        <div class="empty">
+          <span class="ico"><i data-lucide="bed-double"></i></span>
+          <h2>No rooms in this branch</h2>
+          <p>Add a room with its price, quantity, photos and amenities. Customers can book it once it's saved.</p>
+          <a class="btn" href="room-form.html"><i data-lucide="plus"></i>Add room</a>
+        </div>
+      </section>
+
+      <!-- Loading -->
+      <section class="card" data-state="loading" aria-busy="true" aria-label="Loading rooms">
+        <div class="card-body stack">
+          <span class="skeleton" style="width: 40%"></span>
+          <span class="skeleton"></span>
+          <span class="skeleton" style="width: 85%"></span>
+        </div>
+      </section>
+
+      <!-- Error -->
+      <section data-state="error">
+        <div class="alert alert-danger" role="alert">
+          <i data-lucide="circle-alert"></i>
+          <div><strong>Couldn't load rooms for this branch.</strong> Check your connection and try again.
+            <div style="margin-top: 8px"><a class="btn btn-sm" href="rooms.html">Try again</a></div></div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<!-- Archive confirm. Confirming a room with upcoming bookings returns 409 → Blocked state. -->
+<dialog class="dialog" id="dlg-archive" aria-labelledby="dlg-archive-title">
+  <div class="dlg-body">
+    <h2 id="dlg-archive-title">Archive <span id="dlg-room">this room</span>?</h2>
+    <p class="muted">It stops showing in search and can't be booked. Past bookings keep their details. You can't undo this.</p>
+  </div>
+  <div class="dlg-foot">
+    <button type="button" class="btn btn-ghost" data-close>Keep room</button>
+    <a class="btn btn-danger-solid" id="dlg-go" href="rooms.html?state=archived">Archive room</a>
+  </div>
+</dialog>
+
+<script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+<script src="../_design/mock.js"></script>
+<script>
+{
+  // mock-only: names the clicked room in the dialog and in the result alert (?room=)
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-room]')
+    if (!b) return
+    document.getElementById('dlg-room').textContent = b.dataset.room
+    document.getElementById('dlg-go').href = `rooms.html?state=${b.dataset.result}&room=${encodeURIComponent(b.dataset.room)}`
+  })
+  const room = new URLSearchParams(location.search).get('room')
+  if (room) document.querySelectorAll('.room-name').forEach((el) => { el.textContent = room })
+}
+</script>
+</body>
+</html>

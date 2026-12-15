@@ -1,0 +1,18 @@
+{
+  "eventId": "booking-event-2",
+  "eventType": "PAYOUT_UPDATED",
+  "booking": null,
+  "returnPayout": {
+    "returnPayoutReference": "CA-return-778",
+    "quoteId": "CA-00000000-0000-4000-8000-000000000302",
+    "paymentReference": "sandbox-capture-556",
+    "amount": {
+      "amount": 180.0,
+      "currency": "USD"
+    },
+    "status": "SUCCEEDED",
+    "failureCause": null,
+    "version": 2
+  },
+  "occurredAt": "2026-11-28T15:10:00Z"
+}

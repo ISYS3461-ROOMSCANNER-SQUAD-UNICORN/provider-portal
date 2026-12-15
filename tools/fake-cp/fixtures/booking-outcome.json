@@ -1,0 +1,50 @@
+{
+  "eventId": "booking-event-1",
+  "eventType": "PAYOUT_UPDATED",
+  "booking": {
+    "bookingId": "US-00000000-0000-4000-8000-000000000900",
+    "quoteId": "US-00000000-0000-4000-8000-000000000301",
+    "customerId": "customer-88",
+    "providerId": "provider-12",
+    "providerName": "Example Hotel",
+    "branchId": "branch-nyc-1",
+    "branchName": "Example Hotel Manhattan",
+    "branchAddress": "123 Example Street, New York, NY 10001, USA",
+    "city": "New York",
+    "countryCode": "US",
+    "propertyTimeZone": "America/New_York",
+    "roomId": "room-101",
+    "roomName": "Deluxe Double",
+    "checkIn": "2026-12-10",
+    "checkOut": "2026-12-12",
+    "roomQuantity": 1,
+    "adults": 2,
+    "children": 0,
+    "membershipTier": "PREMIUM",
+    "totalPaid": {
+      "amount": 216.0,
+      "currency": "USD"
+    },
+    "discount": {
+      "amount": 24.0,
+      "currency": "USD"
+    },
+    "discountPolicyId": "discount-7",
+    "customerEmail": "guest@example.com",
+    "customerPhone": "+12125550123",
+    "customerCountryOfResidence": "United States",
+    "paymentReference": "sandbox-capture-555",
+    "payerOrderId": "order-444",
+    "bookingStatus": "CANCELLED",
+    "paymentStatus": "CAPTURED",
+    "cancelledBy": "CUSTOMER",
+    "returnPayoutStatus": "FAILED",
+    "returnPayoutReference": "US-return-777",
+    "failureCause": "Sandbox destination rejected",
+    "createdAt": "2026-11-28T14:45:00Z",
+    "updatedAt": "2026-11-28T14:55:00Z",
+    "version": 3
+  },
+  "returnPayout": null,
+  "occurredAt": "2026-11-28T14:55:00Z"
+}

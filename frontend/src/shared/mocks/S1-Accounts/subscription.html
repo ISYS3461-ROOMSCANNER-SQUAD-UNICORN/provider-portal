@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PMS subscription · Provider Portal mock</title>
+<link rel="stylesheet" href="../_design/mock.css">
+<style>
+  /* Page-local layout, tokens only. Ring = progress (hard color stops, not a decorative gradient). --p = share of the year left. */
+  .ring { --p: 59%; width: 108px; height: 108px; border-radius: 50%; display: grid; place-items: center; text-align: center; flex: none;
+    background: radial-gradient(closest-side, var(--card) 79%, transparent 80%), conic-gradient(var(--st-approved) var(--p), var(--line) 0); }
+  .ring.off { --p: 0%; }
+  .ring b { display: block; font-size: var(--fs-2xl); line-height: 1.1; }
+  .status { display: flex; gap: var(--s5); align-items: center; }
+  .status h3 { margin: var(--s2) 0 var(--s3); font-size: var(--fs-lg); }
+  .plan ul { padding-left: 18px; margin: var(--s3) 0 var(--s4); color: var(--text-2); }
+  .center-card { max-width: 520px; margin: 0 auto; }
+  .center-card .kv { text-align: left; background: var(--raised); border-radius: var(--r-md); padding: var(--s4); width: 100%; }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side" data-active="subscription"></aside>
+  <div class="main">
+    <header class="topbar">
+      <nav class="crumbs" aria-label="Breadcrumb"><b>Subscription</b></nav>
+      <div class="spacer"></div>
+      <div class="states" data-states="Active:active,Not active:inactive,Redirecting:redirect"></div>
+    </header>
+
+    <main class="content">
+      <div class="page-head">
+        <div>
+          <h1>PMS subscription</h1>
+          <p class="sub">Yearly Property Management System plan, paid with PayPal</p>
+        </div>
+      </div>
+
+      <!-- ===== Active ===== -->
+      <section class="stack" data-state="active">
+        <div class="split">
+          <div class="card card-body">
+            <h2 style="margin-bottom: var(--s4)">Current status</h2>
+            <div class="status">
+              <div class="ring"><span><b>217</b><span class="hint">days left</span></span></div>
+              <div>
+                <span class="tag approved">Active</span>
+                <h3>Active until 19 Jul 2027</h3>
+                <dl class="kv">
+                  <dt>Period</dt><dd>20 Jul 2026 – 19 Jul 2027</dd>
+                  <dt>Paid</dt><dd>$200.00 on 20 Jul 2026</dd>
+                  <dt>PayPal order</dt><dd class="mono">5O190127TN364715T</dd>
+                </dl>
+              </div>
+            </div>
+          </div>
+          <div class="card card-body plan">
+            <h2>Renew</h2>
+            <div class="big" style="margin-top: var(--s3)">$200.00 <span class="hint">/ year</span></div>
+            <ul><li>Renewing now adds one year after 19 Jul 2027</li><li>Paid once through PayPal, no auto-renew</li></ul>
+            <a class="btn btn-primary btn-block" href="subscription.html?state=redirect"><i data-lucide="wallet"></i>Pay $200.00 with PayPal</a>
+            <p class="hint" style="text-align: center; margin-top: var(--s2)">You will be taken to PayPal to approve the payment.</p>
+          </div>
+        </div>
+        <div class="card table-wrap">
+          <div class="card-head"><h2>Payment history</h2></div>
+          <table class="table">
+            <thead><tr><th>Period</th><th>Paid on</th><th class="r">Amount</th><th>PayPal order</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td>20 Jul 2026 – 19 Jul 2027</td><td>20 Jul 2026</td><td class="r">$200.00</td><td class="mono">5O190127TN364715T</td><td><span class="tag approved">Active</span></td></tr>
+              <tr><td>20 Jul 2025 – 19 Jul 2026</td><td>20 Jul 2025</td><td class="r">$200.00</td><td class="mono">3C679366HH908993F</td><td><span class="tag">Ended</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ===== Not active / expired ===== -->
+      <section class="stack" data-state="inactive">
+        <div class="alert alert-danger" role="alert"><i data-lucide="circle-x"></i><div>Your PMS subscription is not active. It expired on 19 Jul 2026.</div></div>
+        <div class="split">
+          <div class="card card-body">
+            <h2 style="margin-bottom: var(--s4)">Current status</h2>
+            <div class="status">
+              <div class="ring off"><span><b>0</b><span class="hint">days left</span></span></div>
+              <div>
+                <span class="tag cancelled">Not active</span>
+                <h3>Expired 19 Jul 2026</h3>
+                <dl class="kv">
+                  <dt>Last period</dt><dd>20 Jul 2025 – 19 Jul 2026</dd>
+                  <dt>Next period</dt><dd>Starts the day you pay</dd>
+                </dl>
+              </div>
+            </div>
+          </div>
+          <div class="card card-body plan">
+            <h2>Subscribe</h2>
+            <div class="big" style="margin-top: var(--s3)">$200.00 <span class="hint">/ year</span></div>
+            <ul><li>Active for one year from the day you pay</li><li>Paid once through PayPal, no auto-renew</li></ul>
+            <a class="btn btn-primary btn-block" href="subscription.html?state=redirect"><i data-lucide="wallet"></i>Pay $200.00 with PayPal</a>
+            <p class="hint" style="text-align: center; margin-top: var(--s2)">You will be taken to PayPal to approve the payment.</p>
+          </div>
+        </div>
+        <div class="card table-wrap">
+          <div class="card-head"><h2>Payment history</h2></div>
+          <table class="table">
+            <thead><tr><th>Period</th><th>Paid on</th><th class="r">Amount</th><th>PayPal order</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td>20 Jul 2025 – 19 Jul 2026</td><td>20 Jul 2025</td><td class="r">$200.00</td><td class="mono">3C679366HH908993F</td><td><span class="tag">Ended</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ===== Redirecting to PayPal ===== -->
+      <section class="card center-card" data-state="redirect" aria-busy="true">
+        <div class="empty" role="status">
+          <span class="ico"><span class="spinner" aria-hidden="true"></span></span>
+          <h2>Taking you to PayPal…</h2>
+          <p>Approve the $200.00 payment on PayPal's page. You will come back here when you finish or cancel.</p>
+          <div class="row">
+            <a class="btn" href="subscription.html">Cancel</a>
+            <a class="btn btn-ghost" href="payment-return.html">Mock: continue to PayPal result</a>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+<script src="../_design/mock.js"></script>
+</body>
+</html>

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Activate account · Provider Portal mock</title>
+<link rel="stylesheet" href="../_design/mock.css">
+<style>
+  /* ponytail: page-local layout only, tokens only */
+  .top-states { display: flex; justify-content: center; margin-bottom: var(--s6); }
+</style>
+</head>
+<body>
+<div class="auth">
+  <div class="auth-card">
+    <div class="top-states">
+      <div class="states" data-states="Activating:activating,Done:done,Link expired:expired,Link sent:resent"></div>
+    </div>
+    <div class="auth-brand"><span class="logo"><i data-lucide="bed-double"></i></span>RoomScanner Provider Portal</div>
+
+    <!-- Opened from the email link /activate?token=... (PP-REG-S03) -->
+    <section class="card" data-state="activating" aria-busy="true">
+      <div class="empty" role="status">
+        <span class="ico"><span class="spinner" aria-hidden="true"></span></span>
+        <h1>Activating your account…</h1>
+        <p>This takes a few seconds.</p>
+      </div>
+    </section>
+
+    <section class="card" data-state="done">
+      <div class="empty">
+        <span class="ico"><i data-lucide="circle-check"></i></span>
+        <h1>Your account is active</h1>
+        <p>Log in with your email or phone and the password you chose.</p>
+        <a class="btn btn-primary" href="login.html">Log in</a>
+      </div>
+    </section>
+
+    <!-- Links work for 24 hours. A new link replaces the old one. -->
+    <section class="card" data-state="expired">
+      <div class="empty">
+        <span class="ico"><i data-lucide="clock-alert"></i></span>
+        <h1>This link has expired</h1>
+        <p>Activation links work for 24 hours. We'll send a new link to the email you registered with.</p>
+        <a class="btn btn-primary" href="activate.html?state=resent">Send a new link</a>
+      </div>
+    </section>
+
+    <section class="card" data-state="resent">
+      <div class="empty">
+        <span class="ico"><i data-lucide="mail-check"></i></span>
+        <h1>We sent a new link</h1>
+        <p>Check <strong>frontdesk@harbormist.com</strong>. Older links no longer work.</p>
+        <a class="hint" href="activate.html?state=done">Mock: open the new link</a>
+      </div>
+    </section>
+
+    <p class="auth-foot"><a href="login.html">Back to log in</a></p>
+  </div>
+</div>
+
+<script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+<script src="../_design/mock.js"></script>
+</body>
+</html>

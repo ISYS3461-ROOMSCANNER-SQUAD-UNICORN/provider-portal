@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Log in · Provider Portal mock</title>
+<link rel="stylesheet" href="../_design/mock.css">
+<style>
+  /* ponytail: page-local layout only, tokens only */
+  .top-states { display: flex; justify-content: center; margin-bottom: var(--s6); }
+  .auth h1 + p { margin-top: var(--s1); }
+</style>
+</head>
+<body>
+<div class="auth">
+  <div class="auth-card">
+    <div class="top-states">
+      <div class="states" data-states="Ready:ready,Loading:loading,Wrong password:wrong,Not activated:inactive,Locked:locked"></div>
+    </div>
+    <div class="auth-brand"><span class="logo"><i data-lucide="bed-double"></i></span>RoomScanner Provider Portal</div>
+
+    <section class="card">
+      <div class="card-body stack">
+        <div>
+          <h1>Log in</h1>
+          <p class="muted">Manage bookings, rooms and payouts for your hotel.</p>
+        </div>
+
+        <!-- Locked: 5 failed tries in 60 s, email and phone counted together (PP-LOGIN-M02) -->
+        <div class="alert alert-danger" role="alert" data-state="locked">
+          <i data-lucide="lock"></i>
+          <div><strong>Too many attempts. Try again in 15 minutes.</strong> We paused log in for this account to keep it safe.</div>
+        </div>
+        <!-- Password login only after activation (PP-REG-S03) -->
+        <div class="alert alert-warning" role="alert" data-state="inactive">
+          <i data-lucide="mail-warning"></i>
+          <div><strong>Activate your account first.</strong> Open the link we emailed to you.
+            <div style="margin-top: 8px"><a class="btn btn-sm" href="activate.html?state=resent">Resend activation link</a></div></div>
+        </div>
+
+        <a class="btn btn-block" href="google-details.html" data-state="ready wrong inactive locked">Continue with Google</a>
+        <div class="or" data-state="ready wrong inactive locked">or</div>
+
+        <!-- ponytail: mock submit goes straight to bookings (PP-LOGIN-S01, S02, M01) -->
+        <form class="form" action="../S4-Booking/bookings.html" novalidate>
+          <div class="field">
+            <label for="id" data-state="ready">Email or phone</label>
+            <label for="id-filled" data-state="loading wrong inactive locked">Email or phone</label>
+            <input class="input" id="id" autocomplete="username" placeholder="frontdesk@harbormist.com" data-state="ready">
+            <input class="input" id="id-filled" autocomplete="username" value="+1 212 555 0148" data-state="loading wrong inactive locked">
+            <span class="hint">For phone, start with the country code, like +1 212 555 0148.</span>
+          </div>
+
+          <div class="field">
+            <label for="pw" data-state="ready">Password</label>
+            <label for="pw-filled" data-state="loading inactive locked">Password</label>
+            <label for="pw-bad" data-state="wrong">Password</label>
+            <input class="input" id="pw" type="password" autocomplete="current-password" data-state="ready">
+            <input class="input" id="pw-filled" type="password" value="Harbor#2026" data-state="loading inactive locked">
+            <input class="input" id="pw-bad" type="password" value="Harbor#2025" aria-invalid="true" aria-describedby="pw-err" data-state="wrong">
+            <span class="err" id="pw-err" data-state="wrong"><i data-lucide="circle-alert"></i>Email, phone or password is wrong. Check them and try again.</span>
+          </div>
+
+          <button class="btn btn-primary btn-block" type="submit" data-state="ready wrong inactive">Log in</button>
+          <button class="btn btn-primary btn-block" type="button" aria-busy="true" data-state="loading"><span class="spinner" aria-hidden="true"></span>Logging in…</button>
+          <button class="btn btn-primary btn-block" type="button" disabled aria-disabled="true" data-state="locked">Log in</button>
+        </form>
+      </div>
+    </section>
+
+    <p class="auth-foot">New to RoomScanner? <a href="register.html">Create an account</a></p>
+  </div>
+</div>
+
+<script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+<script src="../_design/mock.js"></script>
+</body>
+</html>

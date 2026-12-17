@@ -1,9 +1,9 @@
 import FeatureWorkspace from '../../../shared/components/FeatureWorkspace.jsx'
 
-export default function PropertyPage() {
+export default function RoomListingPage() {
   return (
     <div>
-      <FeatureWorkspace title="Rooms" description="Branches, rooms, amenities and images." slice="S2" />
+      <FeatureWorkspace title="RoomListingPage" description="Branches, rooms, amenities and images." slice="S2" />
     </div>
   )
 }

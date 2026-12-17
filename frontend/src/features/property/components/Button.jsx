@@ -1,18 +1,20 @@
+export function Button({ as: Component = "button", variant = "primary", className = "", ...props }) {
+  const buttonClass = `inline-flex items-center justify-center border no-underline transition-colors rounded-[10px] h-10 px-4 font-medium disabled:opacity-30 disabled:cursor-not-allowed ${getVariantStyles(variant)} ${className}`
+  return (
+    <Component
+      {...props}
+      className={buttonClass}
+    />
+  )
+}
 
-export function Button({
-    children,
-    className = '',
-    ...props
-}) {
-    const buttonClass = `btn ${className}`
-
-    // Otherwise, render a normal button
-    return (
-        <button
-            className={buttonClass}
-            {...props}
-        >
-            {children}
-        </button>
-    )
+function getVariantStyles(variant) {
+  switch (variant) {
+    case "primary":
+      return "bg-[#235e55] border-[#235e55] text-white! hover:bg-[#18473f]"
+    case "secondary":
+      return "bg-white border-[#235e55] text-[#235e55]! hover:bg-[#edf4f0]"
+    default:
+      throw new Error(`Invalid variant: ${variant}`)
+  }
 }

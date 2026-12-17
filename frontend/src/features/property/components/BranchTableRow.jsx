@@ -1,4 +1,5 @@
 import { Link } from 'react-router'
+import { Pencil } from 'lucide-react'
 import { Button } from './Button'
 
 export function BranchTableRow({ branch, reloadTableFunction }) {
@@ -9,11 +10,17 @@ export function BranchTableRow({ branch, reloadTableFunction }) {
             <td>{ branch.city }, { branch.country }</td>
             <td>{ branch.timezone }</td>
             <td>
-                <div>
-                    <Button>
-                        <Link to={`/properties/${branch.id}/rooms`}>View rooms</Link>
+                <div className="flex items-center justify-start gap-2">
+                    <Button as={Link} to={`/properties/${branch.id}/rooms`} variant="secondary">
+                        Rooms
                     </Button>
-                    <Link to={`/properties/${branch.id}/edit`}>Add edit icon here</Link>
+                    <Link
+                        to={`/properties/${branch.id}/edit`}
+                        aria-label={`Edit ${branch.name}`}
+                        className="inline-flex size-10 items-center justify-center rounded-[10px] text-[#235e55]! hover:bg-[#edf4f0]"
+                    >
+                        <Pencil className="size-4" aria-hidden="true" />
+                    </Link>
                 </div>
             </td>
         </tr>

@@ -24,7 +24,7 @@ let result = [{
 function useGetBranches() {
     const [branches, setBranches] = useState([])
 
-    async function fetchBranches () {
+    async function fetchBranches() {
         // const result = await loadBranches()
         setBranches(result)
     }

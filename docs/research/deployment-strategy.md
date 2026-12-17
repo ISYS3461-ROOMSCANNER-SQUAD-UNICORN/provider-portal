@@ -38,8 +38,16 @@ Browser / CP  --HTTPS-->  Caddy  --/api/*, /partner/*-->  backend-1 or backend-2
 - Containers find each other by service name on Docker's private network. Databases and
   Redis publish no ports at all.
 
-**VPS size:** 3 Postgres + 2 Redis + 2 Spring Boot copies need about **4 GB RAM**
-(estimate, to check once the full app runs). Provider and plan: **to check**.
+**VPS:** 1 CPU, 2 GB RAM, 20 GB disk, Ubuntu 24.04 LTS, SSH on port 24700.
+
+- Measured locally (17 Dec), the current stack uses about 715 MB: backend about 576 MB, the
+  three Postgres about 112 MB, everything else under 30 MB. Ubuntu and Docker add 200–300 MB.
+  2 GB leaves room for the features still to come. The first plan had 1 GB, which was too tight.
+- Add 2 GB of swap as a safety net, and cap Java's memory (`JAVA_TOOL_OPTIONS=-Xmx512m`).
+- 1 CPU is enough for a team-only project. The backend takes longer to start, so a deploy
+  means about a minute of downtime. Don't deploy right before the demo.
+- Images are built on GitHub Actions, never on the VPS. A Maven build needs more RAM than we have.
+- Two backend copies (S04) may not fit in 2 GB. Check `docker stats` before turning on the second copy.
 
 ## 2. Data survives a redeploy
 
@@ -123,12 +131,79 @@ restored doesn't count.
 | Domain expires | It must stay valid until after the demo (13 Jan). |
 | Passwords leak | Never in git. Change them in `.env` and restart if one leaks. |
 
-## 9. Setup checklist (Duc Anh, Thu 17 Dec)
+## 9. Security and firewall rules
+
+### Firewall (ufw on the VPS)
+
+Default: block everything coming in, allow everything going out. Then open only:
+
+| Port | From | Why |
+| --- | --- | --- |
+| 24700/tcp | Anywhere | SSH (our server uses 24700, not 22) |
+| 80/tcp | Anywhere | Caddy: getting the HTTPS certificate, and sending HTTP to HTTPS |
+| 443/tcp | Anywhere | Caddy: website, API and CP's calls |
+| Everything else | Blocked | Postgres 5432, Redis 6379, backend 8080 are never reachable from outside |
+
+```sh
+ufw default deny incoming
+ufw default allow outgoing
+ufw allow 24700/tcp   # do this first, or you lock yourself out
+ufw allow 80/tcp
+ufw allow 443/tcp
+ufw enable
+ufw status verbose
+```
+
+If you do get locked out, use Console (VNC) in the VPS panel. If the provider's panel has its
+own firewall (the Network tab), set the same rules there too (**to check**).
+
+**Docker skips ufw.** A port published with `ports:` in Compose is open to the internet even
+if ufw blocks it, because Docker writes its own network rules. So in `compose.prod.yaml`:
+
+- Only Caddy has `ports:` (80 and 443).
+- Postgres, Redis, the backend and the frontend have **no** `ports:` at all. They talk over
+  Docker's private network.
+- To look at a database from a laptop, use an SSH tunnel. Never open its port.
+
+Test it from your laptop after setup: `Test-NetConnection <vps-ip> -Port 5432` must fail, and
+so must 6379 and 8080.
+
+### SSH
+
+- Log in with SSH keys only: `PasswordAuthentication no` in `/etc/ssh/sshd_config`.
+- No root login: `PermitRootLogin no`. Work as the `deploy` user, with sudo.
+- `fail2ban` blocks IPs that keep failing to log in. Set its port to 24700.
+- Only team members' keys and the GitHub deploy key are in `authorized_keys`. Remove a key
+  when someone no longer needs access.
+
+### App level
+
+- HTTPS only. Caddy sends every HTTP request to HTTPS.
+- `/partner/*` only accepts CP's server IP (Caddy), and the backend still checks CP's API
+  key (#130).
+- The backend already blocks every route except health and the country list until login is
+  built. Actuator shows only `/actuator/health`, with no details.
+- Databases and Redis have long random passwords, even though nothing outside can reach them.
+
+### Keeping it patched
+
+- Turn on `unattended-upgrades` for Ubuntu security updates.
+- Image versions are pinned (`postgres:16-alpine`, `redis:7-alpine`, `caddy:2`).
+  Run `docker compose pull` once a month to get security fixes.
+- Turn on two-step login for the VPS provider account. Anyone who gets into that account can
+  open the console and reset the root password, without needing SSH.
+
+## 10. Setup checklist (Duc Anh, Thu 17 Dec)
 
 **Server**
 
-- [ ] SSH in. Create a `deploy` user with sudo, add our SSH keys, turn off password login.
-- [ ] Firewall: allow only 22, 80, 443 (`ufw allow OpenSSH`, `ufw allow 80,443/tcp`, `ufw enable`).
+- [ ] Turn on two-step login for the VPS provider account.
+- [ ] SSH in on port 24700. Create a `deploy` user with sudo and add our SSH keys.
+- [ ] Log in as `deploy` with a key in a **second** window. Only then set
+      `PasswordAuthentication no` and `PermitRootLogin no`, and restart SSH.
+- [ ] Firewall: allow 24700, 80, 443 and nothing else (section 9).
+- [ ] Install `fail2ban` (port 24700) and `unattended-upgrades`.
+- [ ] Add 2 GB of swap.
 - [ ] Install Docker and the Compose plugin (Docker's official guide for the server's OS).
 - [ ] Limit Docker log size in `/etc/docker/daemon.json`.
 
@@ -144,6 +219,7 @@ restored doesn't count.
 - [ ] `docker compose -f compose.prod.yaml up -d --wait`
 - [ ] Open `https://pp.<our-domain>`: the website loads with a valid lock icon.
 - [ ] `https://pp.<our-domain>/actuator/health` shows `{"status":"UP"}`.
+- [ ] From a laptop, ports 5432, 6379 and 8080 on the VPS IP are closed (section 9).
 
 **Auto-deploy**
 

@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-// import loadBranches from "../api/Service"
+// import loadBranches from "../api/branchService"
 
 // TODO: DELETE after backend is on
 let result = [{
@@ -21,7 +21,7 @@ let result = [{
 // TODO: DELETE after backend is on
 // result = []
 
-function useGetBranches() {
+function useGetBranches()  {
     const [branches, setBranches] = useState([])
 
     async function fetchBranches() {

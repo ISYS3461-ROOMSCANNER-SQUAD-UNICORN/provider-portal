@@ -8,12 +8,14 @@ export default function PropertyPage() {
     <div className="flex flex-col gap-6">
       <FeatureWorkspace title="Properties" description="Branches, rooms, amenities and images." slice="S2" />
 
+      {/* Button: Add branch */}
       <div className="flex justify-end">
         <Button as={Link} to={`/properties/new`}>
           Add branch
         </Button>
       </div>
 
+      {/* Table: branches */}
       <BranchTable />
     </div>
   )

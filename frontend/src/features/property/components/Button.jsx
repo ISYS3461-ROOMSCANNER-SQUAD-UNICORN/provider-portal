@@ -1,4 +1,8 @@
-export function Button({ as: Component = "button", variant = "primary", className = "", ...props }) {
+export function Button({ 
+    as: Component = "button", 
+    variant = "primary", 
+    className = "", 
+    ...props}) {
   const buttonClass = `inline-flex items-center justify-center border no-underline transition-colors rounded-[10px] h-10 px-4 font-medium disabled:opacity-30 disabled:cursor-not-allowed ${getVariantStyles(variant)} ${className}`
   return (
     <Component

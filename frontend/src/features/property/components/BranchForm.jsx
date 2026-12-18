@@ -1,0 +1,179 @@
+import { Link, useParams } from 'react-router'
+import { Button } from './Button.jsx'
+import { FormField } from './FormField.jsx'
+import useBranchForm from '../hooks/useBranchForm'
+import useGetCountries from '../hooks/useGetCountries'
+import useGetCities from '../hooks/useGetCities'
+
+const inputClass =
+  'h-11 w-full rounded-[10px] border border-gray-300 bg-white px-3 text-base outline-none ' +
+  'focus:border-[#235e55] focus:ring-2 focus:ring-[#235e55]/20 ' +
+  'aria-invalid:border-red-600 ' +
+  'read-only:bg-gray-100 read-only:text-gray-500 disabled:bg-gray-100 disabled:text-gray-500'
+
+export function BranchForm() {
+  const { branchId } = useParams()
+  const { values, fieldErrors, errorCount, submitted, saving, isEdit, handleChange, handleSubmit } =
+    useBranchForm(branchId)
+
+  // Hooks
+  const { countries } = useGetCountries()
+  const { cities } = useGetCities(values.countryCode)
+
+  const selectedCountry = countries.find((country) => country.code === values.countryCode)
+  const selectedCity = cities.find((city) => String(city.id) === values.cityId)
+
+  return (
+    <form
+      noValidate
+      onSubmit={handleSubmit}
+      className="rounded-xl border border-[#dfe6e6] bg-white"
+    >
+      <div className="flex flex-col gap-6 p-8">
+        {/* Error summary */}
+        {submitted && errorCount > 0 && (
+          <div role="alert" className="rounded-[10px] bg-red-50 p-4 text-red-700">
+            <strong>
+              {errorCount === 1 ? '1 field needs fixing.' : `${errorCount} fields need fixing.`}
+            </strong>{' '}
+            Nothing was saved.
+          </div>
+        )}
+
+        {/* Branch name */}
+        <FormField
+          id="name"
+          label="Branch name"
+          required
+          hint="Customers see this next to your hotel name."
+          error={fieldErrors.name}
+        >
+          <input
+            id="name"
+            name="name"
+            className={inputClass}
+            placeholder="e.g. New York Midtown"
+            value={values.name}
+            onChange={handleChange}
+            aria-invalid={Boolean(fieldErrors.name)}
+          />
+        </FormField>
+
+        {/* Street address */}
+        <FormField id="address" label="Street address" required error={fieldErrors.address}>
+          <input
+            id="address"
+            name="address"
+            className={inputClass}
+            placeholder="Street, number, ZIP or postal code"
+            value={values.address}
+            onChange={handleChange}
+            aria-invalid={Boolean(fieldErrors.address)}
+          />
+        </FormField>
+
+        {/* Country and city (locked when editing, because the branch has rooms) */}
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+          {isEdit ? (
+            <>
+              <FormField id="countryCode" label="Country">
+                <input
+                  id="countryCode"
+                  className={inputClass}
+                  value={selectedCountry?.name ?? ''}
+                  readOnly
+                />
+              </FormField>
+              <FormField
+                id="cityId"
+                label="City"
+                hint="Locked because this branch has rooms. To open in another city, add a new branch."
+              >
+                <input
+                  id="cityId"
+                  className={inputClass}
+                  value={selectedCity?.name ?? ''}
+                  readOnly
+                />
+              </FormField>
+            </>
+          ) : (
+            <>
+              <FormField
+                id="countryCode"
+                label="Country"
+                required
+                hint="RoomScanner serves the USA and Canada only."
+                error={fieldErrors.countryCode}
+              >
+                <select
+                  id="countryCode"
+                  name="countryCode"
+                  className={inputClass}
+                  value={values.countryCode}
+                  onChange={handleChange}
+                  aria-invalid={Boolean(fieldErrors.countryCode)}
+                >
+                  <option value="">Choose a country</option>
+                  {countries.map((country) => (
+                    <option key={country.code} value={country.code}>
+                      {country.name}
+                    </option>
+                  ))}
+                </select>
+              </FormField>
+
+              <FormField
+                id="cityId"
+                label="City"
+                required
+                hint="Can't be changed once the branch has rooms."
+                error={fieldErrors.cityId}
+              >
+                <select
+                  id="cityId"
+                  name="cityId"
+                  className={inputClass}
+                  value={values.cityId}
+                  onChange={handleChange}
+                  disabled={!values.countryCode}
+                  aria-invalid={Boolean(fieldErrors.cityId)}
+                >
+                  <option value="">
+                    {values.countryCode ? 'Choose a city' : 'Choose a country first'}
+                  </option>
+                  {cities.map((city) => (
+                    <option key={city.id} value={city.id}>
+                      {city.name}
+                    </option>
+                  ))}
+                </select>
+              </FormField>
+            </>
+          )}
+        </div>
+
+        {/* Time zone: set from the city, never typed */}
+        <div className="flex flex-col gap-2">
+          <span className="text-sm font-medium text-gray-900">Time zone</span>
+          <span className={selectedCity ? 'text-gray-900' : 'text-gray-500'}>
+            {selectedCity ? selectedCity.timezone : 'Shown after you choose a city'}
+          </span>
+          <span className="text-sm text-gray-500">
+            Set from the city. Booking dates use this time zone.
+          </span>
+        </div>
+      </div>
+
+      {/* Buttons */}
+      <div className="flex items-center justify-end gap-3 border-t border-[#dfe6e6] px-8 py-5">
+        <Button as={Link} to="/properties" variant="secondary">
+          Cancel
+        </Button>
+        <Button type="submit" disabled={saving}>
+          {saving ? 'Saving…' : isEdit ? 'Save changes' : 'Save branch'}
+        </Button>
+      </div>
+    </form>
+  )
+}

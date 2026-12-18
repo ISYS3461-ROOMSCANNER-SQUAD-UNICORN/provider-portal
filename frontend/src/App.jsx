@@ -40,6 +40,7 @@ export default function App() {
           {/* Properties/Branches */}
           <Route path="/properties" element={<PropertyPage />} />
           <Route path="/properties/new" element={<BranchFormPage />} />
+          <Route path="/properties/:branchId/edit" element={<BranchFormPage />} />          
           <Route path="/properties/:branchId/rooms" element={<RoomListingPage />} />
           
           {/* Discounts */}

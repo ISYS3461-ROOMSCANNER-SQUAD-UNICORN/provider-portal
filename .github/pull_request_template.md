@@ -18,6 +18,7 @@ Closes #
 ## Checklist
 - [ ] It builds and runs on my machine
 - [ ] Tests pass
+- [ ] Follows `docs/coding-conventions.md`
 - [ ] No passwords, keys or `.env` files in the change
 - [ ] API contract updated if any request or reply changed
 - [ ] Assigned Reviewer set on the ticket

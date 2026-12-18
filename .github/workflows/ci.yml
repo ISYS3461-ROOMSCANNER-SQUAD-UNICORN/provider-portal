@@ -61,7 +61,7 @@ jobs:
         run: ./scripts/smoke.sh
       - name: Show application logs on failure
         if: failure()
-        run: docker compose logs --no-color backend frontend
+        run: docker compose logs --no-color
       - name: Stop this job's disposable stack
         if: always()
         run: docker compose down --volumes

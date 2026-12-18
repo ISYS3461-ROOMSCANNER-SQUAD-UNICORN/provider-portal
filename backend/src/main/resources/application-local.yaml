@@ -1,3 +1,7 @@
+spring:
+  mail:
+    host: ${MAIL_HOST:127.0.0.1}
+    port: ${MAIL_SMTP_PORT:1025}
 app:
   datasource:
     main:
@@ -13,3 +17,6 @@ app:
     cache:
       host: ${REDIS_CACHE_HOST:127.0.0.1}
       port: ${REDIS_CACHE_PORT:6380}
+  storage:
+    endpoint: ${STORAGE_ENDPOINT:http://127.0.0.1:${STORAGE_PORT:9090}}
+    bucket: roomscanner-images

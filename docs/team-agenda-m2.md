@@ -37,7 +37,7 @@ The session is for decisions, not for reading aloud. Come having done this:
 - **The app runs deployed:**
   - frontend and backend kept apart, on more than one machine, all in Docker
   - Postgres and Redis run as Docker containers on our own rented servers (D32, 19 Dec)
-  - all deployment goes through Lam
+  - Lam and Duc Anh handle deployment together
 - **Real calls to and from CP.** At Medium we can't demo against fake CP data. A fake CP (B9) is only for our own testing.
 - **Interview:** each person demos their own slice end to end, explains how the frontend and backend are built, and gives pros and cons with examples. The demo must not crash or give wrong results.
 - **Teamwork records:**
@@ -82,7 +82,7 @@ The session is for decisions, not for reading aloud. Come having done this:
 |---|---|---|---|
 | B3 Database tables | Duc Anh | Every table from the ERD, created automatically. After this, owners add their own table changes | Tue 15 Dec |
 | B1 Docker compose | Duc Anh | One command runs the backend, frontend, 3 Postgres and Redis on your laptop | Tue 15 Dec |
-| E1a Servers live | Lam | The bare app runs on our rented servers. From here, every merged feature gets deployed | Lam sets (D32) |
+| E1a Servers live | Lam + Duc Anh | The bare app runs on our rented servers. From here, every merged feature gets deployed | Lam sets (D32) |
 | B6 Shared screen pieces | Lam | Buttons, inputs, the API helper, the login guard | Wed 16 Dec |
 | B7 One error format | Song An | Every error looks the same to the screens and to CP | Wed 16 Dec |
 | C1.2 Log in | Huy | Real login, which B6's login guard plugs into | Wed 16 Dec |
@@ -136,6 +136,7 @@ The session is for decisions, not for reading aloud. Come having done this:
 | | B8 "Tell CP" queue | Fri 18 Dec |
 | | C5.2 Check customer payment · B2 Auto build + tests · D0 Lock CP fields | Sun 20 Dec |
 | | C5.3 Cancel makes a refund · C5.4 Refund job + tell CP | Sun 27 Dec |
+| | E1a Servers live with Lam: backups, deploy and roll-back steps, tell CP (D32) | Lam sets |
 | | E1c Two backend copies (stretch S04, taken 4 Dec) | After E1a |
 | | D8 Joint test with CP | Tue 29 Dec |
 | | D1 Contract v1.0 | Wed 30 Dec |
@@ -162,7 +163,7 @@ The session is for decisions, not for reading aloud. Come having done this:
 | | C3.4 Search: load more pages · C3.5 One provider's rooms · C3.3 Event top two (live link) · C3.6 Review eligibility for CP | Sun 27 Dec |
 | | D4 S3 works with CP · D7 Redis caching | Sun 3 Jan |
 | | E5 Practice demo run | Sat 9 Jan |
-| | E1a Servers live, then every deploy (D32) | Lam sets |
+| | E1a Servers live with Duc Anh: servers, Docker, Caddy, HTTPS (D32) | Lam sets |
 | **Dong** | B4 Bookings split USA/CA · B9 Fake CP | Fri 18 Dec |
 | | C4.1 Price quote + 15-min hold | Sun 20 Dec |
 | | C4.2 Book from CP | Tue 22 Dec |
@@ -208,7 +209,7 @@ A shared piece (orange) gets one extra look from the person who waits on it most
 - **Development cards:**
   - Flow: In Progress → Review → Staging → Deployment → Done.
   - The checklist includes "Works in the deployed app on our servers".
-  - Lam deploys and moves cards through Deployment.
+  - Lam or Duc Anh deploys and moves cards through Deployment.
   - Once the servers are live (E1a), cards go to Deployment as soon as they pass Staging. Until then, "done" means it works on your laptop.
 - **Records cards** (A, D0, D1, E6, E7, minutes, retros) don't go through Deployment. They go to Documentation, then Done.
 - Reply to every review comment. After merging, post the completion report on the card.

@@ -685,6 +685,8 @@ Right now each uses a different set of fields, and none include what CP needs fo
 - **No webhook any more** (D05), so nothing outside needs to call PP except CP.
 - **We run our own databases** as private Docker services on Render: three PostgreSQL 16 (main, bookings USA, bookings Canada) and two Redis 7 (logins, with a disk; cache, without). Only the website and backend are public. Self-run databases have no automatic backups, so a nightly job copies all three PostgreSQL databases to Cloudflare R2.
 
+**🔄 Update (19 Dec 2026): we move to our own rented servers (D32).** Render is replaced by rented servers (VPS). Each server runs a front-door server (Caddy) that gets free, trusted HTTPS certificates by itself, which is the 22 Nov choice above. Lam and Duc Anh handle deployment together.
+
 **Decide with:** CP
 
 ---
@@ -911,6 +913,25 @@ Right now each uses a different set of fields, and none include what CP needs fo
 
 ---
 
+### D32. Render or our own rented servers
+
+**What we're deciding:** keep PP on Render, or move to our own rented servers (VPS) with Caddy in front. Caddy is a small front-door program that handles HTTPS and checks who's calling. Ticket #135.
+
+> **Requirement source** (close paraphrase; check exact wording at the page given):
+> - **DEP-M01** (Common Req p.13): Subsystems run on separate networked machines and talk over the network.
+> - **DEP-M02** (Common Req p.13): The system is deployed with Docker.
+
+| Option | Good | Bad |
+|---|---|---|
+| Stay on Render | Already approved by Dr. Tri (4 Dec). Restarts, HTTPS and backups handled for us. | Each part is set up as its own service; less control. |
+| **Our own rented servers** | Runs our Docker compose file as it is. Full control. Direct HTTPS between PP and CP with Caddy, no VPN. | We look after the servers: updates, backups, restarts. Frontend and backend need separate servers. |
+
+**✅ PP team decision (19 Dec 2026):** move to our own rented servers. **Lam and Duc Anh handle deployment together.** Still to confirm on #129: how many servers (at least 2, so the frontend and backend are on separate machines), the provider and monthly cost, who pays, and the go-live date. Then tell CP our new web addresses.
+
+**Decide with:** PP team
+
+---
+
 ## Summary of Recommendations
 
 | # | Decision | Recommendation | Decide with | PP team decision |
@@ -936,7 +957,7 @@ Right now each uses a different set of fields, and none include what CP needs fo
 | D19 | Duplicates | Database blocks them | CP | ✅ As recommended. 🔄 4 Dec: also covers cancel and money-back resends |
 | D20 | Change notices | Save, then retry | CP | ✅ As recommended. 🔄 4 Dec: no retry limit; order by `version` |
 | D21 | System identity | Signed short-lived passes | CP | ✅ As recommended. 🔄 4 Dec: live connection closed hourly |
-| D22 | Encryption | Front-door server with own certificate | CP | ✅ Public servers, free trusted certificates. 🔄 29 Nov: hosted on Render, whose router gives HTTPS; no own front-door server. 🔄 4 Dec: Render confirmed; own databases on Render with nightly backup |
+| D22 | Encryption | Front-door server with own certificate | CP | ✅ Public servers, free trusted certificates. 🔄 29 Nov: hosted on Render, whose router gives HTTPS; no own front-door server. 🔄 4 Dec: Render confirmed; own databases on Render with nightly backup. 🔄 19 Dec: own rented servers with Caddy (D32) |
 | D23 | Live events | Normal request, then push over STOMP; PP runs connection | CP | ✅ As recommended. 🔄 4 Dec: request and reply both on the STOMP connection |
 | D24 | Top-two rules | Tie → more reviews; send 0–2 | CP | ✅ As recommended |
 | D25 | Membership check | Remove MEMBER-01 | CP | ✅ As recommended |
@@ -946,6 +967,7 @@ Right now each uses a different set of fields, and none include what CP needs fo
 | D29 | Dates | Property-local stay dates | CP | ✅ As recommended |
 | D30 | Contract | Publish v0.3 with change list | CP | ✅ As recommended. 🔄 v0.4 out 2 Dec; v0.5 asked 4 Dec |
 | D31 | PMS | Ask lecturer | Lecturer | ✅ As recommended. 🔄 4 Dec: closed, partner squad is Ultimo only |
+| D32 | Hosting | Own rented servers or Render | PP | ✅ Own rented servers, Lam and Duc Anh deploy (19 Dec) |
 
 ## Sources
 

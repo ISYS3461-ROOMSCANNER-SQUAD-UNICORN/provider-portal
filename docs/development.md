@@ -39,6 +39,13 @@ Default addresses:
 | Booking Canada PostgreSQL | 127.0.0.1:5434, database booking_ca |
 | Login Redis | 127.0.0.1:6379 |
 | Cache Redis | 127.0.0.1:6380 |
+| Email catcher (Mailpit): every email the app sends | http://127.0.0.1:8025 (SMTP on 1025) |
+| Photo storage (S3Mock, stands in for Cloudflare R2) | http://127.0.0.1:9090, bucket roomscanner-images |
+
+Their settings are ready in `application-local.yaml` (`spring.mail.*`, `app.storage.*`),
+but no code uses them yet. Add `spring-boot-starter-mail` or the AWS S3 client when you
+need them. Use path-style S3 calls so the same code works on R2. MinIO is not used:
+its image is no longer on Docker Hub.
 
 All published Compose ports bind to loopback. Change host ports in .env if another
 project already uses them. Backend container connections use Docker service names,
@@ -52,11 +59,12 @@ docker compose down
 ```
 
 Stopping keeps database volumes. A deliberate local reset is
-`docker compose down --volumes`; it deletes this project's local databases and login Redis data.
+`docker compose down --volumes`; it deletes this project's local databases, login Redis data and stored photos.
 Never use that command against data you want to keep.
 
 If ports changed, pass the URLs to smoke.sh, for example
-`./scripts/smoke.sh http://127.0.0.1:8082 http://127.0.0.1:8090`.
+`./scripts/smoke.sh http://127.0.0.1:8082 http://127.0.0.1:8090 http://127.0.0.1:8026 http://127.0.0.1:9091`
+(frontend, backend, email catcher, photo storage).
 
 ## Native code editing with hot reload
 
@@ -65,7 +73,7 @@ already running, first stop just the app containers to release their host ports:
 
 ```sh
 docker compose stop frontend backend
-docker compose up -d --wait db-main db-booking-us db-booking-ca redis-login redis-cache
+docker compose up -d --wait db-main db-booking-us db-booking-ca redis-login redis-cache mailpit storage
 ```
 
 Terminal 1, from backend:

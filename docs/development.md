@@ -139,9 +139,13 @@ Main JPA scanning covers auth, profile, property, discount and payment. Booking 
 not registered in that persistence unit. The Booking owner can use the qualified shard
 JdbcTemplate beans when implementing routing; routing is not implemented by the scaffold.
 
-Main V1 creates country and seeds US/CA service-country data. This is reference data,
-not the full M2 demo dataset. Booking V1 creates an empty booking schema in each country
-database. The remaining ERD tables, constraints and booking logic are still slice work.
+Main V1 creates country and seeds US/CA service-country data. Main V2–V16 add the
+remaining ERD tables and seven shared amenity codes. Booking V1 creates the booking
+schema; V2–V5 create the four domain tables in public in each country database, matching
+the scaffold's default search path. Business workflows, city seeds agreed with CP and
+the full M2 demo dataset remain feature work. The schema includes the room capacity
+agreed at the 15 Dec meeting. See [database migrations](database-migrations.md) for
+the version map, constraints and differences from the submitted M1 design.
 
 Add new versioned migrations; never edit an already-applied migration. Both booking
 databases must receive the same booking migration version. Hibernate validates the

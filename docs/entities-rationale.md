@@ -2,8 +2,8 @@
 
 **Team:** Provider Portal (PP)
 **Backend:** modular monolith (Spring Boot 3 + Spring Modulith, PostgreSQL, Redis)
-**Prepared:** 26 Nov 2026. **Updated:** 4 Dec 2026 (architecture review, round 5).
-**Status:** Field-level reasons for the data model. It matches the design report (section 3) and the ER diagram (`diagrams/entities-erd.drawio.png`) as of 4 Dec, round 5. Change all three together.
+**Prepared:** 26 Nov 2026. **Updated:** 18 Dec 2026 (database migrations; 15 Dec team capacity decision).
+**Status:** Field-level reasons for the data model. The ER diagrams and migrations now include the combined room capacity agreed on 15 Dec. The submitted Milestone 1 design report remains the 4 Dec snapshot; its omission of maximum guests is superseded by the meeting decision below. Implementation details and migration order are in [database-migrations.md](database-migrations.md).
 
 **Built from:**
 
@@ -302,6 +302,7 @@ Each table has one owner (R2). Other modules call the owner's external service i
 | `name` | text | Shown to customers. | PP-SEARCH-S03 |
 | `bed_type` | enum `BUNK_BED`, `SINGLE_TWIN_BED`, `DOUBLE_BED` (contract codes) | "Offered room types" and CP's bed filter. | PP-SEARCH-S02, CP-SEARCH-S01 |
 | `quantity` | integer > 0 | How many identical rooms exist. Cannot be lowered below the rooms in use (§4.11). | PP-ROOM-S02, SRS §2.4 |
+| `capacity` | integer > 0, required | One combined adult/child guest limit per room. Separate adult and child limits were considered, then the simpler combined field was agreed. No default guest limit is invented. | PP team meeting, 15 Dec 2026, about 17:00–23:15 |
 | `price_per_night` | integer, cents | Whole cents: no rounding errors. | PP-SEARCH-S03, E10 |
 | `currency` | char(3), always `USD` | The contract's money shape carries a currency. Cheap now, painful to add later. | D01, contract §3.2 |
 | `description` | text, optional | Room details page. | PP-ROOM-S03 |
@@ -323,7 +324,6 @@ Each table has one owner (R2). Other modules call the owner's external service i
 - **Not stored, on purpose:**
   - **Available quantity.** It depends on the dates asked for, so it is calculated (D11). A stored number would be wrong for every other date range.
   - **Discount.** Lives in `room_discount`, owned by Discount.
-  - **Maximum guests.** The SRS rule is only `rooms ≤ adults + children` (PP-BOOK-S02). No requirement, no field (R1).
   - **A branch's starting price.** It is the cheapest `price_per_night` among the branch's rooms, whatever dates are asked; search sorts by it. Worked out in the search query, so it can never be out of step.
 - **Rejected: one row per physical room.** More screens and logic with no requirement behind them.
 - **Rejected: a per-date availability table** (room, date, rooms booked), suggested in team review. It is a second copy of what bookings and holds already say, so every booking, cancellation, hold and quantity edit would have to keep it in step. Rooms are in the main database and bookings in the booking databases, so the counter and the bookings could not be saved in one transaction (R3), which is how double-booking creeps in. Counting bookings and live holds under the per-room lock (D11, §7) is always correct. If date-range search ever gets slow, the fix is a cache, not a stored copy.
@@ -375,7 +375,7 @@ Each table has one owner (R2). Other modules call the owner's external service i
 |---|---|---|---|
 | `id` | UUID, key | **Same ID** as the original room. "Retain identity". | PP-ROOM-S04 |
 | `branch_id` | → `branch` | Which property it belonged to. A real link: branches are never deleted. | PP-ROOM-S04 |
-| `name`, `bed_type`, `quantity`, `price_per_night`, `currency` | as in `room_listing` | The preserved record. | PP-ROOM-S04 |
+| `name`, `bed_type`, `quantity`, `capacity`, `price_per_night`, `currency` | as in `room_listing` | The preserved record, including the combined guest capacity agreed on 15 Dec. | PP-ROOM-S04; 15 Dec team meeting |
 | `description` | text, optional | As in `room_listing`. | PP-ROOM-S04 |
 | `amenities` | list of codes (JSON) | Snapshot of the amenity links. | PP-ROOM-S04 |
 | `images` | list of paths (JSON) | Snapshot of the image rows. | PP-ROOM-S04 |

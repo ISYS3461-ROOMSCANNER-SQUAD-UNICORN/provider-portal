@@ -1,39 +1,55 @@
-import { useState, useEffect } from 'react'
-// import loadBranches from "../api/branchService"
+import { useEffect, useState } from 'react'
+import { loadBranches } from '../api/branches'
 
 // TODO: DELETE after backend is on
-let result = [{
+let MOCK_BRANCHES = [{
     "id": "1",
     "name": "Test branch 1",
     "address": "123 Test Ave",
-    "city": "Test City",
-    "country": "US",
-    "timezone": "America/Test",
+    "cityName": "Test City",
+    "countryCode": "US",
+    "timeZone": "America/Test",
 }, {
     "id": "2",
     "name": "Test branch 2",
     "address": "321 Test Ave",
-    "city": "Test City",
-    "country": "US",
-    "timezone": "America/Test",
+    "cityName": "Test City",
+    "countryCode": "US",
+    "timeZone": "America/Test",
 }]
 
-// TODO: DELETE after backend is on
-// result = []
+export default function useGetBranches() {
+  const [branches, setBranches] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState(null)
+  const [reloadCount, setReloadCount] = useState(0)
 
-function useGetBranches()  {
-    const [branches, setBranches] = useState([])
+  useEffect(() => {
+    const controller = new AbortController()
 
     async function fetchBranches() {
-        // const result = await loadBranches()
+      try {
+        const result = await loadBranches(controller.signal)
+        // const result=MOCK_BRANCHES //TODO: Remove after backend is up
         setBranches(result)
+      } catch (err) {
+        if (err.name === 'AbortError') return
+        setError(err)
+      } finally {
+        if (!controller.signal.aborted) setLoading(false)
+      }
     }
 
-    useEffect(() => {
-        fetchBranches()
-    }, [])
+    fetchBranches()
+    return () => controller.abort()
+  }, [reloadCount])
 
-    return { branches, fetchBranches }
+  // "Try again" button: show the loading state again, then re-run the effect.
+  function retry() {
+    setLoading(true)
+    setError(null)
+    setReloadCount((count) => count + 1)
+  }
+
+  return { branches, loading, error, retry }
 }
-
-export default useGetBranches

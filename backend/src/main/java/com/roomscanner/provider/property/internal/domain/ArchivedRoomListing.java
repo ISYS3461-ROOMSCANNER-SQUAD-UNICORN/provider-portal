@@ -42,6 +42,7 @@ public class ArchivedRoomListing {
     @Column(name = "price_per_night", nullable = false)
     private Integer pricePerNight;
 
+    @JdbcTypeCode(SqlTypes.CHAR)
     @Column(name = "currency", nullable = false, length = 3)
     private String currency;
 

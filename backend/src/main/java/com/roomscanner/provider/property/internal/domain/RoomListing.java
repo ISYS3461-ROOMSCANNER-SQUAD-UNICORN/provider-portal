@@ -17,6 +17,9 @@ import jakarta.persistence.JoinTable;
 import jakarta.persistence.ManyToMany;
 import jakarta.persistence.Table;
 
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
+
 @Entity
 @Table(name = "room_listing")
 public class RoomListing {
@@ -44,6 +47,7 @@ public class RoomListing {
     @Column(name = "price_per_night", nullable = false)
     private Integer pricePerNight;
 
+    @JdbcTypeCode(SqlTypes.CHAR)
     @Column(name = "currency", nullable = false, length = 3)
     private String currency;
 
@@ -69,7 +73,7 @@ public class RoomListing {
     @ManyToMany
     @JoinTable(
         name = "room_amenity",
-        joinColumns = @JoinColumn(name = "room_listing_id"),
+        joinColumns = @JoinColumn(name = "room_id"),
         inverseJoinColumns = @JoinColumn(name = "amenity_code")
     )
     private Set<Amenity> amenities = new HashSet<>();

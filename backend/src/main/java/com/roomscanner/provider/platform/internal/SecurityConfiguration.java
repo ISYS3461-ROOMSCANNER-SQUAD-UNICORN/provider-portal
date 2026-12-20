@@ -18,8 +18,11 @@ class SecurityConfiguration {
     SecurityFilterChain scaffoldSecurity(HttpSecurity http) throws Exception {
         return http
                 .authorizeHttpRequests(requests -> requests
-                        .requestMatchers(HttpMethod.GET, "/actuator/health",
-                                "/api/v1/reference/countries").permitAll()
+                        .requestMatchers(HttpMethod.GET, 
+                                "/actuator/health",
+                                "/api/v1/reference/countries",
+                                "/api/v1/cities"
+                        ).permitAll()
                         .anyRequest().denyAll())
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .requestCache(AbstractHttpConfigurer::disable)

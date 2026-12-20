@@ -157,7 +157,7 @@ export function BranchForm() {
         <div className="flex flex-col gap-2">
           <span className="text-sm font-medium text-gray-900">Time zone</span>
           <span className={selectedCity ? 'text-gray-900' : 'text-gray-500'}>
-            {selectedCity ? selectedCity.timezone : 'Shown after you choose a city'}
+            {selectedCity ? selectedCity.timeZone : 'Shown after you choose a city'}
           </span>
           <span className="text-sm text-gray-500">
             Set from the city. Booking dates use this time zone.

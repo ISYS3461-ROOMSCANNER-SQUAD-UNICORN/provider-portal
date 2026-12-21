@@ -10,12 +10,11 @@ import { getServiceCountries } from "../api/countries"
 // }]
 
 // Each country looks like: { code: 'US', name: 'USA' }
-export default function useGetCountries() {
+export default function useGetCountries(enabled = true) {
   const [countries, setCountries] = useState([])
 
   async function fetchCountries() {
       try {
-        // TODO: replace with your real endpoint
         const result = await getServiceCountries()
         setCountries(result)
       } catch (error) {
@@ -24,8 +23,8 @@ export default function useGetCountries() {
     }
 
   useEffect(() => {
-    fetchCountries()
-  }, [])
+    if (enabled) fetchCountries()
+  }, [enabled])
 
   return { countries }
 }

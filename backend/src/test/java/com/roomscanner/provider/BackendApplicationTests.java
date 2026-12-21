@@ -1,5 +1,6 @@
 package com.roomscanner.provider;
 
+import org.flywaydb.core.Flyway;
 import org.junit.jupiter.api.Test;
 import org.springframework.context.annotation.Import;
 import org.springframework.test.annotation.DirtiesContext;
@@ -29,6 +30,8 @@ class BackendApplicationTests {
     @Autowired @Qualifier("mainJdbcTemplate") JdbcTemplate main;
     @Autowired @Qualifier("bookingUsJdbcTemplate") JdbcTemplate usa;
     @Autowired @Qualifier("bookingCaJdbcTemplate") JdbcTemplate canada;
+    @Autowired @Qualifier("bookingUsFlyway") Flyway usaMigrations;
+    @Autowired @Qualifier("bookingCaFlyway") Flyway canadaMigrations;
     @Autowired @Qualifier("loginRedisTemplate") StringRedisTemplate loginRedis;
     @Autowired @Qualifier("cacheRedisTemplate") StringRedisTemplate cacheRedis;
 
@@ -46,8 +49,11 @@ class BackendApplicationTests {
         assertThat(usa.queryForObject("select current_database()", String.class)).isEqualTo("booking_us");
         assertThat(canada.queryForObject("select current_database()", String.class)).isEqualTo("booking_ca");
         for (var shard : new JdbcTemplate[]{usa, canada}) {
-            assertThat(shard.queryForObject("select count(*) from flyway_schema_history where success", Integer.class)).isEqualTo(5);
             assertThat(shard.queryForObject("select count(*) from information_schema.tables where table_name = 'country'", Integer.class)).isZero();
+        }
+        for (var migrations : new Flyway[]{usaMigrations, canadaMigrations}) {
+            migrations.validate();
+            assertThat(migrations.info().pending()).isEmpty();
         }
     }
 

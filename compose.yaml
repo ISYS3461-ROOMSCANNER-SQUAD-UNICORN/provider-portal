@@ -26,6 +26,22 @@ x-redis: &redis
     retries: 20
 
 services:
+  cp-mock:
+    profiles: [fake-cp]
+    build: ./tools/fake-cp
+    environment:
+      CP_MOCK_ENABLED: ${CP_MOCK_ENABLED:-false}
+      CP_MOCK_STATE_DIR: /app/state
+    ports:
+      - "127.0.0.1:${CP_MOCK_PORT:-8091}:8091"
+    volumes:
+      - cp-mock-data:/app/state
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8091/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
   db-main:
     <<: *postgres
     environment:
@@ -76,6 +92,9 @@ services:
     environment:
       SPRING_PROFILES_ACTIVE: local
       BACKEND_PORT: "8080"
+      CP_MOCK_ENABLED: ${CP_MOCK_ENABLED:-false}
+      CP_BASE_URL: ${CP_BASE_URL:-}
+      CP_MOCK_BASE_URL: http://cp-mock:8091/partner/v1
       MAIN_DB_URL: jdbc:postgresql://db-main:5432/roomscanner
       BOOKING_US_DB_URL: jdbc:postgresql://db-booking-us:5432/booking_us
       BOOKING_CA_DB_URL: jdbc:postgresql://db-booking-ca:5432/booking_ca
@@ -121,3 +140,4 @@ volumes:
   booking-us-data:
   booking-ca-data:
   login-redis-data:
+  cp-mock-data:

@@ -1,6 +1,7 @@
 package com.roomscanner.provider;
 
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import java.util.function.Consumer;
 import javax.sql.DataSource;
@@ -26,7 +27,7 @@ class DatabaseMigrationTests {
     static JdbcTemplate canada;
 
     @BeforeAll
-    static void upgradeExistingV1Databases() {
+    static void upgradeExistingV1AndBookingV2Databases() {
         POSTGRES.start();
         main = database("roomscanner");
         usa = database("booking_us");
@@ -35,15 +36,26 @@ class DatabaseMigrationTests {
             String stream = jdbc == main ? "main" : "booking";
             var initial = migration(jdbc, stream).target("1").load();
             assertThat(initial.migrate().migrationsExecuted).isEqualTo(1);
-            Integer checksum = jdbc.queryForObject(
-                    "SELECT checksum FROM flyway_schema_history WHERE version = '1'", Integer.class);
+            var v1Checksums = checksums(jdbc);
+            String savedQuote = null;
+            if (jdbc != main) {
+                // #146's V2 may already be applied, including real quotes in booking.*.
+                migration(jdbc, stream).target("2").load().migrate();
+                savedQuote = insertQuote(jdbc, jdbc == usa ? "US-" : "CA-");
+            }
+            var existingChecksums = checksums(jdbc);
             var current = migration(jdbc, stream).load();
-            assertThat(current.migrate().migrationsExecuted).isEqualTo(jdbc == main ? 15 : 4);
+            int pending = current.info().pending().length;
+            assertThat(current.migrate().migrationsExecuted).isEqualTo(pending);
             current.validate();
+            assertThat(current.info().pending()).isEmpty();
             assertThat(current.migrate().migrationsExecuted).isZero();
-            assertThat(jdbc.queryForObject(
-                    "SELECT checksum FROM flyway_schema_history WHERE version = '1'", Integer.class))
-                    .isEqualTo(checksum);
+            assertThat(checksums(jdbc)).containsAll(v1Checksums).containsAll(existingChecksums);
+            if (savedQuote != null) {
+                assertThat(jdbc.queryForObject("SELECT adults FROM booking.price_quote WHERE id = ?",
+                        Integer.class, savedQuote)).isEqualTo(2);
+                jdbc.update("DELETE FROM booking.price_quote WHERE id = ?", savedQuote);
+            }
         }
     }
 
@@ -54,26 +66,86 @@ class DatabaseMigrationTests {
 
     @Test
     void allErdTablesExistInTheCorrectDatabases() {
-        assertThat(tables(main)).containsExactlyInAnyOrder("country", "city", "provider_account",
-                "refresh_token", "provider_profile", "branch", "room_listing", "room_image", "amenity",
+        assertThat(tables(main, "public")).containsExactlyInAnyOrder("country", "city", "provider_account",
+                "provider_profile", "branch", "room_listing", "room_image", "amenity",
                 "room_amenity", "archived_room_listing", "discount_package", "room_discount",
                 "provider_payment_account", "pms_subscription", "shedlock");
         for (var shard : List.of(usa, canada)) {
-            assertThat(tables(shard)).containsExactlyInAnyOrder(
+            assertThat(tables(shard, "booking")).containsExactlyInAnyOrder(
                     "price_quote", "booking", "return_payout", "outgoing_message");
+            assertThat(tables(shard, "public")).isEmpty();
         }
+        assertThat(tables(main, "booking")).isEmpty();
         assertThat(main.queryForList("SELECT code FROM country ORDER BY code", String.class))
                 .containsExactly("CA", "US");
         assertThat(main.queryForObject("SELECT count(*) FROM amenity", Integer.class)).isEqualTo(7);
         assertThat(usa.queryForList("""
                 SELECT table_name, column_name, data_type, is_nullable, column_default
-                FROM information_schema.columns WHERE table_schema = 'public'
+                FROM information_schema.columns WHERE table_schema = 'booking'
                   AND table_name <> 'flyway_schema_history' ORDER BY table_name, ordinal_position
                 """)).isEqualTo(canada.queryForList("""
                 SELECT table_name, column_name, data_type, is_nullable, column_default
-                FROM information_schema.columns WHERE table_schema = 'public'
+                FROM information_schema.columns WHERE table_schema = 'booking'
                   AND table_name <> 'flyway_schema_history' ORDER BY table_name, ordinal_position
                 """));
+    }
+
+    @Test
+    void cityNamesAreUniqueWithinEachCountryIgnoringCase() {
+        for (String duplicate : List.of("Example city", "EXAMPLE CITY")) {
+            assertThatThrownBy(() -> inTransaction(main, jdbc -> {
+                jdbc.update("INSERT INTO city VALUES (?, 'US', 'Example city', 'America/New_York')", UUID.randomUUID());
+                jdbc.update("INSERT INTO city VALUES (?, 'US', ?, 'America/New_York')", UUID.randomUUID(), duplicate);
+            })).isInstanceOf(DataIntegrityViolationException.class);
+        }
+        inTransaction(main, jdbc -> {
+            jdbc.update("INSERT INTO city VALUES (?, 'US', 'Example city', 'America/New_York')", UUID.randomUUID());
+            jdbc.update("INSERT INTO city VALUES (?, 'CA', 'Example city', 'America/Toronto')", UUID.randomUUID());
+        });
+    }
+
+    @Test
+    void localAccountsRequirePasswordsAndDeferGoogleColumns() {
+        assertThat(main.queryForList("""
+                SELECT column_name FROM information_schema.columns
+                WHERE table_schema = 'public' AND table_name = 'provider_account'
+                """, String.class)).doesNotContain("auth_provider", "google_subject");
+        assertThatThrownBy(() -> inTransaction(main, jdbc -> {
+            insertAccount(jdbc, "local@example.test");
+            jdbc.update("UPDATE provider_account SET password_hash = NULL WHERE email = 'local@example.test'");
+        })).isInstanceOf(DataIntegrityViolationException.class);
+    }
+
+    @Test
+    void bothShardsRequireAdultsAndAllowZeroChildren() {
+        for (var shard : List.of(usa, canada)) {
+            String prefix = shard == usa ? "US-" : "CA-";
+            for (String table : List.of("price_quote", "booking")) {
+                for (int invalidAdults : new int[]{0, -1}) {
+                    assertThatThrownBy(() -> inTransaction(shard, jdbc -> {
+                        String quote = insertQuote(jdbc, prefix);
+                        String id = table.equals("price_quote") ? quote
+                                : insertBooking(jdbc, prefix, quote, "request", "capture");
+                        // Enough children to satisfy the separate room-count rule.
+                        jdbc.update("UPDATE booking." + table + " SET adults = ?, children = 2 WHERE id = ?",
+                                invalidAdults, id);
+                    })).isInstanceOf(DataIntegrityViolationException.class);
+                }
+                assertThatThrownBy(() -> inTransaction(shard, jdbc -> {
+                    String quote = insertQuote(jdbc, prefix);
+                    String id = table.equals("price_quote") ? quote
+                            : insertBooking(jdbc, prefix, quote, "request", "capture");
+                    jdbc.update("UPDATE booking." + table + " SET children = -1 WHERE id = ?", id);
+                })).isInstanceOf(DataIntegrityViolationException.class);
+                inTransaction(shard, jdbc -> {
+                    String quote = insertQuote(jdbc, prefix);
+                    String id = table.equals("price_quote") ? quote
+                            : insertBooking(jdbc, prefix, quote, "request", "capture");
+                    assertThat(jdbc.update("UPDATE booking." + table + " SET adults = 1, children = 0 WHERE id = ?", id))
+                            .isEqualTo(1);
+                });
+            }
+        }
     }
 
     @Test
@@ -145,7 +217,7 @@ class DatabaseMigrationTests {
             inTransaction(shard, jdbc -> {
                 String quote = insertQuote(jdbc, prefix);
                 var other = shard == usa ? canada : usa;
-                assertThat(other.queryForObject("SELECT count(*) FROM price_quote WHERE id = ?",
+                assertThat(other.queryForObject("SELECT count(*) FROM booking.price_quote WHERE id = ?",
                         Integer.class, quote)).isZero();
             });
         }
@@ -160,13 +232,13 @@ class DatabaseMigrationTests {
                 insertPayout(jdbc, quote, "capture", 2, null);
                 insertPayout(jdbc, quote, "another-capture", 1, null);
                 jdbc.update("""
-                        INSERT INTO outgoing_message(id, type, quote_id, payload)
+                        INSERT INTO booking.outgoing_message(id, type, quote_id, payload)
                         VALUES (?, 'PAYOUT_UPDATED', ?, '{"booking":null}'::jsonb)
                         """, UUID.randomUUID(), quote);
-                assertThat(jdbc.queryForObject("SELECT count(*) FROM booking", Integer.class)).isZero();
-                assertThat(jdbc.queryForObject("SELECT count(*) FROM return_payout", Integer.class)).isEqualTo(3);
+                assertThat(jdbc.queryForObject("SELECT count(*) FROM booking.booking", Integer.class)).isZero();
+                assertThat(jdbc.queryForObject("SELECT count(*) FROM booking.return_payout", Integer.class)).isEqualTo(3);
                 assertThatThrownBy(() -> jdbc.update("""
-                        INSERT INTO outgoing_message(id, type, quote_id, payload)
+                        INSERT INTO booking.outgoing_message(id, type, quote_id, payload)
                         VALUES (?, 'PAYOUT_UPDATED', ?, '{}'::jsonb)
                         """, UUID.randomUUID(), "missing-quote"))
                         .isInstanceOf(DataIntegrityViolationException.class);
@@ -191,9 +263,9 @@ class DatabaseMigrationTests {
         inTransaction(usa, jdbc -> {
             String first = insertBooking(jdbc, "US-", insertQuote(jdbc, "US-"), "request-1", "capture-1");
             String second = insertBooking(jdbc, "US-", insertQuote(jdbc, "US-"), "request-2", "capture-2");
-            jdbc.update("UPDATE booking SET cancel_request_id = 'cancel-1', cancel_request_hash = 'hash' WHERE id = ?", first);
+            jdbc.update("UPDATE booking.booking SET cancel_request_id = 'cancel-1', cancel_request_hash = 'hash' WHERE id = ?", first);
             assertThatThrownBy(() -> jdbc.update(
-                    "UPDATE booking SET cancel_request_id = 'cancel-1', cancel_request_hash = 'hash' WHERE id = ?", second))
+                    "UPDATE booking.booking SET cancel_request_id = 'cancel-1', cancel_request_hash = 'hash' WHERE id = ?", second))
                     .isInstanceOf(DataIntegrityViolationException.class);
         });
     }
@@ -209,11 +281,15 @@ class DatabaseMigrationTests {
                 .locations("classpath:db/migration/" + stream).validateMigrationNaming(true);
     }
 
-    private static List<String> tables(JdbcTemplate jdbc) {
+    private static List<Map<String, Object>> checksums(JdbcTemplate jdbc) {
+        return jdbc.queryForList("SELECT version, checksum FROM flyway_schema_history WHERE success ORDER BY installed_rank");
+    }
+
+    private static List<String> tables(JdbcTemplate jdbc, String schema) {
         return jdbc.queryForList("""
                 SELECT table_name FROM information_schema.tables
-                WHERE table_schema = 'public' AND table_name <> 'flyway_schema_history'
-                """, String.class);
+                WHERE table_schema = ? AND table_name <> 'flyway_schema_history'
+                """, String.class, schema);
     }
 
     private static void inTransaction(JdbcTemplate jdbc, Consumer<JdbcTemplate> action) {
@@ -227,7 +303,7 @@ class DatabaseMigrationTests {
         UUID city = UUID.randomUUID();
         UUID branch = UUID.randomUUID();
         UUID room = UUID.randomUUID();
-        jdbc.update("INSERT INTO city VALUES (?, 'US', 'Example city', 'America/New_York')", city);
+        jdbc.update("INSERT INTO city VALUES (?, 'US', ?, 'America/New_York')", city, "Example city " + city);
         jdbc.update("INSERT INTO branch(id, provider_id, name, address, city_id) VALUES (?, ?, 'Example', 'Address', ?)",
                 branch, UUID.randomUUID(), city);
         String archive = table.equals("archived_room_listing")
@@ -244,15 +320,15 @@ class DatabaseMigrationTests {
     private static void insertAccount(JdbcTemplate jdbc, String email) {
         jdbc.update("""
                 INSERT INTO provider_account(id, email, phone, country_of_residence, company_name,
-                    address, password_hash, auth_provider, status)
-                VALUES (?, ?, ?, 'US', 'Example', 'Address', 'test-hash', 'LOCAL', 'PENDING_ACTIVATION')
+                    address, password_hash, status)
+                VALUES (?, ?, ?, 'US', 'Example', 'Address', 'test-hash', 'PENDING_ACTIVATION')
                 """, UUID.randomUUID(), email, UUID.randomUUID().toString());
     }
 
     private static String insertQuote(JdbcTemplate jdbc, String prefix) {
         String id = prefix + UUID.randomUUID();
         jdbc.update("""
-                INSERT INTO price_quote(id, customer_id, membership_tier, provider_id, branch_id, room_id,
+                INSERT INTO booking.price_quote(id, customer_id, membership_tier, provider_id, branch_id, room_id,
                     check_in, check_out, room_quantity, adults, children, nightly_price,
                     subtotal, discount_amount, total, currency, expires_at)
                 VALUES (?, 'customer', 'STANDARD', ?, ?, ?, CURRENT_DATE + 1, CURRENT_DATE + 2,
@@ -264,7 +340,7 @@ class DatabaseMigrationTests {
     private static String insertBooking(JdbcTemplate jdbc, String prefix, String quote, String request, String capture) {
         String id = prefix + UUID.randomUUID();
         jdbc.update("""
-                INSERT INTO booking(id, quote_id, request_id, request_hash, customer_id, customer_email,
+                INSERT INTO booking.booking(id, quote_id, request_id, request_hash, customer_id, customer_email,
                     customer_phone, customer_country, provider_id, branch_id, room_id, provider_name,
                     branch_name, branch_address, room_name, check_in, check_out, room_quantity, adults,
                     children, total_paid, discount_amount, currency, payment_reference, payer_order_id,
@@ -278,7 +354,7 @@ class DatabaseMigrationTests {
 
     private static void insertPayout(JdbcTemplate jdbc, String quote, String capture, int attempt, String request) {
         jdbc.update("""
-                INSERT INTO return_payout(id, quote_id, payment_reference, attempt_no, amount, currency,
+                INSERT INTO booking.return_payout(id, quote_id, payment_reference, attempt_no, amount, currency,
                     payer_paypal_account_id, status, version, request_id, request_hash)
                 VALUES (?, ?, ?, ?, 10000, 'USD', 'payer', 'PENDING', ?, ?, ?)
                 """, quote.substring(0, 3) + UUID.randomUUID(), quote, capture, attempt, attempt,

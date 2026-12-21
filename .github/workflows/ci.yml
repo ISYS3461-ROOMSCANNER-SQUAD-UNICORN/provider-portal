@@ -46,8 +46,19 @@ jobs:
       - run: npm test
       - run: npm run build
 
+  fake-cp:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - name: Verify fake CP against contract v0.5
+        run: node --test tools/fake-cp/*.test.mjs
+
   containers:
-    needs: [backend, frontend]
+    needs: [backend, frontend, fake-cp]
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -59,9 +70,23 @@ jobs:
         run: ./scripts/dev.sh
       - name: Verify the frontend-to-database path
         run: ./scripts/smoke.sh
+      - name: Start the fake CP with one environment switch
+        env:
+          CP_MOCK_ENABLED: 'true'
+        run: ./scripts/dev.sh
+      - name: Verify CP endpoints from the backend container
+        run: ./scripts/smoke-fake-cp.sh
+      - name: Switch back to real CP mode
+        env:
+          CP_MOCK_ENABLED: 'false'
+        run: |
+          ./scripts/dev.sh
+          test -z "$(docker compose --profile fake-cp ps --status running --services cp-mock)"
+          docker compose exec -T backend sh -c 'test "$CP_MOCK_ENABLED" = false'
+          ./scripts/smoke.sh
       - name: Show application logs on failure
         if: failure()
-        run: docker compose logs --no-color backend frontend
+        run: docker compose --profile fake-cp logs --no-color backend frontend cp-mock
       - name: Stop this job's disposable stack
         if: always()
-        run: docker compose down --volumes
+        run: docker compose --profile fake-cp down --volumes

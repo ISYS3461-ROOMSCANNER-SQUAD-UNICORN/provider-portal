@@ -58,6 +58,24 @@ Never use that command against data you want to keep.
 If ports changed, pass the URLs to smoke.sh, for example
 `./scripts/smoke.sh http://127.0.0.1:8082 http://127.0.0.1:8090`.
 
+## Fake Customer Portal
+
+Task #142 supplies a development-only CP matching API contract v0.5 for RATING-01,
+RATING-02 and BOOK-04. Set `CP_MOCK_ENABLED=true` in `.env` and run `./scripts/dev.sh`.
+The script starts the optional `cp-mock` Docker service and selects its base URL in PP's
+shared `CpConnection` configuration. Run `nvm use` and `./scripts/smoke-fake-cp.sh`
+to check the three interfaces from the backend container.
+
+The switch defaults to false. To use real CP for staging/demo, leave it false, configure
+`CP_BASE_URL=https://<customer-backend-host>/partner/v1`, and rerun `./scripts/dev.sh`.
+This also stops a previously enabled fake service. Real authentication credentials
+must be provided by the partner-authentication work; no real CP JWT algorithm or
+scope value is chosen by this fake. There is no automatic mock fallback.
+
+See [tools/fake-cp/README.md](../tools/fake-cp/README.md) for fixtures, local-only token
+generation, curl examples, persistence, limits and tests. Existing PP partner APIs
+remain closed, and rating clients/outgoing booking jobs are still their owners' work.
+
 ## Native code editing with hot reload
 
 Use Docker for infrastructure and run the apps on your host. If the full stack is
@@ -132,20 +150,42 @@ Each database has its own pool and Flyway initializer:
 | Store | Beans | Migration folder |
 | --- | --- | --- |
 | Main | mainDataSource, mainJdbcTemplate; primary JPA unit | db/migration/main |
-| USA bookings | bookingUsDataSource, bookingUsJdbcTemplate | db/migration/booking |
-| Canada bookings | bookingCaDataSource, bookingCaJdbcTemplate | db/migration/booking |
+| USA bookings | bookingUsDataSource, bookingUsJdbcTemplate, bookingUsTransactionManager | db/migration/booking |
+| Canada bookings | bookingCaDataSource, bookingCaJdbcTemplate, bookingCaTransactionManager | db/migration/booking |
 
 Main JPA scanning covers auth, profile, property, discount and payment. Booking data is
-not registered in that persistence unit. The Booking owner can use the qualified shard
-JdbcTemplate beans when implementing routing; routing is not implemented by the scaffold.
+not registered in that persistence unit. The primary `transactionManager` remains a JPA
+manager for Main; each booking shard has its own JDBC transaction manager.
 
-Main V1 creates country and seeds US/CA service-country data. Main V2–V16 add the
-remaining ERD tables and seven shared amenity codes. Booking V1 creates the booking
-schema; V2–V5 create the four domain tables in public in each country database, matching
-the scaffold's default search path. Business workflows, city seeds agreed with CP and
-the full M2 demo dataset remain feature work. The schema includes the room capacity
-agreed at the 15 Dec meeting. See [database migrations](database-migrations.md) for
-the version map, constraints and differences from the submitted M1 design.
+Main V1 creates country and seeds US/CA service-country data. Main V2 and V4–V16
+add the current Main tables and seven shared amenity codes. V3 was removed from this
+unmerged change: refresh tokens (S06) and Google columns (S07) are deferred.
+Room listings and archives include the combined capacity agreed on 15 Dec; see
+[database migrations](database-migrations.md) and [D11](decisions.md#d11-how-available-rooms-is-worked-out).
+City seeds agreed with CP, business workflows and the full M2 demo dataset remain
+feature work. Booking V1 creates an empty booking schema in each country
+database. Booking V2 creates `booking.price_quote`, `booking.booking`, `booking.return_payout`
+and `booking.outgoing_message` in both country databases, following entities-rationale.md
+sections 5.1-5.4. All four tables belong to Booking, including payouts and notices.
+Payment talks to Booking through its public interface when that feature is implemented.
+
+`BookingShardRouter` (Booking's internal repository layer) selects a `BookingDatabase`:
+use `forBranchCountry("US" | "CA")` for a new quote/booking, with the country obtained from
+Property, or `forId(id)` for an existing quote, booking or payout. Use `newId()` on the
+selected database to generate its country-prefixed UUID. Unknown countries and malformed
+IDs are rejected; there is no default shard or scan of both databases.
+
+Wrap all SQL for one save in `database.write(jdbc -> { ...; return result; })`. Its
+transaction manager is paired with that same shard's JdbcTemplate, so a failure rolls
+back the entire callback. Use `database.read(...)` for lookups. SQL must qualify domain
+tables with `booking.`; creating the schema does not change PostgreSQL's search path.
+These are local transactions for one country, not a transaction spanning databases.
+The later booking/quote services must perform all related writes inside one callback;
+do not perform PayPal or CP calls inside it. HTTP booking endpoints, availability rules,
+payment verification and jobs are subsequent feature work.
+
+Schema choice for #141: retain the existing `booking` schema on both country databases,
+including Booking-owned payout and outgoing-message records used by S5.
 
 Add new versioned migrations; never edit an already-applied migration. Both booking
 databases must receive the same booking migration version. Hibernate validates the
@@ -190,6 +230,8 @@ the equivalent setup on three independent PostgreSQL containers.
 
 CI runs backend verification, frontend lint/tests/build, then builds and smoke-tests
 the complete Compose stack. No deployment or image publication is performed by this workflow.
+The local check script cleans Maven output first so resources from a previously checked-out
+branch (including removed migrations) cannot leak into the current branch's tests.
 
 Troubleshooting:
 - Port busy: change only this project's ports in .env; do not stop unrelated projects.

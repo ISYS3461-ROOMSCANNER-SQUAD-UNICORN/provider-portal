@@ -132,16 +132,37 @@ Each database has its own pool and Flyway initializer:
 | Store | Beans | Migration folder |
 | --- | --- | --- |
 | Main | mainDataSource, mainJdbcTemplate; primary JPA unit | db/migration/main |
-| USA bookings | bookingUsDataSource, bookingUsJdbcTemplate | db/migration/booking |
-| Canada bookings | bookingCaDataSource, bookingCaJdbcTemplate | db/migration/booking |
+| USA bookings | bookingUsDataSource, bookingUsJdbcTemplate, bookingUsTransactionManager | db/migration/booking |
+| Canada bookings | bookingCaDataSource, bookingCaJdbcTemplate, bookingCaTransactionManager | db/migration/booking |
 
 Main JPA scanning covers auth, profile, property, discount and payment. Booking data is
-not registered in that persistence unit. The Booking owner can use the qualified shard
-JdbcTemplate beans when implementing routing; routing is not implemented by the scaffold.
+not registered in that persistence unit. The primary `transactionManager` remains a JPA
+manager for Main; each booking shard has its own JDBC transaction manager.
 
 Main V1 creates country and seeds US/CA service-country data. This is reference data,
 not the full M2 demo dataset. Booking V1 creates an empty booking schema in each country
-database. The remaining ERD tables, constraints and booking logic are still slice work.
+database. Booking V2 creates `booking.price_quote`, `booking.booking`, `booking.return_payout`
+and `booking.outgoing_message` in both country databases, following entities-rationale.md
+sections 5.1-5.4. All four tables belong to Booking, including payouts and notices.
+Payment talks to Booking through its public interface when that feature is implemented.
+
+`BookingShardRouter` (Booking's internal repository layer) selects a `BookingDatabase`:
+use `forBranchCountry("US" | "CA")` for a new quote/booking, with the country obtained from
+Property, or `forId(id)` for an existing quote, booking or payout. Use `newId()` on the
+selected database to generate its country-prefixed UUID. Unknown countries and malformed
+IDs are rejected; there is no default shard or scan of both databases.
+
+Wrap all SQL for one save in `database.write(jdbc -> { ...; return result; })`. Its
+transaction manager is paired with that same shard's JdbcTemplate, so a failure rolls
+back the entire callback. Use `database.read(...)` for lookups. SQL must qualify domain
+tables with `booking.`; creating the schema does not change PostgreSQL's search path.
+These are local transactions for one country, not a transaction spanning databases.
+The later booking/quote services must perform all related writes inside one callback;
+do not perform PayPal or CP calls inside it. HTTP booking endpoints, availability rules,
+payment verification and jobs are subsequent feature work.
+
+Schema choice for #141: retain the existing `booking` schema on both country databases,
+including Booking-owned payout and outgoing-message records used by S5.
 
 Add new versioned migrations; never edit an already-applied migration. Both booking
 databases must receive the same booking migration version. Hibernate validates the

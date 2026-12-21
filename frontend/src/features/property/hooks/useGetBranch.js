@@ -1,39 +1,51 @@
-// Defined outside the hook so it is the same object on every render.
+import { useEffect, useState } from 'react'
+import { loadBranch } from '../api/branches'
+
+// TODO: Flip to true after backend is on
+const USE_MOCK = false
 const MOCK_BRANCH = {
-  name: 'New York Midtown',
-  address: '245 W 44th St, New York, NY 10036',
+  id: '00000000-0000-0000-0000-000000000001',
+  name: 'Seattle Downtown',
+  address: '1 Pike St, Seattle, WA',
   countryCode: 'US',
-  cityId: 1,
+  cityId: '00000000-0000-0000-0000-000000000002',
+  cityName: 'Seattle',
+  timeZone: 'America/Los_Angeles',
 }
 
-import { useState, useEffect } from 'react';
-
 export default function useGetBranch(branchId) {
-  const [branch, setBranch] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+  const [branch, setBranch] = useState(null)
+  const [loading, setLoading] = useState(Boolean(branchId))
+  const [error, setError] = useState(null)
 
   useEffect(() => {
+    // "Add branch" page: there is nothing to load.
+    if (!branchId) return
+
+    const controller = new AbortController()
+
     async function fetchBranch() {
       try {
-        setLoading(true);
-
-        // TODO: uncomment + delete bottom when backend is up
-        // const result = branchId
-        //   ? await loadBranch(branchId)
-        //   : null;
-        const result = branchId ? MOCK_BRANCH : null
-
-        setBranch(result);
+        const result = USE_MOCK ? 
+          MOCK_BRANCH : 
+          await loadBranch(branchId, controller.signal)
+        setBranch(result)
       } catch (err) {
-        setError(err);
+        if (err.name === 'AbortError') return
+        setError(err)
       } finally {
-        setLoading(false);
+        if (!controller.signal.aborted) setLoading(false)
       }
     }
 
-    fetchBranch();
-  }, [branchId]);
+    fetchBranch()
+    return () => controller.abort()
+  }, [branchId])
 
-  return { branch, loading, error };
+  // Without an id (add mode) always report "no branch, not loading".
+  return {
+    branch: branchId ? branch : null,
+    loading: branchId ? loading : false,
+    error: branchId ? error : null,
+  }
 }

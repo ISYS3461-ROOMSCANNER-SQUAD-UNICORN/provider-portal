@@ -4,6 +4,7 @@ import { FormField } from './FormField.jsx'
 import useBranchForm from '../hooks/useBranchForm'
 import useGetCountries from '../hooks/useGetCountries'
 import useGetCities from '../hooks/useGetCities'
+import LoadingSkeleton from './LoadingSkeleton.jsx'
 
 const inputClass =
   'h-11 w-full rounded-[10px] border border-gray-300 bg-white px-3 text-base outline-none ' +
@@ -13,15 +14,41 @@ const inputClass =
 
 export function BranchForm() {
   const { branchId } = useParams()
-  const { values, fieldErrors, errorCount, submitted, saving, isEdit, handleChange, handleSubmit } =
-    useBranchForm(branchId)
+  const {
+    values, fieldErrors, errorCount, submitted, saving, isEdit, loading, error,
+    handleChange, handleSubmit,
+  } = useBranchForm(branchId)
 
   // Hooks
-  const { countries } = useGetCountries()
-  const { cities } = useGetCities(values.countryCode)
+  const { countries } = useGetCountries(!isEdit) // Countries are only needed in add mode
+  const { cities } = useGetCities(isEdit ? '' : values.countryCode) // Cities are only needed in add mode
 
-  const selectedCountry = countries.find((country) => country.code === values.countryCode)
   const selectedCity = cities.find((city) => String(city.id) === values.cityId)
+  const displayTimeZone = isEdit ? values.timeZone : selectedCity?.timeZone
+
+  // Edit mode: wait for the branch before showing the form. These come after all hooks on purpose.
+  if (loading) {
+    return <LoadingSkeleton />
+  }
+
+  // Backend error: for displaying error returned from backend
+  if (error) {
+    return (
+      <div role="alert" className="rounded-xl border border-[#dfe6e6] bg-white p-8">
+        <p className="mb-4">
+          <strong>
+            {error.status === 404 ? 'Branch not found.' : "Couldn't load this branch."}
+          </strong>{' '}
+          {error.status === 404
+            ? 'It may have been removed, or the link is wrong.'
+            : 'Check your connection and try again.'}
+        </p>
+        <Button as={Link} to="/properties" variant="secondary">
+          Back to branches
+        </Button>
+      </div>
+    )
+  }
 
   return (
     <form
@@ -77,23 +104,23 @@ export function BranchForm() {
           {isEdit ? (
             <>
               <FormField id="countryCode" label="Country">
-                <input
-                  id="countryCode"
-                  className={inputClass}
-                  value={selectedCountry?.name ?? ''}
-                  readOnly
+                <input 
+                  id="countryCode" 
+                  className={inputClass} 
+                  value={values.countryCode} 
+                  readOnly 
                 />
               </FormField>
               <FormField
                 id="cityId"
                 label="City"
-                hint="Locked because this branch has rooms. To open in another city, add a new branch."
+                hint="Locked! To open in another country or city, add a new branch."
               >
-                <input
-                  id="cityId"
-                  className={inputClass}
-                  value={selectedCity?.name ?? ''}
-                  readOnly
+                <input 
+                  id="cityId" 
+                  className={inputClass} 
+                  value={values.cityName ?? ''} 
+                  readOnly 
                 />
               </FormField>
             </>
@@ -117,7 +144,7 @@ export function BranchForm() {
                   <option value="">Choose a country</option>
                   {countries.map((country) => (
                     <option key={country.code} value={country.code}>
-                      {country.name}
+                      {country.code}
                     </option>
                   ))}
                 </select>
@@ -156,8 +183,8 @@ export function BranchForm() {
         {/* Time zone: set from the city, never typed */}
         <div className="flex flex-col gap-2">
           <span className="text-sm font-medium text-gray-900">Time zone</span>
-          <span className={selectedCity ? 'text-gray-900' : 'text-gray-500'}>
-            {selectedCity ? selectedCity.timeZone : 'Shown after you choose a city'}
+          <span className={displayTimeZone ? 'text-gray-900' : 'text-gray-500'}>
+            {displayTimeZone ?? 'Shown after you choose a city'}
           </span>
           <span className="text-sm text-gray-500">
             Set from the city. Booking dates use this time zone.

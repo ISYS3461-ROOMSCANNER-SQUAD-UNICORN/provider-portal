@@ -1,6 +1,8 @@
 package com.roomscanner.provider.property.internal.service;
 
 import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -8,24 +10,31 @@ import org.springframework.transaction.annotation.Transactional;
 import com.roomscanner.provider.property.CitySummary;
 import com.roomscanner.provider.property.CountrySummary;
 import com.roomscanner.provider.property.PropertyApi;
+import com.roomscanner.provider.property.internal.dto.BranchInternalSummary;
+import com.roomscanner.provider.property.internal.repository.BranchRepository;
 import com.roomscanner.provider.property.internal.repository.CityRepository;
 import com.roomscanner.provider.property.internal.repository.CountryRepository;
+import com.roomscanner.provider.property.internal.serviceInterface.PropertyInternalApi;
 
 @Service
 @Transactional(readOnly = true)
-class DefaultPropertyService implements PropertyApi {
+class DefaultPropertyService implements PropertyApi, PropertyInternalApi {
 
     private final CountryRepository countries;
     private final CityRepository cities;
+    private final BranchRepository branches;
 
     DefaultPropertyService(
         CountryRepository countries,
-        CityRepository cities
+        CityRepository cities,
+        BranchRepository branches
     ) {
         this.countries = countries;
         this.cities = cities;
+        this.branches = branches;
     }
 
+    // --- Country ---
     @Override
     public List<CountrySummary> countries() {
         return countries.findAllByOrderByNameAsc()
@@ -36,6 +45,7 @@ class DefaultPropertyService implements PropertyApi {
             )).toList();
     }
 
+    // --- City ---
     @Override
     public List<CitySummary> cities(String countryCode) {
         return cities.findByCountryCode(countryCode)
@@ -47,4 +57,16 @@ class DefaultPropertyService implements PropertyApi {
                 city.getTimeZone()
             )).toList();
     }
+
+    // --- Branch ---
+    @Override
+    public List<BranchInternalSummary> branchesForProvider(UUID providerId) {
+        return branches.findBranchesByProviderId(providerId);
+    }
+    @Override
+    public Optional<BranchInternalSummary> branchById(UUID branchId) {
+        return branches.findBranchById(branchId);
+    }
+
+
 }

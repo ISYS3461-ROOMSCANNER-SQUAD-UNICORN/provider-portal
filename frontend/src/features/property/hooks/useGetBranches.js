@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
 import { loadBranches } from '../api/branches'
 
-// TODO: DELETE after backend is on
-let MOCK_BRANCHES = [{
+// TODO: Flip to true after backend is on
+const USE_MOCK = false
+const MOCK_BRANCHES = [{
     "id": "1",
     "name": "Test branch 1",
     "address": "123 Test Ave",
@@ -29,8 +30,9 @@ export default function useGetBranches() {
 
     async function fetchBranches() {
       try {
-        const result = await loadBranches(controller.signal)
-        // const result=MOCK_BRANCHES //TODO: Remove after backend is up
+        const result = USE_MOCK ? 
+            MOCK_BRANCHES :
+            await loadBranches(controller.signal)
         setBranches(result)
       } catch (err) {
         if (err.name === 'AbortError') return

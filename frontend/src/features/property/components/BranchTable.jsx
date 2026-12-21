@@ -1,23 +1,13 @@
 import useGetBranches from '../hooks/useGetBranches'
 import { BranchTableRow } from './BranchTableRow'
 import { Button } from './Button'
+import LoadingSkeleton from './LoadingSkeleton'
 
 export function BranchTable() {
   const { branches, loading, error, retry } = useGetBranches()
 
   if (loading) {
-    return (
-      <section
-        className="flex animate-pulse flex-col gap-3 rounded-xl bg-[var(--surface)] p-6"
-        aria-busy="true"
-        aria-label="Loading branches"
-        data-state="loading"
-      >
-        <span className="h-4 w-2/5 rounded bg-[var(--fill)]" />
-        <span className="h-4 rounded bg-[var(--fill)]" />
-        <span className="h-4 w-5/6 rounded bg-[var(--fill)]" />
-      </section>
-    )
+    return <LoadingSkeleton />
   }
 
   if (error) {

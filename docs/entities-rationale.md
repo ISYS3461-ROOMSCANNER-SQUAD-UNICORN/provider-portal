@@ -59,7 +59,7 @@ These eight rules explain most of the choices below. Use them in the interview.
 | **Booking database: Canada** (PostgreSQL) | Same tables, for branches in Canada | Same. |
 | **Redis: login** (dedicated) | Token revocation list, failed-login counters, lockouts, Google sign-in state (§2.1) | PP-LOGIN-M04 says "dedicated Redis instance". |
 | **Redis: cache** | Rating summaries and statistics from CP, kept 10 minutes (§2.1) | BE-M08, D13, D28. Flushing it must never log anyone out. |
-| **File store: Cloudflare R2** (outside service) | Logo and room image files | A09 (updated 29 Nov). The database stores only the file's key. Both backend instances share it, and the website and CP load images from it by public link. MinIO stands in for it in development. |
+| **File store: Cloudflare R2** (outside service) | Logo and room image files | A09 (updated 29 Nov). The database stores only the file's key. Both backend instances share it, and the website and CP load images from it by public link. S3Mock stands in for it in development. |
 
 **Why the shard key is the branch's country (D27, reasons revised 4 Dec):**
 

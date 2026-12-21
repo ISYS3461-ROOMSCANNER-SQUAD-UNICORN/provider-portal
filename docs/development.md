@@ -58,6 +58,24 @@ Never use that command against data you want to keep.
 If ports changed, pass the URLs to smoke.sh, for example
 `./scripts/smoke.sh http://127.0.0.1:8082 http://127.0.0.1:8090`.
 
+## Fake Customer Portal
+
+Task #142 supplies a development-only CP matching API contract v0.5 for RATING-01,
+RATING-02 and BOOK-04. Set `CP_MOCK_ENABLED=true` in `.env` and run `./scripts/dev.sh`.
+The script starts the optional `cp-mock` Docker service and selects its base URL in PP's
+shared `CpConnection` configuration. Run `nvm use` and `./scripts/smoke-fake-cp.sh`
+to check the three interfaces from the backend container.
+
+The switch defaults to false. To use real CP for staging/demo, leave it false, configure
+`CP_BASE_URL=https://<customer-backend-host>/partner/v1`, and rerun `./scripts/dev.sh`.
+This also stops a previously enabled fake service. Real authentication credentials
+must be provided by the partner-authentication work; no real CP JWT algorithm or
+scope value is chosen by this fake. There is no automatic mock fallback.
+
+See [tools/fake-cp/README.md](../tools/fake-cp/README.md) for fixtures, local-only token
+generation, curl examples, persistence, limits and tests. Existing PP partner APIs
+remain closed, and rating clients/outgoing booking jobs are still their owners' work.
+
 ## Native code editing with hot reload
 
 Use Docker for infrastructure and run the apps on your host. If the full stack is
@@ -207,6 +225,8 @@ the equivalent setup on three independent PostgreSQL containers.
 
 CI runs backend verification, frontend lint/tests/build, then builds and smoke-tests
 the complete Compose stack. No deployment or image publication is performed by this workflow.
+The local check script cleans Maven output first so resources from a previously checked-out
+branch (including removed migrations) cannot leak into the current branch's tests.
 
 Troubleshooting:
 - Port busy: change only this project's ports in .env; do not stop unrelated projects.

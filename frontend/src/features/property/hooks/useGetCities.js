@@ -6,7 +6,6 @@ export default function useGetCities(countryCode) {
 
   useEffect(() => {
     if (!countryCode) {
-      setCities([])
       return
     }
 
@@ -30,5 +29,5 @@ export default function useGetCities(countryCode) {
     }
   }, [countryCode])
 
-  return { cities }
+  return { cities: countryCode ? cities : [] }
 }

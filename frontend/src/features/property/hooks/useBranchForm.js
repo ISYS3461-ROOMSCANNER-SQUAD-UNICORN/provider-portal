@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router'
 import useGetBranch from './useGetBranch'
+import { addBranch } from '../api/branches'
 
 const EMPTY_BRANCH = { name: '', address: '', countryCode: '', cityId: '', cityName: '' }
 
@@ -16,25 +17,34 @@ function validate(values, isEdit) {
   return errors
 }
 
+// Basic error messages
+function errorMess(errorStatus) {
+  if (errorStatus >= 500) return "Server error."
+  if (errorStatus >= 400) return "Client error, try checking your inputs or connection."
+  return "An error occurred."
+}
+
 export default function useBranchForm(branchId) {
   const navigate = useNavigate()
   const isEdit = Boolean(branchId)
   const { branch, loading, error } = useGetBranch(branchId)
 
-  // Pre-filled values for form
+  // Values in input fields
   const [values, setValues] = useState(EMPTY_BRANCH)
-  // 
+  // Submission status
   const [submitted, setSubmitted] = useState(false)
+  const [submitError, setSubmitError] = useState('')
   // 
   const [saving, setSaving] = useState(false)
 
-  // Edit mode: fill the form once the branch is loaded
+  // Edit mode: fill input values with loaded branch
   useEffect(() => {
     if (branch) setValues(branch)
   }, [branch])
 
   // Input validation errors
-  const errors = validate(values)
+  const errors = validate(values, isEdit)
+  // Input validation error count
   const errorCount = Object.keys(errors).length
 
   // Only show errors after the user has tried to save
@@ -54,18 +64,32 @@ export default function useBranchForm(branchId) {
   async function handleSubmit(e) {
     e.preventDefault()
     setSubmitted(true)
-
+    setSubmitError('')
+    
+    // Input field validation
     if (errorCount > 0) return
 
     setSaving(true)
     try {
-      // TODO: create (POST) or update (PUT) the branch when the backend is ready.
-      // Send { name, address, cityId } (the country comes from the city).
+      // Add mode: call service addBrach()
+      if (!isEdit) {
+        await addBranch(({ 
+          name: values.name, 
+          address: values.address, 
+          cityId: values.cityId 
+        }))
+      }
       navigate('/properties')
+    } catch(err) {
+      console.log(err)
+      setSubmitError(errorMess(err.status))
     } finally {
       setSaving(false)
     }
   }
 
-  return { values, fieldErrors, errorCount, submitted, saving, isEdit, handleChange, handleSubmit }
+  return { 
+    values, fieldErrors, errorCount, submitted, submitError, saving, isEdit, loading, error, 
+    handleChange, handleSubmit 
+  }
 }

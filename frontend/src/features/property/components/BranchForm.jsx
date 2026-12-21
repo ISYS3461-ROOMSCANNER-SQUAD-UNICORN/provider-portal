@@ -15,8 +15,8 @@ const inputClass =
 export function BranchForm() {
   const { branchId } = useParams()
   const {
-    values, fieldErrors, errorCount, submitted, saving, isEdit, loading, error,
-    handleChange, handleSubmit,
+    values, fieldErrors, errorCount, submitted, submitError, saving, isEdit, loading, error, 
+    handleChange, handleSubmit
   } = useBranchForm(branchId)
 
   // Hooks
@@ -64,6 +64,12 @@ export function BranchForm() {
               {errorCount === 1 ? '1 field needs fixing.' : `${errorCount} fields need fixing.`}
             </strong>{' '}
             Nothing was saved.
+          </div>
+        )}
+        {/* The server could not save it */}
+        {submitError && (
+          <div role="alert" className="rounded-[10px] bg-red-50 p-4 text-red-700">
+            <strong>Couldn't save the branch.</strong><br /> {submitError} Nothing was saved.
           </div>
         )}
 

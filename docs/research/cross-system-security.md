@@ -27,7 +27,7 @@ Each backend proves who it is by sending **a JWT token** with every request. The
 - **Who holds what:** PP keeps its own private key and CP's public key. CP does the reverse. Neither side ever sees the other's private key.
 - **Format (Ask CP):** we propose RS256 with 2048-bit keys (ES256 also works), in PEM or JWK format, with a key ID (`kid`) in the token header.
 - **Storage:** the private key is stored only as an environment variable or secret file given by the host. Locally it goes in `.env`, which git ignores. Public keys also come from config, so changing them needs no code change. Local, staging and production each use their own key pair.
-- **Keeping it out of git:** we commit only `.env.example` with placeholders. We turn on GitHub secret scanning and push protection, and add a CI check that fails on `BEGIN PRIVATE KEY`. If a private key ever reaches git, we treat it as leaked and replace it immediately.
+- **Keeping it out of git:** we commit only `.env.example` with placeholders. We turn on GitHub secret scanning and push protection, and add a CI check using the broader PEM private-key pattern `BEGIN [A-Z ]*PRIVATE KEY`, covering labels such as `BEGIN RSA PRIVATE KEY`, `BEGIN EC PRIVATE KEY`, `BEGIN ENCRYPTED PRIVATE KEY`, and `BEGIN PRIVATE KEY`. If a private key ever reaches git, we treat it as leaked and replace it immediately.
 - **Changing keys:**
   1. Create a new key pair and send CP the new public key.
   2. Both sides accept the old and the new key (told apart by `kid`).
@@ -35,12 +35,13 @@ Each backend proves who it is by sending **a JWT token** with every request. The
   4. After one token lifetime, remove the old key.
 
   Change keys every 6 months, and straight away if a leak is suspected.
-- **Ask CP:** how public keys are sent to each other and how both sides confirm they are genuine, for example by comparing fingerprints (issue #137).
+- **Ask CP:** how public keys are sent to each other and how both sides confirm they are genuine, for example by comparing fingerprints (issue context: #130; #137 also notes key exchange).
 
 ## 4. HTTPS
 
 - Every call between PP and CP uses `https://`, and the live connection uses `wss://`.
-- **Decided (D32):** PP uses rented VPS hosting, with Caddy handling HTTPS certificates and proxying requests to the backend. The backend is not reachable directly from the internet and still checks partner JWTs itself.
+- **Decided (D32):** PP uses rented VPS hosting, with Caddy handling HTTPS certificates and proxying application traffic to the backend. Caddy's web ports are exposed, while the backend and data services are not directly reachable from the internet. The backend still checks partner JWTs itself.
+- Caddy serves public application traffic on ports 80 and 443. SSH on port 24700 is a separate administrative exception. The backend and data services expose no public ports.
 - Outside local development, the app refuses to start if a partner address does not start with `https://`. Certificate checks are never turned off.
 - Caddy will restrict partner API calls to CP's server IP as an additional network filter. This does not replace JWT authentication: the backend still validates every partner token. CP's IP address still needs confirmation.
 
@@ -67,7 +68,7 @@ Each backend proves who it is by sending **a JWT token** with every request. The
 **Our additions:**
 
 - The token is not in the HTTP handshake, so the HTTP rules must let `/partner/v1/live` through. A check on the connect message is then our only gate. It validates the token as in section 2. If the token is bad, it sends an error and closes the connection.
-- Close any connection that sends no connect message within a few seconds. Reject any handshake that carries a browser `Origin` header.
+- Close any connection that sends no connect message within a few seconds. **Ask CP:** reject browser-origin connections if its STOMP client does not use a browser `Origin` header. This is a local proposal to reject browser-origin connections, not a proposal to reject every STOMP handshake that carries an `Origin` header.
 - Allow only sending to `/app/events.recommendation-requests`. Anything else gets an error and a closed connection. Limit message size and message rate per connection.
 - The token is checked only when the connection opens. The 1-hour limit keeps this safe enough.
 
@@ -98,9 +99,9 @@ All of this is already decided (D19, D20, contract v0.5).
 | Topic | Status | Proposal for S1 (check against PP-LOGIN-M01 to M04) |
 |---|---|---|
 | No sessions, no form login or Basic login | Decided (in the scaffold) | Keep |
-| Login token | Not decided yet | A short-lived access token (about 15 minutes) sent in the `Authorization` header, plus a longer-lived refresh token stored on the server in Redis |
-| Lockout | Not decided yet | After a set number of failed attempts (for example 5), lock the account for 15 minutes. Count attempts in Redis. Show the same message for a wrong password, an unknown user and a locked account. |
-| Logout | Not decided yet | Delete the refresh token from Redis. The access token expires on its own, or we block its ID in Redis until it expires. |
+| Login token | Required by the login card | A 15-minute JWE held in the receptionist's memory and sent in the `Authorization` header. There is no refresh token. |
+| Lockout | Required by the login card | Track failed attempts in a 5-failure/60-second sliding window per account, combining email and phone attempts. Lock the account for 15 minutes; the lock expires automatically. Show the same generic login failure message for a wrong password, unknown account or locked account. |
+| Logout | Required by the login card | Put the token ID (`jti`) on the Redis revocation list. Check the revocation list on every authenticated receptionist request. |
 | Keeping logins and partner calls apart | Proposed | Two separate security setups: one for `/partner/v1/**` (service tokens) and one for the receptionist API. They use different keys and audiences, so a receptionist token cannot call a partner endpoint, and the reverse. |
 
 ## 10. Questions from the #127 review
@@ -108,7 +109,7 @@ All of this is already decided (D19, D20, contract v0.5).
 **Should we turn CSRF off? Yes for the token API, with one condition.** CSRF attacks work because browsers send cookies automatically. A token in the `Authorization` header is not sent automatically.
 
 - `/partner/v1/**`: turn CSRF off. No browser is involved.
-- Receptionist API: turn CSRF off if tokens are held in memory and sent in the header. If the refresh token is a cookie, make it `HttpOnly; Secure; SameSite=Strict` and keep the CSRF check only on `/refresh` and `/logout`.
+- Receptionist API: turn CSRF off because the 15-minute JWE is held in memory and sent in the `Authorization` header; no refresh-token cookie is used.
 
 **Why users see "not logged in" instead of the real error.** The rule `anyRequest().denyAll()` also blocks Spring's own internal step to the `/error` page. That step has no login, so it gets the 401 reply and hides the real error. The fix:
 
@@ -124,5 +125,4 @@ All of this is already decided (D19, D20, contract v0.5).
 4. Add a `FORBIDDEN` (403) error code to §3.5 and say when 401 and 403 are used.
 5. BOOK-04: state that each retry uses a new token, and that PP keeps retrying and raises an alert if CP answers 401 or 403.
 6. §5.13: describe the error message sent for an invalid or expired token, and what CP sees when PP closes the connection after 1 hour.
-7. §7.1 should be checked against the VPS/Caddy setup. It only needs a change if the contract explicitly requires the server that terminates HTTPS to be named.
-8. Optional, not proposed: a list of used token IDs (`jti`), and a body hash in the token.
+7. Optional, not proposed: a list of used token IDs (`jti`), and a body hash in the token.

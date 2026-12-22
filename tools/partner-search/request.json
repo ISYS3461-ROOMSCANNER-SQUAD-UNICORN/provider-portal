@@ -1,0 +1,7 @@
+{
+  "city": "Boston",
+  "country": "US",
+  "keyword": "wifi",
+  "providerTypes": ["HOTEL"],
+  "limit": 20
+}

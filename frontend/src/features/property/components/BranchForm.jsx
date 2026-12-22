@@ -1,4 +1,5 @@
 import { Link, useParams } from 'react-router'
+import { Alert } from './Alert.jsx'
 import { Button } from './Button.jsx'
 import { FormField } from './FormField.jsx'
 import useBranchForm from '../hooks/useBranchForm'
@@ -10,7 +11,9 @@ const inputClass =
   'h-11 w-full rounded-[10px] border border-gray-300 bg-white px-3 text-base outline-none ' +
   'focus:border-[#235e55] focus:ring-2 focus:ring-[#235e55]/20 ' +
   'aria-invalid:border-red-600 ' +
-  'read-only:bg-gray-100 read-only:text-gray-500 disabled:bg-gray-100 disabled:text-gray-500'
+  // Not "read-only:" here: CSS counts every <select> as read-only, so it would grey out the dropdowns too.
+  // [&[readonly]]: only matches elements that really have the readonly attribute.
+  '[&[readonly]]:bg-gray-100 [&[readonly]]:text-gray-500 disabled:bg-gray-100 disabled:text-gray-500'
 
 export function BranchForm() {
   // Get branch Id from URL param (verifying )
@@ -44,7 +47,7 @@ export function BranchForm() {
   // Backend error: for displaying error returned from backend
   if (error) {
     return (
-      <div role="alert" className="rounded-xl border border-[#dfe6e6] bg-white p-8">
+      <div className="rounded-xl border border-[#dfe6e6] bg-white p-8">
         <p className="mb-4">
           <strong>
             {error.status === 404 ? 'Branch not found.' : "Couldn't load this branch."}
@@ -69,18 +72,15 @@ export function BranchForm() {
       <div className="flex flex-col gap-6 p-8">
         {/* Error summary */}
         {submitted && errorCount > 0 && (
-          <div role="alert" className="rounded-[10px] bg-red-50 p-4 text-red-700">
-            <strong>
-              {errorCount === 1 ? '1 field needs fixing.' : `${errorCount} fields need fixing.`}
-            </strong>{' '}
+          <Alert title={errorCount === 1 ? '1 field needs fixing.' : `${errorCount} fields need fixing.`}>
             Nothing was saved.
-          </div>
+          </Alert>
         )}
         {/* The server could not save it */}
         {submitError && (
-          <div role="alert" className="rounded-[10px] bg-red-50 p-4 text-red-700">
-            <strong>Couldn't save the branch.</strong><br /> {submitError} Nothing was saved.
-          </div>
+          <Alert title="Couldn't save the branch.">
+            {submitError} Nothing was saved.
+          </Alert>
         )}
 
         {/* Branch name */}

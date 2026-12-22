@@ -40,9 +40,9 @@ Each backend proves who it is by sending **a JWT token** with every request. The
 ## 4. HTTPS
 
 - Every call between PP and CP uses `https://`, and the live connection uses `wss://`.
-- **Decided (D22):** we host on Render, whose router provides HTTPS with free certificates. If PP moves to VPSs (#135), Caddy would do this job instead. In both cases the backend is not reachable directly from the internet and still checks the token itself.
+- **Decided (D32):** PP uses rented VPS hosting, with Caddy handling HTTPS certificates and proxying requests to the backend. The backend is not reachable directly from the internet and still checks partner JWTs itself.
 - Outside local development, the app refuses to start if a partner address does not start with `https://`. Certificate checks are never turned off.
-- We do not recommend an IP allowlist for CP on Render. It is only an optional extra if we use Caddy.
+- Caddy will restrict partner API calls to CP's server IP as an additional network filter. This does not replace JWT authentication: the backend still validates every partner token. CP's IP address still needs confirmation.
 
 ## 5. What we reply when the token is missing or wrong
 
@@ -124,5 +124,5 @@ All of this is already decided (D19, D20, contract v0.5).
 4. Add a `FORBIDDEN` (403) error code to §3.5 and say when 401 and 403 are used.
 5. BOOK-04: state that each retry uses a new token, and that PP keeps retrying and raises an alert if CP answers 401 or 403.
 6. §5.13: describe the error message sent for an invalid or expired token, and what CP sees when PP closes the connection after 1 hour.
-7. §7.1 wording: "a front-door server such as Caddy or Nginx" should also name the host's router (Render), to match D22.
+7. §7.1 should be checked against the VPS/Caddy setup. It only needs a change if the contract explicitly requires the server that terminates HTTPS to be named.
 8. Optional, not proposed: a list of used token IDs (`jti`), and a body hash in the token.

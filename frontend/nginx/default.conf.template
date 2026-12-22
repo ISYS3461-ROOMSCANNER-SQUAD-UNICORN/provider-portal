@@ -15,6 +15,9 @@ server {
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto $scheme;
     }
+    # TODO #140 (CP integration): forward /partner/ to the backend, like /api/ above.
+    # Caddy sends all traffic here, so without it CP's calls never reach the backend.
+    # Add it together with the partner pass check in SecurityConfiguration.
     location = /actuator/health {
         proxy_pass ${API_UPSTREAM};
     }

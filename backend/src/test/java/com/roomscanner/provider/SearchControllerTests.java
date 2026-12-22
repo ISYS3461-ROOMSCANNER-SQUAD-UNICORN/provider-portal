@@ -22,6 +22,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SpringBootTest
+// TODO #140 (CP integration): turn the filters back on and send a signed CP pass once the pass check exists.
 @AutoConfigureMockMvc(addFilters = false) // security is step 5; these tests check input and JSON only
 @ActiveProfiles("test")
 @Import(TestInfrastructure.class)

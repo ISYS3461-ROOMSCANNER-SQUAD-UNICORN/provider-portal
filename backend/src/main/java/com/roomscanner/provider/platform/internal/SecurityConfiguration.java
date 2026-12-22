@@ -14,6 +14,9 @@ import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 
 @Configuration(proxyBeanMethods = false)
 class SecurityConfiguration {
+    // TODO #140 (CP integration): /partner/v1/** is still closed to CP. It needs its own filter chain that
+    // checks CP's signed pass (contract §3.3, D21): signature, iss=CP_SERVICE, aud=PP_SERVICE, exp, scope.
+    // Agree with CP first: the algorithm (we propose RS256), the scope for search and the 403 error code.
     @Bean
     SecurityFilterChain scaffoldSecurity(HttpSecurity http) throws Exception {
         return http

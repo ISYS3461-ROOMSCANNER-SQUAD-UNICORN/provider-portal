@@ -20,3 +20,12 @@ export function createBranch({ name, address, cityId }) {
   })
 }
 
+// Update a new branch
+export function updateBranch(branchId, { name, address, cityId }) {
+  return request(`/properties/branches/${branchId}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name, address, cityId }),
+  })
+}
+

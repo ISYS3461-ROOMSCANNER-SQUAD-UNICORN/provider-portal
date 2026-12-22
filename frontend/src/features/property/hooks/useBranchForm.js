@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import useGetBranch from './useGetBranch'
-import { createBranch } from '../api/branches'
+import { createBranch, updateBranch } from '../api/branches'
 
 const EMPTY_BRANCH = { name: '', address: '', countryCode: '', cityId: '', cityName: '' }
 
@@ -69,14 +69,19 @@ export default function useBranchForm(branchId) {
     setSaving(true)
     try {
       let successMessage = null
-      // Add mode: call service addBrach()
-      if (!isEdit) {
-        await createBranch(({ 
+      const branchValues = {
           name: values.name, 
           address: values.address, 
           cityId: values.cityId 
-        }))
+      }
+      // Add mode: call service createBrach()
+      if (!isEdit) {
+        await createBranch(branchValues)
         successMessage = `Branch ${values.name} created successfully!`
+      // Edit mode: call service updateBranch()
+      } else {
+        await updateBranch(branchId, branchValues)
+        successMessage = `Branch ${values.name} updated successfully!`
       }
       navigate('/properties', {
         state: {

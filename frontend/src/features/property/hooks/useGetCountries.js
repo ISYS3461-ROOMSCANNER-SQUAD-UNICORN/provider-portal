@@ -13,17 +13,18 @@ import { getServiceCountries } from "../api/countries"
 export default function useGetCountries(enabled = true) {
   const [countries, setCountries] = useState([])
 
-  async function fetchCountries() {
+  useEffect(() => {
+    if (!enabled) return
+
+    async function fetchCountries() {
       try {
-        const result = await getServiceCountries()
-        setCountries(result)
+        setCountries(await getServiceCountries())
       } catch (error) {
         console.error('Could not load countries', error)
       }
     }
 
-  useEffect(() => {
-    if (enabled) fetchCountries()
+    fetchCountries()
   }, [enabled])
 
   return { countries }

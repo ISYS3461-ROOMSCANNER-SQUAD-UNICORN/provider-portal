@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import useGetBranch from './useGetBranch'
 import { createBranch } from '../api/branches'
@@ -29,18 +29,15 @@ export default function useBranchForm(branchId) {
   const isEdit = Boolean(branchId)
   const { branch, loading, error } = useGetBranch(branchId)
 
-  // Values in input fields
-  const [values, setValues] = useState(EMPTY_BRANCH)
+  // Input field edits 
+  const [inputEdits, setInputEdits] = useState({})
+  // Values in input fields - default empty, prefilled with branch info in edit mode
+  const values = { ...(branch ?? EMPTY_BRANCH), ...inputEdits } // Updates everytime inputEdits updates
   // Submission status
   const [submitted, setSubmitted] = useState(false)
   const [submitError, setSubmitError] = useState('')
   // 
   const [saving, setSaving] = useState(false)
-
-  // Edit mode: fill input values with loaded branch
-  useEffect(() => {
-    if (branch) setValues(branch)
-  }, [branch])
 
   // Input validation errors
   const errors = validate(values, isEdit)
@@ -55,9 +52,9 @@ export default function useBranchForm(branchId) {
 
     // Changing the country clears the city, because the city list changes
     if (name === 'countryCode') {
-      setValues((v) => ({ ...v, countryCode: value, cityId: '' }))
+      setInputEdits((v) => ({ ...v, countryCode: value, cityId: '' }))
     } else {
-      setValues((v) => ({ ...v, [name]: value }))
+      setInputEdits((v) => ({ ...v, [name]: value }))
     }
   }
 

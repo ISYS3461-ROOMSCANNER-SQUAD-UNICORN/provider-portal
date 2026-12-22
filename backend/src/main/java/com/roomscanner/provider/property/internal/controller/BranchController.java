@@ -10,6 +10,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -20,6 +21,7 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import com.roomscanner.provider.property.internal.dto.BranchInternalSummary;
 import com.roomscanner.provider.property.internal.dto.CreateBranchRequest;
+import com.roomscanner.provider.property.internal.dto.UpdateBranchRequest;
 import com.roomscanner.provider.property.internal.serviceInterface.PropertyInternalApi;
 
 import jakarta.validation.Valid;
@@ -31,6 +33,7 @@ class BranchController {
     private final PropertyInternalApi internalProperty;
 
     // TODO: delete later when get logged in providerId from auth
+    // TODO: replace MOCK_PROVIDER_ID with that auth providerId
     public static final UUID MOCK_PROVIDER_ID = UUID.fromString("11111111-1111-1111-1111-111111111111");
 
     BranchController(PropertyInternalApi internalProperty) {
@@ -41,7 +44,6 @@ class BranchController {
      * Branches of the logged-in provider. The id comes from the login, not from the
      * request.
      */
-    // TODO: replace (UUID providerId) with way to get logged in user later
     @GetMapping
     List<BranchInternalSummary> myBranches() {
         return internalProperty.branchesForProvider(MOCK_PROVIDER_ID);
@@ -61,5 +63,14 @@ class BranchController {
         @Valid @RequestBody CreateBranchRequest request
     ) {
         internalProperty.createBranch(MOCK_PROVIDER_ID, request);
+    }
+
+    @PutMapping("/{branchId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT) // 204: no json for client to parse (see request in frontend /shared/api/client.js)
+    void updateBranch(
+        @PathVariable UUID branchId,
+        @Valid @RequestBody UpdateBranchRequest request
+    ) {
+        internalProperty.updateBranch(MOCK_PROVIDER_ID, branchId, request);
     }
 }

@@ -4,8 +4,10 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 import com.roomscanner.provider.property.CitySummary;
 import com.roomscanner.provider.property.CountrySummary;
@@ -14,6 +16,7 @@ import com.roomscanner.provider.property.internal.domain.Branch;
 import com.roomscanner.provider.property.internal.domain.City;
 import com.roomscanner.provider.property.internal.dto.BranchInternalSummary;
 import com.roomscanner.provider.property.internal.dto.CreateBranchRequest;
+import com.roomscanner.provider.property.internal.dto.UpdateBranchRequest;
 import com.roomscanner.provider.property.internal.repository.BranchRepository;
 import com.roomscanner.provider.property.internal.repository.CityRepository;
 import com.roomscanner.provider.property.internal.repository.CountryRepository;
@@ -66,15 +69,19 @@ class DefaultPropertyService implements PropertyApi, PropertyInternalApi {
     public List<BranchInternalSummary> branchesForProvider(UUID providerId) {
         return branches.findBranchesByProviderId(providerId);
     }
+
     @Override
     public Optional<BranchInternalSummary> branchById(UUID branchId) {
         return branches.findBranchById(branchId);
     }
+
     @Override
     @Transactional
     public void createBranch(UUID providerId, CreateBranchRequest request) {
         cities.findById(request.cityId())
-            .orElseThrow(() -> new RuntimeException("City not found"));
+            .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.BAD_REQUEST,
+                        "Unknown city ID"));
         
         Branch branch = new Branch(
             providerId,
@@ -84,6 +91,18 @@ class DefaultPropertyService implements PropertyApi, PropertyInternalApi {
         );
 
         branches.save(branch);
+    }
+
+    @Override
+    @Transactional
+    public void updateBranch(UUID providerId, UUID branchId, UpdateBranchRequest request) {
+        Branch branch = branches.findByIdAndProviderId(branchId, providerId)
+            .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Branch not found"));
+        
+        branch.setName(request.name());
+        branch.setAddress(request.address());
     }
 }
 

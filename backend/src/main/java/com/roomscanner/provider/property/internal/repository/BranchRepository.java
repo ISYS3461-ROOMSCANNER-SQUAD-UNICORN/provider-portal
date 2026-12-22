@@ -28,7 +28,7 @@ public interface BranchRepository extends JpaRepository<Branch, UUID> {
         @Param("providerId") UUID providerId
     );
 
-    // Get branch by Id
+    // Get branch by Id branchForm
     @Query("""
             select new com.roomscanner.provider.property.internal.dto.BranchInternalSummary(
                 b.id, b.providerId, b.name, b.address, b.cityId, b.createdAt,
@@ -40,4 +40,7 @@ public interface BranchRepository extends JpaRepository<Branch, UUID> {
     Optional<BranchInternalSummary> findBranchById(
         @Param("branchId") UUID branchId
     );
+
+    // Get branch by branch and provider ID
+    Optional<Branch> findByIdAndProviderId(UUID id, UUID providerId);
 }

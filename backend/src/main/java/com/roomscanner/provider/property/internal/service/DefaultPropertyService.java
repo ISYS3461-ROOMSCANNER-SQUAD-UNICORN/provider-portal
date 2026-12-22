@@ -10,7 +10,10 @@ import org.springframework.transaction.annotation.Transactional;
 import com.roomscanner.provider.property.CitySummary;
 import com.roomscanner.provider.property.CountrySummary;
 import com.roomscanner.provider.property.PropertyApi;
+import com.roomscanner.provider.property.internal.domain.Branch;
+import com.roomscanner.provider.property.internal.domain.City;
 import com.roomscanner.provider.property.internal.dto.BranchInternalSummary;
+import com.roomscanner.provider.property.internal.dto.CreateBranchRequest;
 import com.roomscanner.provider.property.internal.repository.BranchRepository;
 import com.roomscanner.provider.property.internal.repository.CityRepository;
 import com.roomscanner.provider.property.internal.repository.CountryRepository;
@@ -67,6 +70,20 @@ class DefaultPropertyService implements PropertyApi, PropertyInternalApi {
     public Optional<BranchInternalSummary> branchById(UUID branchId) {
         return branches.findBranchById(branchId);
     }
+    @Override
+    @Transactional
+    public void createBranch(UUID providerId, CreateBranchRequest request) {
+        cities.findById(request.cityId())
+            .orElseThrow(() -> new RuntimeException("City not found"));
+        
+        Branch branch = new Branch(
+            providerId,
+            request.name(),
+            request.address(),
+            request.cityId()
+        );
 
-
+        branches.save(branch);
+    }
 }
+

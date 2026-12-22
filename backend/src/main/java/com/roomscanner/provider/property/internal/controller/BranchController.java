@@ -13,11 +13,13 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import com.roomscanner.provider.property.internal.dto.BranchInternalSummary;
+import com.roomscanner.provider.property.internal.dto.CreateBranchRequest;
 import com.roomscanner.provider.property.internal.serviceInterface.PropertyInternalApi;
 
 import jakarta.validation.Valid;
@@ -51,5 +53,13 @@ class BranchController {
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND,
                         "Branch not found"));
+    }
+
+    @PostMapping
+    @ResponseStatus(HttpStatus.NO_CONTENT) // 204: no json for client to parse (see request in frontend /shared/api/client.js)
+    void createBranch(
+        @Valid @RequestBody CreateBranchRequest request
+    ) {
+        internalProperty.createBranch(MOCK_PROVIDER_ID, request);
     }
 }

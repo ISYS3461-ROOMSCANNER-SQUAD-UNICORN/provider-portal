@@ -39,7 +39,7 @@ public class Branch {
     private OffsetDateTime createdAt;
 
     // Default constructor for JPA
-    protected Branch() {
+    public Branch() {
     }
 
     // Constructor for creating a new branch

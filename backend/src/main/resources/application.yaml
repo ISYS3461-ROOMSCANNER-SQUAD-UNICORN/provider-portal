@@ -25,8 +25,8 @@ server:
   shutdown: graceful
 app:
   cp:
-    # TODO #140 (CP integration): add CP's public key here, read from an environment variable.
-    # Ask CP for the key and its format (we propose PEM). Never commit a private key.
+    # TODO #140 (CP integration): get the real key from CP. Never commit a private key.
+    public-key: ${CP_PUBLIC_KEY:}
     mock-enabled: ${CP_MOCK_ENABLED:false}
     base-url: ${CP_BASE_URL:}
     mock-base-url: ${CP_MOCK_BASE_URL:http://127.0.0.1:${CP_MOCK_PORT:8091}/partner/v1}

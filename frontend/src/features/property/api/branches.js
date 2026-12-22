@@ -11,3 +11,12 @@ export function loadBranch(branchId, signal) {
   return request(`/properties/branches/${branchId}`, { signal })
 }
 
+// Add a new branch
+export function createBranch({ name, address, cityId }) {
+  return request(`/properties/branches`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name, address, cityId }),
+  })
+}
+

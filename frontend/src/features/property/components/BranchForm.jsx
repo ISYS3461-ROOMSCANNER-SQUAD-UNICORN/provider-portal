@@ -13,20 +13,30 @@ const inputClass =
   'read-only:bg-gray-100 read-only:text-gray-500 disabled:bg-gray-100 disabled:text-gray-500'
 
 export function BranchForm() {
+  // Get branch Id from URL param (verifying )
   const { branchId } = useParams()
+
+  // -- Hooks --
+  // General
   const {
-    values, fieldErrors, errorCount, submitted, submitError, saving, isEdit, loading, error, 
+    values, // Values in input fields
+    fieldErrors, // Input value errors
+    errorCount, // Input value error count
+    submitted, submitError, // Submit status and errors
+    saving, // Save branch status
+    isEdit, // Edit mode (true if editing existing branch, false if creating a branch)
+    loading, // Loading status: get edit branch info
+    error, // Errors from backend
     handleChange, handleSubmit
   } = useBranchForm(branchId)
-
-  // Hooks
+  // Countries and Cities options
   const { countries } = useGetCountries(!isEdit) // Countries are only needed in add mode
   const { cities } = useGetCities(isEdit ? '' : values.countryCode) // Cities are only needed in add mode
 
   const selectedCity = cities.find((city) => String(city.id) === values.cityId)
   const displayTimeZone = isEdit ? values.timeZone : selectedCity?.timeZone
 
-  // Edit mode: wait for the branch before showing the form. These come after all hooks on purpose.
+  // Edit mode: wait for getting edit branch info before showing the form.
   if (loading) {
     return <LoadingSkeleton />
   }

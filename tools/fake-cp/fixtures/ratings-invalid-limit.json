@@ -1,0 +1,11 @@
+{
+  "code": "VALIDATION_FAILED",
+  "message": "Request validation failed",
+  "correlationId": "req-2003",
+  "details": [
+    {
+      "field": "limit",
+      "message": "must be between 1 and 50"
+    }
+  ]
+}

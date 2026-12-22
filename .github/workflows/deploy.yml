@@ -1,0 +1,64 @@
+name: Deploy to VPS
+on:
+  workflow_run:
+    workflows: [Scaffold checks]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  packages: write
+concurrency:
+  group: deploy-production
+env:
+  IMAGE_PREFIX: ghcr.io/isys3461-roomscanner-squad-unicorn/provider-portal
+jobs:
+  build:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    outputs:
+      sha: ${{ steps.sha.outputs.sha }}
+    strategy:
+      matrix:
+        app: [backend, frontend]
+    steps:
+      - id: sha
+        run: echo "sha=${{ github.event.workflow_run.head_sha || github.sha }}" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v6
+        with: { ref: "${{ steps.sha.outputs.sha }}" }
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: ./${{ matrix.app }}
+          push: true
+          tags: |
+            ${{ env.IMAGE_PREFIX }}-${{ matrix.app }}:main
+            ${{ env.IMAGE_PREFIX }}-${{ matrix.app }}:${{ steps.sha.outputs.sha }}
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: appleboy/ssh-action@v1
+        env:
+          SHA: ${{ needs.build.outputs.sha }}
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          port: ${{ secrets.VPS_PORT }}
+          username: ${{ secrets.VPS_USER }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          envs: SHA
+          script: |
+            set -eu
+            cd /opt/provider-portal
+            git fetch --quiet origin main
+            git checkout --quiet --detach "$SHA"
+            export IMAGE_TAG="$SHA"
+            dc="docker compose -f compose.yaml -f compose.prod.yaml"
+            $dc pull backend frontend caddy
+            $dc up -d --wait --wait-timeout 300
+            docker image prune -f

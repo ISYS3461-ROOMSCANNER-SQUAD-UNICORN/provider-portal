@@ -1,0 +1,22 @@
+services:
+  backend:
+    image: ghcr.io/isys3461-roomscanner-squad-unicorn/provider-portal-backend:${IMAGE_TAG:-main}
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+  frontend:
+    image: ghcr.io/isys3461-roomscanner-squad-unicorn/provider-portal-frontend:${IMAGE_TAG:-main}
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment:
+      DOMAIN: ${DOMAIN:?Set DOMAIN in .env}
+    ports: ["80:80", "443:443"]
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      frontend: { condition: service_healthy }
+volumes:
+  caddy-data:
+  caddy-config:

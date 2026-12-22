@@ -1,0 +1,49 @@
+{
+  "providerId": "provider-12",
+  "reviewCount": 20,
+  "overall": {
+    "average": 4.5,
+    "ratingCount": 20
+  },
+  "subcategories": {
+    "service": {
+      "average": 4.2,
+      "ratingCount": 20
+    },
+    "friendliness": {
+      "average": 4.6,
+      "ratingCount": 20
+    },
+    "room": {
+      "average": 4.1,
+      "ratingCount": 20
+    }
+  },
+  "presetFeedback": [
+    {
+      "subcategory": "service",
+      "optionId": "service-positive-1",
+      "starGroup": "4-5",
+      "label": "The food is delicious",
+      "count": 6,
+      "percentage": 60
+    },
+    {
+      "subcategory": "service",
+      "optionId": "service-positive-2",
+      "starGroup": "4-5",
+      "label": "Check-in was quick",
+      "count": 4,
+      "percentage": 40
+    }
+  ],
+  "comments": [
+    {
+      "reviewId": "review-11",
+      "overallScore": 5,
+      "comment": "Good stay",
+      "reviewerDisplayName": "du***"
+    }
+  ],
+  "nextCursor": null
+}

@@ -2,8 +2,8 @@
 
 **Team:** Provider Portal (PP)
 **Backend:** modular monolith (Spring Boot 3 + Spring Modulith, PostgreSQL, Redis)
-**Prepared:** 26 Nov 2026. **Updated:** 18 Dec 2026 (database migrations; 15 Dec team capacity decision).
-**Status:** Field-level reasons for the data model. The ER diagrams and migrations now include the combined room capacity agreed on 15 Dec. The submitted Milestone 1 design report remains the 4 Dec snapshot; its omission of maximum guests is superseded by the meeting decision below. Implementation details and migration order are in [database-migrations.md](database-migrations.md).
+**Prepared:** 26 Nov 2026. **Updated:** 21 Dec 2026 (migration review fixes; 15 Dec team capacity decision).
+**Status:** Field-level reasons for the data model. The ER diagrams and migrations now include the combined room capacity agreed on 15 Dec, recorded in [D11](decisions.md#d11-how-available-rooms-is-worked-out). The submitted Milestone 1 design report remains the 4 Dec snapshot; its omission of maximum guests is superseded by that decision. Implementation details and migration order are in [database-migrations.md](database-migrations.md).
 
 **Built from:**
 
@@ -23,6 +23,12 @@
 | S07 Google sign-in | Adds `auth_provider`, `google_subject`; `password_hash` becomes optional. |
 | S02, S03 | No effect on data. |
 | S08 PayPal webhook, S09 live receptionist updates | **Dropped 4 Dec.** Payout results come from status checks (§5.3); S09 is not Medium and has the two-instance push problem. |
+
+**Current migration scope:** S06 and S07 remain planned stretch design in this document
+and the ER diagrams. The current database does not create `refresh_token`, `auth_provider`
+or `google_subject`; local accounts require `password_hash`. S06/S07 must add their
+schema with new migrations when those features are implemented. The optional password
+and Google rules in §4.3 describe that later S07 schema, not the current local-only schema.
 
 **How to read each entity:**
 

@@ -5,4 +5,4 @@ CREATE TABLE city (
     time_zone TEXT NOT NULL
 );
 
-CREATE INDEX city_country_name_idx ON city(country_code, lower(name));
+CREATE UNIQUE INDEX city_country_name_idx ON city(country_code, lower(name));

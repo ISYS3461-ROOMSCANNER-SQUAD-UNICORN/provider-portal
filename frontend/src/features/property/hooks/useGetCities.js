@@ -3,6 +3,7 @@ import { getCities } from '../api/cities'
 
 export default function useGetCities(countryCode) {
   const [cities, setCities] = useState([])
+  const [error, setError] = useState(null)
 
   useEffect(() => {
     if (!countryCode) {
@@ -15,10 +16,11 @@ export default function useGetCities(countryCode) {
       try {
         const result = await getCities(countryCode, controller.signal)
         setCities(result)
-      } catch (error) {
-        if (error.name === 'AbortError') return
+        setError(null) // A later country that loads fine clears an earlier failure
+      } catch (err) {
+        if (err.name === 'AbortError') return
 
-        console.error('Could not load cities', error)
+        setError(err)
       }
     }
 
@@ -29,5 +31,8 @@ export default function useGetCities(countryCode) {
     }
   }, [countryCode])
 
-  return { cities: countryCode ? cities : [] }
+  return { 
+    cities: countryCode ? cities : [], 
+    error 
+  }
 }

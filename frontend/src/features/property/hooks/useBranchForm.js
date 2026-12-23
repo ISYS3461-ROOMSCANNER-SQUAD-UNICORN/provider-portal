@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import useGetBranch from './useGetBranch'
+import useGetCountries from './useGetCountries'
+import useGetCities from './useGetCities'
 import { createBranch, updateBranch } from '../api/branches'
 
 const EMPTY_BRANCH = { name: '', address: '', countryCode: '', cityId: '', cityName: '' }
@@ -27,12 +29,21 @@ function errorMess(errorStatus) {
 export default function useBranchForm(branchId) {
   const navigate = useNavigate()
   const isEdit = Boolean(branchId)
-  const { branch, loading, error } = useGetBranch(branchId)
 
+  // Get branch info for edit mode
+  const { branch, loading, error: branchError } = useGetBranch(branchId)
   // Input field edits 
   const [inputEdits, setInputEdits] = useState({})
   // Values in input fields - default empty, prefilled with branch info in edit mode
   const values = { ...(branch ?? EMPTY_BRANCH), ...inputEdits } // Updates everytime inputEdits updates
+  
+  // Countries and cities for the dropdowns. Only needed in add mode (they are locked when editing).
+  const { countries, error: countriesError } = useGetCountries(!isEdit)
+  const { cities, error: citiesError } = useGetCities(isEdit ? '' : values.countryCode)
+  
+  // One error for the whole form: whichever of the three requests failed first
+  const error = branchError ?? countriesError ?? citiesError
+
   // Submission status
   const [submitted, setSubmitted] = useState(false)
   const [submitError, setSubmitError] = useState('')
@@ -97,7 +108,8 @@ export default function useBranchForm(branchId) {
   }
 
   return { 
-    values, fieldErrors, errorCount, submitted, submitError, saving, isEdit, loading, error, 
+    values, fieldErrors, errorCount, submitted, submitError, saving, isEdit, loading, error,
+    countries, cities,
     handleChange, handleSubmit 
   }
 }

@@ -12,7 +12,7 @@ export function BranchTable() {
 
   if (error) {
     return (
-      <section role="alert" className="rounded-xl bg-[var(--surface)] p-6" data-state="error">
+      <section role="alert" className="rounded-xl bg-(--surface) p-6" data-state="error">
         <p className="mb-3">
           <strong>Couldn't load your branches.</strong> Check your connection and try again.
         </p>

@@ -3,8 +3,6 @@ import { Alert } from './Alert.jsx'
 import { Button } from './Button.jsx'
 import { FormField } from './FormField.jsx'
 import useBranchForm from '../hooks/useBranchForm'
-import useGetCountries from '../hooks/useGetCountries'
-import useGetCities from '../hooks/useGetCities'
 import LoadingSkeleton from './LoadingSkeleton.jsx'
 
 const inputClass =
@@ -29,12 +27,10 @@ export function BranchForm() {
     saving, // Save branch status
     isEdit, // Edit mode (true if editing existing branch, false if creating a branch)
     loading, // Loading status: get edit branch info
-    error, // Errors from backend
+    error, // Error from any of the three backend requests: branch, countries, cities
+    countries, cities, // Options for the country and city dropdowns
     handleChange, handleSubmit
   } = useBranchForm(branchId)
-  // Countries and Cities options
-  const { countries } = useGetCountries(!isEdit) // Countries are only needed in add mode
-  const { cities } = useGetCities(isEdit ? '' : values.countryCode) // Cities are only needed in add mode
 
   const selectedCity = cities.find((city) => String(city.id) === values.cityId)
   const displayTimeZone = isEdit ? values.timeZone : selectedCity?.timeZone
@@ -50,7 +46,7 @@ export function BranchForm() {
       <div className="rounded-xl border border-[#dfe6e6] bg-white p-8">
         <p className="mb-4">
           <strong>
-            {error.status === 404 ? error.message : "Couldn't load this branch."}
+            {error.status === 404 ? error.message : "Couldn't load this form."}
           </strong>{' '}
           <br />
           {error.status === 404

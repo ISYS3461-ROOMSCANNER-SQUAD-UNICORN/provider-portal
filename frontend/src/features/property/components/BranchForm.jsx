@@ -50,8 +50,9 @@ export function BranchForm() {
       <div className="rounded-xl border border-[#dfe6e6] bg-white p-8">
         <p className="mb-4">
           <strong>
-            {error.status === 404 ? 'Branch not found.' : "Couldn't load this branch."}
+            {error.status === 404 ? error.message : "Couldn't load this branch."}
           </strong>{' '}
+          <br />
           {error.status === 404
             ? 'It may have been removed, or the link is wrong.'
             : 'Check your connection and try again.'}

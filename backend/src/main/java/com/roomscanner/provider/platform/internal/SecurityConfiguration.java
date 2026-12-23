@@ -18,9 +18,13 @@ class SecurityConfiguration {
     SecurityFilterChain scaffoldSecurity(HttpSecurity http) throws Exception {
         return http
                 .authorizeHttpRequests(requests -> requests
+                        .requestMatchers(HttpMethod.POST, "/partner/v1/bookings/quote").hasAuthority("CP_SERVICE")
                         .requestMatchers(HttpMethod.GET, "/actuator/health",
                                 "/api/v1/reference/countries").permitAll()
                         .anyRequest().denyAll())
+                .csrf(csrf -> csrf.ignoringRequestMatchers(
+                        org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher
+                                .withDefaults().matcher(HttpMethod.POST, "/partner/v1/bookings/quote")))
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .requestCache(AbstractHttpConfigurer::disable)
                 .formLogin(AbstractHttpConfigurer::disable)

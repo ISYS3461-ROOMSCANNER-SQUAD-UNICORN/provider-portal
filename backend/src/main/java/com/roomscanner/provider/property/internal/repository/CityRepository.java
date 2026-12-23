@@ -7,5 +7,5 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import com.roomscanner.provider.property.internal.domain.City;
 
 public interface CityRepository extends JpaRepository<City, UUID> {
-    List<City> findByCountryCode(String countryCode);
+    List<City> findByCountryCodeOrderByNameAsc(String countryCode);
 }

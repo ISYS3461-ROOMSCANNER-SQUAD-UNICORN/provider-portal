@@ -1,3 +1,4 @@
+
 package com.roomscanner.provider.property.internal.repository;
 
 import java.util.List;
@@ -16,11 +17,20 @@ public interface BranchRepository extends JpaRepository<Branch, UUID> {
     // Get branches for PropertyPage (only for logged in provider)
     @Query("""
             select new com.roomscanner.provider.property.internal.dto.BranchInternalSummary(
-                b.id, b.providerId, b.name, b.address, b.cityId, b.createdAt,
-                ct.name, ct.countryCode, ct.timeZone
+                b.id,
+                b.providerId,
+                b.name,
+                b.address,
+                b.cityId,
+                b.createdAt,
+                ct.name,
+                ct.countryCode,
+                co.name,
+                ct.timeZone
             )
             from Branch b
             join City ct on ct.id = b.cityId
+            join Country co on co.code = ct.countryCode
             where b.providerId = :providerId
             order by b.name
             """)
@@ -28,13 +38,23 @@ public interface BranchRepository extends JpaRepository<Branch, UUID> {
         @Param("providerId") UUID providerId
     );
 
-    // Get branch by Id branchForm
+    // Get branch by ID
     @Query("""
             select new com.roomscanner.provider.property.internal.dto.BranchInternalSummary(
-                b.id, b.providerId, b.name, b.address, b.cityId, b.createdAt,
-                c.name, c.countryCode, c.timeZone)
+                b.id,
+                b.providerId,
+                b.name,
+                b.address,
+                b.cityId,
+                b.createdAt,
+                ct.name,
+                ct.countryCode,
+                co.name,
+                ct.timeZone
+            )
             from Branch b
-            join City c on c.id = b.cityId
+            join City ct on ct.id = b.cityId
+            join Country co on co.code = ct.countryCode
             where b.id = :branchId
             """)
     Optional<BranchInternalSummary> findBranchById(

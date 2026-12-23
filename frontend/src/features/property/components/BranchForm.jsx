@@ -123,7 +123,7 @@ export function BranchForm() {
                 <input 
                   id="countryCode" 
                   className={inputClass} 
-                  value={values.countryCode} 
+                  value={values.countryName} 
                   readOnly 
                 />
               </FormField>
@@ -160,7 +160,7 @@ export function BranchForm() {
                   <option value="">Choose a country</option>
                   {countries.map((country) => (
                     <option key={country.code} value={country.code}>
-                      {country.code}
+                      {country.name}
                     </option>
                   ))}
                 </select>

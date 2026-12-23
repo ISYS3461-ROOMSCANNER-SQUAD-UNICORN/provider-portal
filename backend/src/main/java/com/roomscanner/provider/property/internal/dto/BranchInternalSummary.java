@@ -12,5 +12,6 @@ public record BranchInternalSummary(
     OffsetDateTime createdAt,
     String cityName,
     String countryCode,
+    String countryName,
     String timeZone
 ) {}

@@ -11,7 +11,7 @@ import com.roomscanner.provider.property.internal.dto.UpdateBranchRequest;
 /** Module-internal interface used by this module's controllers. */
 public interface PropertyInternalApi {
     List<BranchInternalSummary> branchesForProvider(UUID providerId);
-    Optional<BranchInternalSummary> branchById(UUID branchId);
+    Optional<BranchInternalSummary> branchByIdForProvider(UUID providerId, UUID branchId);
     void createBranch(UUID providerId, CreateBranchRequest request);
     void updateBranch(UUID providerId, UUID branchId, UpdateBranchRequest request);
 }

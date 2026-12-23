@@ -56,8 +56,10 @@ public interface BranchRepository extends JpaRepository<Branch, UUID> {
             join City ct on ct.id = b.cityId
             join Country co on co.code = ct.countryCode
             where b.id = :branchId
+            and b.providerId = :providerId
             """)
-    Optional<BranchInternalSummary> findBranchById(
+    Optional<BranchInternalSummary> findBranchByIdAndProviderId(
+        @Param("providerId") UUID providerId,
         @Param("branchId") UUID branchId
     );
 

@@ -71,8 +71,8 @@ class DefaultPropertyService implements PropertyApi, PropertyInternalApi {
     }
 
     @Override
-    public Optional<BranchInternalSummary> branchById(UUID branchId) {
-        return branches.findBranchById(branchId);
+    public Optional<BranchInternalSummary> branchByIdForProvider(UUID providerId, UUID branchId) {
+        return branches.findBranchByIdAndProviderId(providerId, branchId);
     }
 
     @Override
@@ -81,7 +81,7 @@ class DefaultPropertyService implements PropertyApi, PropertyInternalApi {
         cities.findById(request.cityId())
             .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.BAD_REQUEST,
-                        "Unknown city ID"));
+                        "Unknown city ID."));
         
         Branch branch = new Branch(
             providerId,
@@ -99,7 +99,7 @@ class DefaultPropertyService implements PropertyApi, PropertyInternalApi {
         Branch branch = branches.findByIdAndProviderId(branchId, providerId)
             .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND,
-                        "Branch not found"));
+                        "Branch not found."));
         
         branch.setName(request.name());
         branch.setAddress(request.address());

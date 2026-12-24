@@ -36,8 +36,8 @@ The session is for decisions, not for reading aloud. Come having done this:
 - **No report this time.** The API contract is the only document.
 - **The app runs deployed:**
   - frontend and backend kept apart, on more than one machine, all in Docker
-  - Postgres and Redis run as Docker containers on Render
-  - all deployment goes through Duc Anh
+  - Postgres and Redis run as Docker containers on our own rented servers (D32, 19 Dec)
+  - Lam and Duc Anh handle deployment together
 - **Real calls to and from CP.** At Medium we can't demo against fake CP data. A fake CP (B9) is only for our own testing.
 - **Interview:** each person demos their own slice end to end, explains how the frontend and backend are built, and gives pros and cons with examples. The demo must not crash or give wrong results.
 - **Teamwork records:**
@@ -52,7 +52,7 @@ The session is for decisions, not for reading aloud. Come having done this:
 | Block | Dates | Goal |
 |---|---|---|
 | This week | 10–13 Dec | UI mocks, board cleanup, contract review |
-| Sprint 1 | 14–20 Dec | Shared pieces done, Render live, first features built. Lock the contract fields CP uses |
+| Sprint 1 | 14–20 Dec | Shared pieces done, hosting decided (D32: own rented servers), first features built. Lock the contract fields CP uses |
 | Sprint 2 | 21–27 Dec (24–25 off) | All features built and deployed as they land |
 | Sprint 3 | 28 Dec – 3 Jan (31 Dec–1 Jan off) | Joint test with CP, contract v1.0, every slice works with CP |
 | Sprint 4 | 4–12 Jan | Lecturer review, demo data, bug fixing, practice run, submit |
@@ -82,7 +82,7 @@ The session is for decisions, not for reading aloud. Come having done this:
 |---|---|---|---|
 | B3 Database tables | Duc Anh | Every table from the ERD, created automatically. After this, owners add their own table changes | Tue 15 Dec |
 | B1 Docker compose | Duc Anh | One command runs the backend, frontend, 3 Postgres and Redis on your laptop | Tue 15 Dec |
-| E1a Render live | Duc Anh | The bare app runs on Render. From here, every merged feature gets deployed | Thu 17 Dec |
+| E1a Servers live | Lam + Duc Anh | The bare app runs on our rented servers. From here, every merged feature gets deployed | Lam sets (D32) |
 | B6 Shared screen pieces | Lam | Buttons, inputs, the API helper, the login guard | Wed 16 Dec |
 | B7 One error format | Song An | Every error looks the same to the screens and to CP | Wed 16 Dec |
 | C1.2 Log in | Huy | Real login, which B6's login guard plugs into | Wed 16 Dec |
@@ -133,10 +133,10 @@ The session is for decisions, not for reading aloud. Come having done this:
 | Owner | Cards | Due |
 |---|---|---|
 | **Duc Anh** | B3 Tables · B1 Docker compose | Tue 15 Dec |
-| | E1a Render live | Thu 17 Dec |
 | | B8 "Tell CP" queue | Fri 18 Dec |
 | | C5.2 Check customer payment · B2 Auto build + tests · D0 Lock CP fields | Sun 20 Dec |
 | | C5.3 Cancel makes a refund · C5.4 Refund job + tell CP | Sun 27 Dec |
+| | E1a Servers live with Lam: backups, deploy and roll-back steps, tell CP (D32) | Lam sets |
 | | E1c Two backend copies (stretch S04, taken 4 Dec) | After E1a |
 | | D8 Joint test with CP | Tue 29 Dec |
 | | D1 Contract v1.0 | Wed 30 Dec |
@@ -163,6 +163,7 @@ The session is for decisions, not for reading aloud. Come having done this:
 | | C3.4 Search: load more pages · C3.5 One provider's rooms · C3.3 Event top two (live link) · C3.6 Review eligibility for CP | Sun 27 Dec |
 | | D4 S3 works with CP · D7 Redis caching | Sun 3 Jan |
 | | E5 Practice demo run | Sat 9 Jan |
+| | E1a Servers live with Duc Anh: servers, Docker, Caddy, HTTPS (D32) | Lam sets |
 | **Dong** | B4 Bookings split USA/CA · B9 Fake CP | Fri 18 Dec |
 | | C4.1 Price quote + 15-min hold | Sun 20 Dec |
 | | C4.2 Book from CP | Tue 22 Dec |
@@ -207,9 +208,9 @@ A shared piece (orange) gets one extra look from the person who waits on it most
 - From Sprint Backlog on, every card has one owner, a reviewer, a deadline, an estimate and a checklist.
 - **Development cards:**
   - Flow: In Progress → Review → Staging → Deployment → Done.
-  - The checklist includes "Works in the deployed app on Render".
-  - Duc Anh deploys and moves cards through Deployment.
-  - Render is live from Thu 17 Dec, so cards go to Deployment as soon as they pass Staging.
+  - The checklist includes "Works in the deployed app on our servers".
+  - Lam or Duc Anh deploys and moves cards through Deployment.
+  - Once the servers are live (E1a), cards go to Deployment as soon as they pass Staging. Until then, "done" means it works on your laptop.
 - **Records cards** (A, D0, D1, E6, E7, minutes, retros) don't go through Deployment. They go to Documentation, then Done.
 - Reply to every review comment. After merging, post the completion report on the card.
 - **Stand-ups twice a week.** Each covers everyone's did, doing and blockers. Dong posts the minutes within 24 hours. Fill in your own part on SharePoint.
@@ -236,7 +237,7 @@ A shared piece (orange) gets one extra look from the person who waits on it most
 - **D0 Lock CP fields (Sun 20 Dec):** freeze the fields of every endpoint CP uses, so CP can build against them while we build.
 - **D1 Contract v1.0 (Wed 30 Dec):** the formal final version. The rule is "Friday two weeks before", which lands on **Fri 1 Jan**, a public holiday. We aim two days early.
 - Every endpoint needs its JSON fields with their types. That's required at Medium. We also add an example JSON for each one; that part is a stretch goal we took.
-- **CP readiness:** our app is on Render from Thu 17 Dec, so CP can try our endpoints early. We need CP's endpoints live by Sun 27 Dec, so the joint test (D8) can run Tue 29 Dec.
+- **CP readiness:** once our servers are live (E1a), CP can try our endpoints early. We need CP's endpoints live by Sun 27 Dec, so the joint test (D8) can run Tue 29 Dec.
 
 **Decide:**
 
@@ -285,4 +286,4 @@ A shared piece (orange) gets one extra look from the person who waits on it most
 ## Open Questions
 
 - **Contract date:** Fri 1 Jan, or later? Ask the lecturer.
-- **Render cost:** check whether the Postgres and Redis containers need a paid plan and a disk, so demo data survives redeploys. Duc Anh checks before E1a.
+- **Server cost:** Lam confirms the number of servers, the provider, the monthly cost and who pays on #129 (D32).

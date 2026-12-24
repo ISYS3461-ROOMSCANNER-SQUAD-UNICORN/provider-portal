@@ -17,6 +17,14 @@ services:
       - caddy-config:/config
     depends_on:
       frontend: { condition: service_healthy }
+  dozzle:
+    image: amir20/dozzle:latest
+    restart: unless-stopped
+    environment:
+      DOZZLE_AUTH_PROVIDER: simple
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - /home/deploy/dozzle:/data
 volumes:
   caddy-data:
   caddy-config:

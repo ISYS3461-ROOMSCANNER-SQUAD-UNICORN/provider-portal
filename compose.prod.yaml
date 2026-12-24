@@ -1,8 +1,12 @@
 services:
   backend:
     image: ghcr.io/isys3461-roomscanner-squad-unicorn/provider-portal-backend:${IMAGE_TAG:-main}
+    ports: !reset []
+    deploy:
+      replicas: 2
     environment:
       SPRING_PROFILES_ACTIVE: prod
+      JAVA_TOOL_OPTIONS: -Xmx384m
   frontend:
     image: ghcr.io/isys3461-roomscanner-squad-unicorn/provider-portal-frontend:${IMAGE_TAG:-main}
   caddy:

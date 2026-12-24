@@ -1,5 +1,7 @@
 # Development guide
 
+Naming and code patterns: [coding-conventions.md](coding-conventions.md).
+
 ## Toolchain
 
 Use JDK 21, Docker Desktop (Compose included), and Node 24.21.0. Maven 3.9.11 is provided

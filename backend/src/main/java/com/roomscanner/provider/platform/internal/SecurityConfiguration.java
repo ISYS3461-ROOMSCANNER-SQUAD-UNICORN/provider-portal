@@ -10,16 +10,20 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
 import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 
 @Configuration(proxyBeanMethods = false)
 class SecurityConfiguration {
     @Bean
     SecurityFilterChain scaffoldSecurity(HttpSecurity http) throws Exception {
+        var book = PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.POST, "/partner/v1/bookings");
         return http
+                .csrf(csrf -> csrf.ignoringRequestMatchers(book))
                 .authorizeHttpRequests(requests -> requests
                         .requestMatchers(HttpMethod.GET, "/actuator/health",
                                 "/api/v1/reference/countries").permitAll()
+                        .requestMatchers(book).hasAuthority("CP_SERVICE")
                         .anyRequest().denyAll())
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .requestCache(AbstractHttpConfigurer::disable)

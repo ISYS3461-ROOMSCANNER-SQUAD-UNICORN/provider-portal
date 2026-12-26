@@ -35,11 +35,16 @@ public class CustomerBookingStore {
                   WHERE booking_id = b.id AND payment_reference = b.payment_reference
                   ORDER BY attempt_no DESC LIMIT 1
               ) p ON true
-             WHERE b.customer_id = ?
+             WHERE true
             """;
 
     public Optional<Snapshot> find(JdbcTemplate db, String customer, String id) {
-        return db.query(SELECT + " AND b.id = ?", this::snapshot, customer, id).stream().findFirst();
+        return db.query(SELECT + " AND b.customer_id = ? AND b.id = ?", this::snapshot, customer, id).stream().findFirst();
+    }
+
+    public Optional<Snapshot> forProvider(JdbcTemplate db, UUID provider, String id) {
+        return db.query(SELECT + " AND b.provider_id = ? AND b.id = ?", this::snapshot, provider, id)
+                .stream().findFirst();
     }
 
     public Optional<Position> position(JdbcTemplate db, String customer, String id, UUID provider) {
@@ -51,7 +56,7 @@ public class CustomerBookingStore {
     }
 
     public List<Snapshot> page(JdbcTemplate db, String customer, UUID provider, Position after, int limit) {
-        var sql = new StringBuilder(SELECT);
+        var sql = new StringBuilder(SELECT + " AND b.customer_id = ?");
         var args = new ArrayList<Object>();
         args.add(customer);
         if (provider != null) {

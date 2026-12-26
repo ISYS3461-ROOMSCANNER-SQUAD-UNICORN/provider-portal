@@ -17,7 +17,9 @@ class SecurityConfiguration {
     @Bean
     SecurityFilterChain scaffoldSecurity(HttpSecurity http) throws Exception {
         return http
+                .csrf(csrf -> csrf.csrfTokenRepository(new org.springframework.security.web.csrf.CookieCsrfTokenRepository()))
                 .authorizeHttpRequests(requests -> requests
+                        .requestMatchers("/api/v1/bookings/**").hasRole("RECEPTIONIST")
                         .requestMatchers(HttpMethod.GET, "/actuator/health",
                                 "/api/v1/reference/countries").permitAll()
                         .requestMatchers(HttpMethod.GET, "/partner/v1/bookings/{bookingId}",

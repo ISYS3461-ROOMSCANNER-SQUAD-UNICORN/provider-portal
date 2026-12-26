@@ -333,6 +333,22 @@ Cancelled and rejected bookings and expired holds don't count.
 
 **✅ PP team decision (22 Nov 2026):** As recommended: Quantity minus overlapping bookings and unexpired holds.
 
+**🔄 PP team decision (15 Dec 2026, meeting recording about 17:00–23:15):**
+A room listing also has one combined adult/child guest limit, `capacity`, per room.
+Separate adult and child limits were considered; the team chose one integer instead.
+It is required and greater than zero, with no default. `archived_room_listing` preserves
+the same value. This supersedes the 4 Dec ERD/rationale's omission of a maximum guest
+limit; it does not replace the inventory calculation above or the existing
+`roomQuantity <= adults + children` rule.
+
+**Contract impact:** The database migration adds storage and a positive-value constraint
+only. It changes no endpoint, request, response or API validation behavior, so this PR
+does not change the shared contract. The existing BOOK-00 contract §5.3a still requires
+positive adults and room quantity, and non-negative children. Before the Booking/Property
+features enforce capacity across Main and the booking shards, PP and CP must agree and
+document the rule for multiple rooms and the validation/error behavior in the contract.
+Adding a `capacity` field to CP responses, if wanted, also needs that agreement.
+
 **Decide with:** PP only (tell CP the rule)
 
 ---

@@ -210,4 +210,33 @@ class CustomerBookingTests {
         mvc.perform(get("/api/v1/bookings").with(receptionist)).andExpect(jsonPath("$[1].tab").value("ARCHIVED"));
         mvc.perform(cp("bookings/{id}", older).param("customerId", owner)).andExpect(status().isOk());
     }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"APPROVE", "DECLINE"})
+    void receptionistDecisionAndNoticeAreIdempotentAndOwnerScoped(String decision) throws Exception {
+        String id = seed("CA", owner, provider, 0);
+        router.forId(id).write(db -> db.update("""
+                UPDATE booking.booking SET check_in = current_date + 10, check_out = current_date + 12 WHERE id = ?
+                """, id));
+        String path = "/api/v1/bookings/" + id + "/decision";
+        var post = org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post(path)
+                .with(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf())
+                .contentType("application/json").content(json.writeValueAsBytes(java.util.Map.of("decision", decision)));
+        mvc.perform(post.with(user(UUID.randomUUID().toString()).roles("RECEPTIONIST"))).andExpect(status().isNotFound());
+        boolean decline = decision.equals("DECLINE");
+        for (int attempt = 0; attempt < 2; attempt++) {
+            mvc.perform(post.with(user(provider.toString()).roles("RECEPTIONIST")))
+                    .andExpect(status().isOk()).andExpect(jsonPath("$.version").value(2))
+                    .andExpect(jsonPath("$.bookingStatus").value(decline ? "CANCELLED" : "CONFIRMED"));
+        }
+        router.forId(id).read(db -> {
+            var notice = db.queryForObject("SELECT payload->'booking'->>'bookingId' FROM booking.outgoing_message WHERE booking_id=?",
+                    String.class, id);
+            org.assertj.core.api.Assertions.assertThat(notice).isEqualTo(id);
+            org.assertj.core.api.Assertions.assertThat(db.queryForObject(
+                    "SELECT count(*) FROM booking.return_payout WHERE booking_id=?", Integer.class, id))
+                    .isEqualTo(decline ? 1 : 0);
+            return null;
+        });
+    }
 }

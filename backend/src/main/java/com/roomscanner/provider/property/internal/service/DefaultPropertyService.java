@@ -54,7 +54,7 @@ class DefaultPropertyService implements PropertyApi, PropertyInternalApi {
     // --- City ---
     @Override
     public List<CitySummary> cities(String countryCode) {
-        return cities.findByCountryCode(countryCode)
+        return cities.findByCountryCodeOrderByNameAsc(countryCode)
             .stream()
             .map(city -> new CitySummary(
                 city.getId(),

@@ -1,8 +1,8 @@
 package com.roomscanner.provider.booking.internal.controller;
 
 import com.roomscanner.provider.booking.CustomerBookings.Detail;
-import com.roomscanner.provider.booking.internal.service.ReceptionistBookings;
-import com.roomscanner.provider.booking.internal.service.ReceptionistBookings.Decision;
+import com.roomscanner.provider.booking.ReceptionistWorkflow;
+import com.roomscanner.provider.booking.ReceptionistWorkflow.Decision;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import java.security.Principal;
@@ -15,9 +15,9 @@ import org.springframework.web.server.ResponseStatusException;
 @RequestMapping("/api/v1/bookings")
 class ReceptionistController {
     record Command(@NotNull Decision decision) {}
-    private final ReceptionistBookings bookings;
+    private final ReceptionistWorkflow bookings;
 
-    ReceptionistController(ReceptionistBookings bookings) {
+    ReceptionistController(ReceptionistWorkflow bookings) {
         this.bookings = bookings;
     }
 

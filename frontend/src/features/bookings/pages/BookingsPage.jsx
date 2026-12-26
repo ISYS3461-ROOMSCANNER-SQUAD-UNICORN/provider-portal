@@ -51,7 +51,7 @@ export default function BookingsPage() {
     {visible?.length > 0 && <div style={{ overflowX: 'auto' }}><table>
       <thead><tr>{['Guest', 'Room / branch', 'Stay', 'Guests / rooms', 'Paid', 'Status', ''].map(t => <th key={t}>{t}</th>)}</tr></thead>
       <tbody>{visible.map(({ booking: b }) => <tr key={b.id}>
-        <td><Link to={`/bookings/${b.id}`}>{b.guest}</Link></td><td>{b.roomName} · {b.branchName}</td>
+        <td><Link to={`/bookings/${b.id}`} state={{ tab: tab.toLowerCase() }}>{b.guest}</Link></td><td>{b.roomName} · {b.branchName}</td>
         <td>{b.checkIn} – {b.checkOut}</td><td>{b.adults + b.children} / {b.rooms}</td>
         <td>{money.format(b.paidCents / 100)}</td><td>{tab === 'Past' ? 'Completed' : tab}</td>
         <td>{['Past', 'Cancelled'].includes(tab) && <button onClick={() => setConfirm(b.id)}>Archive</button>}</td>

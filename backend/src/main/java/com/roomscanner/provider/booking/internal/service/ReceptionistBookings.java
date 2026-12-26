@@ -76,7 +76,7 @@ public class ReceptionistBookings {
         if ("CANCELLED".equals(row.status())) return Tab.CANCELLED;
         var location = localities.get(row.branch());
         if (location == null) throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "Branch unavailable");
-        return row.checkOut().isAfter(LocalDate.ofInstant(now, ZoneId.of(location.timeZone()))) ? Tab.APPROVED : Tab.PAST;
+        return row.checkOut().isBefore(LocalDate.ofInstant(now, ZoneId.of(location.timeZone()))) ? Tab.PAST : Tab.APPROVED;
     }
 
     public void archive(UUID provider, String id) {
@@ -85,7 +85,7 @@ public class ReceptionistBookings {
             var entry = detail(db, provider, id);
             var row = entry.booking();
             boolean completed = "CONFIRMED".equals(row.bookingStatus()) &&
-                    !row.checkOut().isAfter(LocalDate.now(ZoneId.of(entry.propertyTimeZone())));
+                    row.checkOut().isBefore(LocalDate.now(ZoneId.of(entry.propertyTimeZone())));
             if (!completed && !"CANCELLED".equals(row.bookingStatus())) {
                 throw new ResponseStatusException(HttpStatus.CONFLICT, "Only finished bookings can be archived");
             }

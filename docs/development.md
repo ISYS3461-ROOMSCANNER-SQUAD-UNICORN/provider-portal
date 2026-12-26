@@ -157,8 +157,13 @@ Main JPA scanning covers auth, profile, property, discount and payment. Booking 
 not registered in that persistence unit. The primary `transactionManager` remains a JPA
 manager for Main; each booking shard has its own JDBC transaction manager.
 
-Main V1 creates country and seeds US/CA service-country data. This is reference data,
-not the full M2 demo dataset. Booking V1 creates an empty booking schema in each country
+Main V1 creates country and seeds US/CA service-country data. Main V2 and V4–V16
+add the current Main tables and seven shared amenity codes. V3 was removed from this
+unmerged change: refresh tokens (S06) and Google columns (S07) are deferred.
+Room listings and archives include the combined capacity agreed on 15 Dec; see
+[database migrations](database-migrations.md) and [D11](decisions.md#d11-how-available-rooms-is-worked-out).
+City seeds agreed with CP, business workflows and the full M2 demo dataset remain
+feature work. Booking V1 creates an empty booking schema in each country
 database. Booking V2 creates `booking.price_quote`, `booking.booking`, `booking.return_payout`
 and `booking.outgoing_message` in both country databases, following entities-rationale.md
 sections 5.1-5.4. All four tables belong to Booking, including payouts and notices.

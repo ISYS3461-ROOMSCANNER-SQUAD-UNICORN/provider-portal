@@ -169,6 +169,15 @@ class QuoteTests {
                     FROM booking.price_quote WHERE id = ?
                     """, shard.newId(), status, id);
         });
+        var calls = new java.util.concurrent.atomic.AtomicInteger();
+        if ("CANCELLED".equals(status)) {
+            usage.changeQuantity("US", room, java.time.ZoneOffset.UTC, 0, calls::incrementAndGet);
+            assertThat(calls).hasValue(1);
+        } else {
+            assertThatThrownBy(() -> usage.changeQuantity("US", room, java.time.ZoneOffset.UTC, 0, calls::incrementAndGet))
+                    .isInstanceOf(com.roomscanner.provider.property.RoomsInUse.InUse.class);
+            assertThat(calls).hasValue(0);
+        }
         mvc.perform(cp(stay("another", 1, 3, 1, null)))
                 .andExpect(status().is(status.equals("CANCELLED") ? 201 : 409));
     }

@@ -11,31 +11,12 @@ import org.springframework.stereotype.Repository;
 @Repository
 public class QuoteStore {
     public void lock(JdbcTemplate db, UUID room) {
-        // Same transaction-scoped key as BOOK-01 and the room mutation path.
-        db.queryForObject("SELECT pg_advisory_xact_lock(hashtextextended(?, 0))", Object.class, room.toString());
+        RoomOccupancy.lock(db, room);
     }
 
     public boolean fits(JdbcTemplate db, Request r, int quantity) {
-        // Only the peak simultaneous occupancy matters. An end and start on the
-        // same date cancel before the running total, since checkout is exclusive.
-        return Boolean.TRUE.equals(db.queryForObject("""
-                WITH target AS (SELECT ?::uuid AS room, ?::date AS arrival, ?::date AS departure),
-                stays AS (
-                    SELECT greatest(check_in, arrival) AS start_day, check_out, room_quantity
-                    FROM booking.booking, target
-                    WHERE room_id = room AND status IN ('PENDING','CONFIRMED')
-                      AND check_in < departure AND check_out > arrival
-                    UNION ALL
-                    SELECT greatest(check_in, arrival), check_out, room_quantity
-                    FROM booking.price_quote, target
-                    WHERE room_id = room AND consumed_at IS NULL AND expires_at > statement_timestamp()
-                      AND customer_id <> ? AND check_in < departure AND check_out > arrival
-                ), changes AS (
-                    SELECT start_day AS day, room_quantity AS delta FROM stays
-                    UNION ALL SELECT check_out, -room_quantity FROM stays
-                ), loads AS (SELECT sum(delta) OVER (ORDER BY day) AS used FROM changes)
-                SELECT coalesce(max(used), 0) + ? <= ? FROM loads
-                """, Boolean.class, r.roomId(), r.checkIn(), r.checkOut(), r.customerId(), r.roomQuantity(), quantity));
+        long occupied = RoomOccupancy.peak(db, r.roomId(), r.checkIn(), r.checkOut(), r.customerId());
+        return occupied + r.roomQuantity() <= quantity;
     }
 
     public Instant replace(JdbcTemplate db, Request r, Listing room, String id, int subtotal, int discount) {

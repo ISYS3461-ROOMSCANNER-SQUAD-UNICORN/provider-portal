@@ -169,6 +169,15 @@ class QuoteTests {
                     FROM booking.price_quote WHERE id = ?
                     """, shard.newId(), status, id);
         });
+        var calls = new java.util.concurrent.atomic.AtomicInteger();
+        if ("CANCELLED".equals(status)) {
+            usage.changeQuantity("US", room, java.time.ZoneOffset.UTC, 0, calls::incrementAndGet);
+            assertThat(calls).hasValue(1);
+        } else {
+            assertThatThrownBy(() -> usage.changeQuantity("US", room, java.time.ZoneOffset.UTC, 0, calls::incrementAndGet))
+                    .isInstanceOf(com.roomscanner.provider.property.RoomsInUse.InUse.class);
+            assertThat(calls).hasValue(0);
+        }
         mvc.perform(cp(stay("another", 1, 3, 1, null)))
                 .andExpect(status().is(status.equals("CANCELLED") ? 201 : 409));
     }
@@ -185,5 +194,21 @@ class QuoteTests {
             assertThat(List.of(results.get(0).get(10, TimeUnit.SECONDS), results.get(1).get(10, TimeUnit.SECONDS)))
                     .containsExactlyInAnyOrder(201, 409);
         }
+    }
+
+    @Autowired com.roomscanner.provider.property.RoomsInUse usage;
+
+    @Test
+    void propertyMutationRunsOnlyWhileRemainingUnitsCoverPeakUse() {
+        listing("CA", 2);
+        quotes.create(stay("held", 0, 2, 1, null));
+        var zone = java.time.ZoneId.of("America/Toronto");
+        var changed = new java.util.concurrent.atomic.AtomicInteger();
+        assertThat(usage.freeRooms("CA", room, day, day.plusDays(1), 2)).isEqualTo(1);
+        assertThat(usage.freeRooms("CA", room, day.plusDays(2), day.plusDays(3), 2)).isEqualTo(2);
+        assertThatThrownBy(() -> usage.changeQuantity("CA", room, zone, 0, changed::incrementAndGet))
+                .isInstanceOf(com.roomscanner.provider.property.RoomsInUse.InUse.class);
+        usage.changeQuantity("CA", room, zone, 1, changed::incrementAndGet);
+        assertThat(changed).hasValue(1);
     }
 }

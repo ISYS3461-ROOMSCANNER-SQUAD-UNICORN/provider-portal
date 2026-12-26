@@ -2,6 +2,7 @@ package com.roomscanner.provider.booking.internal.service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.roomscanner.provider.booking.CustomerBookings.Detail;
+import com.roomscanner.provider.booking.ReceptionistWorkflow;
 import com.roomscanner.provider.booking.internal.repository.BookingDatabase;
 import com.roomscanner.provider.booking.internal.repository.BookingShardRouter;
 import com.roomscanner.provider.booking.internal.repository.CustomerBookingStore;
@@ -22,8 +23,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
 @Service
-public class ReceptionistBookings {
-    public enum Decision { APPROVE, DECLINE }
+class ReceptionistBookings implements ReceptionistWorkflow {
 
     private final BookingShardRouter shards;
     private final CustomerBookingStore bookings;

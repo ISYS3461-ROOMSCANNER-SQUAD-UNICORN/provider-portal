@@ -37,7 +37,7 @@ class ReceptionistController {
     }
 
     @GetMapping
-    java.util.List<ReceptionistBookings.Entry> list(Principal principal) {
+    java.util.List<ReceptionistWorkflow.Entry> list(Principal principal) {
         return bookings.list(provider(principal));
     }
 

@@ -42,13 +42,6 @@ class ReceptionistBookings implements ReceptionistWorkflow {
         return shard(id).read(db -> detail(db, provider, id));
     }
 
-    public enum Tab { WAITING, APPROVED, CANCELLED, PAST, ARCHIVED }
-
-    public record Row(String id, UUID branch, String branchName, String roomName, String guest,
-                      LocalDate checkIn, LocalDate checkOut, int rooms, int adults, int children,
-                      int paidCents, String status, boolean archived, Instant createdAt) {}
-    public record Entry(Row booking, Tab tab) {}
-
     public List<Entry> list(UUID provider) {
         var rows = new ArrayList<Row>();
         for (String country : List.of("US", "CA")) {

@@ -186,4 +186,20 @@ class QuoteTests {
                     .containsExactlyInAnyOrder(201, 409);
         }
     }
+
+    @Autowired com.roomscanner.provider.property.RoomsInUse usage;
+
+    @Test
+    void propertyMutationRunsOnlyWhileRemainingUnitsCoverPeakUse() {
+        listing("CA", 2);
+        quotes.create(stay("held", 0, 2, 1, null));
+        var zone = java.time.ZoneId.of("America/Toronto");
+        var changed = new java.util.concurrent.atomic.AtomicInteger();
+        assertThat(usage.freeRooms("CA", room, day, day.plusDays(1), 2)).isEqualTo(1);
+        assertThat(usage.freeRooms("CA", room, day.plusDays(2), day.plusDays(3), 2)).isEqualTo(2);
+        assertThatThrownBy(() -> usage.changeQuantity("CA", room, zone, 0, changed::incrementAndGet))
+                .isInstanceOf(com.roomscanner.provider.property.RoomsInUse.InUse.class);
+        usage.changeQuantity("CA", room, zone, 1, changed::incrementAndGet);
+        assertThat(changed).hasValue(1);
+    }
 }

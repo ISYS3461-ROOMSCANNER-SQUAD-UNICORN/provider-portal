@@ -25,9 +25,10 @@ describe('scaffold workspace', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
     expect(await screen.findByText('Canada')).toBeInTheDocument()
   })
-  it('provides feature routes without claiming an unfinished booking implementation', () => {
+  it('loads the waiting list by default', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => new Response('[]')))
     render(<MemoryRouter initialEntries={['/bookings']}><App /></MemoryRouter>)
     expect(screen.getByRole('heading', { name: 'Bookings' })).toBeInTheDocument()
-    expect(screen.getByText(/ready for this feature/)).toBeInTheDocument()
+    expect(await screen.findByText(/No bookings in waiting/)).toBeInTheDocument()
   })
 })

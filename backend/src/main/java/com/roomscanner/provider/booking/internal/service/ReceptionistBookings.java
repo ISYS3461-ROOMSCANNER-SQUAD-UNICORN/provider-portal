@@ -9,7 +9,12 @@ import com.roomscanner.provider.property.BranchLocations;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.stream.Collectors;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -35,6 +40,61 @@ public class ReceptionistBookings {
 
     public Detail get(UUID provider, String id) {
         return shard(id).read(db -> detail(db, provider, id));
+    }
+
+    public enum Tab { WAITING, APPROVED, CANCELLED, PAST, ARCHIVED }
+
+    public record Row(String id, UUID branch, String branchName, String roomName, String guest,
+                      LocalDate checkIn, LocalDate checkOut, int rooms, int adults, int children,
+                      int paidCents, String status, boolean archived, Instant createdAt) {}
+    public record Entry(Row booking, Tab tab) {}
+
+    public List<Entry> list(UUID provider) {
+        var rows = new ArrayList<Row>();
+        for (String country : List.of("US", "CA")) {
+            rows.addAll(shards.forBranchCountry(country).read(db -> db.query("""
+                    SELECT id, branch_id, branch_name, room_name, customer_email, check_in, check_out,
+                        room_quantity, adults, children, total_paid, status, workflow_archived_at, created_at
+                    FROM booking.booking WHERE provider_id = ?
+                    """, (rs, i) -> new Row(rs.getString("id"), rs.getObject("branch_id", UUID.class),
+                    rs.getString("branch_name"), rs.getString("room_name"), rs.getString("customer_email"),
+                    rs.getObject("check_in", LocalDate.class), rs.getObject("check_out", LocalDate.class),
+                    rs.getInt("room_quantity"), rs.getInt("adults"), rs.getInt("children"), rs.getInt("total_paid"),
+                    rs.getString("status"), rs.getTimestamp("workflow_archived_at") != null,
+                    rs.getTimestamp("created_at").toInstant()), provider)));
+        }
+        var branches = rows.stream().map(Row::branch).collect(Collectors.toSet());
+        var localities = locations.findAll(branches);
+        var now = Instant.now();
+        return rows.stream().sorted(Comparator.comparing(Row::createdAt).thenComparing(Row::id).reversed())
+                .map(row -> new Entry(row, tab(row, localities, now))).toList();
+    }
+
+    private Tab tab(Row row, Map<UUID, BranchLocations.Location> localities, Instant now) {
+        if (row.archived()) return Tab.ARCHIVED;
+        if ("PENDING".equals(row.status())) return Tab.WAITING;
+        if ("CANCELLED".equals(row.status())) return Tab.CANCELLED;
+        var location = localities.get(row.branch());
+        if (location == null) throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "Branch unavailable");
+        return row.checkOut().isAfter(LocalDate.ofInstant(now, ZoneId.of(location.timeZone()))) ? Tab.APPROVED : Tab.PAST;
+    }
+
+    public void archive(UUID provider, String id) {
+        shard(id).write(db -> {
+            lockBooking(db, provider, id);
+            var entry = detail(db, provider, id);
+            var row = entry.booking();
+            boolean completed = "CONFIRMED".equals(row.bookingStatus()) &&
+                    !row.checkOut().isAfter(LocalDate.now(ZoneId.of(entry.propertyTimeZone())));
+            if (!completed && !"CANCELLED".equals(row.bookingStatus())) {
+                throw new ResponseStatusException(HttpStatus.CONFLICT, "Only finished bookings can be archived");
+            }
+            db.update("""
+                    UPDATE booking.booking SET workflow_archived_at = statement_timestamp()
+                    WHERE id = ? AND workflow_archived_at IS NULL
+                    """, id);
+            return null;
+        });
     }
 
     public Detail decide(UUID provider, String id, Decision decision) {

@@ -192,6 +192,25 @@ class CustomerBookingTests {
         mvc.perform(list(owner).param("cursor", "broken")).andExpect(status().isBadRequest());
     }
 
+    @Test
+    void receptionistWorklistOrdersBothShardsAndArchiveKeepsCustomerHistory() throws Exception {
+        String older = seed("CA", owner, provider, 0);
+        String newer = seed("US", owner, provider, 10);
+        seed("CA", owner, UUID.randomUUID(), 20);
+        var receptionist = user(provider.toString()).roles("RECEPTIONIST");
+        mvc.perform(get("/api/v1/bookings").with(receptionist)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(2)).andExpect(jsonPath("$[0].booking.id").value(newer))
+                .andExpect(jsonPath("$[1].tab").value("WAITING"));
+        var archive = org.springframework.test.web.servlet.request.MockMvcRequestBuilders
+                .post("/api/v1/bookings/{id}/archive", older).with(receptionist)
+                .with(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf());
+        mvc.perform(archive).andExpect(status().isConflict());
+        router.forId(older).write(db -> db.update("UPDATE booking.booking SET status='CANCELLED' WHERE id=?", older));
+        mvc.perform(archive).andExpect(status().isNoContent());
+        mvc.perform(get("/api/v1/bookings").with(receptionist)).andExpect(jsonPath("$[1].tab").value("ARCHIVED"));
+        mvc.perform(cp("bookings/{id}", older).param("customerId", owner)).andExpect(status().isOk());
+    }
+
     @ParameterizedTest
     @ValueSource(strings = {"APPROVE", "DECLINE"})
     void receptionistDecisionAndNoticeAreIdempotentAndOwnerScoped(String decision) throws Exception {

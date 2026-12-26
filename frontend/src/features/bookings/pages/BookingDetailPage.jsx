@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, useParams } from 'react-router'
+import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { getBooking, updateBooking } from '../api/bookings.js'
 
 export default function BookingDetailPage() {
@@ -8,6 +8,9 @@ export default function BookingDetailPage() {
 }
 
 function BookingDetails({ id }) {
+  const navigate = useNavigate()
+  const { state } = useLocation()
+  const [confirmArchive, setConfirmArchive] = useState(false)
   const [booking, setBooking] = useState(null)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
@@ -36,6 +39,18 @@ function BookingDetails({ id }) {
     }
   }
 
+  async function archive() {
+    setBusy(true)
+    try {
+      await updateBooking(id, 'archive')
+      navigate('/bookings?status=archived')
+    } catch (e) {
+      setError(e.message)
+    } finally {
+      setBusy(false)
+    }
+  }
+
   return <section className="panel">
     <Link to="/bookings">Back to bookings</Link>
     <h1>Booking details</h1>
@@ -49,6 +64,13 @@ function BookingDetails({ id }) {
       <p>{booking.customerEmail} · {booking.customerPhone} · {booking.membershipTier}</p>
       <p>Paid {booking.totalPaid.currency} {Number(booking.totalPaid.amount).toFixed(2)} · {booking.paymentReference}</p>
       <p role="status">{booking.bookingStatus}</p>
+      {['cancelled', 'past'].includes(state?.tab) && <div>
+        {confirmArchive
+          ? <><p>Archive this booking and keep its payment history?</p>
+              <button disabled={busy} onClick={archive}>Archive booking</button>
+              <button disabled={busy} onClick={() => setConfirmArchive(false)}>Keep in lists</button></>
+          : <button onClick={() => setConfirmArchive(true)}>Archive</button>}
+      </div>}
       {booking.returnPayoutStatus && <p>Return payout: {booking.returnPayoutStatus}</p>}
       {booking.bookingStatus === 'PENDING_RECEPTIONIST' && <div>
         <button disabled={busy} onClick={() => decide('APPROVE')}>Approve booking</button>

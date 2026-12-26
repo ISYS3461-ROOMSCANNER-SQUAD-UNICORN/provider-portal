@@ -96,13 +96,33 @@ class DefaultPropertyService implements PropertyApi, PropertyInternalApi {
     @Override
     @Transactional
     public void updateBranch(UUID providerId, UUID branchId, UpdateBranchRequest request) {
+        // Get editing branch
         Branch branch = branches.findByIdAndProviderId(branchId, providerId)
             .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND,
                         "Branch not found."));
         
+        // City change check: can't change if branch has room listings
+        if (!request.cityId().equals(branch.getCityId())) {
+            // Get summary DTO containing .hasRoomListings
+            BranchInternalSummary branchSummary =
+                branches.findBranchByIdAndProviderId(providerId, branchId)
+                    .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Branch not found."
+                    ));
+            // Branch has room listings
+            if (branchSummary.hasRoomListings()) {
+                throw new ResponseStatusException(
+                    HttpStatus.CONFLICT, 
+                    "This branch has rooms, so its city can't change."
+                );
+            }
+        }
+        
         branch.setName(request.name());
         branch.setAddress(request.address());
+        branch.setCityId(request.cityId());
     }
 }
 

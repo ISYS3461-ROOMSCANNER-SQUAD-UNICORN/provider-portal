@@ -13,5 +13,33 @@ public record BranchInternalSummary(
     String cityName,
     String countryCode,
     String countryName,
-    String timeZone
-) {}
+    String timeZone,
+    boolean hasRoomListings
+) {
+    public BranchInternalSummary(
+        UUID id,
+        UUID providerId,
+        String name,
+        String address,
+        UUID cityId,
+        OffsetDateTime createdAt,
+        String cityName,
+        String countryCode,
+        String countryName,
+        String timeZone
+    ) {
+        this(
+            id,
+            providerId,
+            name,
+            address,
+            cityId,
+            createdAt,
+            cityName,
+            countryCode,
+            countryName,
+            timeZone,
+            true
+        );
+    }
+}

@@ -112,9 +112,9 @@ export function BranchForm() {
           />
         </FormField>
 
-        {/* Country and city (locked when editing, because the branch has rooms) */}
+        {/* Country and city (locked when editing if the branch has rooms) */}
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-          {isEdit ? (
+          {isEdit && values.hasRoomListings ? (
             <>
               <FormField id="countryCode" label="Country">
                 <input 
@@ -127,7 +127,7 @@ export function BranchForm() {
               <FormField
                 id="cityId"
                 label="City"
-                hint="Locked! To open in another country or city, add a new branch."
+                hint="This branch has room listings! To open in another country or city, add a new branch."
               >
                 <input 
                   id="cityId" 
@@ -167,7 +167,7 @@ export function BranchForm() {
                 id="cityId"
                 label="City"
                 required
-                hint="Can't be changed once the branch has rooms."
+                hint="Can't be changed once the branch has room listings."
                 error={fieldErrors.cityId}
               >
                 <select

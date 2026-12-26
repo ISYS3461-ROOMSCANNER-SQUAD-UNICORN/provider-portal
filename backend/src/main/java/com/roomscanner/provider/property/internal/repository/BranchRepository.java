@@ -29,8 +29,8 @@ public interface BranchRepository extends JpaRepository<Branch, UUID> {
                 ct.timeZone
             )
             from Branch b
-            join City ct on ct.id = b.cityId
-            join Country co on co.code = ct.countryCode
+                join City ct on ct.id = b.cityId
+                join Country co on co.code = ct.countryCode
             where b.providerId = :providerId
             order by b.name
             """)
@@ -50,13 +50,19 @@ public interface BranchRepository extends JpaRepository<Branch, UUID> {
                 ct.name,
                 ct.countryCode,
                 co.name,
-                ct.timeZone
+                ct.timeZone,
+                case
+                    when exists (select 1 from RoomListing r where r.branchId = b.id)
+                      or exists (select 1 from ArchivedRoomListing a where a.branchId = b.id)
+                    then true
+                    else false
+                end
             )
             from Branch b
-            join City ct on ct.id = b.cityId
-            join Country co on co.code = ct.countryCode
+                join City ct on ct.id = b.cityId
+                join Country co on co.code = ct.countryCode
             where b.id = :branchId
-            and b.providerId = :providerId
+                and b.providerId = :providerId
             """)
     Optional<BranchInternalSummary> findBranchByIdAndProviderId(
         @Param("providerId") UUID providerId,

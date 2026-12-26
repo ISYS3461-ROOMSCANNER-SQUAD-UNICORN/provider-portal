@@ -38,8 +38,8 @@ export default function useBranchForm(branchId) {
   const values = { ...(branch ?? EMPTY_BRANCH), ...inputEdits } // Updates everytime inputEdits updates
   
   // Countries and cities for the dropdowns. Only needed in add mode (they are locked when editing).
-  const { countries, error: countriesError } = useGetCountries(!isEdit)
-  const { cities, error: citiesError } = useGetCities(isEdit ? '' : values.countryCode)
+  const { countries, error: countriesError } = useGetCountries(!(isEdit && values.hasRoomListings))
+  const { cities, error: citiesError } = useGetCities((isEdit && values.hasRoomListings) ? '' : values.countryCode)
   
   // One error for the whole form: whichever of the three requests failed first
   const error = branchError ?? countriesError ?? citiesError

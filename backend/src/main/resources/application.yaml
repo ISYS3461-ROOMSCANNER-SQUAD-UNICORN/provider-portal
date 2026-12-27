@@ -30,6 +30,9 @@ app:
     mock-enabled: ${CP_MOCK_ENABLED:false}
     base-url: ${CP_BASE_URL:}
     mock-base-url: ${CP_MOCK_BASE_URL:http://127.0.0.1:${CP_MOCK_PORT:8091}/partner/v1}
+  storage:
+    # Public address of the image files (A09). Left empty, rooms are sent without image links.
+    public-url: ${STORAGE_PUBLIC_URL:}
   datasource:
     main:
       jdbc-url: ${MAIN_DB_URL}

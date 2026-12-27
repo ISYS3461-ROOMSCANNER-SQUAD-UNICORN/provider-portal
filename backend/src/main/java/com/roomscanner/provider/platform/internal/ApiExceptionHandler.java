@@ -7,6 +7,7 @@ import com.fasterxml.jackson.databind.JsonMappingException;
 import com.roomscanner.provider.platform.ApiError;
 import com.roomscanner.provider.platform.ApiError.FieldProblem;
 import com.roomscanner.provider.platform.InvalidFieldException;
+import com.roomscanner.provider.platform.NotFoundException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.core.Ordered;
@@ -23,13 +24,15 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 @Order(Ordered.HIGHEST_PRECEDENCE) // before Spring's own problem-details handler
 class ApiExceptionHandler {
     private static final Logger log = LoggerFactory.getLogger(ApiExceptionHandler.class);
+    private static final String WRONG_FORMAT = "is missing or has the wrong format";
 
     /** A rule such as @NotBlank failed. */
     @ExceptionHandler
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     ApiError handle(MethodArgumentNotValidException error) {
         return validationFailed(error.getBindingResult().getFieldErrors().stream()
-                .map(field -> new FieldProblem(field.getField(), field.getDefaultMessage())).toList());
+                .map(field -> new FieldProblem(field.getField(), field.isBindingFailure()
+                        ? WRONG_FORMAT : field.getDefaultMessage())).toList());
     }
 
     /** A service found a field that breaks a rule. */
@@ -48,7 +51,16 @@ class ApiExceptionHandler {
             field = mapping.getPath().stream().map(JsonMappingException.Reference::getFieldName)
                     .filter(name -> name != null).collect(Collectors.joining("."));
         }
-        return validationFailed(List.of(new FieldProblem(field, "is missing or has the wrong format")));
+        return validationFailed(List.of(new FieldProblem(field, WRONG_FORMAT)));
+    }
+
+    /** TODO #177 (CP integration): the contract asks for a 404 but lists no code for it. Confirm NOT_FOUND with CP. */
+    @ExceptionHandler
+    @ResponseStatus(HttpStatus.NOT_FOUND)
+    ApiError handle(NotFoundException error) {
+        String correlationId = "req-" + UUID.randomUUID();
+        log.info("Not found {}: {}", correlationId, error.getMessage());
+        return new ApiError(HttpStatus.NOT_FOUND.name(), error.getMessage(), correlationId, null);
     }
 
     private ApiError validationFailed(List<FieldProblem> details) {

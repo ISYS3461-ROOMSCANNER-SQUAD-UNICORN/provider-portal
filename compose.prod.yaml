@@ -9,6 +9,11 @@ services:
       JAVA_TOOL_OPTIONS: -Xmx384m
   frontend:
     image: ghcr.io/isys3461-roomscanner-squad-unicorn/provider-portal-frontend:${IMAGE_TAG:-main}
+  # Laptop-only test tools. This profile is never turned on, so the live server doesn't start them.
+  mailpit:
+    profiles: [local-only]
+  storage:
+    profiles: [local-only]
   caddy:
     image: caddy:2-alpine
     restart: unless-stopped

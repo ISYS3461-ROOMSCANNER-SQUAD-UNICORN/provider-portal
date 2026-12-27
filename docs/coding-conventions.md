@@ -86,7 +86,9 @@ Controller -> module Api (interface) -> DefaultXService -> Repository -> databas
 ```
 
 - **Controllers stay thin.** They read the request, check its shape, call the `Api` and return the result. No business rules and no database access. A test fails the build if a controller uses a repository or entity directly.
-- **Rules live in the service.** Put `@Transactional` on the service, not the controller.
+- **Rules live in the service.** So does saving: everything one request changes is saved together, or not at all.
+  - **Main database:** put `@Transactional` on the service, not the controller.
+  - **Booking databases:** don't use `@Transactional`. It only covers the main database, so a failed booking could be left half saved. Pick the country with `BookingShardRouter`, then use `BookingDatabase.write(...)` to save and `BookingDatabase.read(...)` to read.
 - **Other modules only use your `Api` and its records.** Never your entities, repositories or tables. Each `package-info.java` lists the modules you may use, and the build checks it.
 - **Never return an entity.** Turn it into a record first.
 
@@ -98,7 +100,10 @@ Controller -> module Api (interface) -> DefaultXService -> Repository -> databas
 - **Errors:** throw a named exception from the service. One shared handler turns every exception into the contract's error reply (`code`, `message`, `correlationId`, `details`). Don't build error JSON in controllers.
 - **Money:** whole cents (`int` or `long`) everywhere inside PP. Turn it into the contract's `Money` shape only when replying.
 - **Time:** use `Instant` for moments and `LocalDate` for check-in and check-out. The database stores `TIMESTAMPTZ`, always in UTC.
-- **IDs:** use `UUID` for everything, except bookings and quotes, whose IDs start with `US-` or `CA-` so we know which database holds them.
+- **IDs:** use `UUID` for the IDs PP creates, with these exceptions, which are all text:
+  - Bookings, quotes and return payouts: a UUID that starts with `US-` or `CA-`, so we know which database holds it.
+  - Countries: the country code, such as `US` or `CA`.
+  - IDs from CP or PayPal: keep them exactly as they were sent. Never turn them into a `UUID`.
 - **Never log** passwords, tokens, PayPal keys or activation links.
 - **Comments say why,** not what. `// 15-minute hold, contract §5.3a` helps; `// set the time` doesn't.
 
@@ -106,8 +111,8 @@ Controller -> module Api (interface) -> DefaultXService -> Repository -> databas
 
 - **Only touch your own tables.** To read another module's data, call its `Api`. No links (foreign keys) across modules or databases.
 - **Never edit a migration that has been merged.** Add a new one.
-- **Before you merge, check the next free version number.** Two open pull requests with the same `V` number break the app for everyone.
-- **A booking migration runs on both the USA and Canada databases,** with the same version number.
+- **Before you merge, check the next free version number in your folder.** `db/migration/main` and `db/migration/booking` are numbered separately, so a main `V2` and a booking `V2` are fine. Two files with the same number in the same folder break the app for everyone.
+- **A booking migration runs on both the USA and Canada databases.** Write it once in `db/migration/booking`.
 - **Put the hard rules in the database too** (`NOT NULL`, `CHECK`, `UNIQUE`). The service still checks them first, so the user gets a clear message.
 
 ### Tests
@@ -150,7 +155,7 @@ features/property/
 
 - [ ] Names follow section 1
 - [ ] Each request goes controller -> Api -> service -> repository
-- [ ] Only your own tables, and a free migration number
+- [ ] Only your own tables, and a migration number that is free in its folder
 - [ ] One test for each checklist rule
 - [ ] Screens handle loading, empty, error and normal
 - [ ] No passwords, keys or tokens in code or logs

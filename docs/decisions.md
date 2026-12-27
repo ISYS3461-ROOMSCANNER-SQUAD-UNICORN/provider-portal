@@ -853,6 +853,8 @@ Right now each uses a different set of fields, and none include what CP needs fo
 
 **✅ PP team decision (22 Nov 2026):** As recommended: Ratings only to start.
 
+**🔄 Update (27 Dec 2026, ticket #182):** search results are now cached too, with the rules in the table: 1 minute, and cleared for the whole city when a room or booking there changes.
+
 **Decide with:** PP only
 
 ---

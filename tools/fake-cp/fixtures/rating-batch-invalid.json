@@ -1,0 +1,11 @@
+{
+  "code": "VALIDATION_FAILED",
+  "message": "Request validation failed",
+  "correlationId": "req-2004",
+  "details": [
+    {
+      "field": "providerIds",
+      "message": "must contain between 1 and 50 provider IDs"
+    }
+  ]
+}

@@ -1,6 +1,7 @@
 package com.roomscanner.provider.platform.internal;
 
 import javax.sql.DataSource;
+import jakarta.persistence.EntityManagerFactory;
 import com.zaxxer.hikari.HikariDataSource;
 import org.flywaydb.core.Flyway;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -12,6 +13,8 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.DependsOn;
 import org.springframework.context.annotation.Primary;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.support.JdbcTransactionManager;
+import org.springframework.orm.jpa.JpaTransactionManager;
 import org.springframework.orm.jpa.LocalContainerEntityManagerFactoryBean;
 
 @Configuration(proxyBeanMethods = false)
@@ -38,6 +41,22 @@ class DatabaseConfiguration {
     @Bean
     JdbcTemplate bookingCaJdbcTemplate(@Qualifier("bookingCaDataSource") DataSource source) {
         return new JdbcTemplate(source);
+    }
+
+    // Explicitly retain the main JPA manager: defining JDBC managers disables Boot's default.
+    @Bean @Primary
+    JpaTransactionManager transactionManager(EntityManagerFactory entityManagerFactory) {
+        return new JpaTransactionManager(entityManagerFactory);
+    }
+
+    @Bean
+    JdbcTransactionManager bookingUsTransactionManager(@Qualifier("bookingUsDataSource") DataSource source) {
+        return new JdbcTransactionManager(source);
+    }
+
+    @Bean
+    JdbcTransactionManager bookingCaTransactionManager(@Qualifier("bookingCaDataSource") DataSource source) {
+        return new JdbcTransactionManager(source);
     }
 
     @Bean

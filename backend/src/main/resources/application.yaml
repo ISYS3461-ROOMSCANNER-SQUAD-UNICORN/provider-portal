@@ -24,6 +24,10 @@ server:
   port: ${BACKEND_PORT:8080}
   shutdown: graceful
 app:
+  cp:
+    mock-enabled: ${CP_MOCK_ENABLED:false}
+    base-url: ${CP_BASE_URL:}
+    mock-base-url: ${CP_MOCK_BASE_URL:http://127.0.0.1:${CP_MOCK_PORT:8091}/partner/v1}
   datasource:
     main:
       jdbc-url: ${MAIN_DB_URL}

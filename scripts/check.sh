@@ -6,6 +6,7 @@ docker info >/dev/null 2>&1 || {
     printf '%s\n' "Start Docker Desktop: backend integration tests use temporary PostgreSQL/Redis containers." >&2
     exit 1
 }
+node --test tools/fake-cp/*.test.mjs
 (
     cd frontend
     npm ci
@@ -15,5 +16,5 @@ docker info >/dev/null 2>&1 || {
 )
 (
     cd backend
-    ./mvnw -B -ntp verify
+    ./mvnw -B -ntp clean verify
 )

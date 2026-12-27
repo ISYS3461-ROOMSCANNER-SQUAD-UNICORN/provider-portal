@@ -1,0 +1,5 @@
+{
+  "code": "UNAUTHORIZED",
+  "message": "A valid PP service token is required.",
+  "correlationId": "req-1001"
+}

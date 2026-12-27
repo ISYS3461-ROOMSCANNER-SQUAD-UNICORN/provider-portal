@@ -46,7 +46,7 @@ class BackendApplicationTests {
         assertThat(usa.queryForObject("select current_database()", String.class)).isEqualTo("booking_us");
         assertThat(canada.queryForObject("select current_database()", String.class)).isEqualTo("booking_ca");
         for (var shard : new JdbcTemplate[]{usa, canada}) {
-            assertThat(shard.queryForObject("select count(*) from flyway_schema_history where success", Integer.class)).isEqualTo(1);
+            assertThat(shard.queryForObject("select count(*) from flyway_schema_history where success", Integer.class)).isEqualTo(2);
             assertThat(shard.queryForObject("select count(*) from information_schema.tables where table_name = 'country'", Integer.class)).isZero();
         }
     }

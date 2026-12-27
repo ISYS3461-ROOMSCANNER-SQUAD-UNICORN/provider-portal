@@ -1,0 +1,14 @@
+{
+  "summaries": [
+    {
+      "providerId": "provider-12",
+      "overallRating": 4.5,
+      "reviewCount": 20
+    },
+    {
+      "providerId": "provider-13",
+      "overallRating": null,
+      "reviewCount": 0
+    }
+  ]
+}

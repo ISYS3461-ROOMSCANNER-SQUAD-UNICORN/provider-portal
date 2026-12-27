@@ -96,6 +96,7 @@ services:
       CP_BASE_URL: ${CP_BASE_URL:-}
       CP_PUBLIC_KEY: ${CP_PUBLIC_KEY:-}
       STORAGE_PUBLIC_URL: ${STORAGE_PUBLIC_URL:-}
+      SEARCH_CACHE_TTL: ${SEARCH_CACHE_TTL:-60s}
       CP_MOCK_BASE_URL: http://cp-mock:8091/partner/v1
       MAIN_DB_URL: jdbc:postgresql://db-main:5432/roomscanner
       BOOKING_US_DB_URL: jdbc:postgresql://db-booking-us:5432/booking_us

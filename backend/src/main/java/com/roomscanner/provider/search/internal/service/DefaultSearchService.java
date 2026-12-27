@@ -18,19 +18,28 @@ import com.roomscanner.provider.search.RoomSummary;
 import com.roomscanner.provider.search.SearchApi;
 import com.roomscanner.provider.search.SearchProvidersRequest;
 import com.roomscanner.provider.search.SearchProvidersResponse;
+import com.roomscanner.provider.search.internal.repository.SearchResultCache;
 import com.roomscanner.provider.platform.InvalidFieldException;
 import com.roomscanner.provider.platform.NotFoundException;
 
 @Service
 class DefaultSearchService implements SearchApi {
     private final PropertyApi property;
+    private final SearchResultCache cache;
 
-    DefaultSearchService(PropertyApi property) { this.property = property; }
+    DefaultSearchService(PropertyApi property, SearchResultCache cache) {
+        this.property = property;
+        this.cache = cache;
+    }
 
     @Override
     public SearchProvidersResponse searchProviders(SearchProvidersRequest request) {
         checkStayDates(request.checkIn(), request.checkOut());
         int offset = PageCursor.decode(request.cursor());
+        return cache.get(request, () -> findPage(request, offset));
+    }
+
+    private SearchProvidersResponse findPage(SearchProvidersRequest request, int offset) {
         int limit = request.limit();
         // One extra row tells us whether there is a next page.
         List<BranchSearchSummary> found = property.searchBranches(new BranchSearchRequest(

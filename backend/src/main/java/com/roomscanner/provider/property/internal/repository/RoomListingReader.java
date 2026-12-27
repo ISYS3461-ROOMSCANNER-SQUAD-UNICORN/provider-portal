@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Stream;
+import com.roomscanner.provider.property.BranchCity;
 import com.roomscanner.provider.property.RoomListingSummary;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
@@ -42,6 +43,12 @@ public class RoomListingReader {
     public boolean branchExists(UUID branchId) {
         return jdbc.sql("SELECT EXISTS (SELECT 1 FROM branch WHERE id = :id)")
                 .param("id", branchId).query(Boolean.class).single();
+    }
+
+    public Optional<BranchCity> branchCity(UUID branchId) {
+        return jdbc.sql("SELECT c.country_code, c.name FROM branch b JOIN city c ON c.id = b.city_id WHERE b.id = :id")
+                .param("id", branchId)
+                .query((row, number) -> new BranchCity(row.getString("country_code"), row.getString("name"))).optional();
     }
 
     public List<RoomListingSummary> inBranch(UUID branchId, int offset, int limit) {

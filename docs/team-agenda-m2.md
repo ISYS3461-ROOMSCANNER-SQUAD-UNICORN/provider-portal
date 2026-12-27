@@ -210,7 +210,7 @@ A shared piece (orange) gets one extra look from the person who waits on it most
   - Flow: In Progress → Review → Staging → Deployment → Done.
   - The checklist includes "Works in the deployed app on our servers".
   - Lam or Duc Anh deploys and moves cards through Deployment.
-  - Once the servers are live (E1a), cards go to Deployment as soon as they pass Staging. Until then, "done" means it works on your laptop.
+  - Once the servers are live (E1a), cards go to Deployment as soon as they pass Staging. Until then, cards that pass review and local checks stay in Staging. Move them to Done only when every box that applies is ticked.
 - **Records cards** (A, D0, D1, E6, E7, minutes, retros) don't go through Deployment. They go to Documentation, then Done.
 - Reply to every review comment. After merging, post the completion report on the card.
 - **Stand-ups twice a week.** Each covers everyone's did, doing and blockers. Dong posts the minutes within 24 hours. Fill in your own part on SharePoint.
@@ -286,4 +286,4 @@ A shared piece (orange) gets one extra look from the person who waits on it most
 ## Open Questions
 
 - **Contract date:** Fri 1 Jan, or later? Ask the lecturer.
-- **Server cost:** Lam confirms the number of servers, the provider, the monthly cost and who pays on #129 (D32).
+- ~~**Server cost:** number of servers, provider, monthly cost and who pays.~~ Answered on #129: see [deployment-strategy.md](research/deployment-strategy.md).

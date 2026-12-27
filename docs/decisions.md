@@ -685,7 +685,7 @@ Right now each uses a different set of fields, and none include what CP needs fo
 - **No webhook any more** (D05), so nothing outside needs to call PP except CP.
 - **We run our own databases** as private Docker services on Render: three PostgreSQL 16 (main, bookings USA, bookings Canada) and two Redis 7 (logins, with a disk; cache, without). Only the website and backend are public. Self-run databases have no automatic backups, so a nightly job copies all three PostgreSQL databases to Cloudflare R2.
 
-**🔄 Update (19 Dec 2026): we move to our own rented servers (D32).** Render is replaced by rented servers (VPS). Each server runs a front-door server (Caddy) that gets free, trusted HTTPS certificates by itself, which is the 22 Nov choice above. Lam and Duc Anh handle deployment together.
+**🔄 Update (19 Dec 2026): we move to our own rented servers (D32).** Render is replaced by a rented server (VPS). It runs a front-door server (Caddy) that gets free, trusted HTTPS certificates by itself, which is the 22 Nov choice above. Lam and Duc Anh handle deployment together.
 
 **Decide with:** CP
 
@@ -923,10 +923,10 @@ Right now each uses a different set of fields, and none include what CP needs fo
 
 | Option | Good | Bad |
 |---|---|---|
-| Stay on Render | Already approved by Dr. Tri (4 Dec). Restarts, HTTPS and backups handled for us. | Each part is set up as its own service; less control. |
-| **Our own rented servers** | Runs our Docker compose file as it is. Full control. Direct HTTPS between PP and CP with Caddy, no VPN. | We look after the servers: updates, backups, restarts. Frontend and backend need separate servers. |
+| Stay on Render | Already approved by Dr. Tri (4 Dec). Restarts and HTTPS handled for us. | Each part is set up as its own service; less control. We still set up our own database backups (D22). |
+| **Our own rented servers** | Runs our Docker compose file as it is. Full control. Direct HTTPS between PP and CP with Caddy, no VPN. | We look after the servers: updates, backups, restarts. |
 
-**✅ PP team decision (19 Dec 2026):** move to our own rented servers. **Lam and Duc Anh handle deployment together.** Still to confirm on #129: how many servers (at least 2, so the frontend and backend are on separate machines), the provider and monthly cost, who pays, and the go-live date. Then tell CP our new web addresses.
+**✅ PP team decision (19 Dec 2026):** move to our own rented servers. **Lam and Duc Anh handle deployment together.** PP runs on **one server**. That meets DEP-M01: its example puts one team's frontend and backend on one machine, and the other team's on another. CP runs on its own machine. The provider, cost and go-live date are in [deployment-strategy.md](research/deployment-strategy.md) (#129).
 
 **Decide with:** PP team
 

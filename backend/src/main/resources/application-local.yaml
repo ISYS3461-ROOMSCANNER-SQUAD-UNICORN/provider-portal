@@ -1,4 +1,7 @@
 app:
+  dev:
+    # Stand-in for login (#137): who every visitor counts as. Empty means nobody is logged in.
+    provider-id: ${DEV_PROVIDER_ID:}
   datasource:
     main:
       jdbc-url: ${MAIN_DB_URL:jdbc:postgresql://127.0.0.1:${MAIN_DB_PORT:5432}/roomscanner}

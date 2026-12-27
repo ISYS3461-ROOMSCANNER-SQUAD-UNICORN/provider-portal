@@ -1,23 +1,6 @@
 import { useEffect, useState } from 'react'
 import { loadBranches } from '../api/branches'
 
-// TODO: Flip to true after backend is on
-const USE_MOCK = false
-const MOCK_BRANCHES = [{
-    "id": "1",
-    "name": "Test branch 1",
-    "address": "123 Test Ave",
-    "cityName": "Test City",
-    "countryCode": "US",
-    "timeZone": "America/Test",
-}, {
-    "id": "2",
-    "name": "Test branch 2",
-    "address": "321 Test Ave",
-    "cityName": "Test City",
-    "countryCode": "US",
-    "timeZone": "America/Test",
-}]
 
 export default function useGetBranches() {
   const [branches, setBranches] = useState([])
@@ -30,9 +13,7 @@ export default function useGetBranches() {
 
     async function fetchBranches() {
       try {
-        const result = USE_MOCK ? 
-            MOCK_BRANCHES :
-            await loadBranches(controller.signal)
+        const result = await loadBranches(controller.signal)
         setBranches(result)
       } catch (err) {
         if (err.name === 'AbortError') return

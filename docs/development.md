@@ -39,10 +39,15 @@ Default addresses:
 | Booking Canada PostgreSQL | 127.0.0.1:5434, database booking_ca |
 | Login Redis | 127.0.0.1:6379 |
 | Cache Redis | 127.0.0.1:6380 |
+| Local activation email inbox | http://127.0.0.1:8025 |
 
 All published Compose ports bind to loopback. Change host ports in .env if another
 project already uses them. Backend container connections use Docker service names,
 not those host ports. The stack is named roomscanner-pp and does not manage other projects.
+Registration emails are captured by the local Mailpit service; open its inbox to follow
+the activation link. Native backend runs use SMTP_HOST=localhost and SMTP_PORT from .env.
+Production must provide SMTP_HOST, SMTP_PORT, MAIL_FROM and APP_BASE_URL; set SMTP
+credentials and TLS flags when required by the mail provider.
 
 ```sh
 docker compose ps

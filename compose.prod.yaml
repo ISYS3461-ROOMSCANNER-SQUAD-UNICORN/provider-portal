@@ -7,6 +7,14 @@ services:
     environment:
       SPRING_PROFILES_ACTIVE: prod
       JAVA_TOOL_OPTIONS: -Xmx384m
+      SMTP_HOST: ${SMTP_HOST:?Set SMTP_HOST}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USERNAME: ${SMTP_USERNAME:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_AUTH: ${SMTP_AUTH:-true}
+      SMTP_STARTTLS: ${SMTP_STARTTLS:-true}
+      MAIL_FROM: ${MAIL_FROM:?Set MAIL_FROM}
+      APP_BASE_URL: ${APP_BASE_URL:?Set APP_BASE_URL}
   frontend:
     image: ghcr.io/isys3461-roomscanner-squad-unicorn/provider-portal-frontend:${IMAGE_TAG:-main}
   caddy:

@@ -86,12 +86,25 @@ services:
     ports:
       - "127.0.0.1:${REDIS_CACHE_PORT:-6380}:6379"
 
+  mailpit:
+    image: axllent/mailpit:v1.21.0
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${SMTP_PORT:-1025}:1025"
+      - "127.0.0.1:${MAILPIT_UI_PORT:-8025}:8025"
+
   backend:
     build: ./backend
     restart: unless-stopped
     environment:
       SPRING_PROFILES_ACTIVE: local
       BACKEND_PORT: "8080"
+      SMTP_HOST: mailpit
+      SMTP_PORT: "1025"
+      SMTP_AUTH: "false"
+      SMTP_STARTTLS: "false"
+      MAIL_FROM: ${MAIL_FROM:-no-reply@roomscanner.local}
+      APP_BASE_URL: ${APP_BASE_URL:-http://127.0.0.1:${FRONTEND_PORT:-8081}}
       CP_MOCK_ENABLED: ${CP_MOCK_ENABLED:-false}
       CP_BASE_URL: ${CP_BASE_URL:-}
       CP_MOCK_BASE_URL: http://cp-mock:8091/partner/v1
@@ -113,6 +126,7 @@ services:
       db-booking-ca: { condition: service_healthy }
       redis-login: { condition: service_healthy }
       redis-cache: { condition: service_healthy }
+      mailpit: { condition: service_started }
     healthcheck:
       test: ["CMD", "curl", "--fail", "--silent", "http://127.0.0.1:8080/actuator/health"]
       interval: 10s

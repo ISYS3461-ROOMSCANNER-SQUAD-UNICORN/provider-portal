@@ -20,8 +20,13 @@ class SecurityConfiguration {
                 .authorizeHttpRequests(requests -> requests
                         .requestMatchers(HttpMethod.GET, "/actuator/health",
                                 "/api/v1/reference/countries").permitAll()
+                        .requestMatchers(HttpMethod.POST,
+                                "/api/v1/accounts/registrations",
+                                "/api/v1/accounts/activations",
+                                "/api/v1/accounts/activation-resends").permitAll()
                         .anyRequest().denyAll())
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .csrf(AbstractHttpConfigurer::disable)
                 .requestCache(AbstractHttpConfigurer::disable)
                 .formLogin(AbstractHttpConfigurer::disable)
                 .httpBasic(AbstractHttpConfigurer::disable)

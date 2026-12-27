@@ -1,0 +1,165 @@
+package com.roomscanner.provider;
+
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.mail.SimpleMailMessage;
+import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.test.annotation.DirtiesContext;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.TestPropertySource;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.context.annotation.Import;
+import org.springframework.test.web.servlet.MockMvc;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.reset;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+@SpringBootTest
+@AutoConfigureMockMvc
+@ActiveProfiles("test")
+@TestPropertySource(properties = "management.health.mail.enabled=false")
+@Import(TestInfrastructure.class)
+@DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
+class AuthApiTests {
+    private static final String REGISTER_BODY = """
+            {
+              "email": "FrontDesk@example.com",
+              "phone": "+16502530000",
+              "countryOfResidence": "US",
+              "companyName": "Harbor Mist Hotel",
+              "address": "221 W 44th St, New York, NY 10036",
+              "password": "Harbor12!",
+              "repeatPassword": "Harbor12!"
+            }
+            """;
+    private static final Pattern ACTIVATION_URL = Pattern.compile("/activate\\?token=([A-Za-z0-9_-]+)");
+
+    @Autowired MockMvc mvc;
+    @Autowired @Qualifier("mainJdbcTemplate") JdbcTemplate main;
+    @MockitoBean JavaMailSender mailSender;
+
+    @BeforeEach
+    void clearAccountsAndMail() {
+        main.update("DELETE FROM provider_account");
+        reset(mailSender);
+    }
+
+    @Test
+    void registrationStoresNormalizedAccountAndSendsHashedTwentyFourHourActivation() throws Exception {
+        register();
+
+        assertThat(main.queryForObject("SELECT email FROM provider_account", String.class))
+                .isEqualTo("frontdesk@example.com");
+        assertThat(main.queryForObject("SELECT phone FROM provider_account", String.class))
+                .isEqualTo("+16502530000");
+        assertThat(main.queryForObject("SELECT status FROM provider_account", String.class))
+                .isEqualTo("PENDING_ACTIVATION");
+        assertThat(main.queryForObject("SELECT password_hash FROM provider_account", String.class))
+                .isNotEqualTo("Harbor12!");
+        assertThat(main.queryForObject(
+                "SELECT ABS(EXTRACT(EPOCH FROM (activation_expires_at - created_at)) - 86400) < 2 FROM provider_account",
+                Boolean.class)).isTrue();
+
+        SimpleMailMessage message = sentMail();
+        assertThat(message.getTo()).containsExactly("frontdesk@example.com");
+        String token = tokenFrom(message);
+        String storedHash = main.queryForObject("SELECT activation_token_hash FROM provider_account", String.class);
+        assertThat(storedHash).hasSize(64).isNotEqualTo(token);
+        assertThat(message.getText()).contains("within 24 hours");
+    }
+
+    @Test
+    void activationIsOneTimeAndClearsTheActivationFields() throws Exception {
+        String token = register();
+
+        mvc.perform(post("/api/v1/accounts/activations").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"token\":\"" + token + "\"}"))
+                .andExpect(status().isNoContent());
+        assertThat(main.queryForObject("SELECT status FROM provider_account", String.class)).isEqualTo("ACTIVE");
+        assertThat(main.queryForObject("SELECT activation_token_hash IS NULL FROM provider_account", Boolean.class)).isTrue();
+        assertThat(main.queryForObject("SELECT activation_expires_at IS NULL FROM provider_account", Boolean.class)).isTrue();
+
+        mvc.perform(post("/api/v1/accounts/activations").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"token\":\"" + token + "\"}"))
+                .andExpect(status().isGone())
+                .andExpect(jsonPath("$.details[0].field").value("token"));
+    }
+
+    @Test
+    void resendFromExpiredLinkRotatesTheTokenAndInvalidatesTheOldLink() throws Exception {
+        String oldToken = register();
+        main.update("UPDATE provider_account SET activation_expires_at = CURRENT_TIMESTAMP - INTERVAL '1 second'");
+
+        mvc.perform(post("/api/v1/accounts/activation-resends").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"activationToken\":\"" + oldToken + "\"}"))
+                .andExpect(status().isAccepted());
+
+        var messages = org.mockito.ArgumentCaptor.forClass(SimpleMailMessage.class);
+        verify(mailSender, times(2)).send(messages.capture());
+        String newToken = tokenFrom(messages.getAllValues().get(1));
+        assertThat(newToken).isNotEqualTo(oldToken);
+        mvc.perform(post("/api/v1/accounts/activations").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"token\":\"" + oldToken + "\"}"))
+                .andExpect(status().isGone());
+        mvc.perform(post("/api/v1/accounts/activations").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"token\":\"" + newToken + "\"}"))
+                .andExpect(status().isNoContent());
+    }
+
+    @Test
+    void duplicateEmailAndInvalidPasswordErrorsNameTheirFields() throws Exception {
+        register();
+        mvc.perform(post("/api/v1/accounts/registrations").contentType(MediaType.APPLICATION_JSON)
+                        .content(REGISTER_BODY))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.details[0].field").value("email"));
+
+        mvc.perform(post("/api/v1/accounts/registrations").contentType(MediaType.APPLICATION_JSON)
+                        .content(REGISTER_BODY.replace("Harbor12!", "password1")))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.details[0].field").value("password"));
+
+        mvc.perform(post("/api/v1/accounts/registrations").contentType(MediaType.APPLICATION_JSON)
+                        .content(REGISTER_BODY.replace("FrontDesk@example.com", "phone@example.com")
+                                .replace("+16502530000", "+999123")))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.details[0].field").value("phone"));
+
+        mvc.perform(post("/api/v1/accounts/registrations").contentType(MediaType.APPLICATION_JSON)
+                        .content(REGISTER_BODY.replace("FrontDesk@example.com", "not-an-email")))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.details[0].field").value("email"));
+    }
+
+    private String register() throws Exception {
+        mvc.perform(post("/api/v1/accounts/registrations").contentType(MediaType.APPLICATION_JSON)
+                        .content(REGISTER_BODY))
+                .andExpect(status().isAccepted());
+        return tokenFrom(sentMail());
+    }
+
+    private SimpleMailMessage sentMail() {
+        var message = org.mockito.ArgumentCaptor.forClass(SimpleMailMessage.class);
+        verify(mailSender, times(1)).send(message.capture());
+        return message.getValue();
+    }
+
+    private String tokenFrom(SimpleMailMessage message) {
+        Matcher matcher = ACTIVATION_URL.matcher(message.getText());
+        assertThat(matcher.find()).isTrue();
+        return matcher.group(1);
+    }
+}

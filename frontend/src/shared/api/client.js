@@ -1,11 +1,12 @@
 const API_BASE = (import.meta.env.VITE_API_BASE_URL || '/api/v1').replace(/\/$/, '')
 
 export class HttpError extends Error {
-  constructor(status, message, code) {
+  constructor(status, message, code, details = []) {
     super(message)
     this.name = 'HttpError'
     this.status = status
     this.code = code
+    this.details = details
   }
 }
 
@@ -18,8 +19,9 @@ export async function request(path, { baseUrl = API_BASE, signal, headers, ...op
     const error = await response.json().catch(() => ({}))
     throw new HttpError(response.status,
       error.message || error.detail || error.title || `Request failed (${response.status})`,
-      error.code)
+      error.code, Array.isArray(error.details) ? error.details : [])
   }
   if (response.status === 204) return null
-  return response.json()
+  const body = await response.text()
+  return body ? JSON.parse(body) : null
 }

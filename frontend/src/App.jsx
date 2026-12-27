@@ -1,6 +1,6 @@
 import { NavLink, Route, Routes } from 'react-router'
 import SetupPage from './app/pages/SetupPage.jsx'
-import { AccountsPage } from './features/auth/index.js'
+import { AccountsPage, ActivatePage, LoginPage, RegisterPage } from './features/auth/index.js'
 import { ProfilePage } from './features/profile/index.js'
 import { PropertyPage } from './features/property/index.js'
 import { DiscountsPage } from './features/discounts/index.js'
@@ -16,6 +16,17 @@ const links = [
 ]
 
 export default function App() {
+  return (
+    <Routes>
+      <Route path="/register" element={<RegisterPage />} />
+      <Route path="/activate" element={<ActivatePage />} />
+      <Route path="/login" element={<LoginPage />} />
+      <Route path="/*" element={<Workspace />} />
+    </Routes>
+  )
+}
+
+function Workspace() {
   return (
     <div className="app-shell">
       <a className="skip-link" href="#main-content">Skip to content</a>

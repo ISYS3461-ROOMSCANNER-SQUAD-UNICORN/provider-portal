@@ -16,4 +16,8 @@ describe('API client', () => {
     await expect(request('/reference/countries')).rejects.toMatchObject({ status: 503, message: 'Service unavailable' })
     await expect(request('/reference/countries')).rejects.toBeInstanceOf(HttpError)
   })
+  it('accepts successful replies with an empty body', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('', { status: 202 })))
+    await expect(request('/accounts/registrations', { method: 'POST' })).resolves.toBeNull()
+  })
 })

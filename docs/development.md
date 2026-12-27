@@ -82,7 +82,8 @@ scope value is chosen by this fake. There is no automatic mock fallback.
 
 See [tools/fake-cp/README.md](../tools/fake-cp/README.md) for fixtures, local-only token
 generation, curl examples, persistence, limits and tests. Existing PP partner APIs
-remain closed, and rating clients/outgoing booking jobs are still their owners' work.
+remain closed, and rating clients are still their owners' work. The notice sender (#144) already
+posts to this fake CP, but gets 401 until PP's signed pass (#180) is connected to it.
 
 ## Native code editing with hot reload
 
@@ -176,7 +177,8 @@ Payment talks to Booking through its public interface when that feature is imple
 use `forBranchCountry("US" | "CA")` for a new quote/booking, with the country obtained from
 Property, or `forId(id)` for an existing quote, booking or payout. Use `newId()` on the
 selected database to generate its country-prefixed UUID. Unknown countries and malformed
-IDs are rejected; there is no default shard or scan of both databases.
+IDs are rejected; there is no default shard. Background jobs that must look in both databases
+use `all()`, as the notice sender does.
 
 Wrap all SQL for one save in `database.write(jdbc -> { ...; return result; })`. Its
 transaction manager is paired with that same shard's JdbcTemplate, so a failure rolls
@@ -185,7 +187,8 @@ tables with `booking.`; creating the schema does not change PostgreSQL's search 
 These are local transactions for one country, not a transaction spanning databases.
 The later booking/quote services must perform all related writes inside one callback;
 do not perform PayPal or CP calls inside it. HTTP booking endpoints, availability rules,
-payment verification and jobs are subsequent feature work.
+payment verification and payout jobs are subsequent feature work. The job that sends notices
+to CP is built (#144): see [its module report](modules/booking-notice-sender/report.md).
 
 Schema choice for #141: retain the existing `booking` schema on both country databases,
 including Booking-owned payout and outgoing-message records used by S5.

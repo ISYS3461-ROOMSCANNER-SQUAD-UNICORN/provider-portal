@@ -9,6 +9,7 @@ public interface PropertyApi {
     List<CountrySummary> countries();
     List<BranchSearchSummary> searchBranches(BranchSearchRequest request);
     boolean branchExists(UUID branchId);
+    Optional<BranchCity> branchCity(UUID branchId);
     List<RoomListingSummary> bookableRooms(UUID branchId, int offset, int limit);
     Optional<RoomListingSummary> bookableRoom(UUID roomId);
 }

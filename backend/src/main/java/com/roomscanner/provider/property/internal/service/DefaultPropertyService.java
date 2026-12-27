@@ -5,6 +5,7 @@ import java.util.Optional;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import com.roomscanner.provider.property.BranchCity;
 import com.roomscanner.provider.property.BranchSearchRequest;
 import com.roomscanner.provider.property.BranchSearchSummary;
 import com.roomscanner.provider.property.CountrySummary;
@@ -41,6 +42,9 @@ class DefaultPropertyService implements PropertyApi {
 
     @Override
     public boolean branchExists(UUID branchId) { return rooms.branchExists(branchId); }
+
+    @Override
+    public Optional<BranchCity> branchCity(UUID branchId) { return rooms.branchCity(branchId); }
 
     @Override
     public List<RoomListingSummary> bookableRooms(UUID branchId, int offset, int limit) {

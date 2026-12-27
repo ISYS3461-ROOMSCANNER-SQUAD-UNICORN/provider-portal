@@ -198,13 +198,18 @@ class BookingDatabaseTests {
 
     @Test
     void addingShardManagersPreservesMainJpaTransactions() {
-        assertThatThrownBy(() -> new TransactionTemplate(mainTransactions).execute(status -> {
-            countries.deleteById("US");
-            countries.flush();
-            assertThat(countries.findById("US")).isEmpty();
-            throw new IllegalStateException("Main database must still roll back");
-        })).isInstanceOf(IllegalStateException.class);
-        assertThat(countries.findById("US")).isPresent();
+        main.update("INSERT INTO country (code, name) VALUES ('ZZ', 'Rollback test')");
+        try {
+            assertThatThrownBy(() -> new TransactionTemplate(mainTransactions).execute(status -> {
+                countries.deleteById("ZZ");
+                countries.flush();
+                assertThat(countries.findById("ZZ")).isEmpty();
+                throw new IllegalStateException("Main database must still roll back");
+            })).isInstanceOf(IllegalStateException.class);
+            assertThat(countries.findById("ZZ")).isPresent();
+        } finally {
+            main.update("DELETE FROM country WHERE code = 'ZZ'");
+        }
     }
 
     private Fixture fixture(BookingDatabase database) {

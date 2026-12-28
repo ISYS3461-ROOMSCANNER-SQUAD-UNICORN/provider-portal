@@ -31,7 +31,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @ActiveProfiles("test")
 @Import(TestInfrastructure.class)
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
-class CustomerBookingTests {
+class CustomerBookingTests extends SignedCpTestSupport {
     @Autowired MockMvc mvc;
     @Autowired ObjectMapper json;
     @Autowired BookingShardRouter router;
@@ -43,11 +43,6 @@ class CustomerBookingTests {
 
     @BeforeEach
     void locations() {
-        // Main has only country until #151. Use the actual tables when available.
-        main.execute("""
-                CREATE TABLE IF NOT EXISTS city(id uuid PRIMARY KEY, name text, country_code text, time_zone text);
-                CREATE TABLE IF NOT EXISTS branch(id uuid PRIMARY KEY, provider_id uuid, city_id uuid, name text, address text);
-                """);
         for (UUID id : List.of(us, ca)) {
             main.update("INSERT INTO city(id, name, country_code, time_zone) VALUES (?, ?, ?, ?)",
                     id, "City " + id, id.equals(us) ? "US" : "CA", id.equals(us) ? "America/New_York" : "America/Toronto");
@@ -84,7 +79,7 @@ class CustomerBookingTests {
     }
 
     private MockHttpServletRequestBuilder cp(String path, String id) {
-        return get("/partner/v1/" + path, id).with(user("cp").authorities(() -> "CP_SERVICE"));
+        return get("/partner/v1/" + path, id).header("Authorization", cpAuthorization());
     }
 
     private MockHttpServletRequestBuilder list(String customer) {

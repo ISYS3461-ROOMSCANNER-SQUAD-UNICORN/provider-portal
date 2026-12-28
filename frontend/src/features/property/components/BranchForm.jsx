@@ -182,10 +182,13 @@ export function BranchForm() {
                   <option value="">
                     {values.countryCode ? 'Choose a city' : 'Choose a country first'}
                   </option>
-                  {cities.map((city) => (
-                    <option key={city.id} value={city.id}>
-                      {city.name}
-                    </option>
+                  {cities
+                    // Filters cities with the same countryCode -> prevents old cities entries from lingering
+                    .filter((city) => city.countryCode === values.countryCode)
+                    .map((city) => (
+                      <option key={city.id} value={city.id}>
+                        {city.name}
+                      </option>
                   ))}
                 </select>
               </FormField>

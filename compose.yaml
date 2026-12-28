@@ -32,6 +32,7 @@ services:
     environment:
       CP_MOCK_ENABLED: ${CP_MOCK_ENABLED:-false}
       CP_MOCK_STATE_DIR: /app/state
+      PP_PUBLIC_KEY: ${PP_PUBLIC_KEY:-}
     ports:
       - "127.0.0.1:${CP_MOCK_PORT:-8091}:8091"
     volumes:
@@ -94,6 +95,8 @@ services:
       BACKEND_PORT: "8080"
       CP_MOCK_ENABLED: ${CP_MOCK_ENABLED:-false}
       CP_BASE_URL: ${CP_BASE_URL:-}
+      PP_PRIVATE_KEY: ${PP_PRIVATE_KEY:-}
+      DEV_PROVIDER_ID: ${DEV_PROVIDER_ID:-}
       CP_PUBLIC_KEY: ${CP_PUBLIC_KEY:-}
       CP_MOCK_BASE_URL: http://cp-mock:8091/partner/v1
       MAIN_DB_URL: jdbc:postgresql://db-main:5432/roomscanner

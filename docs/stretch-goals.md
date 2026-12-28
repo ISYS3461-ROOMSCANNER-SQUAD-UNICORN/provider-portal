@@ -140,7 +140,7 @@ Do we commit to it?
 **🔄 Update (4 Dec 2026):** what S04 needs, all in the design:
 
 - **Two identical backend instances** on one Render service. Nothing is kept inside the app: logins in Redis and PostgreSQL, images in R2.
-- **ShedLock** so each background job (payout sender, notice sender) runs on one instance at a time. If that instance dies, its lock runs out and the other takes over.
+- **ShedLock** so each payout job (payout sender, status check) runs on one instance at a time. If that instance dies, its lock runs out and the other takes over. The notice sender needs no ShedLock: both instances run it, and the instance that takes a notice holds its row for 5 minutes (#144, 21 Dec).
 - **Event requests answered on the connection they came in on** (D23), so either instance can hold CP's STOMP connection.
 - **Demo:** take one instance down and show bookings from our website and from CP still go through.
 

@@ -33,7 +33,8 @@ export function BranchForm() {
   } = useBranchForm(branchId)
 
   const selectedCity = cities.find((city) => String(city.id) === values.cityId)
-  const displayTimeZone = isEdit ? values.timeZone : selectedCity?.timeZone
+  // The picked city wins; the saved time zone only applies while a city is still set
+  const displayTimeZone = selectedCity?.timeZone ?? (values.cityId ? values.timeZone : undefined)
 
   // Edit mode: wait for getting edit branch info before showing the form.
   if (loading) {

@@ -36,6 +36,17 @@ class ReceptionistController {
         return new FormToken(token.getHeaderName(), token.getToken());
     }
 
+    @GetMapping
+    java.util.List<ReceptionistWorkflow.Entry> list(Principal principal) {
+        return bookings.list(provider(principal));
+    }
+
+    @PostMapping("/{id}/archive")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void archive(Principal principal, @PathVariable String id) {
+        bookings.archive(provider(principal), id);
+    }
+
     @GetMapping("/{id}")
     Detail detail(Principal principal, @PathVariable String id) {
         return bookings.get(provider(principal), id);

@@ -19,6 +19,9 @@ import com.roomscanner.provider.property.internal.dto.CreateBranchRequest;
 import com.roomscanner.provider.property.internal.dto.UpdateBranchRequest;
 import com.roomscanner.provider.property.internal.repository.BranchRepository;
 import com.roomscanner.provider.property.internal.repository.CityRepository;
+import com.roomscanner.provider.property.BranchSearchRequest;
+import com.roomscanner.provider.property.BranchSearchSummary;
+import com.roomscanner.provider.property.internal.repository.BranchSearchRepository;
 import com.roomscanner.provider.property.internal.repository.CountryRepository;
 import com.roomscanner.provider.property.internal.serviceInterface.PropertyInternalApi;
 
@@ -29,15 +32,18 @@ class DefaultPropertyService implements PropertyApi, PropertyInternalApi {
     private final CountryRepository countries;
     private final CityRepository cities;
     private final BranchRepository branches;
+    private final BranchSearchRepository branchSearch;
 
     DefaultPropertyService(
         CountryRepository countries,
         CityRepository cities,
-        BranchRepository branches
+        BranchRepository branches,
+        BranchSearchRepository branchSearch
     ) {
         this.countries = countries;
         this.cities = cities;
         this.branches = branches;
+        this.branchSearch = branchSearch;
     }
 
     // --- Country ---
@@ -124,5 +130,9 @@ class DefaultPropertyService implements PropertyApi, PropertyInternalApi {
         branch.setAddress(request.address());
         branch.setCityId(request.cityId());
     }
-}
 
+    @Override
+    public List<BranchSearchSummary> searchBranches(BranchSearchRequest request) {
+        return branchSearch.search(request);
+    }
+}

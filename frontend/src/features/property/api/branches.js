@@ -1,4 +1,4 @@
-import { request } from '../../../shared/api/client.js'
+import { request, save } from '../../../shared/api/client.js'
 
 // TODO: Flip to false after backend is on
 const USE_MOCK = true
@@ -47,19 +47,11 @@ export function loadBranch(branchId, signal) {
 
 // Add a new branch
 export function createBranch({ name, address, cityId }) {
-  return request(`/properties/branches`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ name, address, cityId }),
-  })
+  return save('/properties/branches', 'POST', { name, address, cityId })
 }
 
 // Update a new branch
 export function updateBranch(branchId, { name, address, cityId }) {
-  return request(`/properties/branches/${branchId}`, {
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ name, address, cityId }),
-  })
+  return save(`/properties/branches/${branchId}`, 'PUT', { name, address, cityId })
 }
 

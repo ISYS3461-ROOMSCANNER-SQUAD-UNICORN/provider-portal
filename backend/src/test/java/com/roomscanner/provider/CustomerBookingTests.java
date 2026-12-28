@@ -9,6 +9,7 @@ import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -188,12 +189,13 @@ class CustomerBookingTests extends SignedCpTestSupport {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"APPROVE", "DECLINE"})
-    void receptionistDecisionAndNoticeAreIdempotentAndOwnerScoped(String decision) throws Exception {
+    @CsvSource({"APPROVE, 10", "DECLINE, 10", "DECLINE, 0", "DECLINE, -1"})
+    void receptionistDecisionAndNoticeAreIdempotentAndOwnerScoped(String decision, int daysUntilCheckIn) throws Exception {
         String id = seed("CA", owner, provider, 0);
+        var checkIn = java.time.LocalDate.now(java.time.ZoneId.of("America/Toronto")).plusDays(daysUntilCheckIn);
         router.forId(id).write(db -> db.update("""
-                UPDATE booking.booking SET check_in = current_date + 10, check_out = current_date + 12 WHERE id = ?
-                """, id));
+                UPDATE booking.booking SET check_in = ?, check_out = ? WHERE id = ?
+                """, checkIn, checkIn.plusDays(2), id));
         String path = "/api/v1/bookings/" + id + "/decision";
         var post = org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post(path)
                 .with(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf())

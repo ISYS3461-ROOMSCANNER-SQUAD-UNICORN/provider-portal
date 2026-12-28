@@ -34,7 +34,7 @@ Only Booking is expanded. Website endpoint suffixes remain unspecified.
 A hold counts only while unused and unexpired (15 minutes). Pending bookings never expire.
 Paid after expiry: recheck inventory; free → locked price; unavailable → payout, no booking.
 Weekly cleanup removes unused expired quotes older than 30 days; it does not release holds.
-Two stateless backend copies share persistent stores and Main-database ShedLock.
+Two stateless backend copies share persistent stores and Main-database ShedLock (payout jobs only; notices are held row by row).
 Payout safety job queries status; it does not automatically create another payout.
 
 ## 3 · Merged API contract

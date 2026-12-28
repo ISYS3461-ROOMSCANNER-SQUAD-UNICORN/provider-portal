@@ -1,0 +1,88 @@
+/* Copied from the mocks (_design/mock.css and S3-Ratings/ratings.html), scoped to this page
+   because the app shell doesn't use the shared design yet. */
+@import url('../../../shared/mocks/_design/tokens.css');
+
+.ratings-page {
+  margin-top: var(--s6); padding: var(--s8); border-radius: var(--r-lg);
+  background: var(--page); color: var(--text);
+  font: var(--fs-md)/1.47 var(--font); letter-spacing: -0.01em;
+}
+.ratings-page :is(h1, h2, h3) { margin: 0; color: var(--text); font-family: var(--font-display); }
+.ratings-page h1 { font-size: var(--fs-xl); line-height: 1.14; font-weight: 700; }
+.ratings-page h2 { font-size: var(--fs-lg); }
+.ratings-page h3 { font-size: var(--fs-md); margin-bottom: var(--s5); }
+.ratings-page p { margin: 0; }
+.ratings-page .page-head { margin-bottom: var(--s10); }
+.ratings-page .sub { color: var(--text-2); margin-top: var(--s3); font-size: var(--fs-lg); line-height: 1.4; max-width: 64ch; }
+.ratings-page .num { font-variant-numeric: tabular-nums; }
+.ratings-page .muted { color: var(--text-2); }
+.ratings-page .hint { color: var(--text-3); font-size: var(--fs-sm); }
+
+.ratings-page .card { background: var(--card); border-radius: var(--r-md); overflow: hidden; }
+.ratings-page .card-pad { padding: var(--s8); }
+.ratings-page .card-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s4); padding: var(--s8) var(--s8) var(--s4); flex-wrap: wrap; }
+.ratings-page .card-body { padding: 0 var(--s8) var(--s8); }
+.ratings-page .card-foot { display: flex; justify-content: space-between; align-items: center; padding: 0 var(--s8) var(--s8); }
+.ratings-page .stack { display: flex; flex-direction: column; gap: var(--s8); }
+.ratings-page .card .stack, .ratings-page .card.stack { gap: var(--s4); }
+.ratings-page .row { display: flex; gap: var(--s3); align-items: center; flex-wrap: wrap; }
+.ratings-page .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s8); }
+
+.ratings-page .btn { height: 32px; padding: 0 14px; border: 0; border-radius: 8px; background: var(--fill); color: var(--text); font: 500 var(--fs-sm)/1 var(--font); }
+.ratings-page .btn:hover:not(:disabled) { background: var(--fill-hover); }
+.ratings-page .btn:disabled { opacity: 0.4; }
+.ratings-page .tabs { display: inline-flex; padding: 2px; background: var(--fill); border-radius: 9px; flex-wrap: wrap; }
+.ratings-page .tabs button { height: 32px; padding: 0 16px; border: 0; border-radius: 7px; background: none; color: var(--text); font: 500 var(--fs-sm)/1 var(--font); }
+.ratings-page .tabs .on { background: var(--card); box-shadow: var(--shadow-tab); font-weight: 600; }
+.ratings-page :focus-visible { outline: 3px solid color-mix(in srgb, var(--accent) 55%, transparent); outline-offset: 1px; }
+
+.ratings-page .alert { padding: var(--s5) var(--s6); border-radius: var(--r-md); }
+.ratings-page .alert-danger { background: var(--danger-tint); color: var(--danger-text); }
+.ratings-page .alert-warning { background: var(--warning-tint); color: var(--warning-text); }
+.ratings-page .alert-action { margin-top: var(--s2); }
+.ratings-page .empty { text-align: center; padding: var(--s12) var(--s6); color: var(--text-2); display: flex; flex-direction: column; align-items: center; gap: var(--s2); }
+.ratings-page .empty .ico { width: 52px; height: 52px; border-radius: 14px; background: var(--fill); display: grid; place-items: center; font-size: 24px; }
+.ratings-page .empty p { max-width: 42ch; }
+.ratings-page .skeleton { display: block; height: 12px; border-radius: 6px; background: var(--fill); animation: ratings-pulse 1.6s ease-in-out infinite; }
+.ratings-page .skeleton.tall { height: 40px; width: 50%; }
+@keyframes ratings-pulse { 50% { opacity: 0.5; } }
+
+.ratings-page .rating { position: relative; display: inline-block; width: max-content; font-size: 13px; letter-spacing: 2px; line-height: 1; white-space: nowrap; }
+.ratings-page .rating::before { content: "★★★★★"; color: var(--line-strong); }
+.ratings-page .rating::after { content: "★★★★★"; position: absolute; inset: 0 auto 0 0; width: calc(var(--r) / 5 * 100%); overflow: hidden; color: var(--star); }
+.ratings-page .overall { display: flex; align-items: center; gap: var(--s8); padding: var(--s8); }
+.ratings-page .overall .score { font: 700 64px/1 var(--font-display); letter-spacing: -0.04em; }
+.ratings-page .overall .rating { font-size: 15px; margin-bottom: var(--s2); }
+.ratings-page .sub-score { padding: var(--s6); display: flex; flex-direction: column; gap: var(--s2); }
+.ratings-page .big { font: 700 var(--fs-2xl)/1.06 var(--font-display); letter-spacing: -0.03em; }
+.ratings-page .big small { font-size: var(--fs-md); font-weight: 500; color: var(--text-2); letter-spacing: 0; }
+
+.ratings-page .opts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s10); }
+.ratings-page .opt { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s2) var(--s3); font-size: var(--fs-sm); margin-bottom: var(--s5); }
+.ratings-page .opt .num { text-align: right; color: var(--text-2); }
+.ratings-page .track { grid-column: 1 / -1; height: 6px; background: var(--fill); border-radius: 3px; overflow: hidden; }
+.ratings-page .track i { display: block; height: 100%; background: var(--text-2); border-radius: 3px; }
+.ratings-page .note { color: var(--text-2); font-size: var(--fs-sm); padding-top: var(--s5); margin-top: var(--s2); border-top: 1px solid var(--line); max-width: 72ch; }
+
+.ratings-page .comment { display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: var(--s4); padding: var(--s6) 0; border-top: 1px solid var(--line); }
+.ratings-page .comment:first-child { border-top: 0; padding-top: var(--s2); }
+.ratings-page .comment .who { display: flex; align-items: baseline; gap: var(--s3); flex-wrap: wrap; }
+.ratings-page .comment p { margin-top: var(--s3); line-height: 1.55; max-width: 70ch; overflow-wrap: anywhere; }
+.ratings-page .avatar { width: 36px; height: 36px; border-radius: 50%; background: var(--fill); display: grid; place-items: center; font-size: var(--fs-xs); font-weight: 600; }
+
+/* The app shell is light only, so a dark page inside it looks broken. These are the light values
+   from tokens.css. Delete this block once the shell uses the tokens. */
+@media (prefers-color-scheme: dark) {
+  .ratings-page {
+    color-scheme: light;
+    --page: #F5F5F7; --card: #FFFFFF; --line: #E5E5EA; --line-strong: #D2D2D7;
+    --fill: rgba(120, 120, 128, 0.12); --fill-hover: rgba(120, 120, 128, 0.2);
+    --text: #1D1D1F; --text-2: #6E6E73; --text-3: #6E6E73; --accent: #FF2D78;
+    --danger-text: #D70015; --danger-tint: #FFF1F0; --warning-text: #A15C00; --warning-tint: #FFF7E8;
+  }
+}
+@media (max-width: 900px) {
+  .ratings-page { padding: var(--s5); }
+  .ratings-page .grid-3, .ratings-page .opts { grid-template-columns: 1fr; gap: var(--s6); }
+}
+@media (prefers-reduced-motion: reduce) { .ratings-page .skeleton { animation: none; } }

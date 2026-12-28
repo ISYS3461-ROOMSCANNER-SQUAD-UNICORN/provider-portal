@@ -82,7 +82,29 @@ scope value is chosen by this fake. There is no automatic mock fallback.
 
 See [tools/fake-cp/README.md](../tools/fake-cp/README.md) for fixtures, local-only token
 generation, curl examples, persistence, limits and tests. Existing PP partner APIs
-remain closed, and rating clients/outgoing booking jobs are still their owners' work.
+remain closed, and outgoing booking jobs are still their owners' work.
+
+### Calling CP with our signed pass
+
+Backend code calls CP through `CpClient` in the platform module. It adds our signed
+one-minute pass and turns every failure into `CpUnavailableException` (503 for the browser).
+`PP_PRIVATE_KEY` signs the pass; CP checks it with `PP_PUBLIC_KEY`. `./scripts/dev.sh`
+adds a local-only pair to `.env`. A deployed backend needs its own private key, and CP
+gets only the public key.
+
+### See the ratings page
+
+There is no login yet (#137), so a local setting says whose ratings to show. Put both
+lines in `.env`, run `./scripts/dev.sh`, and open http://127.0.0.1:8081/ratings:
+
+```sh
+CP_MOCK_ENABLED=true
+DEV_PROVIDER_ID=provider-12
+```
+
+Use `provider-13` to see a provider without reviews. The app refuses to start with
+`DEV_PROVIDER_ID` outside the local and test profiles. Statistics stay in Redis for
+10 minutes; comments always come from CP.
 
 ## Native code editing with hot reload
 

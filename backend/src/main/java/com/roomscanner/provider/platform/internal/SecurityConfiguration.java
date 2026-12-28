@@ -10,17 +10,21 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.AnonymousAuthenticationFilter;
 import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 
 @Configuration(proxyBeanMethods = false)
 class SecurityConfiguration {
     @Bean
-    SecurityFilterChain scaffoldSecurity(HttpSecurity http) throws Exception {
+    SecurityFilterChain scaffoldSecurity(HttpSecurity http, DevLogin devLogin) throws Exception {
         return http
                 .authorizeHttpRequests(requests -> requests
                         .requestMatchers(HttpMethod.GET, "/actuator/health",
                                 "/api/v1/reference/countries").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/v1/ratings", "/api/v1/ratings/comments")
+                                .hasRole("RECEPTIONIST")
                         .anyRequest().denyAll())
+                .addFilterBefore(devLogin.filter(), AnonymousAuthenticationFilter.class)
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .requestCache(AbstractHttpConfigurer::disable)
                 .formLogin(AbstractHttpConfigurer::disable)

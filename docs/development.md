@@ -39,6 +39,13 @@ Default addresses:
 | Booking Canada PostgreSQL | 127.0.0.1:5434, database booking_ca |
 | Login Redis | 127.0.0.1:6379 |
 | Cache Redis | 127.0.0.1:6380 |
+| Email catcher (Mailpit): every email the app sends | http://127.0.0.1:8025 (SMTP on 1025) |
+| Photo storage (S3Mock, stands in for Cloudflare R2) | http://127.0.0.1:9090, bucket roomscanner-images |
+
+Their settings are ready in `application-local.yaml` (`spring.mail.*`, `app.storage.*`),
+but no code uses them yet. Add `spring-boot-starter-mail` or the AWS S3 client when you
+need them. Use path-style S3 calls so the same code works on R2. MinIO is not used:
+its image is no longer on Docker Hub.
 
 All published Compose ports bind to loopback. Change host ports in .env if another
 project already uses them. Backend container connections use Docker service names,
@@ -52,11 +59,12 @@ docker compose down
 ```
 
 Stopping keeps database volumes. A deliberate local reset is
-`docker compose down --volumes`; it deletes this project's local databases and login Redis data.
+`docker compose down --volumes`; it deletes this project's local databases, login Redis data and stored photos.
 Never use that command against data you want to keep.
 
 If ports changed, pass the URLs to smoke.sh, for example
-`./scripts/smoke.sh http://127.0.0.1:8082 http://127.0.0.1:8090`.
+`./scripts/smoke.sh http://127.0.0.1:8082 http://127.0.0.1:8090 http://127.0.0.1:8026 http://127.0.0.1:9091`
+(frontend, backend, email catcher, photo storage).
 
 ## Fake Customer Portal
 
@@ -83,7 +91,7 @@ already running, first stop just the app containers to release their host ports:
 
 ```sh
 docker compose stop frontend backend
-docker compose up -d --wait db-main db-booking-us db-booking-ca redis-login redis-cache
+docker compose up -d --wait db-main db-booking-us db-booking-ca redis-login redis-cache mailpit storage
 ```
 
 Terminal 1, from backend:
@@ -157,8 +165,13 @@ Main JPA scanning covers auth, profile, property, discount and payment. Booking 
 not registered in that persistence unit. The primary `transactionManager` remains a JPA
 manager for Main; each booking shard has its own JDBC transaction manager.
 
-Main V1 creates country and seeds US/CA service-country data. This is reference data,
-not the full M2 demo dataset. Booking V1 creates an empty booking schema in each country
+Main V1 creates country and seeds US/CA service-country data. Main V2 and V4–V16
+add the current Main tables and seven shared amenity codes. V3 was removed from this
+unmerged change: refresh tokens (S06) and Google columns (S07) are deferred.
+Room listings and archives include the combined capacity agreed on 15 Dec; see
+[database migrations](database-migrations.md) and [D11](decisions.md#d11-how-available-rooms-is-worked-out).
+City seeds agreed with CP, business workflows and the full M2 demo dataset remain
+feature work. Booking V1 creates an empty booking schema in each country
 database. Booking V2 creates `booking.price_quote`, `booking.booking`, `booking.return_payout`
 and `booking.outgoing_message` in both country databases, following entities-rationale.md
 sections 5.1-5.4. All four tables belong to Booking, including payouts and notices.

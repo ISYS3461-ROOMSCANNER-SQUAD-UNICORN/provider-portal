@@ -8,7 +8,7 @@ import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { createFakeCp, fixture } from './server.mjs'
 import { OutcomeStore } from './outcomes.mjs'
-import { serviceToken } from './auth.mjs'
+import { ppPublicKey, serviceToken } from './auth.mjs'
 
 const keys = generateKeyPairSync('rsa', { modulusLength: 2048 })
 const foreignKeys = generateKeyPairSync('rsa', { modulusLength: 2048 })
@@ -204,6 +204,18 @@ test('partner endpoints reject missing, expired, tampered and wrong-identity JWT
     assert.equal(result.body.code, 'UNAUTHORIZED')
   }
   assert.equal((await request(ratingsPath, { token: serviceToken(keys.privateKey, { scope: 'OTHER' }) })).status, 403)
+})
+
+test('accepts passes signed with the key the PP backend is configured with', async () => {
+  const ppKeys = generateKeyPairSync('rsa', { modulusLength: 2048 })
+  server.closeAllConnections(); await new Promise(resolve => server.close(resolve))
+  const ppKey = ppPublicKey(ppKeys.publicKey.export({ type: 'spki', format: 'der' }).toString('base64'))
+  server = await createFakeCp({ publicKey: keys.publicKey, ppKey, store })
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
+  base = `http://127.0.0.1:${server.address().port}`
+  assert.equal((await request(ratingsPath, { token: serviceToken(ppKeys.privateKey) })).status, 200)
+  assert.equal((await request(ratingsPath)).status, 200)
+  assert.equal((await request(ratingsPath, { token: serviceToken(foreignKeys.privateKey) })).status, 401)
 })
 
 test('malformed JSON returns a contract error instead of crashing', async () => {

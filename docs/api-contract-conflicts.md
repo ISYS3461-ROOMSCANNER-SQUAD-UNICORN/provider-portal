@@ -69,7 +69,7 @@
   - same `requestId` with a different body → `409`;
   - the database blocks a duplicate `requestId` or `paymentReference`.
 - **Booking update retries (D20).** BOOK-04 says "delivery/retry mechanism must be agreed" (§5.7). Add these rules:
-  - PP saves each notice first, then retries at 10 s, 30 s, 1 min, and so on, up to 10 tries;
+  - PP saves each notice first, then retries at 10 s, 30 s, 1 min, 2 min, 5 min, then every 10 min, with no limit (D20, 4 Dec). Only a 200 reply counts; after 10 failures the team is told;
   - `eventId` is unique, so CP ignores repeats.
 - **Partner passes (D21).** §3.3 says "token format, signing, expiry … must be agreed". Write in:
   - signed short-lived passes that state who sent them, who they're for, what they allow and when they expire;

@@ -10,7 +10,6 @@ import java.util.UUID;
 import java.util.concurrent.CyclicBarrier;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -36,7 +35,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @ActiveProfiles("test")
 @Import(TestInfrastructure.class)
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
-class QuoteTests {
+class QuoteTests extends SignedCpTestSupport {
     @Autowired MockMvc mvc;
     @Autowired ObjectMapper json;
     @Autowired QuoteApi quotes;
@@ -46,18 +45,6 @@ class QuoteTests {
     final UUID branch = UUID.randomUUID();
     final UUID room = UUID.randomUUID();
     final LocalDate day = LocalDate.of(2030, 3, 9);
-
-    @BeforeEach
-    void minimalMainTablesUntil151Merges() {
-        main.execute("""
-                CREATE TABLE IF NOT EXISTS city(id uuid PRIMARY KEY, name text, country_code text, time_zone text);
-                CREATE TABLE IF NOT EXISTS branch(id uuid PRIMARY KEY, provider_id uuid, city_id uuid, name text, address text);
-                CREATE TABLE IF NOT EXISTS room_listing(id uuid PRIMARY KEY, branch_id uuid, name text, quantity int,
-                    bed_type text, capacity int, price_per_night int, currency text, provider_category text, provider_bookable boolean);
-                CREATE TABLE IF NOT EXISTS provider_payment_account(provider_id uuid PRIMARY KEY, merchant_id text,
-                    verified_at timestamptz, client_id_encrypted bytea, client_secret_encrypted bytea);
-                """);
-    }
 
     private void listing(String country, int quantity) {
         main.update("INSERT INTO city(id, name, country_code, time_zone) VALUES (?, ?, ?, 'America/New_York')",
@@ -84,7 +71,7 @@ class QuoteTests {
     }
 
     private MockHttpServletRequestBuilder cp(Request stay) throws Exception {
-        return request(stay).with(user("cp").authorities(() -> "CP_SERVICE"));
+        return request(stay).header("Authorization", cpAuthorization());
     }
 
     @ParameterizedTest

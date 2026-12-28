@@ -86,7 +86,7 @@ jobs:
           ./scripts/smoke.sh
       - name: Show application logs on failure
         if: failure()
-        run: docker compose --profile fake-cp logs --no-color backend frontend cp-mock
+        run: docker compose --profile fake-cp logs --no-color
       - name: Stop this job's disposable stack
         if: always()
         run: docker compose --profile fake-cp down --volumes

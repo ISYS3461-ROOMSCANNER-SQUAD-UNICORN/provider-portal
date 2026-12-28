@@ -6,4 +6,5 @@ import java.util.List;
 public interface PropertyApi {
     List<CountrySummary> countries();
     List<CitySummary> cities(String countryCode);
+    List<BranchSearchSummary> searchBranches(BranchSearchRequest request);
 }

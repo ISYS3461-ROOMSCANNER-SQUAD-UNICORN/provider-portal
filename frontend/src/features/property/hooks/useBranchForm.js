@@ -12,7 +12,9 @@ function validate(values, isEdit) {
   const errors = {}
   if (!values.name.trim()) errors.name = 'Enter a branch name so you can tell branches apart.'
   if (!values.address.trim()) errors.address = 'Enter the street address.'
-  if (!isEdit) {
+  // Country and city are only locked when editing a branch that has room listings
+  const locationLocked = isEdit && values.hasRoomListings
+  if (!locationLocked) {
     if (!values.countryCode) errors.countryCode = 'Choose a country.'
     if (!values.cityId) errors.cityId = 'Choose a city from the list.'
   }

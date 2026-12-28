@@ -22,9 +22,9 @@ Slice S5 covers how a provider receives payment, how the customer's money is ret
 
 **Purpose.** PP must tell CP when a booking is confirmed or cancelled, and what happened to a returned payment (PP-MONEY-S01, SRS §2.6.1; PP-MONEY-M03). Each row is one notice, and `type` names the event: `BOOKING_CONFIRMED`, `BOOKING_CANCELLED` or `PAYOUT_UPDATED`. Like a payout, it belongs to a quote and, where one exists, to a booking.
 
-**Design choice.** PP saves the notice first and sends it afterwards, retrying up to ten times with growing gaps (D20). Each notice carries its `id`, so CP can ignore one it has already received. We rejected sending notices directly, because a notice would be lost whenever CP was unavailable.
+**Design choice.** PP saves the notice first and sends it afterwards, retrying with growing gaps until CP accepts it (D20). Each notice carries its `id`, so CP can ignore one it has already received. We rejected sending notices directly, because a notice would be lost whenever CP was unavailable.
 
-**Why it sits in the booking databases.** A notice is saved together with the change it reports: either both are saved or neither is. A booking therefore cannot be confirmed without its notice also being saved. Delivery is then retried up to ten times; a notice still unsent after that stays in the table for the team to follow up. The cost is that the retry process must check both booking databases.
+**Why it sits in the booking databases.** A notice is saved together with the change it reports: either both are saved or neither is. A booking therefore cannot be confirmed without its notice also being saved. Delivery is then retried until CP accepts it; after 10 failures the notice is flagged for the team and PP keeps trying. The cost is that the retry process must check both booking databases.
 
 ## 3. `provider_payment_account`: where the provider is paid
 
@@ -62,7 +62,7 @@ These hold even if the application code has an error (rationale §7):
 Two questions remain open (rationale §10); this report uses the proposed answers:
 
 - **Second payout attempt:** the receptionist starts it by pressing "Try again". There is no automatic retry, so money is never sent twice by mistake.
-- **A notice that fails ten times:** it is marked as failed and listed for the team. CP can still read any booking's current state from the booking list.
+- **A notice that fails ten times:** it is flagged for the team and PP keeps trying. CP can still read any booking's current state from the booking list.
 
 The changes agreed at the data model session on 27 Nov (#44) are included.
 

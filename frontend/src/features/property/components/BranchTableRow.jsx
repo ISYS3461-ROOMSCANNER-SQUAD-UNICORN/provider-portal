@@ -9,7 +9,7 @@ export function BranchTableRow({ branch }) {
     <tr className="link">
       <td>
         {branch.name}
-        <div className="hint">{branch.cityName}, {branch.countryCode}</div>
+        <div className="text-sm text-gray-500">{branch.cityName}, {branch.countryCode}</div>
       </td>
       <td>{branch.address}</td>
       <td>{branch.timeZone}</td>

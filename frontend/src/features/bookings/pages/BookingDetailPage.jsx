@@ -1,0 +1,63 @@
+import { useEffect, useState } from 'react'
+import { Link, useParams } from 'react-router'
+import { getBooking, updateBooking } from '../api/bookings.js'
+
+export default function BookingDetailPage() {
+  const { id } = useParams()
+  return <BookingDetails key={id} id={id} />
+}
+
+function BookingDetails({ id }) {
+  const [booking, setBooking] = useState(null)
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [attempt, setAttempt] = useState(0)
+  const [confirmDecline, setConfirmDecline] = useState(false)
+
+  useEffect(() => {
+    const controller = new AbortController()
+    getBooking(id, controller.signal).then(setBooking).catch(e => {
+      if (!controller.signal.aborted) setError(e.message)
+    })
+    return () => controller.abort()
+  }, [id, attempt])
+
+  async function decide(decision) {
+    setBusy(true)
+    setError('')
+    try {
+      setBooking(await updateBooking(id, 'decision', { decision }))
+      setConfirmDecline(false)
+    } catch (e) {
+      setError(e.message)
+      setAttempt(n => n + 1)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return <section className="panel">
+    <Link to="/bookings">Back to bookings</Link>
+    <h1>Booking details</h1>
+    {error && <p role="alert">{error} <button onClick={() => { setError(''); setAttempt(n => n + 1) }}>Try again</button></p>}
+    {!booking && !error && <p role="status">Loading booking…</p>}
+    {booking && <>
+      <h2>{booking.roomName} · {booking.branchName}</h2>
+      <p>{booking.branchAddress} · {booking.city}</p>
+      <p>{booking.checkIn} – {booking.checkOut} ({booking.propertyTimeZone})</p>
+      <p>{booking.roomQuantity} room(s) · {booking.adults} adult(s) · {booking.children} child(ren)</p>
+      <p>{booking.customerEmail} · {booking.customerPhone} · {booking.membershipTier}</p>
+      <p>Paid {booking.totalPaid.currency} {Number(booking.totalPaid.amount).toFixed(2)} · {booking.paymentReference}</p>
+      <p role="status">{booking.bookingStatus}</p>
+      {booking.returnPayoutStatus && <p>Return payout: {booking.returnPayoutStatus}</p>}
+      {booking.bookingStatus === 'PENDING_RECEPTIONIST' && <div>
+        <button disabled={busy} onClick={() => decide('APPROVE')}>Approve booking</button>
+        {confirmDecline
+          ? <><p>Decline this booking and return the full payment?</p>
+              <button disabled={busy} onClick={() => decide('DECLINE')}>Confirm decline</button>
+              <button disabled={busy} onClick={() => setConfirmDecline(false)}>Keep pending</button></>
+          : <button disabled={busy} onClick={() => setConfirmDecline(true)}>Decline</button>}
+      </div>}
+    </>}
+  </section>
+}

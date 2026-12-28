@@ -1,5 +1,7 @@
 # Development guide
 
+Naming and code patterns: [coding-conventions.md](coding-conventions.md).
+
 ## Toolchain
 
 Use JDK 21, Docker Desktop (Compose included), and Node 24.21.0. Maven 3.9.11 is provided
@@ -82,8 +84,29 @@ scope value is chosen by this fake. There is no automatic mock fallback.
 
 See [tools/fake-cp/README.md](../tools/fake-cp/README.md) for fixtures, local-only token
 generation, curl examples, persistence, limits and tests. Existing PP partner APIs
-remain closed, and rating clients are still their owners' work. The notice sender (#144) already
-posts to this fake CP, but gets 401 until PP's signed pass (#180) is connected to it.
+remain closed. The notice sender (#144) posts booking notices to this fake CP with our signed pass.
+
+### Calling CP with our signed pass
+
+Backend code calls CP through `CpClient` in the platform module. It adds our signed
+one-minute pass and turns every failure into `CpUnavailableException` (503 for the browser).
+`PP_PRIVATE_KEY` signs the pass; CP checks it with `PP_PUBLIC_KEY`. `./scripts/dev.sh`
+adds a local-only pair to `.env`. A deployed backend needs its own private key, and CP
+gets only the public key.
+
+### See the ratings page
+
+There is no login yet (#137), so a local setting says whose ratings to show. Put both
+lines in `.env`, run `./scripts/dev.sh`, and open http://127.0.0.1:8081/ratings:
+
+```sh
+CP_MOCK_ENABLED=true
+DEV_PROVIDER_ID=provider-12
+```
+
+Use `provider-13` to see a provider without reviews. The app refuses to start with
+`DEV_PROVIDER_ID` outside the local and test profiles. Statistics stay in Redis for
+10 minutes; comments always come from CP.
 
 ## Native code editing with hot reload
 
@@ -166,8 +189,13 @@ Main JPA scanning covers auth, profile, property, discount and payment. Booking 
 not registered in that persistence unit. The primary `transactionManager` remains a JPA
 manager for Main; each booking shard has its own JDBC transaction manager.
 
-Main V1 creates country and seeds US/CA service-country data. This is reference data,
-not the full M2 demo dataset. Booking V1 creates an empty booking schema in each country
+Main V1 creates country and seeds US/CA service-country data. Main V2 and V4–V16
+add the current Main tables and seven shared amenity codes. V3 was removed from this
+unmerged change: refresh tokens (S06) and Google columns (S07) are deferred.
+Room listings and archives include the combined capacity agreed on 15 Dec; see
+[database migrations](database-migrations.md) and [D11](decisions.md#d11-how-available-rooms-is-worked-out).
+City seeds agreed with CP, business workflows and the full M2 demo dataset remain
+feature work. Booking V1 creates an empty booking schema in each country
 database. Booking V2 creates `booking.price_quote`, `booking.booking`, `booking.return_payout`
 and `booking.outgoing_message` in both country databases, following entities-rationale.md
 sections 5.1-5.4. All four tables belong to Booking, including payouts and notices.

@@ -4,7 +4,12 @@ import java.io.IOException;
 import java.net.InetSocketAddress;
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
+import java.security.KeyPair;
+import java.security.KeyPairGenerator;
+import java.security.NoSuchAlgorithmException;
+import java.security.interfaces.RSAPublicKey;
 import java.time.Duration;
+import java.util.Base64;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -18,6 +23,8 @@ import com.roomscanner.provider.TestInfrastructure;
 import com.roomscanner.provider.booking.internal.repository.BookingDatabase;
 import com.roomscanner.provider.booking.internal.repository.BookingShardRouter;
 import com.roomscanner.provider.platform.CpConnection;
+import com.roomscanner.provider.platform.CpPassSigner;
+import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.AfterEach;
@@ -29,6 +36,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.security.oauth2.jwt.JwtException;
+import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
@@ -36,7 +46,7 @@ import org.springframework.test.context.DynamicPropertySource;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/** A small local server stands in for CP so each reply code can be tested. */
+/** A small local server stands in for CP. Like CP, it answers 401 unless the call carries a valid PP pass. */
 @SpringBootTest(properties = "app.notices.poll-ms=3600000") // the test calls sendDue() itself
 @ActiveProfiles("test")
 @Import(TestInfrastructure.class)
@@ -45,15 +55,21 @@ class BookingNoticeSenderTests {
     private static final AtomicInteger replyCode = new AtomicInteger(200);
     private static final List<String> received = new CopyOnWriteArrayList<>();
     private static volatile CountDownLatch replyGate; // when set, the fake CP waits on it before replying
+    private static final List<String> passes = new CopyOnWriteArrayList<>();
+    private static volatile String expiredPass; // the fake CP refuses this one, as CP does after a minute
+    private static final KeyPair KEYS = newKeys();
     private static final HttpServer cp = startCp();
 
     @Autowired BookingNoticeSender sender;
     @Autowired BookingShardRouter router;
+    @Autowired CpPassSigner signer;
     @Autowired ObjectMapper json;
 
     @DynamicPropertySource
     static void cpAddress(DynamicPropertyRegistry registry) {
         registry.add("app.cp.base-url", () -> "http://127.0.0.1:" + cp.getAddress().getPort() + "/partner/v1");
+        registry.add("app.cp.pp-private-key",
+                () -> Base64.getEncoder().encodeToString(KEYS.getPrivate().getEncoded()));
     }
 
     @AfterAll
@@ -64,6 +80,8 @@ class BookingNoticeSenderTests {
         replyCode.set(200);
         replyGate = null;
         received.clear();
+        passes.clear();
+        expiredPass = null;
     }
 
     @AfterEach
@@ -103,6 +121,51 @@ class BookingNoticeSenderTests {
         assertThat(body.get("occurredAt").asText()).isEqualTo("2026-12-01T10:00:00.123Z");
         assertThat(row(database, id, "sent_at IS NOT NULL")).isTrue();
         assertThat(row(database, id, "attempts = 1 AND last_error IS NULL")).isTrue();
+    }
+
+    @Test
+    void retrySignsANewPassAndKeepsTheEventId() throws Exception {
+        BookingDatabase database = router.forBranchCountry("US");
+        UUID id = notice(database, 0);
+        replyCode.set(503);
+        sender.sendDue();
+        assertThat(row(database, id, "sent_at IS NULL AND attempts = 1 AND last_error = 'CP replied 503'")).isTrue();
+
+        expiredPass = passes.get(0);
+        replyCode.set(200);
+        Thread.sleep(1100); // passes carry whole seconds, so two signed in the same second are identical
+        makeAllDue(database);
+        sender.sendDue();
+
+        assertThat(passes).hasSize(2).doesNotHaveDuplicates();
+        assertThat(received).hasSize(2);
+        for (String body : received) assertThat(json.readTree(body).get("eventId").asText()).isEqualTo(id.toString());
+        assertThat(row(database, id, "sent_at IS NOT NULL AND attempts = 2 AND last_error IS NULL")).isTrue();
+    }
+
+    @Test
+    void passCpRefusesIsRetriedLater() {
+        BookingDatabase database = router.forBranchCountry("US");
+        UUID id = notice(database, 0);
+
+        CpConnection sameCp = new CpConnection(false,
+                URI.create("http://127.0.0.1:" + cp.getAddress().getPort() + "/partner/v1"));
+        new BookingNoticeSender(router, sameCp, () -> "not-a-pass", json).sendDue();
+
+        assertThat(row(database, id, "sent_at IS NULL AND attempts = 1 AND last_error = 'CP replied 401'")).isTrue();
+    }
+
+    @Test
+    void missingSigningKeyIsRecordedAndNothingIsSent() {
+        BookingDatabase database = router.forBranchCountry("US");
+        UUID id = notice(database, 0);
+
+        CpConnection sameCp = new CpConnection(false,
+                URI.create("http://127.0.0.1:" + cp.getAddress().getPort() + "/partner/v1"));
+        new BookingNoticeSender(router, sameCp, () -> { throw new IllegalStateException("no key"); }, json).sendDue();
+
+        assertThat(received).isEmpty();
+        assertThat(row(database, id, "sent_at IS NULL AND attempts = 1 AND last_error = 'Not sent: no key'")).isTrue();
     }
 
     @Test
@@ -149,7 +212,7 @@ class BookingNoticeSenderTests {
 
         // Nothing listens on port 1, so the connection is refused.
         CpConnection deadCp = new CpConnection(false, URI.create("http://127.0.0.1:1/partner/v1"));
-        new BookingNoticeSender(router, deadCp, json).sendDue();
+        new BookingNoticeSender(router, deadCp, signer, json).sendDue();
 
         assertThat(row(database, id, "sent_at IS NULL AND attempts = 1 AND last_error LIKE 'Send failed%'")).isTrue();
     }
@@ -240,6 +303,31 @@ class BookingNoticeSenderTests {
                 "SELECT count(*) FROM booking.outgoing_message WHERE id = ? AND " + condition, Integer.class, id)) == 1;
     }
 
+    private static boolean validPass(HttpExchange exchange) {
+        String header = exchange.getRequestHeaders().getFirst("Authorization");
+        if (header == null || !header.startsWith("Bearer ")) return false;
+        String pass = header.substring("Bearer ".length());
+        passes.add(pass);
+        if (pass.equals(expiredPass)) return false;
+        try {
+            Jwt jwt = NimbusJwtDecoder.withPublicKey((RSAPublicKey) KEYS.getPublic()).build().decode(pass);
+            return "PP_SERVICE".equals(jwt.getClaimAsString("iss")) && jwt.getAudience().contains("CP_SERVICE")
+                    && "PP_SERVICE".equals(jwt.getClaimAsString("scope"));
+        } catch (JwtException badPass) {
+            return false;
+        }
+    }
+
+    private static KeyPair newKeys() {
+        try {
+            KeyPairGenerator generator = KeyPairGenerator.getInstance("RSA");
+            generator.initialize(2048);
+            return generator.generateKeyPair();
+        } catch (NoSuchAlgorithmException impossible) {
+            throw new IllegalStateException(impossible);
+        }
+    }
+
     private static HttpServer startCp() {
         try {
             HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
@@ -250,7 +338,7 @@ class BookingNoticeSenderTests {
                     try { gate.await(10, TimeUnit.SECONDS); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
                 }
                 byte[] reply = "{\"accepted\":true}".getBytes(StandardCharsets.UTF_8);
-                exchange.sendResponseHeaders(replyCode.get(), reply.length);
+                exchange.sendResponseHeaders(validPass(exchange) ? replyCode.get() : 401, reply.length);
                 exchange.getResponseBody().write(reply);
                 exchange.close();
             });

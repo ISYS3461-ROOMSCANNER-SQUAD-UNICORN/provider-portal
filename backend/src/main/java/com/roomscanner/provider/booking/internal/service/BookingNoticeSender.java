@@ -20,6 +20,7 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.roomscanner.provider.booking.internal.repository.BookingDatabase;
 import com.roomscanner.provider.booking.internal.repository.BookingShardRouter;
 import com.roomscanner.provider.platform.CpConnection;
+import com.roomscanner.provider.platform.CpPassSigner;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -41,12 +42,14 @@ class BookingNoticeSender {
 
     private final BookingShardRouter router;
     private final CpConnection cp;
+    private final CpPassSigner passes;
     private final ObjectMapper json;
     private final HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build();
 
-    BookingNoticeSender(BookingShardRouter router, CpConnection cp, ObjectMapper json) {
+    BookingNoticeSender(BookingShardRouter router, CpConnection cp, CpPassSigner passes, ObjectMapper json) {
         this.router = router;
         this.cp = cp;
+        this.passes = passes;
         this.json = json;
         if (!cp.configured()) log.warn("CP address is not set (CP_BASE_URL), so booking notices are saved but not sent");
     }
@@ -99,7 +102,8 @@ class BookingNoticeSender {
             call = http.sendAsync(HttpRequest.newBuilder(URI.create(cp.requireBaseUrl() + "/booking-outcomes"))
                     .timeout(Duration.ofSeconds(10))
                     .header("Content-Type", "application/json")
-                    // TODO(#180): add PP's signed pass once Platform can give us one; CP rejects calls without it.
+                    // A pass lasts one minute, so every try signs a new one.
+                    .header("Authorization", "Bearer " + passes.sign())
                     .POST(HttpRequest.BodyPublishers.ofString(body(notice)))
                     .build(), HttpResponse.BodyHandlers.discarding());
             int status = call.get(15, TimeUnit.SECONDS).statusCode();
@@ -110,6 +114,8 @@ class BookingNoticeSender {
             error = "CP replied " + status;
         } catch (IOException e) {
             error = "Bad payload: " + e.getMessage();
+        } catch (IllegalStateException e) { // no signing key on this server
+            error = "Not sent: " + e.getMessage();
         } catch (ExecutionException e) {
             error = "Send failed: " + e.getCause();
         } catch (TimeoutException e) {

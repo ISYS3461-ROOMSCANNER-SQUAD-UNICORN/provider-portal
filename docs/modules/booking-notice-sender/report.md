@@ -15,7 +15,7 @@ CP may be down or slow. If PP sent the message only once, a single network hiccu
 1. Whoever changes a booking saves the change **and** its notice row in one transaction: both are saved or neither is. (The table and the one-transaction save come from #141. The services that write notices are in later tickets: #184, #186 and #160.)
 2. Every second, the sender looks at the US and the Canada booking databases in turn.
 3. In each one it takes up to 10 notices that are due. It moves their next try 5 minutes ahead as a "hold", so the other backend copy skips them while they are being sent.
-4. For each notice it sets `eventId` (the row ID, so CP can ignore repeats), `eventType`, `occurredAt` (when the row was saved) and an empty value for the missing part. Then it posts the notice to CP at `POST /partner/v1/booking-outcomes` (BOOK-04), waiting at most 15 s.
+4. For each notice it sets `eventId` (the row ID, so CP can ignore repeats), `eventType`, `occurredAt` (when the row was saved) and an empty value for the missing part. Then it signs a new one-minute pass and posts the notice to CP at `POST /partner/v1/booking-outcomes` (BOOK-04), waiting at most 15 s.
 5. **CP replies 200:** the notice is marked sent and never sent again.
 6. **Anything else** (another code, no reply, network error, bad payload): it counts one failure, saves the error, and sets the next try after 10 s, 30 s, 1 min, 2 min, 5 min, then every 10 min, with no limit.
 7. **10th failure:** the notice is flagged and a warning goes to the log for the team. It keeps trying.
@@ -34,24 +34,25 @@ Open the `.drawio` files in draw.io to edit; the `.drawio.png` files also hold t
 
 ## Key files
 
-- [BookingNoticeSender.java:34](../../../backend/src/main/java/com/roomscanner/provider/booking/internal/service/BookingNoticeSender.java#L34): the job.
-  - `waitAfter` (:55): the retry waits.
-  - `sendDue` (:61): runs every second, one try/catch per database and per notice.
-  - `claimDue` (:79): takes due notices with SKIP LOCKED and a 5-minute hold.
-  - `deliver` (:93): posts to CP, with a 15 s limit for the whole call.
-  - `body` (:126): sets the event fields.
-  - `markSent` (:139) / `markFailed` (:146): record the result.
+- [BookingNoticeSender.java:35](../../../backend/src/main/java/com/roomscanner/provider/booking/internal/service/BookingNoticeSender.java#L35): the job.
+  - `waitAfter` (:58): the retry waits.
+  - `sendDue` (:64): runs every second, one try/catch per database and per notice.
+  - `claimDue` (:82): takes due notices with SKIP LOCKED and a 5-minute hold.
+  - `deliver` (:96): posts to CP with a newly signed pass, with a 15 s limit for the whole call.
+  - `body` (:132): sets the event fields.
+  - `markSent` (:145) / `markFailed` (:152): record the result.
+- [CpPassSigner.java](../../../backend/src/main/java/com/roomscanner/provider/platform/CpPassSigner.java): signs the pass that CP checks.
 - [BookingShardRouter.java:35](../../../backend/src/main/java/com/roomscanner/provider/booking/internal/repository/BookingShardRouter.java#L35): `all()` gives both booking databases.
 - [BackendApplication.java:8](../../../backend/src/main/java/com/roomscanner/provider/BackendApplication.java#L8): `@EnableScheduling` turns on scheduled jobs.
 - [V2__create_booking_tables.sql:111](../../../backend/src/main/resources/db/migration/booking/V2__create_booking_tables.sql#L111): the `booking.outgoing_message` table and its index of due rows.
-- [BookingNoticeSenderTests.java](../../../backend/src/test/java/com/roomscanner/provider/booking/internal/service/BookingNoticeSenderTests.java): 9 tests against a small local server that stands in for CP.
+- [BookingNoticeSenderTests.java](../../../backend/src/test/java/com/roomscanner/provider/booking/internal/service/BookingNoticeSenderTests.java): 12 tests against a small local server that stands in for CP.
 - [application-test.yaml](../../../backend/src/test/resources/application-test.yaml): tests never call any CP, whatever is in `.env`.
 
 ## Gotchas and decisions
 
-- **CP replies 401 for now.** CP only accepts calls that carry PP's signed pass. #180 (still open) builds the pass, but the notice sender must still be connected to it. Until then every notice keeps failing and is flagged after about 50 minutes; once connected, the waiting notices go out by themselves. The spot is marked `TODO(#180)`.
+- **Every try signs a new pass.** CP only accepts calls that carry PP's signed pass, and a pass lasts one minute, so an old one is never reused. The live server needs its own `PP_PRIVATE_KEY`, and CP needs the matching public key. If either is missing, notices keep failing and are flagged after about 50 minutes; once it is fixed, they go out by themselves.
 - **No CP address, no sending.** If neither `CP_BASE_URL` nor the fake CP is set (the default in `.env.example`), notices are saved but not sent. One warning in the log at startup says so.
-- **It has its own HTTP client.** The shared CP client in #180 is for pages: it accepts any 2xx reply and gives up after 5 s. Notices count only a 200 and must save CP's reply code.
+- **It has its own HTTP client.** The shared CP client (`CpClient`) is for pages: it accepts any 2xx reply and gives up after 5 s. Notices count only a 200 and must save CP's reply code. Both use the same signer.
 - **The payload is the `booking` or `returnPayout` object.** Code that saves a notice may include `eventId`, `eventType` and `occurredAt`; the sender always sets them again from the row, so they match it.
 - **`occurredAt` is cut to milliseconds.** Postgres keeps 6 decimals and the fake CP accepts at most 3. The sender does not change dates inside `booking`, so whoever saves the notice must cut those.
 - **No ShedLock.** Both backend copies run the job; the copy that takes a notice holds it for 5 minutes. The hold must outlast one batch: 10 notices × 15 s = 150 s. If you raise the batch size or the time limit, keep this true. Recorded under D20 in `docs/decisions.md`.
@@ -69,11 +70,13 @@ Docker must be running. Then:
 cd backend && ./mvnw test
 ```
 
-Green means `BUILD SUCCESS` with 47 tests and no failures. The 9 `BookingNoticeSenderTests` cover:
+Green means `BUILD SUCCESS` with 106 tests and no failures. The 12 `BookingNoticeSenderTests` cover:
 
 - the wait table;
 - a 200 reply, sent once with the right fields (US and Canada);
 - a non-200 reply, or a refused connection, counted as a failure and retried later;
+- a retry with a new pass and the same `eventId`;
+- a pass CP refuses, and a missing signing key;
 - the flag on the 10th failure and not before, with sending carrying on;
 - at most 10 notices taken in one round;
 - a notice locked by the other copy being skipped;
@@ -101,7 +104,7 @@ VALUES (gen_random_uuid(), 'BOOKING_CONFIRMED', 'US-00000000-0000-4000-8000-0000
 SELECT attempts, last_error, next_attempt_at - now() AS next_try_in, sent_at, flagged FROM booking.outgoing_message;
 ```
 
-`attempts` goes 1, 2, 3 and the wait grows from 10 s to 30 s to 1 min. `last_error` is `CP replied 401` until the signed pass is connected.
+`attempts` goes 1, 2, 3 and the wait grows from 10 s to 30 s to 1 min. `last_error` is `CP replied 400`: the pass is accepted, but this short test notice misses fields CP needs.
 
 5. Clean up, then run `./scripts/dev.sh` to turn the fake CP off again:
 

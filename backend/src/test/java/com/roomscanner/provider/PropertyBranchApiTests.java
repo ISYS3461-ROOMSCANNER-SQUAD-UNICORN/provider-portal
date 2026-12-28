@@ -1,6 +1,8 @@
 package com.roomscanner.provider;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
@@ -20,6 +22,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.request.RequestPostProcessor;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -27,7 +30,6 @@ import org.springframework.test.web.servlet.MockMvc;
 @Import(TestInfrastructure.class)
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
 class PropertyBranchApiTests {
-        // TODO: Replace later when auth login check is done
         private static final UUID CURRENT_PROVIDER_ID = UUID.fromString("11111111-1111-1111-1111-111111111111");
         private static final UUID OTHER_PROVIDER_ID = UUID.fromString("22222222-2222-2222-2222-222222222222");
         private static final String TEST_NAME_PREFIX = "property-module-test-";
@@ -60,6 +62,7 @@ class PropertyBranchApiTests {
         void createBranchAssignsTheCurrentProviderAndPersistsTrimmedValues() throws Exception {
                 // Send POST create branch request
                 mvc.perform(post("/api/v1/properties/branches")
+                                .with(receptionist()).with(csrf())
                                 .contentType("application/json")
                                 .content("""
                                                 {
@@ -89,7 +92,8 @@ class PropertyBranchApiTests {
                 insertBranch(OTHER_PROVIDER_ID, TEST_NAME_PREFIX + "NotOwned");
 
                 // Verify GET branches only returns branches of CURRENT_PROVIDER_ID
-                mvc.perform(get("/api/v1/properties/branches"))
+                mvc.perform(get("/api/v1/properties/branches")
+                                .with(receptionist()).with(csrf()))
                                 .andExpect(status().isOk())
                                 .andExpect(jsonPath("$.length()").value(1))
                                 .andExpect(jsonPath("$[0].id").value(ownBranchId.toString()))
@@ -102,7 +106,8 @@ class PropertyBranchApiTests {
                 UUID otherBranchId = insertBranch(OTHER_PROVIDER_ID, TEST_NAME_PREFIX + "Private");
 
                 // GET branchId does not return
-                mvc.perform(get("/api/v1/properties/branches/{branchId}", otherBranchId))
+                mvc.perform(get("/api/v1/properties/branches/{branchId}", otherBranchId)
+                                .with(receptionist()).with(csrf()))
                                 .andExpect(status().isNotFound());
         }
 
@@ -113,6 +118,7 @@ class PropertyBranchApiTests {
 
                 // Send PUT update name for that branch
                 mvc.perform(put("/api/v1/properties/branches/{branchId}", otherBranchId)
+                                .with(receptionist()).with(csrf())
                                 .contentType("application/json")
                                 .content(updateBody(TEST_NAME_PREFIX + "Changed", cityId)))
                                 .andExpect(status().isNotFound());
@@ -126,6 +132,7 @@ class PropertyBranchApiTests {
         @Test
         void createRejectsBlankNameAndAddress() throws Exception {
                 mvc.perform(post("/api/v1/properties/branches")
+                                .with(receptionist()).with(csrf())
                                 .contentType("application/json")
                                 .content("""
                                                 {"name":"   ","address":"Valid address","cityId":"%s"}
@@ -133,6 +140,7 @@ class PropertyBranchApiTests {
                                 .andExpect(status().isBadRequest());
 
                 mvc.perform(post("/api/v1/properties/branches")
+                                .with(receptionist()).with(csrf())
                                 .contentType("application/json")
                                 .content("""
                                                 {"name":"Valid name","address":"   ","cityId":"%s"}
@@ -143,6 +151,7 @@ class PropertyBranchApiTests {
         @Test
         void createRejectsMissingCityIdAndUnknownCityId() throws Exception {
                 mvc.perform(post("/api/v1/properties/branches")
+                                .with(receptionist()).with(csrf())
                                 .contentType("application/json")
                                 .content("""
                                                 {"name":"Valid name","address":"Valid address"}
@@ -150,6 +159,7 @@ class PropertyBranchApiTests {
                                 .andExpect(status().isBadRequest());
 
                 mvc.perform(post("/api/v1/properties/branches")
+                                .with(receptionist()).with(csrf())
                                 .contentType("application/json")
                                 .content("""
                                                 {
@@ -169,12 +179,14 @@ class PropertyBranchApiTests {
 
                 // Blank name
                 mvc.perform(put("/api/v1/properties/branches/{branchId}", branchId)
+                                .with(receptionist()).with(csrf())
                                 .contentType("application/json")
                                 .content(updateBody("   ", cityId)))
                                 .andExpect(status().isBadRequest());
 
                 // Blank address
                 mvc.perform(put("/api/v1/properties/branches/{branchId}", branchId)
+                                .with(receptionist()).with(csrf())
                                 .contentType("application/json")
                                 .content("""
                                                 {"name":"Valid name","address":"   ","cityId":"%s"}
@@ -183,11 +195,40 @@ class PropertyBranchApiTests {
 
                 // Missing cityId
                 mvc.perform(put("/api/v1/properties/branches/{branchId}", branchId)
+                                .with(receptionist()).with(csrf())
                                 .contentType("application/json")
                                 .content("""
                                                 {"name":"Valid name","address":"Valid address","cityId":null}
                                                 """))
                                 .andExpect(status().isBadRequest());
+        }
+
+        @Test
+        void visitorsWithoutALoginAreRefused() throws Exception {
+                UUID branchId = insertBranch(CURRENT_PROVIDER_ID, TEST_NAME_PREFIX + "Closed");
+                String body = updateBody(TEST_NAME_PREFIX + "Changed", cityId);
+
+                mvc.perform(get("/api/v1/properties/branches")).andExpect(status().isUnauthorized());
+                mvc.perform(post("/api/v1/properties/branches").with(csrf())
+                                .contentType("application/json").content(body)).andExpect(status().isUnauthorized());
+                mvc.perform(put("/api/v1/properties/branches/{branchId}", branchId).with(csrf())
+                                .contentType("application/json").content(body)).andExpect(status().isUnauthorized());
+
+                assertThat(jdbc.queryForObject("SELECT count(*) FROM branch WHERE name = ?", Integer.class,
+                                TEST_NAME_PREFIX + "Changed")).isZero();
+        }
+
+        @Test
+        void savingNeedsAFormTokenAndAProviderId() throws Exception {
+                String body = updateBody(TEST_NAME_PREFIX + "Changed", cityId);
+                mvc.perform(post("/api/v1/properties/branches").with(receptionist())
+                                .contentType("application/json").content(body)).andExpect(status().isForbidden());
+                mvc.perform(get("/api/v1/properties/branches").with(user("no-provider-id").roles("RECEPTIONIST")))
+                                .andExpect(status().isForbidden());
+        }
+
+        private static RequestPostProcessor receptionist() {
+                return user(CURRENT_PROVIDER_ID.toString()).roles("RECEPTIONIST");
         }
 
         private UUID insertBranch(UUID providerId, String name) {

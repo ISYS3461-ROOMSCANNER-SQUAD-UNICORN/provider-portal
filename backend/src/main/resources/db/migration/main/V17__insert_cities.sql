@@ -44,4 +44,6 @@ FROM (VALUES
 ('CA', 'Toronto', 'America/Toronto'),
 ('CA', 'Vaughan', 'America/Toronto'),
 ('CA', 'Waterloo', 'America/Toronto'),
-('CA', 'Windsor', 'America/Toronto')) AS city_values(country_code, name, time_zone);
+('CA', 'Windsor', 'America/Toronto')) AS city_values(country_code, name, time_zone)
+-- Some databases already have a few of these cities from the test data.
+ON CONFLICT DO NOTHING;

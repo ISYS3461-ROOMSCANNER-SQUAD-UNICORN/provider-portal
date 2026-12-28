@@ -20,28 +20,14 @@ class SecurityConfiguration {
         return http
                 .csrf(csrf -> csrf.csrfTokenRepository(new org.springframework.security.web.csrf.CookieCsrfTokenRepository()))
                 .authorizeHttpRequests(requests -> requests
-                        .requestMatchers(HttpMethod.GET, 
-                                "/actuator/health",
-                                "/api/v1/reference/countries",
-                                "/api/v1/cities",
-                                "/api/v1/properties/**" // TEMP (An)
-                        ).permitAll()
-                        .requestMatchers(HttpMethod.POST,
-                                "/api/v1/properties/**" // TEMP (An)
-                        ).permitAll()
-                        .requestMatchers(HttpMethod.PUT, 
-                                "/api/v1/properties/**" // TEMP (An)
-                        ).permitAll()
-
-                        .requestMatchers("/api/v1/bookings/**").hasRole("RECEPTIONIST")
+                        .requestMatchers("/api/v1/bookings/**", "/api/v1/properties/**").hasRole("RECEPTIONIST")
                         .requestMatchers(HttpMethod.GET, "/actuator/health",
-                                "/api/v1/reference/countries").permitAll()
+                                "/api/v1/reference/countries", "/api/v1/cities").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/ratings", "/api/v1/ratings/comments")
                                 .hasRole("RECEPTIONIST")
                         .anyRequest().denyAll())
                 .addFilterBefore(devLogin.filter(), AnonymousAuthenticationFilter.class)
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                .csrf(AbstractHttpConfigurer::disable) // TEMP (An)
                 .requestCache(AbstractHttpConfigurer::disable)
                 .formLogin(AbstractHttpConfigurer::disable)
                 .httpBasic(AbstractHttpConfigurer::disable)

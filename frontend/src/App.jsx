@@ -1,3 +1,4 @@
+import BookingDetailPage from './features/bookings/pages/BookingDetailPage.jsx'
 import { NavLink, Route, Routes } from 'react-router'
 import SetupPage from './app/pages/SetupPage.jsx'
 import { AccountsPage } from './features/auth/index.js'
@@ -46,6 +47,7 @@ export default function App() {
           {/* Discounts */}
           <Route path="/discounts" element={<DiscountsPage />} />
           
+          <Route path="/bookings/:id" element={<BookingDetailPage />} />
           <Route path="/bookings" element={<BookingsPage />} />
           <Route path="/ratings" element={<RatingsPage />} />
           <Route path="/subscription" element={<SubscriptionPage />} />

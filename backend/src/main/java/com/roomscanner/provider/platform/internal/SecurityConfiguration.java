@@ -21,10 +21,18 @@ class SecurityConfiguration {
                         .requestMatchers(HttpMethod.GET, 
                                 "/actuator/health",
                                 "/api/v1/reference/countries",
-                                "/api/v1/cities"
+                                "/api/v1/cities",
+                                "/api/v1/properties/**"
+                        ).permitAll()
+                        .requestMatchers(HttpMethod.POST,
+                                "/api/v1/properties/**"
+                        ).permitAll()
+                        .requestMatchers(HttpMethod.PUT, 
+                                "/api/v1/properties/**"
                         ).permitAll()
                         .anyRequest().denyAll())
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .csrf(AbstractHttpConfigurer::disable)
                 .requestCache(AbstractHttpConfigurer::disable)
                 .formLogin(AbstractHttpConfigurer::disable)
                 .httpBasic(AbstractHttpConfigurer::disable)

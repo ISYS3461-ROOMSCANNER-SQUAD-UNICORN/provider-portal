@@ -1,5 +1,6 @@
 package com.roomscanner.provider.property.internal.controller;
 
+import java.security.Principal;
 import java.util.List;
 import java.util.UUID;
 
@@ -27,12 +28,16 @@ class BranchController {
 
     private final PropertyInternalApi internalProperty;
 
-    // TODO: delete later when get logged in providerId from auth
-    // TODO: replace MOCK_PROVIDER_ID with that auth providerId
-    public static final UUID MOCK_PROVIDER_ID = UUID.fromString("11111111-1111-1111-1111-111111111111");
-
     BranchController(PropertyInternalApi internalProperty) {
         this.internalProperty = internalProperty;
+    }
+
+    private static UUID provider(Principal principal) {
+        try {
+            return UUID.fromString(principal.getName());
+        } catch (IllegalArgumentException invalid) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Provider identity required");
+        }
     }
 
     /**
@@ -40,13 +45,13 @@ class BranchController {
      * request.
      */
     @GetMapping
-    List<BranchInternalSummary> myBranches() {
-        return internalProperty.branchesForProvider(MOCK_PROVIDER_ID);
+    List<BranchInternalSummary> myBranches(Principal principal) {
+        return internalProperty.branchesForProvider(provider(principal));
     }
 
     @GetMapping("/{branchId}")
-    BranchInternalSummary myBranch(@PathVariable UUID branchId) {
-        return internalProperty.branchByIdForProvider(MOCK_PROVIDER_ID, branchId)
+    BranchInternalSummary myBranch(Principal principal, @PathVariable UUID branchId) {
+        return internalProperty.branchByIdForProvider(provider(principal), branchId)
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND,
                         "Branch not found."));
@@ -55,17 +60,19 @@ class BranchController {
     @PostMapping
     @ResponseStatus(HttpStatus.NO_CONTENT) // 204: no json for client to parse (see request in frontend /shared/api/client.js)
     void createBranch(
+        Principal principal,
         @Valid @RequestBody CreateBranchRequest request
     ) {
-        internalProperty.createBranch(MOCK_PROVIDER_ID, request);
+        internalProperty.createBranch(provider(principal), request);
     }
 
     @PutMapping("/{branchId}")
     @ResponseStatus(HttpStatus.NO_CONTENT) // 204: no json for client to parse (see request in frontend /shared/api/client.js)
     void updateBranch(
+        Principal principal,
         @PathVariable UUID branchId,
         @Valid @RequestBody UpdateBranchRequest request
     ) {
-        internalProperty.updateBranch(MOCK_PROVIDER_ID, branchId, request);
+        internalProperty.updateBranch(provider(principal), branchId, request);
     }
 }

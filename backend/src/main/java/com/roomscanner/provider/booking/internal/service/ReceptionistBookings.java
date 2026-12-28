@@ -1,6 +1,7 @@
 package com.roomscanner.provider.booking.internal.service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.roomscanner.provider.booking.CustomerBookings.Detail;
 import com.roomscanner.provider.booking.ReceptionistWorkflow;
 import com.roomscanner.provider.booking.internal.repository.BookingDatabase;
@@ -10,13 +11,14 @@ import com.roomscanner.provider.property.BranchLocations;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.stream.Collectors;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
@@ -103,9 +105,6 @@ class ReceptionistBookings implements ReceptionistWorkflow {
             if (!"PENDING_RECEPTIONIST".equals(booking.bookingStatus())) {
                 throw new ResponseStatusException(HttpStatus.CONFLICT, "Booking already decided");
             }
-            if (decline && !LocalDate.now(ZoneId.of(before.propertyTimeZone())).isBefore(booking.checkIn())) {
-                throw new ResponseStatusException(HttpStatus.CONFLICT, "Check-in date has arrived");
-            }
             db.update("""
                     UPDATE booking.booking SET status = ?, cancelled_by = ?, decided_at = statement_timestamp(),
                         updated_at = statement_timestamp(), version = version + 1 WHERE id = ?
@@ -122,8 +121,11 @@ class ReceptionistBookings implements ReceptionistWorkflow {
             var event = UUID.randomUUID();
             String type = decline ? "BOOKING_CANCELLED" : "BOOKING_CONFIRMED";
             var payload = json.createObjectNode().put("eventId", event.toString()).put("eventType", type)
-                    .put("occurredAt", Instant.now().toString()).putNull("returnPayout");
-            payload.set("booking", json.valueToTree(after));
+                    .put("occurredAt", Instant.now().truncatedTo(ChronoUnit.MILLIS).toString()).putNull("returnPayout");
+            ObjectNode bookingPayload = json.valueToTree(after);
+            bookingPayload.put("createdAt", after.booking().createdAt().truncatedTo(ChronoUnit.MILLIS).toString());
+            bookingPayload.put("updatedAt", after.booking().updatedAt().truncatedTo(ChronoUnit.MILLIS).toString());
+            payload.set("booking", bookingPayload);
             db.update("""
                     INSERT INTO booking.outgoing_message (id, type, booking_id, quote_id, payload)
                     VALUES (?, ?, ?, ?, ?::jsonb)

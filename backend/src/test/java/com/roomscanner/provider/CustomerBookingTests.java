@@ -9,6 +9,7 @@ import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -31,7 +32,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @ActiveProfiles("test")
 @Import(TestInfrastructure.class)
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
-class CustomerBookingTests {
+class CustomerBookingTests extends SignedCpTestSupport {
     @Autowired MockMvc mvc;
     @Autowired ObjectMapper json;
     @Autowired BookingShardRouter router;
@@ -43,11 +44,6 @@ class CustomerBookingTests {
 
     @BeforeEach
     void locations() {
-        // Main has only country until #151. Use the actual tables when available.
-        main.execute("""
-                CREATE TABLE IF NOT EXISTS city(id uuid PRIMARY KEY, name text, country_code text, time_zone text);
-                CREATE TABLE IF NOT EXISTS branch(id uuid PRIMARY KEY, provider_id uuid, city_id uuid, name text, address text);
-                """);
         for (UUID id : List.of(us, ca)) {
             main.update("INSERT INTO city(id, name, country_code, time_zone) VALUES (?, ?, ?, ?)",
                     id, "City " + id, id.equals(us) ? "US" : "CA", id.equals(us) ? "America/New_York" : "America/Toronto");
@@ -84,7 +80,7 @@ class CustomerBookingTests {
     }
 
     private MockHttpServletRequestBuilder cp(String path, String id) {
-        return get("/partner/v1/" + path, id).with(user("cp").authorities(() -> "CP_SERVICE"));
+        return get("/partner/v1/" + path, id).header("Authorization", cpAuthorization());
     }
 
     private MockHttpServletRequestBuilder list(String customer) {
@@ -212,12 +208,13 @@ class CustomerBookingTests {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"APPROVE", "DECLINE"})
-    void receptionistDecisionAndNoticeAreIdempotentAndOwnerScoped(String decision) throws Exception {
+    @CsvSource({"APPROVE, 10", "DECLINE, 10", "DECLINE, 0", "DECLINE, -1"})
+    void receptionistDecisionAndNoticeAreIdempotentAndOwnerScoped(String decision, int daysUntilCheckIn) throws Exception {
         String id = seed("CA", owner, provider, 0);
+        var checkIn = java.time.LocalDate.now(java.time.ZoneId.of("America/Toronto")).plusDays(daysUntilCheckIn);
         router.forId(id).write(db -> db.update("""
-                UPDATE booking.booking SET check_in = current_date + 10, check_out = current_date + 12 WHERE id = ?
-                """, id));
+                UPDATE booking.booking SET check_in = ?, check_out = ? WHERE id = ?
+                """, checkIn, checkIn.plusDays(2), id));
         String path = "/api/v1/bookings/" + id + "/decision";
         var post = org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post(path)
                 .with(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf())
@@ -233,6 +230,15 @@ class CustomerBookingTests {
             var notice = db.queryForObject("SELECT payload->'booking'->>'bookingId' FROM booking.outgoing_message WHERE booking_id=?",
                     String.class, id);
             org.assertj.core.api.Assertions.assertThat(notice).isEqualTo(id);
+            var times = db.queryForMap("""
+                    SELECT payload->'booking'->>'createdAt' AS created, payload->'booking'->>'updatedAt' AS updated,
+                           payload->>'occurredAt' AS occurred FROM booking.outgoing_message WHERE booking_id=?
+                    """, id);
+            for (var value : times.values()) {
+                org.assertj.core.api.Assertions.assertThat((String) value)
+                        .matches("[0-9-]+T[0-9:]+([.][0-9]{1,3})?Z");
+            }
+            org.assertj.core.api.Assertions.assertThat(times.get("created")).isEqualTo("2026-12-01T12:00:00.123Z");
             org.assertj.core.api.Assertions.assertThat(db.queryForObject(
                     "SELECT count(*) FROM booking.return_payout WHERE booking_id=?", Integer.class, id))
                     .isEqualTo(decline ? 1 : 0);

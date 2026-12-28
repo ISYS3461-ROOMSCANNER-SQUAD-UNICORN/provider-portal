@@ -46,6 +46,8 @@ class PartnerSecurityConfiguration {
                         .requestMatchers(HttpMethod.POST, "/partner/v1/providers/search").hasAuthority(CP_SCOPE)
                         .requestMatchers(HttpMethod.POST, "/partner/v1/bookings/quote").hasAuthority(CP_SCOPE)
                         .requestMatchers(HttpMethod.POST, "/partner/v1/bookings").hasAuthority(CP_SCOPE)
+                        .requestMatchers(HttpMethod.GET, "/partner/v1/bookings/{bookingId}",
+                                "/partner/v1/customers/{customerId}/bookings").hasAuthority(CP_SCOPE)
                         .anyRequest().denyAll())
                 .oauth2ResourceServer(server -> server
                         .jwt(jwt -> jwt.decoder(CpPassDecoder.create(cpPublicKey)))

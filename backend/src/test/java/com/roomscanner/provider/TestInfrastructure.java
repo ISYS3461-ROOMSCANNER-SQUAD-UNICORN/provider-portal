@@ -9,7 +9,7 @@ import org.testcontainers.containers.PostgreSQLContainer;
 
 /** Eager property registration starts these Spring beans before datasource binding. */
 @TestConfiguration(proxyBeanMethods = false)
-class TestInfrastructure {
+public class TestInfrastructure {
     @Bean(initMethod = "start", destroyMethod = "stop")
     PostgreSQLContainer<?> testPostgres() {
         return new PostgreSQLContainer<>("postgres:16-alpine")

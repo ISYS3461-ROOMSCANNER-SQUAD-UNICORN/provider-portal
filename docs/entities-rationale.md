@@ -497,7 +497,7 @@ Each table has one owner (R2). Other modules call the owner's external service i
 
 ### 4.16 `shedlock` (stretch S04)
 
-**Why it exists:** with two backend instances (PP-BOOK-U01), each would run the timed jobs (notice sender, payout sender and status check). This table lets only one run each job at a time.
+**Why it exists:** with two backend instances (PP-BOOK-U01), each would run the timed payout jobs (payout sender and status check). This table lets only one run each job at a time. The notice sender does not use it (21 Dec, #144): both instances run it, and the instance that takes a notice holds its row for 5 minutes, so both never send it at the same time.
 
 | Field | Type | Why it's there |
 |---|---|---|
@@ -505,7 +505,7 @@ Each table has one owner (R2). Other modules call the owner's external service i
 | `lock_until` | timestamp | The lock frees itself if a copy crashes mid-job. |
 | `locked_at`, `locked_by` | timestamp, text | Which copy ran it, for debugging. |
 
-- **Buys:** no double-sent notices, no double payout checks.
+- **Buys:** no double payout sends or checks.
 - **Costs:** one tiny table whose shape is fixed by the ShedLock library.
 - **Rejected: a Redis lock.** Works, but then job safety depends on the cache staying up.
 - **This is plumbing, not a business entity.** It appears in the ER diagram in its own corner.
@@ -703,7 +703,7 @@ Every change is one guarded statement: `UPDATE booking SET status = ?, version =
 | `created_at` | timestamp | Order of events. | |
 
 - **Why it lives in the booking database, not the main one:** the notice is written **in the same transaction** as the status change it reports (R3). Either both are saved or neither is. If the notice were in the main database, a crash between the two saves could confirm a booking and never tell CP.
-- **Delivery (4 Dec):** the first send is tried right after commit. If it fails, the scheduled job retries with growing gaps (10 s, 30 s, 1 min … then every 10 min) and **never gives up**; after 10 failures it is flagged for the team. A notice can be late, not lost. Giving up was rejected: CP records the payout status of a refused booking only from our notices, so a dropped notice would leave it wrong for good, and CP learns of a receptionist's decline or cancellation only when the notice arrives. CP's cached booking list is cleared by each notice and also expires after 10 minutes. CP can always re-read a booking with BOOK-02 or BOOK-05. Contract v0.4 says PP stops after 10 tries; v0.5 retries notices with no limit (§10).
+- **Delivery (4 Dec, updated 21 Dec in #144):** a scheduled job checks for due notices every second, so CP normally hears within a second. If a send fails, it retries with growing gaps (10 s, 30 s, 1 min … then every 10 min) and **never gives up**; after 10 failures it is flagged for the team. A notice can be late, not lost. Giving up was rejected: CP records the payout status of a refused booking only from our notices, so a dropped notice would leave it wrong for good, and CP learns of a receptionist's decline or cancellation only when the notice arrives. CP's cached booking list is cleared by each notice and also expires after 10 minutes. CP can always re-read a booking with BOOK-02 or BOOK-05. Contract v0.4 says PP stops after 10 tries; v0.5 retries notices with no limit (§10).
 - **Order does not matter:** CP keeps the highest booking `version` per booking and, for a payout with no booking, the highest payout `version` per `paymentReference`; it ignores repeats by `event_id`.
 - **Buys:** no lost notices, even if CP or our backend restarts mid-demo.
 - **Costs:** the retry job looks in both booking databases; CP may see a notice twice and must ignore repeats.

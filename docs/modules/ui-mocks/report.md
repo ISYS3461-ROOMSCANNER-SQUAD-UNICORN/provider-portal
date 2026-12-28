@@ -21,62 +21,15 @@ The design rules are in [docs/design/design-guidelines.md](../../design/design-g
 
 ## Diagrams
 
-Component view (source: [c4-component.mmd](./c4-component.mmd)):
+Component view (source: [c4-component.drawio](./c4-component.drawio)):
 
-```mermaid
-C4Component
-  title Provider Portal UI mocks (ticket #131)
+![UI mocks components](./c4-component.drawio.png)
 
-  Container_Boundary(mocks, "frontend/src/shared/mocks") {
-    Component(index, "index.html", "HTML", "Front page that links to every screen")
-    Component(pages, "Page groups", "HTML", "One folder per slice: S1-Accounts, S2-Property, S3-Ratings, S4-Booking, S5-Payments, Shared")
-    Component(tokens, "tokens.css", "CSS", "Colors, type, spacing, radius, motion")
-    Component(mockcss, "mock.css", "CSS", "Buttons, tables, forms, tags, dialogs, layout")
-    Component(mockjs, "mock.js", "JavaScript", "Sidebar, state switcher, dialog openers, toast")
-  }
+Page load and state switching (source: [code-sequence.drawio](./code-sequence.drawio)):
 
-  System_Ext(lucide, "Lucide icons CDN", "unpkg.com, pinned to 0.469.0")
-  Component(guidelines, "design-guidelines.md", "Markdown", "Design rules: docs/design/design-guidelines.md")
+![UI mocks page load and state switching](./code-sequence.drawio.png)
 
-  Rel(index, pages, "Links to")
-  Rel(pages, mockcss, "Loads")
-  Rel(mockcss, tokens, "Imports")
-  Rel(pages, mockjs, "Loads")
-  Rel(pages, lucide, "Loads icons from")
-  Rel(mockjs, pages, "Draws sidebar and state bar in")
-  Rel(guidelines, tokens, "Points to as source of truth")
-  Rel(guidelines, mockcss, "Points to as component rules")
-```
-
-Page load and state switching (source: [code-sequence.mmd](./code-sequence.mmd)):
-
-```mermaid
-sequenceDiagram
-    autonumber
-    actor U as Receptionist
-    participant B as Browser
-    participant P as Page (e.g. bookings.html)
-    participant C as mock.css
-    participant T as tokens.css
-    participant J as mock.js
-    participant L as Lucide CDN
-
-    B->>P: Open page (optionally ?state=empty)
-    P->>C: Load stylesheet
-    C->>T: @import tokens.css
-    T-->>C: Colors, sizes, spacing
-    P->>L: Load icon script
-    P->>J: Load script at end of page
-    J->>P: Fill aside.side from data-active (sidebar)
-    J->>P: Build state bar from data-states, read ?state=
-    J->>P: Show elements whose data-state matches
-    J->>L: lucide.createIcons()
-    L-->>P: Replace i[data-lucide] with SVG icons
-    U->>J: Click a state button
-    J->>P: Hide other states, show matching data-state elements
-    U->>J: Click data-open button
-    J->>P: showModal() on the named dialog
-```
+Open the `.drawio` files in draw.io (desktop app or diagrams.net) to edit; the `.drawio.png` files also hold the diagram, so draw.io can open them too.
 
 ## Key files
 

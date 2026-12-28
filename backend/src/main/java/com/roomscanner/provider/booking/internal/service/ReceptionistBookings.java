@@ -8,6 +8,8 @@ import com.roomscanner.provider.booking.internal.repository.BookingShardRouter;
 import com.roomscanner.provider.booking.internal.repository.CustomerBookingStore;
 import com.roomscanner.provider.property.BranchLocations;
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.Set;
@@ -69,8 +71,11 @@ class ReceptionistBookings implements ReceptionistWorkflow {
             var event = UUID.randomUUID();
             String type = decline ? "BOOKING_CANCELLED" : "BOOKING_CONFIRMED";
             var payload = json.createObjectNode().put("eventId", event.toString()).put("eventType", type)
-                    .put("occurredAt", Instant.now().toString()).putNull("returnPayout");
-            payload.set("booking", json.valueToTree(after));
+                    .put("occurredAt", Instant.now().truncatedTo(ChronoUnit.MILLIS).toString()).putNull("returnPayout");
+            ObjectNode bookingPayload = json.valueToTree(after);
+            bookingPayload.put("createdAt", after.booking().createdAt().truncatedTo(ChronoUnit.MILLIS).toString());
+            bookingPayload.put("updatedAt", after.booking().updatedAt().truncatedTo(ChronoUnit.MILLIS).toString());
+            payload.set("booking", bookingPayload);
             db.update("""
                     INSERT INTO booking.outgoing_message (id, type, booking_id, quote_id, payload)
                     VALUES (?, ?, ?, ?, ?::jsonb)

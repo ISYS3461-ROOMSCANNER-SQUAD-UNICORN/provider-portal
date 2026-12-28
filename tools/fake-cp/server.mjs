@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises'
 import { randomUUID } from 'node:crypto'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { authenticate, developmentKeys } from './auth.mjs'
+import { authenticate, developmentKeys, ppPublicKey } from './auth.mjs'
 import { OutcomeStore } from './outcomes.mjs'
 import { validateOutcome } from './validation.mjs'
 
@@ -35,13 +35,14 @@ async function body(request) {
   catch { throw Object.assign(new Error('Body must contain valid JSON'), { status: 400 }) }
 }
 
-export async function createFakeCp({ publicKey, store, ratings }) {
+export async function createFakeCp({ publicKey, ppKey, store, ratings }) {
   ratings ??= await fixture('ratings')
+  const trustedKeys = ppKey ? [publicKey, ppKey] : [publicKey]
   return createServer(async (request, response) => {
     try {
       const url = new URL(request.url, 'http://fake-cp')
       if (url.pathname === '/healthz' && request.method === 'GET') return respond(response, 200, { status: 'UP', mode: 'fake-cp' })
-      const authorized = authenticate(request.headers.authorization, publicKey)
+      const authorized = authenticate(request.headers.authorization, trustedKeys)
       if (authorized !== 200) return failure(response, authorized, authorized === 401 ? 'UNAUTHORIZED' : 'FORBIDDEN',
         authorized === 401 ? 'A valid PP service token is required.' : 'PP_SERVICE permission is required.')
 
@@ -121,7 +122,9 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     const directory = process.env.CP_MOCK_STATE_DIR || '/app/state'
     const { publicKey } = await developmentKeys(directory)
     const store = await OutcomeStore.open(join(directory, 'outcomes.json'))
-    const server = await createFakeCp({ publicKey, store })
+    // The backend signs with its own key; token.mjs keeps using the fake's development key.
+    const ppKey = process.env.PP_PUBLIC_KEY ? ppPublicKey(process.env.PP_PUBLIC_KEY) : undefined
+    const server = await createFakeCp({ publicKey, ppKey, store })
     server.listen(Number(process.env.PORT || 8091), '0.0.0.0', () => console.log('Fake CP enabled for local development on port', server.address().port))
     for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, () => server.close(() => process.exit(0)))
   }

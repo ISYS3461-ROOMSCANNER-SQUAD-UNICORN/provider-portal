@@ -22,8 +22,6 @@ class SecurityConfiguration {
                         .requestMatchers("/api/v1/bookings/**").hasRole("RECEPTIONIST")
                         .requestMatchers(HttpMethod.GET, "/actuator/health",
                                 "/api/v1/reference/countries").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/partner/v1/bookings/{bookingId}",
-                                "/partner/v1/customers/{customerId}/bookings").hasAuthority("CP_SERVICE")
                         .anyRequest().denyAll())
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .requestCache(AbstractHttpConfigurer::disable)

@@ -24,7 +24,7 @@ This trace follows one paid booking from the cancel click to the last saved row:
 ## C. The money goes back
 
 9. After the transaction is saved, Booking calls the **Payment Service Interface** ("send a payout"). **Payment Service → PayPal Gateway → PayPal Sandbox**, Payouts [REST, HTTPS, JSON]: $216.00 to the customer's `payout_email`, with the payout's own ID (`US-return-777`) as our reference. This is a **new payment** from the provider's side, not a refund of the original (PP-MONEY-M02). PayPal's `paypal_batch_id` is saved on the `return_payout` row.
-10. The **Booking Notice Sender**, started by **Booking Jobs**, sends the saved notice: **PP → CP, BOOK-04** [REST, HTTPS, JSON, signed pass], `POST /partner/v1/booking-outcomes`, type `BOOKING_CANCELLED`. CP answers **200**, and `outgoing_message.sent_at` is set. Only one backend instance runs the job at a time (`shedlock`).
+10. The **Booking Notice Sender**, started by **Booking Jobs**, sends the saved notice: **PP → CP, BOOK-04** [REST, HTTPS, JSON, signed pass], `POST /partner/v1/booking-outcomes`, type `BOOKING_CANCELLED`. CP answers **200**, and `outgoing_message.sent_at` is set. Both backend instances run the job, but the one that takes a notice holds it for 5 minutes, so the other skips it.
 
 ## D. PayPal reports the result
 
@@ -37,7 +37,7 @@ This trace follows one paid booking from the cancel click to the last saved row:
 
 ## E. When CP is down (D20)
 
-15. At step 10 or 14 CP does not answer. The notice stays in `outgoing_message`; the Booking Notice Sender adds 1 to `attempts`, stores `last_error`, and sets `next_attempt_at` to try again after 10 s, 30 s, 1 min and so on, up to 10 tries. The same notice `id` is sent each time, so CP ignores repeats. After 10 failures the notice is marked failed for the team, and CP can still read the booking with BOOK-02 or BOOK-05.
+15. At step 10 or 14 CP does not answer. The notice stays in `outgoing_message`; the Booking Notice Sender adds 1 to `attempts`, stores `last_error`, and sets `next_attempt_at` to try again after 10 s, 30 s, 1 min, 2 min, 5 min, then every 10 min, with no limit. Only a 200 reply counts as received. The same notice `id` is sent each time, so CP ignores repeats. After 10 failures the notice is flagged for the team and PP keeps trying; meanwhile CP can still read the booking with BOOK-02 or BOOK-05.
 
 ## F. What can go wrong
 

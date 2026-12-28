@@ -48,7 +48,7 @@ A first draft to argue about. Items marked * are explained in the decisions belo
 | **PriceQuote*** | Locked price and 15-min room hold before payment | customer ID, room, branch, dates, rooms, guests, membership, total, discount used, expires, used by booking? | **Booking shard** for the branch's country |
 | **Booking*** | A reservation (our main resource) | quote, customer ID (from CP), room, branch, dates, rooms, adults, children, status, cancelled by, payment reference, amount paid, workflow-archived? | **Booking shard** for the branch's country |
 | **ReturnPayout*** | Money sent back to the customer | booking, PayPal reference, amount, status, failure reason | Same shard as its booking |
-| **OutgoingMessage*** | Notices waiting to be sent to CP | type, content, tries, next try time, sent? | Main database |
+| **OutgoingMessage*** | Notices waiting to be sent to CP | type, content, tries, next try time, sent? | Same shard as its booking |
 | **PmsSubscription** | The provider's $200/year plan | provider, start, end, payment reference, status | Main database |
 
 **Not stored by us** (owned by CP, or kept only in Redis):
@@ -430,6 +430,8 @@ Shared plumbing such as partner sign-in checks, the CP sender and outgoing messa
 | A separate job system (e.g. Quartz, or a queue on Redis) | Scales and has built-in retries. | Extra moving parts for two small jobs. |
 
 **Recommendation:** A timer inside the backend.
+
+**🔄 Update (28 Dec 2026, #144):** the notice sender checks every second, not every minute, and we now run two backend copies. Both run it safely: the copy that takes a notice holds it for 5 minutes, so the other skips it. The payout jobs will use ShedLock instead (rationale §4.16).
 
 **Decide with:** PP only
 

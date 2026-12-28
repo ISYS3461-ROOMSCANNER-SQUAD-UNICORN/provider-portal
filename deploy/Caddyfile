@@ -2,3 +2,6 @@
 	encode zstd gzip
 	reverse_proxy frontend:80
 }
+logs.{$DOMAIN} {
+	reverse_proxy dozzle:8080
+}

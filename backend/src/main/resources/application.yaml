@@ -27,6 +27,8 @@ app:
   cp:
     # Signs our calls to CP. Never commit it; CP only gets the matching public key.
     pp-private-key: ${PP_PRIVATE_KEY:}
+    # TODO #140 (CP integration): get the real key from CP. Never commit a private key.
+    public-key: ${CP_PUBLIC_KEY:}
     mock-enabled: ${CP_MOCK_ENABLED:false}
     base-url: ${CP_BASE_URL:}
     mock-base-url: ${CP_MOCK_BASE_URL:http://127.0.0.1:${CP_MOCK_PORT:8091}/partner/v1}

@@ -11,7 +11,6 @@ import java.util.UUID;
 import java.util.concurrent.CyclicBarrier;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -38,7 +37,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @ActiveProfiles("test")
 @Import(TestInfrastructure.class)
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
-class BookFromCpTests {
+class BookFromCpTests extends SignedCpTestSupport {
     @Autowired MockMvc mvc;
     @Autowired ObjectMapper json;
     @Autowired BookFromCp bookings;
@@ -48,16 +47,6 @@ class BookFromCpTests {
     final UUID provider = UUID.randomUUID();
     final UUID branch = UUID.randomUUID();
     final UUID room = UUID.randomUUID();
-
-    @BeforeEach
-    void propertyFixtureUntilMainMigrationsLand() {
-        main.execute("""
-                CREATE TABLE IF NOT EXISTS provider_account(id uuid PRIMARY KEY, company_name text, email text, phone text, country_of_residence text, address text, password_hash text, status text);
-                CREATE TABLE IF NOT EXISTS city(id uuid PRIMARY KEY, name text, country_code text, time_zone text);
-                CREATE TABLE IF NOT EXISTS branch(id uuid PRIMARY KEY, provider_id uuid, city_id uuid, name text, address text);
-                CREATE TABLE IF NOT EXISTS room_listing(id uuid PRIMARY KEY, branch_id uuid, name text, quantity int, bed_type text, capacity int, price_per_night int, currency text, provider_category text);
-                """);
-    }
 
     private void listing(String country) {
         main.update("""
@@ -103,8 +92,8 @@ class BookFromCpTests {
         var r = request(country);
         var post = post("/partner/v1/bookings").contentType("application/json").content(json.writeValueAsBytes(r));
         mvc.perform(post).andExpect(status().isUnauthorized());
-        mvc.perform(post.with(user("staff"))).andExpect(status().isForbidden());
-        post.with(user("cp").authorities(() -> "CP_SERVICE"));
+        mvc.perform(post("/partner/v1/bookings").with(user("staff"))).andExpect(status().isForbidden());
+        post.header("Authorization", cpAuthorization());
         var first = mvc.perform(post).andExpect(status().isCreated())
                 .andExpect(jsonPath("$.bookingStatus").value("PENDING_RECEPTIONIST"))
                 .andExpect(jsonPath("$.totalPaid.amount").value(50.25))

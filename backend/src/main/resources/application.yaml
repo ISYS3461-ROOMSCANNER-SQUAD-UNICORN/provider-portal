@@ -24,6 +24,10 @@ server:
   port: ${BACKEND_PORT:8080}
   shutdown: graceful
 app:
+  payment:
+    paypal-url: https://api-m.sandbox.paypal.com
+    # Encrypts the PayPal keys hotels give us. Never commit or change it: saved keys can't be read without it.
+    keys-secret: ${PAYPAL_KEYS_SECRET:}
   cp:
     # Signs our calls to CP. Never commit it; CP only gets the matching public key.
     pp-private-key: ${PP_PRIVATE_KEY:}

@@ -98,6 +98,7 @@ services:
       PP_PRIVATE_KEY: ${PP_PRIVATE_KEY:-}
       DEV_PROVIDER_ID: ${DEV_PROVIDER_ID:-}
       CP_PUBLIC_KEY: ${CP_PUBLIC_KEY:-}
+      PAYPAL_KEYS_SECRET: ${PAYPAL_KEYS_SECRET:-}
       CP_MOCK_BASE_URL: http://cp-mock:8091/partner/v1
       MAIN_DB_URL: jdbc:postgresql://db-main:5432/roomscanner
       BOOKING_US_DB_URL: jdbc:postgresql://db-booking-us:5432/booking_us

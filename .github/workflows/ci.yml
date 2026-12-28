@@ -73,6 +73,7 @@ jobs:
       - name: Start the fake CP with one environment switch
         env:
           CP_MOCK_ENABLED: 'true'
+          DEV_PROVIDER_ID: provider-12
         run: ./scripts/dev.sh
       - name: Verify CP endpoints from the backend container
         run: ./scripts/smoke-fake-cp.sh
@@ -86,7 +87,7 @@ jobs:
           ./scripts/smoke.sh
       - name: Show application logs on failure
         if: failure()
-        run: docker compose --profile fake-cp logs --no-color backend frontend cp-mock
+        run: docker compose --profile fake-cp logs --no-color
       - name: Stop this job's disposable stack
         if: always()
         run: docker compose --profile fake-cp down --volumes

@@ -25,6 +25,8 @@ server:
   shutdown: graceful
 app:
   cp:
+    # Signs our calls to CP. Never commit it; CP only gets the matching public key.
+    pp-private-key: ${PP_PRIVATE_KEY:}
     # TODO #140 (CP integration): get the real key from CP. Never commit a private key.
     public-key: ${CP_PUBLIC_KEY:}
     mock-enabled: ${CP_MOCK_ENABLED:false}

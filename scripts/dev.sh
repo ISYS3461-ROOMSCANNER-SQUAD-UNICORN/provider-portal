@@ -5,6 +5,14 @@ if [ ! -f .env ]; then
     cp .env.example .env
     printf '%s\n' "Created .env with local-only credentials from .env.example."
 fi
+if ! grep -q '^PP_PRIVATE_KEY=.' .env; then
+    # One line each, without the PEM header and footer, because .env values cannot span lines.
+    pp_key=$(openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 2>/dev/null)
+    pp_public=$(printf '%s\n' "$pp_key" | openssl pkey -pubout)
+    one_line() { printf '%s\n' "$1" | sed '/-----/d' | tr -d '\r\n'; }
+    printf '\nPP_PRIVATE_KEY=%s\nPP_PUBLIC_KEY=%s\n' "$(one_line "$pp_key")" "$(one_line "$pp_public")" >> .env
+    printf '%s\n' "Added a local-only key pair for signing calls to CP to .env."
+fi
 docker info >/dev/null 2>&1 || {
     printf '%s\n' "Start Docker Desktop, then run this command again." >&2
     exit 1

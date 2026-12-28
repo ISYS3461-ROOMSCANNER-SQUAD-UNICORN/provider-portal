@@ -10,8 +10,6 @@ import com.roomscanner.provider.property.BranchLocations;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import com.fasterxml.jackson.databind.node.ObjectNode;
-import java.time.LocalDate;
-import java.time.ZoneId;
 import java.util.Set;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
@@ -51,9 +49,6 @@ class ReceptionistBookings implements ReceptionistWorkflow {
                     && (!decline || "RECEPTIONIST".equals(booking.cancelledBy()))) return before;
             if (!"PENDING_RECEPTIONIST".equals(booking.bookingStatus())) {
                 throw new ResponseStatusException(HttpStatus.CONFLICT, "Booking already decided");
-            }
-            if (decline && !LocalDate.now(ZoneId.of(before.propertyTimeZone())).isBefore(booking.checkIn())) {
-                throw new ResponseStatusException(HttpStatus.CONFLICT, "Check-in date has arrived");
             }
             db.update("""
                     UPDATE booking.booking SET status = ?, cancelled_by = ?, decided_at = statement_timestamp(),

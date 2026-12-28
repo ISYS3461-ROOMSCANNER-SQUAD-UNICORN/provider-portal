@@ -20,10 +20,13 @@ function validate(values, isEdit) {
 }
 
 // Basic error messages
-function errorMess(errorStatus) {
-  if (errorStatus >= 500) return "Server error."
-  if (errorStatus >= 400) return "Client error, try checking your inputs or connection."
-  return "An error occurred."
+function errorMess(error) {
+  if (!error) return 'An unexpected error occurred.'
+  if (!error.status) return 'Unable to connect to the server. Please try again.'
+  if (error.status >= 500) return 'Server error. Please try again later.'
+  if (error.status >= 400) return error.message || 'Please check your inputs.'
+
+  return 'An unexpected error occurred.'
 }
 
 export default function useBranchForm(branchId) {
@@ -100,8 +103,8 @@ export default function useBranchForm(branchId) {
         }
       })
     } catch(err) {
-      console.log(err)
-      setSubmitError(errorMess(err.status))
+      // console.log(err)
+      setSubmitError(errorMess(err))
     } finally {
       setSaving(false)
     }

@@ -8,6 +8,7 @@ import com.roomscanner.provider.booking.internal.repository.BookingShardRouter;
 import com.roomscanner.provider.booking.internal.repository.BookingStore;
 import com.roomscanner.provider.payment.CaptureVerifier;
 import com.roomscanner.provider.payment.CaptureVerifier.Capture;
+import com.roomscanner.provider.payment.PaymentUnavailableException;
 import com.roomscanner.provider.property.BookingInventory;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
@@ -25,13 +26,13 @@ class BookingService implements BookFromCp {
     private final BookingShardRouter router;
     private final BookingStore store;
     private final BookingInventory inventory;
-    private final Optional<CaptureVerifier> payments;
+    private final CaptureVerifier payments;
     private final ObjectMapper json;
     private final JdbcTemplate main;
     private final TransactionTemplate coordinator;
 
     BookingService(BookingShardRouter router, BookingStore store, BookingInventory inventory,
-                   Optional<CaptureVerifier> payments, ObjectMapper json,
+                   CaptureVerifier payments, ObjectMapper json,
                    @Qualifier("mainJdbcTemplate") JdbcTemplate main,
                    @Qualifier("transactionManager") PlatformTransactionManager manager) {
         this.router = router;
@@ -65,9 +66,14 @@ class BookingService implements BookFromCp {
             return Reply.error(422, "QUOTE_MISMATCH", r.requestId);
         }
         // No connection or room lock is held during the remote capture check.
-        if (payments.isEmpty()) return Reply.error(503, "PAYMENT_SERVICE_UNAVAILABLE", r.requestId);
-        var verified = payments.get().verify(quote.provider(), r.paymentReference, r.payerOrderId)
-                .filter(c -> r.quoteId.equals(c.customId()));
+        Optional<Capture> verified;
+        try {
+            verified = payments.verify(quote.provider(), r.paymentReference, r.payerOrderId)
+                    .filter(c -> r.quoteId.equals(c.customId()));
+        } catch (PaymentUnavailableException unknown) {
+            // Nothing is saved, so CP can send the same request again.
+            return Reply.error(503, "PAYMENT_SERVICE_UNAVAILABLE", r.requestId);
+        }
         if (verified.isEmpty()) return Reply.error(422, "PAYMENT_NOT_VERIFIED", r.requestId);
 
         // CP request IDs are global. Serialize the final lookup across shards on Main.

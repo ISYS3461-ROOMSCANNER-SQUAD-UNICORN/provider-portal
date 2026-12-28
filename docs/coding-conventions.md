@@ -38,7 +38,7 @@ How to run things: [development.md](development.md). How we work with tickets an
 | Yes/no | Reads as a statement | `flagged`, `provider_bookable` |
 | Fixed choices | `TEXT` with a `CHECK`, values in `UPPER_SNAKE_CASE` | `status IN ('PENDING', 'CONFIRMED', 'CANCELLED')` |
 | Index | `table_columns_idx` | `branch_provider_idx` |
-| Rule (constraint) | `table_what_it_checks` | `booking_stay` |
+| Rule (constraint) | `table_what_it_checks` | `provider_account_email_lowercase` |
 | Migration file | `V<next number>__<verb>_<what>.sql` | `V7__create_room_listings.sql` |
 
 ### API

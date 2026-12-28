@@ -644,6 +644,8 @@ Right now each uses a different set of fields, and none include what CP needs fo
 - **Order by `version`, not time.** Each notice carries the full booking and its `version`. The version goes up once per saved change to the booking or its payout status. CP keeps the highest and ignores older ones, so a late "confirmed" can't undo a "cancelled". A payout with no booking (D04) has its own version; CP keeps the highest per payment reference.
 - Both are in contract v0.5.
 
+**🔄 Update (21 Dec 2026, built in #144):** the sender checks for due notices every second instead of sending inside the save, so CP still hears within about a second. Both backend copies run it; the copy that takes a notice holds it for 5 minutes, so the other skips it and the notice sender does not need ShedLock. If a copy stops right after CP accepts, the notice is sent again and CP ignores the repeat by its ID.
+
 **Decide with:** CP
 
 ---

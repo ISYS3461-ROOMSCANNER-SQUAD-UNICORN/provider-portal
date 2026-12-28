@@ -13,6 +13,7 @@ import java.util.List;
 import com.nimbusds.jose.jwk.JWKSet;
 import com.nimbusds.jose.jwk.RSAKey;
 import com.nimbusds.jose.jwk.source.ImmutableJWKSet;
+import com.roomscanner.provider.platform.CpPassSigner;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.oauth2.jose.jws.SignatureAlgorithm;
 import org.springframework.security.oauth2.jwt.JwsHeader;
@@ -24,7 +25,7 @@ import org.springframework.stereotype.Component;
 
 /** Signs the short-lived pass that proves to CP that a request comes from us (contract §3.3, D21). */
 @Component
-class PpPassSigner {
+class PpPassSigner implements CpPassSigner {
     private static final Duration LIFETIME = Duration.ofMinutes(1);
 
     private final JwtEncoder encoder;
@@ -34,7 +35,8 @@ class PpPassSigner {
         this.encoder = privateKey.isBlank() ? null : createEncoder(privateKey);
     }
 
-    String sign() {
+    @Override
+    public String sign() {
         if (encoder == null) throw new IllegalStateException("Set PP_PRIVATE_KEY before calling Customer Portal");
         Instant now = Instant.now();
         var claims = JwtClaimsSet.builder().issuer("PP_SERVICE").audience(List.of("CP_SERVICE"))

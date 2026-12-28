@@ -1,0 +1,5 @@
+# Tests never call any CP, whatever a developer has in .env.
+app:
+  cp:
+    mock-enabled: false
+    base-url: ""

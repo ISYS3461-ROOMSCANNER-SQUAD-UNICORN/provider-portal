@@ -209,6 +209,15 @@ class CustomerBookingTests extends SignedCpTestSupport {
             var notice = db.queryForObject("SELECT payload->'booking'->>'bookingId' FROM booking.outgoing_message WHERE booking_id=?",
                     String.class, id);
             org.assertj.core.api.Assertions.assertThat(notice).isEqualTo(id);
+            var times = db.queryForMap("""
+                    SELECT payload->'booking'->>'createdAt' AS created, payload->'booking'->>'updatedAt' AS updated,
+                           payload->>'occurredAt' AS occurred FROM booking.outgoing_message WHERE booking_id=?
+                    """, id);
+            for (var value : times.values()) {
+                org.assertj.core.api.Assertions.assertThat((String) value)
+                        .matches("[0-9-]+T[0-9:]+([.][0-9]{1,3})?Z");
+            }
+            org.assertj.core.api.Assertions.assertThat(times.get("created")).isEqualTo("2026-12-01T12:00:00.123Z");
             org.assertj.core.api.Assertions.assertThat(db.queryForObject(
                     "SELECT count(*) FROM booking.return_payout WHERE booking_id=?", Integer.class, id))
                     .isEqualTo(decline ? 1 : 0);

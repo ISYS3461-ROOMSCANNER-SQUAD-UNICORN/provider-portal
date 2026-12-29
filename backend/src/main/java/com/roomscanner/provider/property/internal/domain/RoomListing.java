@@ -17,7 +17,9 @@ import jakarta.persistence.JoinTable;
 import jakarta.persistence.ManyToMany;
 import jakarta.persistence.Table;
 
+import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.annotations.UpdateTimestamp;
 import org.hibernate.type.SqlTypes;
 
 @Entity
@@ -54,8 +56,8 @@ public class RoomListing {
     @Column(name = "description")
     private String description;
 
-    // PostgreSQL-specific TSVECTOR column
-    @Column(name = "search_text", nullable = false, columnDefinition = "tsvector")
+    // PostgreSQL-specific TSVECTOR column. Not written by JPA: the database default (''::tsvector) fills it.
+    @Column(name = "search_text", insertable = false, updatable = false, columnDefinition = "tsvector")
     private String searchText;
 
     @Column(name = "provider_category")
@@ -64,9 +66,11 @@ public class RoomListing {
     @Column(name = "provider_bookable", nullable = false)
     private Boolean providerBookable;
 
+    @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private OffsetDateTime createdAt;
 
+    @UpdateTimestamp
     @Column(name = "updated_at", nullable = false)
     private OffsetDateTime updatedAt;
 
@@ -166,6 +170,12 @@ public class RoomListing {
 
     public Set<Amenity> getAmenities() {
         return Collections.unmodifiableSet(amenities);
+    }
+
+    // Replaces the whole set in one call, for the edit form ("these are the amenities now")
+    public void setAmenities(Set<Amenity> amenities) {
+        this.amenities.clear();
+        this.amenities.addAll(amenities);
     }
 
     // Setters

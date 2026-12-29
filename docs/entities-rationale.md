@@ -90,12 +90,14 @@ Redis holds what is short-lived, checked often, or safe to lose (R6). It is not 
 | `lockout:{accountId}` | `1` | 15 min | Auth, when 5 failures are left in `login-fail` after the update | Auth, before checking the password | PP-LOGIN-M02 asks us to document the lockout length and recovery: the account unlocks by itself when the key expires. |
 | `oauth-state:{state}` | Where to return after Google sign-in | 10 min | Auth, when sending the user to Google | Auth, when Google sends the user back | Google sign-in (S07) must check that the reply matches a request we started. Kept here, not in the backend's memory, so either backend instance can finish the sign-in (R8, S04). |
 
-**Redis: cache.** Owned by Rating. Holds ratings only.
+**Redis: cache.** Holds ratings (owned by Rating) and search results (owned by Search, #182).
 
 | Key | Value | Expires | Written by / when | Read by / when | Why |
 |---|---|---|---|---|---|
 | `rating:{providerId}` | Overall rating and review count (JSON) | 10 min | Rating, after one batch request to CP (RATING-02) for every provider it didn't have | Event, through Rating, to rank providers. Nothing in search reads it (search results carry no ratings; lecturer, 30 Nov) | BE-M08, D13, D28. An event top-two needs ratings for many providers; asking CP once per provider would be slow. Providers with no reviews are cached too (`null`, 0), so we don't keep asking. |
 | `rating-stats:{providerId}` | Full statistics for the receptionist's ratings page (JSON) | 10 min | Rating, after RATING-01 | Rating, when the ratings page opens | Same reason. PP-RATING-S01/M01 need no real-time updates, so 10 minutes old is acceptable. |
+| `search:version:{country}:{city}` | Random text | 1 hour | Search, on the first search in a city | Search, on every search. Deleted when a room, booking or branch in the city changes, which hides all its pages at once | D28, #182. |
+| `search:page:{version}:{hash of the filters}` | One page of SEARCH-01 results (JSON) | 1 min | Search, after reading the database | Search, when CP repeats the same search | BE-M08, D28, #182. |
 
 **No live messages between backend instances (4 Dec).** CP sends each event request (EVENT-01) down the STOMP connection it already holds, and the copy holding that connection replies (EVENT-02) to CP's own queue on that same connection. Nothing is relayed between copies, so Redis carries no publish/subscribe channels. S09 (live receptionist updates) is dropped.
 
@@ -105,12 +107,12 @@ Redis holds what is short-lived, checked often, or safe to lose (R6). It is not 
 |---|---|---|
 | **When full** | No eviction: never drops keys, refuses new writes instead. Dropping a `revoked:` key would bring a logged-out token back to life. | Drops the least recently used keys. Losing a cached rating only costs one more call to CP. |
 | **Saved to disk** | Yes (append-only file), so a restart keeps the revocation list and lockouts. | No disk. It can be rebuilt from CP, so an empty cache after a restart is fine. |
-| **If it is down** | Logged-in requests and logins are refused with "temporarily unavailable" (503). We cannot check the revocation list, so we do not guess. Wrong passwords still get the normal "wrong details" error when it is up. | Search is unaffected: it uses no ratings. Event ranks providers with no cached rating last. |
+| **If it is down** | Logged-in requests and logins are refused with "temporarily unavailable" (503). We cannot check the revocation list, so we do not guess. Wrong passwords still get the normal "wrong details" error when it is up. | Search reads the database instead. Event ranks providers with no cached rating last. |
 
 - **Buys:** each key has one owner, one job and an expiry, so nothing in Redis needs cleaning up by hand. The revocation list is checked in memory on every request, which is fast.
 - **Costs:** Redis: login is a single point of failure for logging in. That is the price of checking every token (PP-LOGIN-M03/M04); a second copy is out of scope at Medium.
-- **No invalidation on change:** CP does not tell us when ratings change (no real-time requirement), so cached ratings simply expire after 10 minutes. This is the "expiry or invalidation behaviour" BE-M08 asks us to state.
-- **Not cached, on purpose:** search results (D28). They depend on dates, filters and live availability, so a cached page would often be wrong; the spreadsheet's optional search-cache ticket is not needed for BE-M08.
+- **Ratings are not invalidated on change:** CP does not tell us when ratings change (no real-time requirement), so cached ratings simply expire after 10 minutes. This is the "expiry or invalidation behaviour" BE-M08 asks us to state.
+- **Search results can be up to 1 minute old** (D28, #182). A quote hold that runs out clears nothing, so its rooms can come back up to a minute late. BOOK-00 always checks the real numbers, so an old page can never cause a double booking.
 - **Not in Redis, on purpose:** refresh tokens (PostgreSQL, §4.5: a flush would sign everyone out) and quote holds (PostgreSQL, §5.1: must be locked together with bookings).
 
 ---

@@ -24,7 +24,7 @@ export default function RoomListingPage() {
     <div className="flex flex-col gap-6">
       <FeatureWorkspace
         title={branch?.name ?? 'Rooms'}
-        description="{branch?.address}"
+        description={branch?.address}
         slice="S2"
       />
 

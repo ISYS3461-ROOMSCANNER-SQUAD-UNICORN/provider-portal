@@ -30,10 +30,13 @@ import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.oauth2.jwt.Jwt;
@@ -51,6 +54,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 @ActiveProfiles("test")
 @Import(TestInfrastructure.class)
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
+@ExtendWith(OutputCaptureExtension.class)
 class BookingNoticeSenderTests {
     private static final AtomicInteger replyCode = new AtomicInteger(200);
     private static final List<String> received = new CopyOnWriteArrayList<>();
@@ -184,18 +188,43 @@ class BookingNoticeSenderTests {
         assertThat(row(database, id, "NOT flagged")).isTrue();
     }
 
+    @ParameterizedTest
+    @ValueSource(ints = {401, 403})
+    void refusalWarnsOnceAtTheFirstTryAndKeepsSending(int refusal, CapturedOutput output) {
+        BookingDatabase database = router.forBranchCountry("US");
+        UUID id = notice(database, 0);
+        String warning = "CP refused booking notice " + id + " (CP replied " + refusal + ")";
+        replyCode.set(refusal);
+
+        sender.sendDue();
+        assertThat(row(database, id, "flagged AND attempts = 1 AND sent_at IS NULL")).isTrue();
+        assertThat(output).containsOnlyOnce(warning);
+
+        makeAllDue(database);
+        sender.sendDue();
+        assertThat(row(database, id, "flagged AND attempts = 2 AND sent_at IS NULL")).isTrue();
+        assertThat(output).containsOnlyOnce(warning);
+
+        makeAllDue(database);
+        replyCode.set(200);
+        sender.sendDue();
+        assertThat(row(database, id, "sent_at IS NOT NULL AND attempts = 3")).isTrue();
+    }
+
     @Test
-    void tenthFailureFlagsButKeepsSending() {
+    void tenthFailureFlagsAndWarnsButKeepsSending(CapturedOutput output) {
         BookingDatabase database = router.forBranchCountry("US");
         UUID id = notice(database, 8);
         replyCode.set(503);
 
         sender.sendDue();
         assertThat(row(database, id, "NOT flagged AND attempts = 9")).isTrue();
+        assertThat(output).doesNotContain(id.toString());
 
         makeAllDue(database);
         sender.sendDue();
         assertThat(row(database, id, "flagged AND attempts = 10 AND sent_at IS NULL")).isTrue();
+        assertThat(output).containsOnlyOnce("Booking notice " + id + " failed 10 times");
         assertThat(row(database, id, "next_attempt_at > now() + INTERVAL '9 minutes'")).isTrue();
 
         makeAllDue(database);

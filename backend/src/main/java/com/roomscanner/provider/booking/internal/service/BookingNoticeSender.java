@@ -87,14 +87,16 @@ class BookingNoticeSender {
                 WHERE id = ANY(ARRAY(SELECT id FROM booking.outgoing_message
                                      WHERE sent_at IS NULL AND next_attempt_at <= now()
                                      ORDER BY next_attempt_at LIMIT ? FOR UPDATE SKIP LOCKED))
-                RETURNING id, type, payload::text, attempts, created_at
+                RETURNING id, type, payload::text, attempts, flagged, created_at
                 """, (row, i) -> new Notice(row.getObject("id", UUID.class), row.getString("type"),
-                        row.getString("payload"), row.getInt("attempts"), row.getTimestamp("created_at").toInstant()),
+                        row.getString("payload"), row.getInt("attempts"), row.getBoolean("flagged"),
+                        row.getTimestamp("created_at").toInstant()),
                 BATCH_SIZE));
     }
 
     private void deliver(BookingDatabase database, Notice notice) {
         String error;
+        boolean refused = false;
         CompletableFuture<HttpResponse<Void>> call = null;
         try {
             // 5 s to connect, 10 s for CP's reply, 15 s cap on the whole call (send() has no total cap),
@@ -112,6 +114,7 @@ class BookingNoticeSender {
                 return;
             }
             error = "CP replied " + status;
+            refused = status == 401 || status == 403;
         } catch (IOException e) {
             error = "Bad payload: " + e.getMessage();
         } catch (IllegalStateException e) { // no signing key on this server
@@ -126,7 +129,7 @@ class BookingNoticeSender {
             Thread.currentThread().interrupt(); // not CP's fault: don't count it
             return;
         }
-        markFailed(database, notice, error);
+        markFailed(database, notice, error, refused);
     }
 
     private String body(Notice notice) throws IOException {
@@ -149,18 +152,24 @@ class BookingNoticeSender {
                 """, notice.id()));
     }
 
-    private void markFailed(BookingDatabase database, Notice notice, String error) {
+    private void markFailed(BookingDatabase database, Notice notice, String error, boolean refused) {
         int failures = notice.attempts() + 1; // safe to count from what we read: no other copy touches a held row
+        // A refusal means our key or pass is wrong. Waiting won't fix that, so tell the team at once.
+        boolean flag = refused || failures >= FLAG_AFTER_FAILURES;
         int updated = database.write(jdbc -> jdbc.update("""
                 UPDATE booking.outgoing_message
                 SET attempts = ?, last_error = ?, next_attempt_at = now() + make_interval(secs => ?), flagged = flagged OR ?
                 WHERE id = ? AND sent_at IS NULL
-                """, failures, error, waitAfter(failures).toSeconds(), failures >= FLAG_AFTER_FAILURES, notice.id()));
-        if (updated == 1 && failures == FLAG_AFTER_FAILURES) { // log once, on the failure that sets the flag
+                """, failures, error, waitAfter(failures).toSeconds(), flag, notice.id()));
+        if (updated == 0 || !flag || notice.flagged()) return; // warn once per notice, when it is first flagged
+        if (refused) {
+            log.warn("CP refused booking notice {} ({}). Check our key and the pass we send. "
+                    + "The notice is kept and will be sent again.", notice.id(), error);
+        } else {
             log.warn("Booking notice {} failed {} times and is flagged for the team; still retrying. Last error: {}",
                     notice.id(), failures, error);
         }
     }
 
-    private record Notice(UUID id, String type, String payload, int attempts, Instant createdAt) {}
+    private record Notice(UUID id, String type, String payload, int attempts, boolean flagged, Instant createdAt) {}
 }

@@ -1,5 +1,6 @@
 package com.roomscanner.provider.booking.internal.service;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.roomscanner.provider.booking.CustomerBookings;
 import com.roomscanner.provider.booking.internal.repository.BookingDatabase;
 import com.roomscanner.provider.booking.internal.repository.BookingShardRouter;
@@ -7,6 +8,7 @@ import com.roomscanner.provider.booking.internal.repository.CustomerBookingStore
 import com.roomscanner.provider.booking.internal.repository.CustomerBookingStore.Position;
 import com.roomscanner.provider.property.BranchLocations;
 import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
 import java.util.Base64;
 import java.util.Comparator;
 import java.util.List;
@@ -14,6 +16,7 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -23,11 +26,16 @@ class CustomerBookingService implements CustomerBookings {
     private final BookingShardRouter shards;
     private final CustomerBookingStore store;
     private final BranchLocations locations;
+    private final BookingChanges changes;
+    private final ObjectMapper json;
 
-    CustomerBookingService(BookingShardRouter shards, CustomerBookingStore store, BranchLocations locations) {
+    CustomerBookingService(BookingShardRouter shards, CustomerBookingStore store, BranchLocations locations,
+                           BookingChanges changes, ObjectMapper json) {
         this.shards = shards;
         this.store = store;
         this.locations = locations;
+        this.changes = changes;
+        this.json = json;
     }
 
     @Override
@@ -40,6 +48,37 @@ class CustomerBookingService implements CustomerBookings {
         }
         return shard.read(db -> store.find(db, customerId, bookingId))
                 .map(snapshot -> details(List.of(snapshot)).getFirst());
+    }
+
+    @Override
+    public Optional<Detail> cancel(String bookingId, CancelRequest request) {
+        BookingDatabase shard;
+        try {
+            shard = shards.forId(bookingId);
+        } catch (IllegalArgumentException invalidId) {
+            return Optional.empty();
+        }
+        // The booking ID is in the path, so it is part of what must match on a repeat.
+        String hash = BookingService.fingerprint(json, Arrays.asList(bookingId, request));
+        try {
+            return shard.write(db -> {
+                if (!store.lock(db, request.customerId(), bookingId)) return Optional.empty();
+                var before = details(List.of(store.find(db, request.customerId(), bookingId).orElseThrow())).getFirst();
+                var earlier = store.cancelRequestHash(db, request.requestId());
+                if (earlier.isPresent()) {
+                    if (!earlier.get().equals(hash)) throw new CancelRequestConflict();
+                    return Optional.of(before);
+                }
+                if ("CANCELLED".equals(before.booking().bookingStatus()) || !before.beforeCheckIn()) {
+                    throw new NotCancellable();
+                }
+                store.saveCancelRequest(db, bookingId, request.requestId(), hash, request.reason());
+                return Optional.of(changes.cancel(shard, db, before, "CUSTOMER"));
+            });
+        } catch (DuplicateKeyException sameIdAtTheSameMoment) {
+            // The row lock covers one booking. This is one request ID used on two bookings at once.
+            throw new CancelRequestConflict();
+        }
     }
 
     @Override

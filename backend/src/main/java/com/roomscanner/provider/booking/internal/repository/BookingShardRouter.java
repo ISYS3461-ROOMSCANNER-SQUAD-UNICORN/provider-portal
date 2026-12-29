@@ -1,5 +1,6 @@
 package com.roomscanner.provider.booking.internal.repository;
 
+import java.util.List;
 import java.util.regex.Pattern;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -28,6 +29,11 @@ public class BookingShardRouter {
         if ("US".equals(countryCode)) return usa;
         if ("CA".equals(countryCode)) return canada;
         throw new IllegalArgumentException("Booking branch country must be US or CA");
+    }
+
+    /** For jobs that scan both databases. */
+    public List<BookingDatabase> all() {
+        return List.of(usa, canada);
     }
 
     /** Invalid IDs fail before opening a database connection; there is no fallback shard. */

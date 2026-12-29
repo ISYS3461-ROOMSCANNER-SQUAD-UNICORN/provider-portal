@@ -1,15 +1,7 @@
 package com.roomscanner.provider;
 
-import java.security.KeyPair;
-import java.security.KeyPairGenerator;
 import java.time.Instant;
-import java.util.Base64;
 import java.util.Date;
-import com.nimbusds.jose.JWSAlgorithm;
-import com.nimbusds.jose.JWSHeader;
-import com.nimbusds.jose.crypto.RSASSASigner;
-import com.nimbusds.jwt.JWTClaimsSet;
-import com.nimbusds.jwt.SignedJWT;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -18,8 +10,6 @@ import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.ActiveProfiles;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 
@@ -33,16 +23,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @ActiveProfiles("test")
 @Import(TestInfrastructure.class)
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
-class PartnerSecurityTests {
-    private static final KeyPair CP_KEYS = newKeys(); // the test plays CP
+class PartnerSecurityTests extends SignedCpTestSupport {
     @Autowired MockMvc mvc;
-
-    @DynamicPropertySource
-    static void givePpTheCpPublicKey(DynamicPropertyRegistry registry) {
-        registry.add("app.cp.public-key", () -> "-----BEGIN PUBLIC KEY-----\n"
-                + Base64.getMimeEncoder().encodeToString(CP_KEYS.getPublic().getEncoded())
-                + "\n-----END PUBLIC KEY-----");
-    }
 
     @Test
     void letsCpSearchWithAValidPass() throws Exception {
@@ -117,24 +99,4 @@ class PartnerSecurityTests {
                 .contentType(MediaType.APPLICATION_JSON).content("{\"city\": \"Boston\", \"country\": \"US\"}"));
     }
 
-    private static JWTClaimsSet.Builder validPass() {
-        return new JWTClaimsSet.Builder().issuer("CP_SERVICE").audience("PP_SERVICE")
-                .claim("scope", "CP_SERVICE").expirationTime(Date.from(Instant.now().plusSeconds(60)));
-    }
-
-    private static String sign(KeyPair keys, JWTClaimsSet claims) throws Exception {
-        SignedJWT pass = new SignedJWT(new JWSHeader(JWSAlgorithm.RS256), claims);
-        pass.sign(new RSASSASigner(keys.getPrivate()));
-        return pass.serialize();
-    }
-
-    private static KeyPair newKeys() {
-        try {
-            KeyPairGenerator generator = KeyPairGenerator.getInstance("RSA");
-            generator.initialize(2048);
-            return generator.generateKeyPair();
-        } catch (java.security.NoSuchAlgorithmException impossible) {
-            throw new IllegalStateException(impossible);
-        }
-    }
 }

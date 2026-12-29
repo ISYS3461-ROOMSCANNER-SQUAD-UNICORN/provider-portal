@@ -1,7 +1,7 @@
 import { request } from '../../../shared/api/client.js'
 
 // TODO: Flip to false after backend is on
-const USE_MOCK = true
+const USE_MOCK = false
 
 const MOCK_AMENITIES = [
   { code: 'FREE_WIFI', label: 'Free WiFi' },

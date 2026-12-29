@@ -1,12 +1,12 @@
 import { request, save } from '../../../shared/api/client.js'
 
 // TODO: Flip to false after backend is on
-const USE_MOCK = true
+const USE_MOCK = false
 const MOCK_BRANCHES = [{
   "id": "1",
   "name": "Test branch 1",
   "address": "123 Test Ave",
-  "cityName": "Test City",
+  "cityName": "Test City US",
   "countryName": "United States",
   "countryCode": "US",
   "timeZone": "America/Test",
@@ -14,10 +14,10 @@ const MOCK_BRANCHES = [{
   "id": "2",
   "name": "Test branch 2",
   "address": "321 Test Ave",
-  "cityName": "Test City",
-  "countryName": "United States",
-  "countryCode": "US",
-  "timeZone": "America/Test",
+  "cityName": "Test City CA",
+  "countryName": "Canada",
+  "countryCode": "CA",
+  "timeZone": "Canada/Test",
 }]
 
 // Get all branches of the provider

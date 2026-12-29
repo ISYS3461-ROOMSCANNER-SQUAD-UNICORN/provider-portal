@@ -24,3 +24,26 @@ it('confirms a decline before submitting the decision and shows the pending retu
   expect(await screen.findByText('Return payout: PENDING')).toBeInTheDocument()
   expect(screen.queryByRole('button', { name: 'Approve booking' })).not.toBeInTheDocument()
 })
+
+it.each([['2999-01-01', true], ['2020-01-01', false]])('offers to cancel an approved booking only before check-in (%s)', async (checkIn, allowed) => {
+  const sale = { bookingId: 'sample', bookingStatus: 'CONFIRMED', checkIn, propertyTimeZone: 'America/Toronto', totalPaid: { currency: 'USD', amount: 10 } }
+  vi.stubGlobal('fetch', vi.fn(async (url, options) => {
+    if (url.endsWith('form-token')) return Response.json({ header: 'X-XSRF-TOKEN', token: 'test' })
+    if (url.endsWith('decision')) {
+      expect(JSON.parse(options.body)).toEqual({ decision: 'CANCEL' })
+      return Response.json({ ...sale, bookingStatus: 'CANCELLED', returnPayoutStatus: 'PENDING' })
+    }
+    return Response.json(sale)
+  }))
+  render(<MemoryRouter initialEntries={['/bookings/sample']}><Routes>
+    <Route path="/bookings/:id" element={<BookingDetailPage />} />
+  </Routes></MemoryRouter>)
+  if (!allowed) {
+    expect(await screen.findByText('Approved bookings can only be cancelled before check-in.')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Cancel booking' })).not.toBeInTheDocument()
+    return
+  }
+  fireEvent.click(await screen.findByRole('button', { name: 'Cancel booking' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Cancel and refund' }))
+  expect(await screen.findByText('Return payout: PENDING')).toBeInTheDocument()
+})

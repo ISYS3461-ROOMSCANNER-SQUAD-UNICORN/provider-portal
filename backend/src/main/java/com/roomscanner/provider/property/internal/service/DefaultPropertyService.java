@@ -9,20 +9,23 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import com.roomscanner.provider.property.BranchCity;
+import com.roomscanner.provider.property.BranchSearchRequest;
+import com.roomscanner.provider.property.BranchSearchSummary;
 import com.roomscanner.provider.property.CitySummary;
 import com.roomscanner.provider.property.CountrySummary;
 import com.roomscanner.provider.property.PropertyApi;
+import com.roomscanner.provider.property.RoomListingSummary;
 import com.roomscanner.provider.property.internal.domain.Branch;
 import com.roomscanner.provider.property.internal.domain.City;
 import com.roomscanner.provider.property.internal.dto.BranchInternalSummary;
 import com.roomscanner.provider.property.internal.dto.CreateBranchRequest;
 import com.roomscanner.provider.property.internal.dto.UpdateBranchRequest;
 import com.roomscanner.provider.property.internal.repository.BranchRepository;
-import com.roomscanner.provider.property.internal.repository.CityRepository;
-import com.roomscanner.provider.property.BranchSearchRequest;
-import com.roomscanner.provider.property.BranchSearchSummary;
 import com.roomscanner.provider.property.internal.repository.BranchSearchRepository;
+import com.roomscanner.provider.property.internal.repository.CityRepository;
 import com.roomscanner.provider.property.internal.repository.CountryRepository;
+import com.roomscanner.provider.property.internal.repository.RoomListingReader;
 import com.roomscanner.provider.property.internal.serviceInterface.PropertyInternalApi;
 
 @Service
@@ -33,17 +36,20 @@ class DefaultPropertyService implements PropertyApi, PropertyInternalApi {
     private final CityRepository cities;
     private final BranchRepository branches;
     private final BranchSearchRepository branchSearch;
+    private final RoomListingReader rooms;
 
     DefaultPropertyService(
         CountryRepository countries,
         CityRepository cities,
         BranchRepository branches,
-        BranchSearchRepository branchSearch
+        BranchSearchRepository branchSearch,
+        RoomListingReader rooms
     ) {
         this.countries = countries;
         this.cities = cities;
         this.branches = branches;
         this.branchSearch = branchSearch;
+        this.rooms = rooms;
     }
 
     // --- Country ---
@@ -135,4 +141,18 @@ class DefaultPropertyService implements PropertyApi, PropertyInternalApi {
     public List<BranchSearchSummary> searchBranches(BranchSearchRequest request) {
         return branchSearch.search(request);
     }
+
+    @Override
+    public boolean branchExists(UUID branchId) { return rooms.branchExists(branchId); }
+
+    @Override
+    public Optional<BranchCity> branchCity(UUID branchId) { return rooms.branchCity(branchId); }
+
+    @Override
+    public List<RoomListingSummary> bookableRooms(UUID branchId, int offset, int limit) {
+        return rooms.inBranch(branchId, offset, limit);
+    }
+
+    @Override
+    public Optional<RoomListingSummary> bookableRoom(UUID roomId) { return rooms.find(roomId); }
 }

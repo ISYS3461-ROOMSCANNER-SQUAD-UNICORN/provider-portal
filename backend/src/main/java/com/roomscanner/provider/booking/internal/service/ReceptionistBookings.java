@@ -95,19 +95,23 @@ class ReceptionistBookings implements ReceptionistWorkflow {
             lockBooking(db, provider, id);
             var before = detail(db, provider, id);
             var booking = before.booking();
-            boolean approve = decision == Decision.APPROVE;
-            if (approve ? "CONFIRMED".equals(booking.bookingStatus())
-                    : "RECEPTIONIST".equals(booking.cancelledBy())) return before;
-            // A waiting booking can be declined at any time; an approved one only until check-in (D06).
-            boolean cancelApproved = decision == Decision.CANCEL;
-            if (!(cancelApproved ? "CONFIRMED" : "PENDING_RECEPTIONIST").equals(booking.bookingStatus())) {
+            boolean alreadyDone = switch (decision) {
+                case APPROVE -> "CONFIRMED".equals(booking.bookingStatus());
+                case DECLINE, CANCEL -> "RECEPTIONIST".equals(booking.cancelledBy());
+            };
+            if (alreadyDone) return before;
+
+            String requiredStatus = decision == Decision.CANCEL ? "CONFIRMED" : "PENDING_RECEPTIONIST";
+            if (!requiredStatus.equals(booking.bookingStatus())) {
                 throw new ResponseStatusException(HttpStatus.CONFLICT, "Booking already decided");
             }
-            if (cancelApproved && !before.beforeCheckIn()) {
+            // A waiting booking can be declined at any time; an approved one only until check-in (D06).
+            if (decision == Decision.CANCEL && !before.beforeCheckIn()) {
                 throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY,
                         "Approved bookings can only be cancelled before the check-in date");
             }
-            return approve ? changes.confirm(shard, db, before) : changes.cancel(shard, db, before, "RECEPTIONIST");
+            if (decision == Decision.APPROVE) return changes.confirm(db, before);
+            return changes.cancel(shard, db, before, "RECEPTIONIST");
         });
     }
 

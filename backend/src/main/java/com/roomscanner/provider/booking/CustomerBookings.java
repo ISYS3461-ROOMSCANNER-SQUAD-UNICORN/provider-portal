@@ -14,6 +14,7 @@ import java.util.UUID;
 /** CP must authenticate the customer before passing their ID to the partner API. */
 public interface CustomerBookings {
     Optional<Detail> find(String customerId, String bookingId);
+
     /**
      * BOOK-03. Repeating a request ID with the same details returns the cancelled booking again.
      * Empty when this customer has no such booking.
@@ -53,9 +54,7 @@ public interface CustomerBookings {
             Instant createdAt, Instant updatedAt, int version) {}
 
     class NotCancellable extends RuntimeException {}
-
     class CancelRequestConflict extends RuntimeException {}
-
     class InvalidCursor extends RuntimeException {}
     class LocationUnavailable extends RuntimeException {}
 }

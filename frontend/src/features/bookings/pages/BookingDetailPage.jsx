@@ -87,15 +87,15 @@ function BookingDetails({ id }) {
               <button disabled={busy} onClick={() => setConfirmDecline(false)}>Keep pending</button></>
           : <button disabled={busy} onClick={() => setConfirmDecline(true)}>Decline</button>}
       </div>}
-      {booking.bookingStatus === 'CONFIRMED' && (beforeCheckIn(booking)
-        ? <div>
-            {confirmCancel
-              ? <><p>Cancel this booking and return the full payment?</p>
-                  <button disabled={busy} onClick={() => decide('CANCEL')}>Cancel and refund</button>
-                  <button disabled={busy} onClick={() => setConfirmCancel(false)}>Keep booking</button></>
-              : <button disabled={busy} onClick={() => setConfirmCancel(true)}>Cancel booking</button>}
-          </div>
-        : <p>Approved bookings can only be cancelled before check-in.</p>)}
+      {booking.bookingStatus === 'CONFIRMED' && beforeCheckIn(booking) && <div>
+        {confirmCancel
+          ? <><p>Cancel this booking and return the full payment?</p>
+              <button disabled={busy} onClick={() => decide('CANCEL')}>Cancel and refund</button>
+              <button disabled={busy} onClick={() => setConfirmCancel(false)}>Keep booking</button></>
+          : <button disabled={busy} onClick={() => setConfirmCancel(true)}>Cancel booking</button>}
+      </div>}
+      {booking.bookingStatus === 'CONFIRMED' && !beforeCheckIn(booking) &&
+        <p>Approved bookings can only be cancelled before check-in.</p>}
     </>}
   </section>
 }

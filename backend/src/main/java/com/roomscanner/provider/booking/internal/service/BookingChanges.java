@@ -25,35 +25,41 @@ class BookingChanges {
         this.json = json;
     }
 
-    Detail confirm(BookingDatabase shard, JdbcTemplate db, Detail before) {
-        return save(shard, db, before, null);
+    Detail confirm(JdbcTemplate db, Detail before) {
+        saveStatus(db, before, "CONFIRMED", null);
+        return saveNotice(db, before, "BOOKING_CONFIRMED");
     }
 
     /** cancelledBy is CUSTOMER or RECEPTIONIST. The full amount goes back (D06). */
     Detail cancel(BookingDatabase shard, JdbcTemplate db, Detail before, String cancelledBy) {
-        return save(shard, db, before, cancelledBy);
+        saveStatus(db, before, "CANCELLED", cancelledBy);
+        saveFullRefund(db, before, shard.newId());
+        return saveNotice(db, before, "BOOKING_CANCELLED");
     }
 
-    private Detail save(BookingDatabase shard, JdbcTemplate db, Detail before, String cancelledBy) {
-        boolean cancel = cancelledBy != null;
-        var booking = before.booking();
-        String id = booking.bookingId();
+    private void saveStatus(JdbcTemplate db, Detail before, String status, String cancelledBy) {
         db.update("""
                 UPDATE booking.booking SET status = ?, cancelled_by = ?, decided_at = statement_timestamp(),
                     updated_at = statement_timestamp(), version = version + 1 WHERE id = ?
-                """, cancel ? "CANCELLED" : "CONFIRMED", cancelledBy, id);
-        if (cancel) {
-            db.update("""
-                    INSERT INTO booking.return_payout (id, quote_id, booking_id, payment_reference,
-                        attempt_no, amount, currency, payer_paypal_account_id)
-                    SELECT ?, quote_id, id, payment_reference, 1, total_paid, currency, payer_paypal_account_id
-                    FROM booking.booking WHERE id = ?
-                    """, shard.newId(), id);
-        }
-        var after = new Detail(bookings.forProvider(db, booking.providerId(), id).orElseThrow(),
+                """, status, cancelledBy, before.booking().bookingId());
+    }
+
+    /** Saved as PENDING. No money is sent here. */
+    private void saveFullRefund(JdbcTemplate db, Detail before, String refundId) {
+        db.update("""
+                INSERT INTO booking.return_payout (id, quote_id, booking_id, payment_reference,
+                    attempt_no, amount, currency, payer_paypal_account_id)
+                SELECT ?, quote_id, id, payment_reference, 1, total_paid, currency, payer_paypal_account_id
+                FROM booking.booking WHERE id = ?
+                """, refundId, before.booking().bookingId());
+    }
+
+    /** Reads the booking again so the notice, and the returned booking, show what was just saved. */
+    private Detail saveNotice(JdbcTemplate db, Detail before, String type) {
+        String id = before.booking().bookingId();
+        var after = new Detail(bookings.forProvider(db, before.booking().providerId(), id).orElseThrow(),
                 before.city(), before.propertyTimeZone());
         var event = UUID.randomUUID();
-        String type = cancel ? "BOOKING_CANCELLED" : "BOOKING_CONFIRMED";
         var payload = json.createObjectNode().put("eventId", event.toString()).put("eventType", type)
                 .put("occurredAt", Instant.now().truncatedTo(ChronoUnit.MILLIS).toString()).putNull("returnPayout");
         ObjectNode bookingPayload = json.valueToTree(after);
@@ -63,7 +69,7 @@ class BookingChanges {
         db.update("""
                 INSERT INTO booking.outgoing_message (id, type, booking_id, quote_id, payload)
                 VALUES (?, ?, ?, ?, ?::jsonb)
-                """, event, type, id, booking.quoteId(), payload.toString());
+                """, event, type, id, after.booking().quoteId(), payload.toString());
         return after;
     }
 }

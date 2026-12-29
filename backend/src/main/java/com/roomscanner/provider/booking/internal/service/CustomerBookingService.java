@@ -8,7 +8,6 @@ import com.roomscanner.provider.booking.internal.repository.CustomerBookingStore
 import com.roomscanner.provider.booking.internal.repository.CustomerBookingStore.Position;
 import com.roomscanner.provider.property.BranchLocations;
 import java.nio.charset.StandardCharsets;
-import java.util.Arrays;
 import java.util.Base64;
 import java.util.Comparator;
 import java.util.List;
@@ -17,6 +16,7 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import org.springframework.dao.DuplicateKeyException;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -58,27 +58,31 @@ class CustomerBookingService implements CustomerBookings {
         } catch (IllegalArgumentException invalidId) {
             return Optional.empty();
         }
-        // The booking ID is in the path, so it is part of what must match on a repeat.
-        String hash = BookingService.fingerprint(json, Arrays.asList(bookingId, request));
         try {
-            return shard.write(db -> {
-                if (!store.lock(db, request.customerId(), bookingId)) return Optional.empty();
-                var before = details(List.of(store.find(db, request.customerId(), bookingId).orElseThrow())).getFirst();
-                var earlier = store.cancelRequestHash(db, request.requestId());
-                if (earlier.isPresent()) {
-                    if (!earlier.get().equals(hash)) throw new CancelRequestConflict();
-                    return Optional.of(before);
-                }
-                if ("CANCELLED".equals(before.booking().bookingStatus()) || !before.beforeCheckIn()) {
-                    throw new NotCancellable();
-                }
-                store.saveCancelRequest(db, bookingId, request.requestId(), hash, request.reason());
-                return Optional.of(changes.cancel(shard, db, before, "CUSTOMER"));
-            });
+            return shard.write(db -> cancelLocked(shard, db, bookingId, request));
         } catch (DuplicateKeyException sameIdAtTheSameMoment) {
             // The row lock covers one booking. This is one request ID used on two bookings at once.
             throw new CancelRequestConflict();
         }
+    }
+
+    private Optional<Detail> cancelLocked(BookingDatabase shard, JdbcTemplate db, String bookingId, CancelRequest request) {
+        if (!store.lock(db, request.customerId(), bookingId)) return Optional.empty();
+        var before = details(List.of(store.find(db, request.customerId(), bookingId).orElseThrow())).getFirst();
+
+        // Look for a repeat before the date rule: a repeat still gets its answer after check-in.
+        // The booking ID is in the path, so it is part of what must match.
+        String hash = RequestFingerprint.of(json, List.of(bookingId, request));
+        var earlierHash = store.cancelRequestHash(db, request.requestId());
+        if (earlierHash.isPresent()) {
+            if (!earlierHash.get().equals(hash)) throw new CancelRequestConflict();
+            return Optional.of(before);
+        }
+
+        boolean cancelled = "CANCELLED".equals(before.booking().bookingStatus());
+        if (cancelled || !before.beforeCheckIn()) throw new NotCancellable();
+        store.saveCancelRequest(db, bookingId, request.requestId(), hash, request.reason());
+        return Optional.of(changes.cancel(shard, db, before, "CUSTOMER"));
     }
 
     @Override

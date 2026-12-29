@@ -1,6 +1,5 @@
 package com.roomscanner.provider.booking.internal.service;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.roomscanner.provider.booking.BookFromCp;
 import com.roomscanner.provider.booking.internal.repository.BookingDatabase;
@@ -9,9 +8,6 @@ import com.roomscanner.provider.booking.internal.repository.BookingStore;
 import com.roomscanner.provider.payment.CaptureVerifier;
 import com.roomscanner.provider.payment.CaptureVerifier.Capture;
 import com.roomscanner.provider.property.BookingInventory;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
-import java.util.HexFormat;
 import java.util.Locale;
 import java.util.Optional;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -45,7 +41,7 @@ class BookingService implements BookFromCp {
 
     @Override
     public Reply create(Request r) {
-        String hash = fingerprint(json, r);
+        String hash = RequestFingerprint.of(json, r);
         String country = r.quoteId.substring(0, 2);
         var shard = router.forId(r.quoteId);
         var other = router.forBranchCountry(country.equals("CA") ? "US" : "CA");
@@ -100,13 +96,5 @@ class BookingService implements BookFromCp {
 
     private static void lock(JdbcTemplate db, String key) {
         db.queryForObject("SELECT pg_advisory_xact_lock(hashtextextended(?, 0))", Object.class, key);
-    }
-
-    static String fingerprint(ObjectMapper json, Object request) {
-        try {
-            return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(json.writeValueAsBytes(request)));
-        } catch (JsonProcessingException | NoSuchAlgorithmException e) {
-            throw new IllegalStateException(e);
-        }
     }
 }

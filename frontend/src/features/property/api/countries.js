@@ -1,9 +1,9 @@
 import { request } from '../../../shared/api/client.js'
 
 // Mock values in case backend is not working
-const USE_MOCK = true
+const USE_MOCK = false
 let MOCK_RESULT = [{
-    "code": 'US', "name": 'USA'
+    "code": 'US', "name": 'United States'
 }, {
     "code": 'CA', "name": 'Canada'
 }]

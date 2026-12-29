@@ -1,5 +1,9 @@
+# Tests share one Redis but roll back their rows, so a cached page would leak into the next test.
+# SearchCacheTests turns the cache on for itself.
 # Tests never call any CP, whatever a developer has in .env.
 app:
+  search:
+    cache-ttl: 0s
   cp:
     mock-enabled: false
     base-url: ""

@@ -71,6 +71,16 @@ class PartnerSecurityTests extends SignedCpTestSupport {
     }
 
     @Test
+    void roomPathsNeedAValidPass() throws Exception {
+        String pass = "Bearer " + sign(CP_KEYS, validPass().build());
+        for (String path : new String[] {"/partner/v1/branches/branch-03/rooms", "/partner/v1/rooms/room-101"}) {
+            expectUnauthorized(mvc.perform(get(path)));
+            // Past the door: the ID is unknown, so 404 and not 401 or 403.
+            mvc.perform(get(path).header("Authorization", pass)).andExpect(status().isNotFound());
+        }
+    }
+
+    @Test
     void cpPassDoesNotOpenOtherPaths() throws Exception {
         String pass = "Bearer " + sign(CP_KEYS, validPass().build());
         mvc.perform(get("/partner/v1/bookings").header("Authorization", pass)).andExpect(status().isForbidden());

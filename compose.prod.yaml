@@ -2,6 +2,8 @@ services:
   backend:
     image: ghcr.io/isys3461-roomscanner-squad-unicorn/provider-portal-backend:${IMAGE_TAG:-main}
     ports: !reset []
+    depends_on:
+      mailpit: !reset null
     deploy:
       replicas: 2
     environment:

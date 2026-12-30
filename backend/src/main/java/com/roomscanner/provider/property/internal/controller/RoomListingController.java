@@ -65,7 +65,7 @@ class RoomListingController {
 
     @PutMapping("/{roomListingId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    void updateRoom(
+    void updateRoomListing(
         Principal principal,
         @PathVariable UUID branchId,
         @PathVariable UUID roomListingId,

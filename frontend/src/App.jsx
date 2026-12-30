@@ -1,3 +1,4 @@
+import BookingDetailPage from './features/bookings/pages/BookingDetailPage.jsx'
 import { NavLink, Route, Routes } from 'react-router'
 import SetupPage from './app/pages/SetupPage.jsx'
 import { AccountsPage, ActivatePage, LoginPage, RegisterPage } from './features/auth/index.js'
@@ -49,6 +50,7 @@ function Workspace() {
           <Route path="/profile" element={<ProfilePage />} />
           <Route path="/properties" element={<PropertyPage />} />
           <Route path="/discounts" element={<DiscountsPage />} />
+          <Route path="/bookings/:id" element={<BookingDetailPage />} />
           <Route path="/bookings" element={<BookingsPage />} />
           <Route path="/ratings" element={<RatingsPage />} />
           <Route path="/subscription" element={<SubscriptionPage />} />

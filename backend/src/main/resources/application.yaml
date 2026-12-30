@@ -39,9 +39,19 @@ app:
     from: ${MAIL_FROM:no-reply@roomscanner.local}
     base-url: ${APP_BASE_URL:http://127.0.0.1:8081}
   cp:
+    # Signs our calls to CP. Never commit it; CP only gets the matching public key.
+    pp-private-key: ${PP_PRIVATE_KEY:}
+    # TODO #140 (CP integration): get the real key from CP. Never commit a private key.
+    public-key: ${CP_PUBLIC_KEY:}
     mock-enabled: ${CP_MOCK_ENABLED:false}
     base-url: ${CP_BASE_URL:}
     mock-base-url: ${CP_MOCK_BASE_URL:http://127.0.0.1:${CP_MOCK_PORT:8091}/partner/v1}
+  search:
+    # How long CP can get the same page of results again (D28). 0s turns the cache off.
+    cache-ttl: ${SEARCH_CACHE_TTL:60s}
+  storage:
+    # Public address of the image files (A09). Left empty, rooms are sent without image links.
+    public-url: ${STORAGE_PUBLIC_URL:}
   datasource:
     main:
       jdbc-url: ${MAIN_DB_URL}

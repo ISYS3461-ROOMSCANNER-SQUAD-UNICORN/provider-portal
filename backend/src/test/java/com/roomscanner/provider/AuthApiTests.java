@@ -127,38 +127,24 @@ class AuthApiTests {
     }
 
     @Test
-    void loginReturnsA15MinuteJweAndEmailOrPhoneCanIdentifyTheAccount() throws Exception {
-        String token = register();
-        mvc.perform(post("/api/v1/accounts/activations").contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"token\":\"" + token + "\"}"))
-                .andExpect(status().isNoContent());
+    void emailOrPhoneLogsInForFifteenMinutes() throws Exception {
+        activeAccountToken("frontdesk@example.com", "+16502530000");
 
-        mvc.perform(post("/api/v1/auth/login").contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"identifier\":\"FrontDesk@example.com\",\"password\":\"Harbor12!\"}"))
+        mvc.perform(login("FrontDesk@example.com", "Harbor12!"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.accessToken").isString())
-                .andExpect(jsonPath("$.expiresIn").value(900))
-                .andExpect(jsonPath("$.tokenType").value("Bearer"));
-
-        mvc.perform(post("/api/v1/auth/login").contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"identifier\":\"+16502530000\",\"password\":\"Harbor12!\"}"))
-                .andExpect(status().isOk());
+                .andExpect(jsonPath("$.expiresIn").value(900));
+        mvc.perform(login("+16502530000", "Harbor12!")).andExpect(status().isOk());
     }
 
     @Test
     void fiveWrongPasswordsWithinSixtySecondsLockTheAccountForFifteenMinutes() throws Exception {
-        String token = register();
-        mvc.perform(post("/api/v1/accounts/activations").contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"token\":\"" + token + "\"}"))
-                .andExpect(status().isNoContent());
+        activeAccountToken("frontdesk@example.com", "+16502530000");
 
         for (int attempt = 0; attempt < 5; attempt++) {
-            mvc.perform(post("/api/v1/auth/login").contentType(MediaType.APPLICATION_JSON)
-                            .content("{\"identifier\":\"frontdesk@example.com\",\"password\":\"Wrong12!\"}"))
-                    .andExpect(status().isUnauthorized());
+            mvc.perform(login("frontdesk@example.com", "Wrong12!")).andExpect(status().isUnauthorized());
         }
-        mvc.perform(post("/api/v1/auth/login").contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"identifier\":\"+16502530000\",\"password\":\"Harbor12!\"}"))
+        mvc.perform(login("+16502530000", "Harbor12!"))
                 .andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.code").value("ACCOUNT_LOCKED"))
                 .andExpect(jsonPath("$.message").value("Too many attempts. Try again in 15 minutes."));

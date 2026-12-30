@@ -33,6 +33,9 @@ import com.roomscanner.provider.auth.LoginResponse;
 @Transactional
 class DefaultAuthService implements AuthApi {
     private static final Duration ACTIVATION_LIFETIME = Duration.ofHours(24);
+    private static final int MAX_FAILURES = 5;
+    private static final Duration FAILURE_WINDOW = Duration.ofSeconds(60);
+    private static final Duration LOCKOUT_LENGTH = Duration.ofMinutes(15);
     private static final Set<String> ISO_COUNTRIES = Set.of(Locale.getISOCountries());
     private static final SecureRandom RANDOM = new SecureRandom();
 
@@ -146,38 +149,46 @@ class DefaultAuthService implements AuthApi {
             throw LoginException.wrongDetails();
         }
 
-        if (Boolean.TRUE.equals(loginRedis.hasKey("lockout:" + account.getId()))) {
-            throw LoginException.locked();
-        }
+        refuseIfLocked(account);
         if (!passwordEncoder.matches(request.password(), account.getPasswordHash())) {
-            recordFailure(account);
+            countWrongPassword(account);
             throw LoginException.wrongDetails();
         }
-        // Only after the right password, so strangers can't find out which emails are registered.
+        // Again, because other tries may have locked the account while we checked this password.
+        refuseIfLocked(account);
+        // Only after the right password, so a wrong one always gets the same message.
         if (!"ACTIVE".equals(account.getStatus())) {
             throw LoginException.notActivated();
         }
 
-        loginRedis.delete("login-fail:" + account.getId());
-        String accessToken = tokenService.issue(account.getId());
-        return new LoginResponse(accessToken, AuthTokenService.ACCESS_TOKEN_SECONDS, "Bearer", account.getId().toString());
+        loginRedis.delete(failuresKey(account));
+        return new LoginResponse(tokenService.issue(account.getId()), AuthTokenService.ACCESS_TOKEN_SECONDS);
     }
 
-    private void recordFailure(ProviderAccount account) {
-        String failureKey = "login-fail:" + account.getId();
-        ZSetOperations<String, String> failures = loginRedis.opsForZSet();
-        long now = Instant.now(clock).toEpochMilli();
-        failures.removeRangeByScore(failureKey, 0, now - 60_000);
-        failures.add(failureKey, UUID.randomUUID().toString(), now);
-        loginRedis.expire(failureKey, java.time.Duration.ofSeconds(60));
-        Long count = failures.size(failureKey);
-        if (count != null && count >= 5) {
-            loginRedis.delete(failureKey);
-            loginRedis.opsForValue().set("lockout:" + account.getId(), "1",
-                    java.time.Duration.ofMinutes(15));
+    private void refuseIfLocked(ProviderAccount account) {
+        if (loginRedis.hasKey(lockoutKey(account))) {
             throw LoginException.locked();
         }
     }
+
+    /** The fifth wrong password within 60 seconds locks the account. */
+    private void countWrongPassword(ProviderAccount account) {
+        String key = failuresKey(account);
+        long now = Instant.now(clock).toEpochMilli();
+        ZSetOperations<String, String> failures = loginRedis.opsForZSet();
+        failures.removeRangeByScore(key, 0, now - FAILURE_WINDOW.toMillis());
+        failures.add(key, UUID.randomUUID().toString(), now);
+        loginRedis.expire(key, FAILURE_WINDOW);
+        if (failures.size(key) >= MAX_FAILURES) {
+            loginRedis.opsForValue().set(lockoutKey(account), "1", LOCKOUT_LENGTH);
+            loginRedis.delete(key);
+            throw LoginException.locked();
+        }
+    }
+
+    private static String failuresKey(ProviderAccount account) { return "login-fail:" + account.getId(); }
+
+    private static String lockoutKey(ProviderAccount account) { return "lockout:" + account.getId(); }
 
     private String normalizePhone(String value) {
         try {

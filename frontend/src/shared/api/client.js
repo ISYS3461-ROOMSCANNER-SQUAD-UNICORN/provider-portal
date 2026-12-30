@@ -20,7 +20,8 @@ export async function request(path, { baseUrl = API_BASE, signal, headers, ...op
   })
   if (!response.ok) {
     // The server no longer accepts this login, so the app shows the login page.
-    if (response.status === 401 && token) clearSession()
+    // A late reply to an older login must not end a new one.
+    if (response.status === 401 && token && token === getAccessToken()) clearSession()
     const error = await response.json().catch(() => ({}))
     throw new HttpError(response.status,
       error.message || error.detail || error.title || `Request failed (${response.status})`,
@@ -31,12 +32,11 @@ export async function request(path, { baseUrl = API_BASE, signal, headers, ...op
   return body ? JSON.parse(body) : null
 }
 
-/** Saves a form: the server only accepts changes that carry a fresh form token. */
-export async function save(path, method, body) {
-  const { header, token } = await request('/bookings/form-token')
+/** Saves a form. */
+export function save(path, method, body) {
   return request(path, {
     method,
-    headers: { 'Content-Type': 'application/json', [header]: token },
+    headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
   })
 }

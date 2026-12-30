@@ -29,13 +29,6 @@ class ReceptionistController {
         }
     }
 
-    record FormToken(String header, String token) {}
-
-    @GetMapping("/form-token")
-    FormToken formToken(org.springframework.security.web.csrf.CsrfToken token) {
-        return new FormToken(token.getHeaderName(), token.getToken());
-    }
-
     @GetMapping
     java.util.List<ReceptionistWorkflow.Entry> list(Principal principal) {
         return bookings.list(provider(principal));

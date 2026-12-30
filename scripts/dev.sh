@@ -13,6 +13,10 @@ if ! grep -q '^PP_PRIVATE_KEY=.' .env; then
     printf '\nPP_PRIVATE_KEY=%s\nPP_PUBLIC_KEY=%s\n' "$(one_line "$pp_key")" "$(one_line "$pp_public")" >> .env
     printf '%s\n' "Added a local-only key pair for signing calls to CP to .env."
 fi
+if ! grep -q '^PAYPAL_KEYS_SECRET=.' .env; then
+    printf '\nPAYPAL_KEYS_SECRET=%s\n' "$(openssl rand -base64 32)" >> .env
+    printf '%s\n' "Added a local-only secret for encrypting hotels' PayPal keys to .env."
+fi
 docker info >/dev/null 2>&1 || {
     printf '%s\n' "Start Docker Desktop, then run this command again." >&2
     exit 1

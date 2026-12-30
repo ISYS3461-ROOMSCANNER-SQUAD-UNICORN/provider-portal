@@ -27,7 +27,7 @@ class SecurityConfiguration {
                                 "/api/v1/accounts/logins",
                                 "/api/v1/auth/login"))
                 .authorizeHttpRequests(requests -> requests
-                        .requestMatchers("/api/v1/bookings/**").hasRole("RECEPTIONIST")
+                        .requestMatchers("/api/v1/bookings/**", "/api/v1/properties/**").hasRole("RECEPTIONIST")
                         .requestMatchers(HttpMethod.POST,
                                 "/api/v1/accounts/registrations",
                                 "/api/v1/accounts/activations",
@@ -35,7 +35,7 @@ class SecurityConfiguration {
                                 "/api/v1/accounts/logins",
                                 "/api/v1/auth/login").permitAll()
                         .requestMatchers(HttpMethod.GET, "/actuator/health",
-                                "/api/v1/reference/countries").permitAll()
+                                "/api/v1/reference/countries", "/api/v1/cities").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/ratings", "/api/v1/ratings/comments")
                                 .hasRole("RECEPTIONIST")
                         .anyRequest().denyAll())

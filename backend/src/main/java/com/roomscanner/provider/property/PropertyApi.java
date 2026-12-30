@@ -4,9 +4,10 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
-/** Exposed module interface. Never return JPA entities across module boundaries. */
+/** Exposed module public interface. Never return JPA entities across module boundaries. */
 public interface PropertyApi {
     List<CountrySummary> countries();
+    List<CitySummary> cities(String countryCode);
     List<BranchSearchSummary> searchBranches(BranchSearchRequest request);
     boolean branchExists(UUID branchId);
     Optional<BranchCity> branchCity(UUID branchId);

@@ -1,5 +1,6 @@
 import BookingDetailPage from './features/bookings/pages/BookingDetailPage.jsx'
-import { Navigate, NavLink, Route, Routes } from 'react-router'
+import { useSyncExternalStore } from 'react'
+import { Navigate, NavLink, Route, Routes, useLocation } from 'react-router'
 import SetupPage from './app/pages/SetupPage.jsx'
 import { AccountsPage, ActivatePage, LoginPage, RegisterPage } from './features/auth/index.js'
 import { ProfilePage } from './features/profile/index.js'
@@ -9,7 +10,7 @@ import { BookingsPage } from './features/bookings/index.js'
 import { RatingsPage } from './features/ratings/index.js'
 import { SubscriptionPage } from './features/subscription/index.js'
 import './App.css'
-import { getAccessToken } from './features/auth/api/authApi.js'
+import { getAccessToken, subscribe } from './shared/api/session.js'
 
 const links = [
   ['/', 'Overview'], ['/accounts', 'Accounts'], ['/profile', 'Profile'],
@@ -29,8 +30,10 @@ export default function App() {
 }
 
 function Workspace() {
-  if (!getAccessToken()) {
-    return <Navigate to="/login" replace />
+  const loggedIn = useSyncExternalStore(subscribe, getAccessToken) !== null
+  const { pathname, search } = useLocation()
+  if (!loggedIn) {
+    return <Navigate to="/login" replace state={{ from: pathname + search }} />
   }
   return (
     <div className="app-shell">

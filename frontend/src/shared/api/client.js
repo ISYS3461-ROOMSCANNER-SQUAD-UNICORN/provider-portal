@@ -1,3 +1,5 @@
+import { clearSession, getAccessToken } from './session.js'
+
 const API_BASE = (import.meta.env.VITE_API_BASE_URL || '/api/v1').replace(/\/$/, '')
 
 export class HttpError extends Error {
@@ -11,11 +13,14 @@ export class HttpError extends Error {
 }
 
 export async function request(path, { baseUrl = API_BASE, signal, headers, ...options } = {}) {
+  const token = getAccessToken()
   const response = await fetch(`${baseUrl}${path}`, {
     ...options, signal,
-    headers: { Accept: 'application/json', ...headers },
+    headers: { Accept: 'application/json', ...(token && { Authorization: `Bearer ${token}` }), ...headers },
   })
   if (!response.ok) {
+    // The server no longer accepts this login, so the app shows the login page.
+    if (response.status === 401 && token) clearSession()
     const error = await response.json().catch(() => ({}))
     throw new HttpError(response.status,
       error.message || error.detail || error.title || `Request failed (${response.status})`,

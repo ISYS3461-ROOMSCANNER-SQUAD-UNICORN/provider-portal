@@ -35,6 +35,9 @@ async function body(request) {
   catch { throw Object.assign(new Error('Body must contain valid JSON'), { status: 400 }) }
 }
 
+/** Every other provider gets the example reviews, so any hotel that logs in has some to show. */
+const NO_REVIEWS = 'provider-13'
+
 export async function createFakeCp({ publicKey, ppKey, store, ratings }) {
   ratings ??= await fixture('ratings')
   const trustedKeys = ppKey ? [publicKey, ppKey] : [publicKey]
@@ -69,7 +72,7 @@ export async function createFakeCp({ publicKey, ppKey, store, ratings }) {
         try { providerId = decodeURIComponent(match[1]) }
         catch { return failure(response, 400, 'VALIDATION_FAILED', 'Request validation failed', [{ field: 'providerId', message: 'must use valid URL encoding' }]) }
         const result = structuredClone(ratings)
-        if (providerId !== ratings.providerId) {
+        if (providerId === NO_REVIEWS) {
           result.reviewCount = 0
           result.overall = { average: null, ratingCount: 0 }
           result.subcategories = Object.fromEntries(['service', 'friendliness', 'room'].map(key => [key, { average: null, ratingCount: 0 }]))
@@ -94,8 +97,8 @@ export async function createFakeCp({ publicKey, ppKey, store, ratings }) {
             { field: 'providerIds', message: 'must contain between 1 and 50 different provider IDs' }])
         }
         return respond(response, 200, { summaries: ids.map(providerId => ({ providerId,
-          overallRating: providerId === ratings.providerId ? ratings.overall.average : null,
-          reviewCount: providerId === ratings.providerId ? ratings.reviewCount : 0 })) })
+          overallRating: providerId === NO_REVIEWS ? null : ratings.overall.average,
+          reviewCount: providerId === NO_REVIEWS ? 0 : ratings.reviewCount })) })
       }
       if (url.pathname === '/partner/v1/booking-outcomes' && request.method === 'POST') {
         const event = await body(request)

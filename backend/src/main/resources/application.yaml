@@ -36,7 +36,8 @@ server:
   shutdown: graceful
 app:
   auth:
-    jwe-key: ${AUTH_JWE_KEY:ROOMSCANNER-DEV-KEY-CHANGE-ME}
+    # Encrypts login tokens. Never commit it. Changing it logs everyone out.
+    jwe-key: ${AUTH_JWE_KEY:}
   mail:
     from: ${MAIL_FROM:no-reply@roomscanner.local}
     base-url: ${APP_BASE_URL:http://127.0.0.1:8081}

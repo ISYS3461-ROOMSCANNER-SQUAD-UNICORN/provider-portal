@@ -1,7 +1,9 @@
 package com.roomscanner.provider;
 
+import java.util.UUID;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import com.jayway.jsonpath.JsonPath;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -19,11 +21,13 @@ import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.context.annotation.Import;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.reset;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -183,6 +187,62 @@ class AuthApiTests {
                         .content(REGISTER_BODY.replace("FrontDesk@example.com", "not-an-email")))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.details[0].field").value("email"));
+    }
+
+    @Test
+    void loginTokenOpensOnlyTheHotelsOwnPages() throws Exception {
+        String owner = activeAccountToken("owner@example.com", "+16502530001");
+        String other = activeAccountToken("other@example.com", "+16502530002");
+        UUID city = main.queryForObject("SELECT id FROM city LIMIT 1", UUID.class);
+        mvc.perform(post("/api/v1/properties/branches").header("Authorization", "Bearer " + owner)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"name\":\"Login test\",\"address\":\"1 Main St\",\"cityId\":\"" + city + "\"}"))
+                .andExpect(status().isNoContent());
+
+        try {
+            mvc.perform(get("/api/v1/properties/branches").header("Authorization", "Bearer " + owner))
+                    .andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(1));
+            mvc.perform(get("/api/v1/properties/branches").header("Authorization", "Bearer " + other))
+                    .andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(0));
+        } finally {
+            main.update("DELETE FROM branch WHERE name = 'Login test'");
+        }
+    }
+
+    @Test
+    void hotelPagesRefuseRequestsWithoutAValidLoginToken() throws Exception {
+        mvc.perform(get("/api/v1/bookings")).andExpect(status().isUnauthorized());
+        mvc.perform(get("/api/v1/bookings").header("Authorization", "Bearer made-up"))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void inactiveAccountIsOnlyRevealedAfterTheRightPassword() throws Exception {
+        register();
+        mvc.perform(login("frontdesk@example.com", "Wrong12!"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.code").value("AUTHENTICATION_FAILED"));
+        mvc.perform(login("frontdesk@example.com", "Harbor12!"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.code").value("ACTIVATION_REQUIRED"));
+    }
+
+    private String activeAccountToken(String email, String phone) throws Exception {
+        mvc.perform(post("/api/v1/accounts/registrations").contentType(MediaType.APPLICATION_JSON)
+                        .content(REGISTER_BODY.replace("FrontDesk@example.com", email).replace("+16502530000", phone)))
+                .andExpect(status().isAccepted());
+        main.update("""
+                UPDATE provider_account
+                SET status = 'ACTIVE', activation_token_hash = NULL, activation_expires_at = NULL
+                WHERE email = ?""", email);
+        String reply = mvc.perform(login(email, "Harbor12!")).andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+        return JsonPath.read(reply, "$.accessToken");
+    }
+
+    private static MockHttpServletRequestBuilder login(String identifier, String password) {
+        return post("/api/v1/auth/login").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"identifier\":\"" + identifier + "\",\"password\":\"" + password + "\"}");
     }
 
     private String register() throws Exception {

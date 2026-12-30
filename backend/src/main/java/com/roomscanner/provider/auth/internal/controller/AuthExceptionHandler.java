@@ -34,10 +34,7 @@ class AuthExceptionHandler {
 
     @ExceptionHandler(LoginException.class)
     ResponseEntity<AuthError> loginFailed(LoginException exception) {
-        String code = exception.locked() ? "ACCOUNT_LOCKED"
-                : exception.getMessage().equals("Activate your account first.")
-                        ? "ACTIVATION_REQUIRED" : "AUTHENTICATION_FAILED";
-        return error(HttpStatus.UNAUTHORIZED, code, exception.getMessage(),
+        return error(HttpStatus.UNAUTHORIZED, exception.code(), exception.getMessage(),
                 List.of(new AuthErrorDetail("password", exception.getMessage())));
     }
 

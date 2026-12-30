@@ -10,8 +10,6 @@ import org.springframework.web.bind.annotation.RestController;
 import com.roomscanner.provider.auth.ActivationRequest;
 import com.roomscanner.provider.auth.ActivationResendRequest;
 import com.roomscanner.provider.auth.AuthApi;
-import com.roomscanner.provider.auth.LoginRequest;
-import com.roomscanner.provider.auth.LoginResponse;
 import com.roomscanner.provider.auth.RegisterAccountRequest;
 
 @RestController
@@ -37,10 +35,5 @@ class AccountController {
     ResponseEntity<Void> resendActivation(@Valid @RequestBody ActivationResendRequest request) {
         auth.resendActivation(request);
         return ResponseEntity.status(HttpStatus.ACCEPTED).build();
-    }
-
-    @PostMapping("/logins")
-    ResponseEntity<LoginResponse> login(@Valid @RequestBody LoginRequest request) {
-        return ResponseEntity.ok(auth.login(request));
     }
 }

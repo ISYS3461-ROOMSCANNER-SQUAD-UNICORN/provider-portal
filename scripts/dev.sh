@@ -17,6 +17,10 @@ if ! grep -q '^PAYPAL_KEYS_SECRET=.' .env; then
     printf '\nPAYPAL_KEYS_SECRET=%s\n' "$(openssl rand -base64 32)" >> .env
     printf '%s\n' "Added a local-only secret for encrypting hotels' PayPal keys to .env."
 fi
+if ! grep -q '^AUTH_JWE_KEY=.\{32\}' .env; then
+    printf '\nAUTH_JWE_KEY=%s\n' "$(openssl rand -base64 32)" >> .env
+    printf '%s\n' "Added a local-only key for encrypting login tokens to .env."
+fi
 docker info >/dev/null 2>&1 || {
     printf '%s\n' "Start Docker Desktop, then run this command again." >&2
     exit 1

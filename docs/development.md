@@ -94,6 +94,24 @@ one-minute pass and turns every failure into `CpUnavailableException` (503 for t
 adds a local-only pair to `.env`. A deployed backend needs its own private key, and CP
 gets only the public key.
 
+### Checking a payment with PayPal
+
+Before a booking is saved, `PayPalCaptureVerifier` asks the PayPal sandbox whether the
+customer paid. It signs in with the hotel's own keys from `provider_payment_account`,
+reads the order CP sent, and looks for the payment inside it.
+
+| What PayPal says | CP gets |
+| --- | --- |
+| Not paid, not finished, paid to another hotel, or for another quote | `422 PAYMENT_NOT_VERIFIED` |
+| Paid, but the amount or currency is different | `422 PAYMENT_AMOUNT_MISMATCH` |
+| No answer, or the hotel's keys are missing or refused | `503 PAYMENT_SERVICE_UNAVAILABLE`. Nothing is saved, so CP sends the same request again |
+
+Hotels' keys are saved encrypted with `PAYPAL_KEYS_SECRET`: 32 random bytes in base64, from
+`openssl rand -base64 32`. `./scripts/dev.sh` adds a local-only one to `.env`. A deployed
+backend needs its own, the same for every copy. **Never change it once hotels have saved
+keys:** the saved keys can't be read without it. Code that saves keys (#168) must use
+`PayPalKeyCipher`.
+
 ### See the ratings page
 
 There is no login yet (#137), so a local setting says whose ratings to show. Put both

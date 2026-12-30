@@ -235,6 +235,49 @@ class BookingNoticeSenderTests {
     }
 
     @Test
+    void refusalStillWarnsOnceAfterTheTenthFailureWarning(CapturedOutput output) {
+        BookingDatabase database = router.forBranchCountry("US");
+        UUID id = notice(database, 9);
+        replyCode.set(503);
+        sender.sendDue();
+        assertThat(output).containsOnlyOnce("Booking notice " + id + " failed 10 times");
+
+        replyCode.set(401);
+        for (int attempt = 0; attempt < 2; attempt++) {
+            makeAllDue(database);
+            sender.sendDue();
+            assertThat(output).containsOnlyOnce("CP refused booking notice " + id);
+        }
+    }
+
+    @Test
+    void noticeRefusedBeforeThisRuleExistedStillWarnsOnce(CapturedOutput output) {
+        BookingDatabase database = router.forBranchCountry("US");
+        UUID id = notice(database, 3);
+        database.write(jdbc -> jdbc.update("UPDATE booking.outgoing_message SET last_error = 'CP replied 401'"));
+        replyCode.set(401);
+
+        for (int attempt = 0; attempt < 2; attempt++) {
+            makeAllDue(database);
+            sender.sendDue();
+            assertThat(output).containsOnlyOnce("CP refused booking notice " + id);
+        }
+    }
+
+    @Test
+    void tenthFailureStillWarnsAfterAnEarlierRefusal(CapturedOutput output) {
+        BookingDatabase database = router.forBranchCountry("US");
+        UUID id = notice(database, 8);
+        replyCode.set(401);
+        sender.sendDue();
+
+        makeAllDue(database);
+        replyCode.set(503);
+        sender.sendDue();
+        assertThat(output).containsOnlyOnce("Booking notice " + id + " failed 10 times");
+    }
+
+    @Test
     void noReplyIsRetriedLater() {
         BookingDatabase database = router.forBranchCountry("US");
         UUID id = notice(database, 0);

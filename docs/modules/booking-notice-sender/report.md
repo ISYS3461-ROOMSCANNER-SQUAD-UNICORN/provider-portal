@@ -18,7 +18,7 @@ CP may be down or slow. If PP sent the message only once, a single network hiccu
 4. For each notice it sets `eventId` (the row ID, so CP can ignore repeats), `eventType`, `occurredAt` (when the row was saved) and an empty value for the missing part. Then it signs a new one-minute pass and posts the notice to CP at `POST /partner/v1/booking-outcomes` (BOOK-04), waiting at most 15 s.
 5. **CP replies 200:** the notice is marked sent and never sent again.
 6. **Anything else** (another code, no reply, network error, bad payload): it counts one failure, saves the error, and sets the next try after 10 s, 30 s, 1 min, 2 min, 5 min, then every 10 min, with no limit.
-7. **Telling the team:** at the 10th failure the notice is flagged and one warning goes to the log. A 401 or 403 does this at the first failure, because our key or pass is wrong and waiting won't fix it (#217). Each notice warns only once, and PP keeps trying.
+7. **Telling the team:** at the 10th failure the notice is flagged and one warning goes to the log. A 401 or 403 does this at the first failure, because our key or pass is wrong and waiting won't fix it (#217). It doesn't repeat the warning on every try, and PP keeps trying.
 
 ## Diagrams
 
@@ -39,13 +39,13 @@ Open the `.drawio` files in draw.io to edit; the `.drawio.png` files also hold t
   - `sendDue` (:64): runs every second, one try/catch per database and per notice.
   - `claimDue` (:82): takes due notices with SKIP LOCKED and a 5-minute hold.
   - `deliver` (:97): posts to CP with a newly signed pass, with a 15 s limit for the whole call.
-  - `body` (:135): sets the event fields.
-  - `markSent` (:148) / `markFailed` (:155): record the result.
+  - `body` (:133): sets the event fields.
+  - `markSent` (:146) / `markFailed` (:153): record the result.
 - [CpPassSigner.java](../../../backend/src/main/java/com/roomscanner/provider/platform/CpPassSigner.java): signs the pass that CP checks.
 - [BookingShardRouter.java:35](../../../backend/src/main/java/com/roomscanner/provider/booking/internal/repository/BookingShardRouter.java#L35): `all()` gives both booking databases.
 - [BackendApplication.java:8](../../../backend/src/main/java/com/roomscanner/provider/BackendApplication.java#L8): `@EnableScheduling` turns on scheduled jobs.
 - [V2__create_booking_tables.sql:111](../../../backend/src/main/resources/db/migration/booking/V2__create_booking_tables.sql#L111): the `booking.outgoing_message` table and its index of due rows.
-- [BookingNoticeSenderTests.java](../../../backend/src/test/java/com/roomscanner/provider/booking/internal/service/BookingNoticeSenderTests.java): 14 tests against a small local server that stands in for CP.
+- [BookingNoticeSenderTests.java](../../../backend/src/test/java/com/roomscanner/provider/booking/internal/service/BookingNoticeSenderTests.java): 17 tests against a small local server that stands in for CP.
 - [application-test.yaml](../../../backend/src/test/resources/application-test.yaml): tests never call any CP, whatever is in `.env`.
 
 ## Gotchas and decisions
@@ -59,7 +59,7 @@ Open the `.drawio` files in draw.io to edit; the `.drawio.png` files also hold t
 - **CP can see a notice twice.** If a copy stops right after CP accepts, the notice is sent again. CP ignores the repeat by its `eventId`.
 - **Checks every second instead of sending inside the save.** CP still hears within about a second. If that is too slow, send right after the commit as well.
 - **A restart mid-send is not counted as a failure.** The notice comes back when its hold ends.
-- **"Flag for the team" is a log warning plus the `flagged` column.** Nothing shows it on a screen yet. A notice that has already warned stays quiet, even if the reason for failing changes later.
+- **"Flag for the team" is a log warning plus the `flagged` column.** Nothing shows it on a screen yet. A notice that warned after 10 other failures still warns when CP starts refusing it. If refusals stop and start again, it warns again.
 - **The poll interval** is `app.notices.poll-ms` (default 1000). Tests set it to one hour and call `sendDue()` themselves.
 
 ## How to test it
@@ -70,7 +70,7 @@ Docker must be running. Then:
 cd backend && ./mvnw test
 ```
 
-Green means `BUILD SUCCESS` with no failures. The 14 `BookingNoticeSenderTests` cover:
+Green means `BUILD SUCCESS` with no failures. The 17 `BookingNoticeSenderTests` cover:
 
 - the wait table;
 - a 200 reply, sent once with the right fields (US and Canada);
@@ -78,6 +78,8 @@ Green means `BUILD SUCCESS` with no failures. The 14 `BookingNoticeSenderTests` 
 - a retry with a new pass and the same `eventId`;
 - a pass CP refuses, and a missing signing key;
 - a 401 or 403 flagged with one warning on the first try, no second warning, and delivery once CP accepts;
+- a refusal after the 10th failure warning, and a 10th failure after a refusal, which both still warn;
+- a notice refused before #217 was added, which still warns once;
 - the flag and warning on the 10th failure of any other kind and not before, with sending carrying on;
 - at most 10 notices taken in one round;
 - a notice locked by the other copy being skipped;

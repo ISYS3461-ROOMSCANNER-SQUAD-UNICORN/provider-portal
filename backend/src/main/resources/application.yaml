@@ -9,6 +9,10 @@ spring:
       ddl-auto: validate
   flyway:
     enabled: false # The three named Flyway initializers below are configured explicitly.
+  task:
+    scheduling:
+      pool:
+        size: 2 # so slow refunds never hold up notices to CP
   mvc:
     problemdetails:
       enabled: true

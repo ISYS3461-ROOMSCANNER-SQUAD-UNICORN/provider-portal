@@ -3,6 +3,10 @@ import { MemoryRouter } from 'react-router'
 import { describe, expect, it, vi } from 'vitest'
 import App from './App.jsx'
 
+vi.mock('./features/auth/api/authApi.js', () => ({
+  getAccessToken: vi.fn(() => 'test-access-token'),
+}))
+
 function connectedBackend() {
   return vi.fn(async (url) => new Response(JSON.stringify(
     url.includes('countries') ? [{ code: 'CA', name: 'Canada' }, { code: 'US', name: 'United States' }] : { status: 'UP' }), { status: 200 }))

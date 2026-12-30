@@ -1,5 +1,5 @@
 import BookingDetailPage from './features/bookings/pages/BookingDetailPage.jsx'
-import { NavLink, Route, Routes } from 'react-router'
+import { Navigate, NavLink, Route, Routes } from 'react-router'
 import SetupPage from './app/pages/SetupPage.jsx'
 import { AccountsPage, ActivatePage, LoginPage, RegisterPage } from './features/auth/index.js'
 import { ProfilePage } from './features/profile/index.js'
@@ -9,6 +9,7 @@ import { BookingsPage } from './features/bookings/index.js'
 import { RatingsPage } from './features/ratings/index.js'
 import { SubscriptionPage } from './features/subscription/index.js'
 import './App.css'
+import { getAccessToken } from './features/auth/api/authApi.js'
 
 const links = [
   ['/', 'Overview'], ['/accounts', 'Accounts'], ['/profile', 'Profile'],
@@ -28,6 +29,9 @@ export default function App() {
 }
 
 function Workspace() {
+  if (!getAccessToken()) {
+    return <Navigate to="/login" replace />
+  }
   return (
     <div className="app-shell">
       <a className="skip-link" href="#main-content">Skip to content</a>

@@ -22,7 +22,7 @@ export function BranchForm() {
   const {
     values, // Values in input fields
     fieldErrors, // Input value errors
-    errorCount, // Input value error count
+    fieldErrorCount, // Input value error count
     submitted, submitError, // Submit status and errors
     saving, // Save branch status
     isEdit, // Edit mode (true if editing existing branch, false if creating a branch)
@@ -69,8 +69,8 @@ export function BranchForm() {
     >
       <div className="flex flex-col gap-6 p-8">
         {/* Error summary */}
-        {submitted && errorCount > 0 && (
-          <Alert title={errorCount === 1 ? '1 field needs fixing.' : `${errorCount} fields need fixing.`}>
+        {submitted && fieldErrorCount > 0 && (
+          <Alert title={fieldErrorCount === 1 ? '1 field needs fixing.' : `${fieldErrorCount} fields need fixing.`}>
             Nothing was saved.
           </Alert>
         )}

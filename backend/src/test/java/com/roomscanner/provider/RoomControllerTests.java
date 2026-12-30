@@ -1,9 +1,12 @@
 package com.roomscanner.provider;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
 import com.jayway.jsonpath.JsonPath;
+import com.roomscanner.provider.booking.internal.repository.BookingShardRouter;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -37,6 +40,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class RoomControllerTests {
     @Autowired MockMvc mvc;
     @Autowired @Qualifier("mainJdbcTemplate") JdbcTemplate main;
+    @Autowired BookingShardRouter bookings; // its rows stay, but every room ID here is new
     private final UUID provider = UUID.randomUUID();
     private final UUID city = UUID.randomUUID();
     private UUID branch;
@@ -97,6 +101,46 @@ class RoomControllerTests {
         all.addAll(roomIds(second));
         all.addAll(roomIds(third));
         assertThat(all).doesNotHaveDuplicates();
+    }
+
+    @Test
+    void fullRoomsAreLeftOutBeforePaging() throws Exception {
+        List<UUID> rooms = new ArrayList<>();
+        for (int i = 0; i < 6; i++) rooms.add(addRoom(branch, null, true));
+        rooms.sort(Comparator.comparing(UUID::toString)); // the order CP gets them in
+        for (int full : new int[]{0, 1, 2, 5}) book("US", rooms.get(full), 3);
+        String march = "?checkIn=2027-03-10&checkOut=2027-03-12&limit=1";
+
+        String first = body(branchRooms(march));
+        String second = body(branchRooms(march + "&cursor=" + cursor(first)));
+
+        assertThat(roomIds(first)).containsExactly(rooms.get(3).toString());
+        assertThat(roomIds(second)).containsExactly(rooms.get(4).toString());
+        assertThat(cursor(second)).isNull(); // only a full room is left
+        assertThat(roomIds(body(branchRooms("?checkIn=2027-03-12&checkOut=2027-03-13")))).hasSize(6);
+        assertThat(roomIds(body(branchRooms("")))).hasSize(6);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"US", "CA"})
+    void liveHoldLowersTheQuantityForItsNights(String country) throws Exception {
+        main.update("UPDATE city SET country_code = ? WHERE id = ?", country, city);
+        UUID room = addRoom(branch, null, true);
+        hold(country, room, 1, "15 minutes");
+        hold(country, room, 1, "-1 minute"); // expired, so it no longer counts
+
+        expectQuantity(room, "?checkIn=2027-03-11&checkOut=2027-03-14", 2);
+        expectQuantity(room, "?checkIn=2027-03-12&checkOut=2027-03-14", 3); // the leaving day is free
+        expectQuantity(room, "", 3);
+        branchRooms("?checkIn=2027-03-11&checkOut=2027-03-14")
+                .andExpect(jsonPath("$.rooms[0].availableQuantity").value(2));
+    }
+
+    @Test
+    void fullRoomStillOpensWithNoneAvailable() throws Exception {
+        UUID room = addRoom(branch, null, true);
+        book("US", room, 3);
+        expectQuantity(room, "?checkIn=2027-03-10&checkOut=2027-03-12", 0);
     }
 
     @Test
@@ -183,6 +227,46 @@ class RoomControllerTests {
                 VALUES (?, ?, 'Deluxe Double', 'DOUBLE_BED', 3, 2, 12000, 'USD', ?, 'HOTEL', ?)
                 """, id, branchId, description, bookable);
         return id;
+    }
+
+    private void expectQuantity(UUID room, String query, int quantity) throws Exception {
+        room(room.toString(), query).andExpect(status().isOk())
+                .andExpect(jsonPath("$.availableQuantity").value(quantity));
+    }
+
+    /** Holds rooms for the nights of 10 and 11 March 2027. */
+    private String hold(String country, UUID room, int rooms, String expiresIn) {
+        var shard = bookings.forBranchCountry(country);
+        String id = shard.newId();
+        shard.write(db -> db.update("""
+                INSERT INTO booking.price_quote (id, customer_id, membership_tier, provider_id, branch_id, room_id,
+                    check_in, check_out, room_quantity, adults, children, nightly_price, subtotal,
+                    discount_amount, total, currency, expires_at)
+                VALUES (?, 'customer-1', 'STANDARD', ?, ?, ?, ?, ?, ?, 3, 0, 12000, 24000, 0, 24000, 'USD',
+                    now() + ?::interval)
+                """, id, provider, branch, room, LocalDate.of(2027, 3, 10), LocalDate.of(2027, 3, 12), rooms, expiresIn));
+        return id;
+    }
+
+    /** A confirmed booking for the same nights, made from a used hold. */
+    private void book(String country, UUID room, int rooms) {
+        String quote = hold(country, room, rooms, "15 minutes");
+        var shard = bookings.forBranchCountry(country);
+        shard.write(db -> {
+            db.update("UPDATE booking.price_quote SET consumed_at = now() WHERE id = ?", quote);
+            return db.update("""
+                    INSERT INTO booking.booking (id, quote_id, request_id, request_hash, customer_id,
+                        customer_email, customer_phone, customer_country, provider_id, branch_id, room_id,
+                        provider_name, branch_name, branch_address, room_name, check_in, check_out,
+                        room_quantity, adults, children, total_paid, discount_amount, currency,
+                        payment_reference, payer_order_id, payer_paypal_account_id, status)
+                    SELECT ?, id, id, 'hash', customer_id, 'cp@example.org', '+12025550123', 'US',
+                        provider_id, branch_id, room_id, 'Hotel', 'Back Bay', 'Address', 'Deluxe Double', check_in,
+                        check_out, room_quantity, adults, children, total, discount_amount, currency, id, 'order',
+                        'payer', 'CONFIRMED'
+                    FROM booking.price_quote WHERE id = ?
+                    """, shard.newId(), quote);
+        });
     }
 
     private void addImage(UUID room, String key, int order) {

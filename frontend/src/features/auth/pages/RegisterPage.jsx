@@ -58,7 +58,18 @@ export default function RegisterPage() {
     })
   }
 
+  function useAnotherEmail() {
+    registration.reset()
+    setForm({
+      email: '', phone: '', dialingCode: '+1', countryOfResidence: '',
+      companyName: '', address: '', password: '', repeatPassword: '',
+    })
+    setLocalErrors({})
+    setLocalError('')
+  }
+
   const errors = { ...localErrors, ...registration.fieldErrors }
+  const activationSent = ['sent', 'resent', 'resending'].includes(registration.status)
 
   return (
     <main className="auth-page">
@@ -68,8 +79,8 @@ export default function RegisterPage() {
             <span className="logo" aria-hidden="true"><BedIcon /></span>
             <span>RoomScanner Provider Portal</span>
           </div>
-          {registration.status === 'sent' || registration.status === 'resent' || registration.status === 'resending'
-            ? <ActivationSent registration={registration} />
+          {activationSent
+            ? <ActivationSent registration={registration} onUseAnotherEmail={useAnotherEmail} />
             : <section className="card">
               <div className="card-body stack">
                 <div>
@@ -159,11 +170,7 @@ export default function RegisterPage() {
                 </form>
               </div>
             </section>}
-          <p className="auth-foot">
-            {registration.status === 'sent' || registration.status === 'resent' || registration.status === 'resending'
-              ? <Link to="/register">Use another email</Link>
-              : <>Already have an account? <Link to="/login">Log in</Link></>}
-          </p>
+          {!activationSent && <p className="auth-foot">Already have an account? <Link to="/login">Log in</Link></p>}
         </div>
       </div>
     </main>
@@ -186,7 +193,7 @@ function Field({ id, label, value, error, type = 'text', autoComplete, placehold
   )
 }
 
-function ActivationSent({ registration }) {
+function ActivationSent({ registration, onUseAnotherEmail }) {
   async function resend() {
     await registration.resend()
   }
@@ -206,7 +213,7 @@ function ActivationSent({ registration }) {
           <button className="btn" type="button" disabled={registration.status === 'resending'} onClick={resend}>
             {registration.status === 'resending' ? 'Sending…' : 'Resend link'}
           </button>
-          <Link className="btn btn-ghost" to="/register">Use another email</Link>
+          <button className="btn btn-ghost" type="button" onClick={onUseAnotherEmail}>Use another email</button>
         </div>
         <p className="hint">Open the link in the activation email to activate your account.</p>
       </div>

@@ -54,7 +54,7 @@
 .auth-page .select[aria-invalid="true"] { border-color: var(--st-cancelled); }
 .auth-page .hint { color: var(--text-3); font-size: var(--fs-sm); }
 .auth-page .err { color: var(--danger-text); font-size: var(--fs-sm); }
-.auth-page .phone { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: var(--s2); }
+.auth-page .phone { display: grid; grid-template-columns: 128px minmax(0, 1fr); gap: var(--s2); }
 .auth-page .alert { padding: var(--s4); border-radius: var(--r-md); font-size: var(--fs-sm); }
 .auth-page .alert-danger { background: var(--danger-tint); color: var(--danger-text); }
 .auth-page .alert-success { background: var(--success-tint); color: var(--success-text); }
@@ -87,5 +87,5 @@
 @media (max-width: 480px) {
   .auth-page { padding: var(--s6) var(--s3); align-items: start; }
   .auth-page .card-body { padding: var(--s5); }
-  .auth-page .phone { grid-template-columns: 92px minmax(0, 1fr); }
+  .auth-page .phone { grid-template-columns: 112px minmax(0, 1fr); }
 }

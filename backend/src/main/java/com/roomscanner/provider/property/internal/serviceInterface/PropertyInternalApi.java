@@ -20,8 +20,8 @@ public interface PropertyInternalApi {
     void updateBranch(UUID providerId, UUID branchId, UpdateBranchRequest request);
 
     // -- Room listing --
-    List<RoomListingInternalSummary> roomsForBranch(UUID providerId, UUID branchId);
-    Optional<RoomListingInternalSummary> roomByIdForBranch(UUID providerId, UUID branchId, UUID roomListingId);
+    List<RoomListingInternalSummary> roomListingsForBranch(UUID providerId, UUID branchId);
+    Optional<RoomListingInternalSummary> roomListingByIdForBranch(UUID providerId, UUID branchId, UUID roomListingId);
     void createRoomListing(UUID providerId, UUID branchId, CreateRoomRequest request);
     void updateRoomListing(UUID providerId, UUID branchId, UUID roomListingId, UpdateRoomRequest request);
 }

@@ -15,7 +15,7 @@ public interface RoomDiscountRepository extends JpaRepository<RoomDiscount, UUID
 
     // Joins to the package so one call returns everything the room list/form needs.
     @Query("""
-            select new com.roomscanner.provider.discount.internal.repository.RoomDiscountRow(
+            select new com.roomscanner.provider.discount.internal.repository.RoomDiscountInternalSummary(
                 rd.roomId, dp.id, dp.name, dp.percent)
             from RoomDiscount rd
                 join DiscountPackage dp on dp.id = rd.packageId

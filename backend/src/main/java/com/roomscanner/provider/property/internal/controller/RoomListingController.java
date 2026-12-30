@@ -43,13 +43,13 @@ class RoomListingController {
     // Get all room listings of a provider's branch
     @GetMapping
     List<RoomListingInternalSummary> roomListings(Principal principal, @PathVariable UUID branchId) {
-        return internalProperty.roomsForBranch(provider(principal), branchId);
+        return internalProperty.roomListingsForBranch(provider(principal), branchId);
     }
 
     // Get 1 room listing of a provider's branch
     @GetMapping("/{roomListingId}")
     RoomListingInternalSummary roomListing(Principal principal, @PathVariable UUID branchId, @PathVariable UUID roomListingId) {
-        return internalProperty.roomByIdForBranch(provider(principal), branchId, roomListingId)
+        return internalProperty.roomListingByIdForBranch(provider(principal), branchId, roomListingId)
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Room listing not found."));
     }
 

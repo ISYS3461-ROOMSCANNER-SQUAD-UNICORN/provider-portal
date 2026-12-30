@@ -18,16 +18,19 @@ const EMPTY_ROOM = {
 }
 
 // Turns a saved room into form values (the database stores cents, the input shows dollars)
-function toFormValues(room) {
+// GET .../rooms and .../rooms/{id} return RoomListingInternalSummary: "amenities" is a list of
+// { code, label } objects, and the chosen discount package comes back as a
+// "discount" object ({ id, name, percent }), not a discountPackageId string.
+function toFormValues(roomListing) {
   return {
-    name: room.name,
-    bedType: room.bedType,
-    pricePerNight: (room.pricePerNight / 100).toFixed(2),
-    quantity: String(room.quantity),
-    capacity: String(room.capacity),
-    description: room.description ?? '',
-    amenityCodes: room.amenityCodes ?? [],
-    discountPackageId: room.discountPackageId ?? '',
+    name: roomListing.name,
+    bedType: roomListing.bedType,
+    pricePerNight: (roomListing.pricePerNight / 100).toFixed(2),
+    quantity: String(roomListing.quantity),
+    capacity: String(roomListing.capacity),
+    description: roomListing.description ?? '',
+    amenityCodes: roomListing.amenities?.map((amenity) => amenity.code) ?? [],
+    discountPackageId: roomListing.discount?.id ?? '',
   }
 }
 

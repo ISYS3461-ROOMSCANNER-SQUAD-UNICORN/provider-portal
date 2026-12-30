@@ -20,8 +20,8 @@ export function RoomTableRow({
 }) {
 
   // Limit to 2 amenities each row
-  const shownAmenities = room.amenityCodes.slice(0, 2)
-  const hiddenCount = room.amenityCodes.length - shownAmenities.length
+  const shownAmenities = room.amenities.slice(0, 2)
+  const hiddenCount = room.amenities.length - shownAmenities.length
 
   return (
     <tr>
@@ -48,9 +48,9 @@ export function RoomTableRow({
       <td>
         <div className="flex flex-wrap gap-1">
 
-          {shownAmenities.map((amenityCode) => (
-            <span key={amenityCode} className="rounded-full bg-[#235e55] px-2.5 py-0.5 text-sm text-white">
-              {amenityCode}
+          {shownAmenities.map((amenity) => (
+            <span key={amenity.code} className="rounded-full bg-[#235e55] px-2.5 py-0.5 text-sm text-white">
+              {amenity.label}
             </span>
           ))}
 

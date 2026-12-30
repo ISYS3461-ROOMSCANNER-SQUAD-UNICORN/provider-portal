@@ -127,7 +127,8 @@ so reloading the page logs you out. Five wrong passwords in 60 seconds lock the 
 
 Login tokens are encrypted with `AUTH_JWE_KEY`. `./scripts/dev.sh` adds a local-only one to
 `.env`. A deployed backend needs its own, from `openssl rand -base64 32`, the same for every
-copy. The app doesn't start without it. Changing it logs everyone out.
+copy. The app doesn't start without it. It also needs `SMTP_HOST`, `MAIL_FROM` and `APP_BASE_URL`
+to send activation emails. Changing it logs everyone out.
 
 ## Native code editing with hot reload
 

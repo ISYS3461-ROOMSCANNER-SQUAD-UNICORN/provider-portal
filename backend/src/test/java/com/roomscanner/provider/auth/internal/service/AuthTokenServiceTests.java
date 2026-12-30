@@ -4,6 +4,7 @@ import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneOffset;
+import java.util.Base64;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.security.oauth2.jwt.BadJwtException;
@@ -12,7 +13,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class AuthTokenServiceTests {
-    private static final String KEY = "a-test-key-of-at-least-32-characters";
+    private static final String KEY = Base64.getEncoder().encodeToString("32-character-key-used-in-a-test!".getBytes());
     private static final Instant LOGIN = Instant.parse("2026-12-30T10:00:00Z");
     private static final UUID ACCOUNT = UUID.randomUUID();
 
@@ -28,15 +29,15 @@ class AuthTokenServiceTests {
 
     @Test
     void tokenMadeWithAnotherKeyIsRefused() {
-        String forged = tokens("another-key-of-at-least-32-characters", LOGIN).issue(ACCOUNT);
+        String forged = tokens(Base64.getEncoder().encodeToString("another-32-character-key-no-one!".getBytes()), LOGIN).issue(ACCOUNT);
 
         assertThatThrownBy(() -> tokens(KEY, LOGIN).decode(forged)).isInstanceOf(BadJwtException.class);
     }
 
     @Test
-    void appRefusesToStartWithoutALongKey() {
+    void appRefusesToStartWithoutAProperKey() {
         assertThatThrownBy(() -> tokens("", LOGIN)).hasMessageContaining("AUTH_JWE_KEY");
-        assertThatThrownBy(() -> tokens("too-short", LOGIN)).hasMessageContaining("AUTH_JWE_KEY");
+        assertThatThrownBy(() -> tokens("c2hvcnQ=", LOGIN)).hasMessageContaining("AUTH_JWE_KEY");
     }
 
     private static AuthTokenService tokens(String key, Instant now) {

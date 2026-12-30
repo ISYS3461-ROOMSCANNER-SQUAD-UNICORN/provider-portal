@@ -14,7 +14,7 @@ describe('login screen', () => {
   beforeEach(() => vi.clearAllMocks())
 
   it('shows the shared wrong-credentials message', async () => {
-    login.mockRejectedValue({ code: 'AUTHENTICATION_FAILED' })
+    login.mockRejectedValue(new HttpError(401, 'Wrong', 'AUTHENTICATION_FAILED'))
     render(<MemoryRouter><LoginPage /></MemoryRouter>)
 
     fireEvent.change(screen.getByLabelText('Email or phone'), { target: { value: 'frontdesk@example.com' } })
@@ -32,8 +32,7 @@ describe('login screen', () => {
     fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'Harbor12!' } })
     fireEvent.click(screen.getByRole('button', { name: 'Log in' }))
 
-    expect(await vi.waitFor(() => expect(login).toHaveBeenCalledWith(
-      'frontdesk@example.com', 'Harbor12!'))).toBeTruthy()
+    await vi.waitFor(() => expect(login).toHaveBeenCalledWith('frontdesk@example.com', 'Harbor12!'))
   })
 
   it('sends a new activation link when the account is not active yet', async () => {
@@ -48,5 +47,15 @@ describe('login screen', () => {
 
     expect(await screen.findByText('We sent a new link. Check your email.')).toBeInTheDocument()
     expect(resendActivation).toHaveBeenCalledWith({ email: 'frontdesk@example.com' })
+  })
+
+  it('does not blame the password when the server is down', async () => {
+    login.mockRejectedValue(new TypeError('Failed to fetch'))
+    render(<MemoryRouter><LoginPage /></MemoryRouter>)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Log in' }))
+
+    expect(await screen.findByText(/Something went wrong on our side/)).toBeInTheDocument()
+    expect(screen.queryByText('Email, phone or password is wrong')).not.toBeInTheDocument()
   })
 })

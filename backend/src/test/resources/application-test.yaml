@@ -3,7 +3,7 @@
 # Tests never call any CP, whatever a developer has in .env.
 app:
   auth:
-    jwe-key: only-for-tests-never-used-on-a-server
+    jwe-key: b25seS1mb3ItdGVzdHMtbmV2ZXItb24tYS1zZXJ2ZXI= # tests only
   search:
     cache-ttl: 0s
   cp:

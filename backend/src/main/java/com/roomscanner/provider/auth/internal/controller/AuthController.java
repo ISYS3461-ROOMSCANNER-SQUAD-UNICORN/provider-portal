@@ -1,7 +1,6 @@
 package com.roomscanner.provider.auth.internal.controller;
 
 import jakarta.validation.Valid;
-import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -18,7 +17,7 @@ class AuthController {
     AuthController(AuthApi auth) { this.auth = auth; }
 
     @PostMapping("/login")
-    ResponseEntity<LoginResponse> login(@Valid @RequestBody LoginRequest request) {
-        return ResponseEntity.ok(auth.login(request));
+    LoginResponse login(@Valid @RequestBody LoginRequest request) {
+        return auth.login(request);
     }
 }

@@ -1,61 +1,9 @@
-import { useState } from 'react'
-import { Link, useLocation, useNavigate } from 'react-router'
-import { HttpError } from '../../../shared/api/client.js'
-import { login, resendActivation } from '../api/authApi.js'
+import { Link } from 'react-router'
+import useLogin from '../hooks/useLogin.js'
 import './AuthPages.css'
 
 export default function LoginPage() {
-  const navigate = useNavigate()
-  const location = useLocation()
-  const [identifier, setIdentifier] = useState('')
-  const [password, setPassword] = useState('')
-  const [status, setStatus] = useState('ready')
-  const [error, setError] = useState('')
-
-  async function submit(event) {
-    event.preventDefault()
-    setError('')
-    if (!identifier.trim()) {
-      setStatus('wrong')
-      setError('Email, phone or password is wrong')
-      return
-    }
-    setStatus('loading')
-    try {
-      await login(identifier.trim(), password)
-      navigate(location.state?.from ?? '/', { replace: true })
-    } catch (failure) {
-      if (failure instanceof HttpError && failure.code === 'ACCOUNT_LOCKED') {
-        setStatus('locked')
-        setError('Too many attempts. Try again in 15 minutes.')
-      } else if (failure instanceof HttpError && failure.code === 'ACTIVATION_REQUIRED') {
-        setStatus('inactive')
-      } else {
-        setStatus('wrong')
-        setError('Email, phone or password is wrong')
-      }
-    }
-  }
-
-  async function resendLink() {
-    try {
-      await resendActivation({ email: identifier.trim() })
-      setStatus('resent')
-    } catch {
-      setStatus('wrong')
-      setError("We couldn't send the email. Try again.")
-    }
-  }
-
-  function identifierChange(value) {
-    setIdentifier(value)
-    if (status !== 'loading') setStatus('ready')
-  }
-
-  function passwordChange(value) {
-    setPassword(value)
-    if (status !== 'loading') setStatus('ready')
-  }
+  const { identifier, password, status, submit, resend, changeIdentifier, changePassword } = useLogin()
 
   return (
     <main className="auth-page">
@@ -77,9 +25,14 @@ export default function LoginPage() {
                 <strong>Activate your account first.</strong> Open the link we emailed to you.
                 {/* The server finds the account by email, so there is no button after a phone login. */}
                 {identifier.includes('@') && (
-                  <button className="btn btn-sm" type="button" onClick={resendLink}>Resend activation link</button>
+                  <div style={{ marginTop: 8 }}>
+                    <button className="btn btn-sm" type="button" onClick={resend}>Resend activation link</button>
+                  </div>
                 )}
               </div>
+            )}
+            {status === 'failed' && (
+              <div className="alert alert-danger" role="alert">Something went wrong on our side. Please try again.</div>
             )}
             {status === 'resent' && (
               <p className="alert" role="status">We sent a new link. Check your email.</p>
@@ -90,7 +43,7 @@ export default function LoginPage() {
                 <input
                   className="input" id="login-id" autoComplete="username"
                   placeholder="frontdesk@harbormist.com" value={identifier}
-                  onChange={event => identifierChange(event.target.value)}
+                  onChange={event => changeIdentifier(event.target.value)}
                 />
                 <span className="hint">For phone, start with the country code, like +1 212 555 0148.</span>
               </div>
@@ -100,10 +53,10 @@ export default function LoginPage() {
                   className="input" id="login-password" type="password"
                   autoComplete="current-password" value={password}
                   aria-invalid={status === 'wrong'} aria-describedby={status === 'wrong' ? 'login-error' : undefined}
-                  onChange={event => passwordChange(event.target.value)}
+                  onChange={event => changePassword(event.target.value)}
                 />
-                {status === 'wrong' && error && (
-                  <span className="err" id="login-error">{error}</span>
+                {status === 'wrong' && (
+                  <span className="err" id="login-error">Email, phone or password is wrong</span>
                 )}
               </div>
               <button className="btn btn-primary btn-block" type="submit" disabled={status === 'loading' || status === 'locked'}>

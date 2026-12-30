@@ -7,7 +7,9 @@ import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.mail.MailException;
+import org.springframework.dao.QueryTimeoutException;
 import org.springframework.data.redis.RedisConnectionFailureException;
+import org.springframework.data.redis.RedisSystemException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -51,8 +53,8 @@ class AuthExceptionHandler {
                 List.of(new AuthErrorDetail("email", "The activation email could not be sent.")));
     }
 
-    @ExceptionHandler(RedisConnectionFailureException.class)
-    ResponseEntity<AuthError> loginStoreUnavailable(RedisConnectionFailureException exception) {
+    @ExceptionHandler({RedisConnectionFailureException.class, RedisSystemException.class, QueryTimeoutException.class})
+    ResponseEntity<AuthError> loginStoreUnavailable() {
         return error(HttpStatus.SERVICE_UNAVAILABLE, "AUTH_UNAVAILABLE",
                 "Log in is temporarily unavailable. Please try again.",
                 List.of(new AuthErrorDetail("password", "Log in is temporarily unavailable.")));

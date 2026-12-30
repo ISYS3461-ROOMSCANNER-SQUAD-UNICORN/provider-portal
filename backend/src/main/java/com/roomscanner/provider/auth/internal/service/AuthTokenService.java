@@ -1,11 +1,9 @@
 package com.roomscanner.provider.auth.internal.service;
 
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
 import java.text.ParseException;
 import java.time.Clock;
 import java.time.Instant;
+import java.util.Base64;
 import java.util.Date;
 import java.util.UUID;
 import javax.crypto.SecretKey;
@@ -28,17 +26,18 @@ import org.springframework.stereotype.Service;
 @Service
 class AuthTokenService implements JwtDecoder {
     static final int ACCESS_TOKEN_SECONDS = 15 * 60;
-    private static final int MIN_KEY_LENGTH = 32;
+    private static final int KEY_BYTES = 32;
 
     private final SecretKey key;
     private final Clock clock;
 
     AuthTokenService(@Value("${app.auth.jwe-key}") String keyText, Clock clock) {
-        // Anyone who knows this key can log in as any hotel, so a missing or short one stops the app.
-        if (keyText.length() < MIN_KEY_LENGTH) {
-            throw new IllegalStateException("Set AUTH_JWE_KEY to a random value: openssl rand -base64 32");
+        // Anyone who knows this key can log in as any hotel, so the app doesn't start without a proper one.
+        byte[] bytes = Base64.getDecoder().decode(keyText);
+        if (bytes.length != KEY_BYTES) {
+            throw new IllegalArgumentException("Set AUTH_JWE_KEY to 32 random bytes in base64: openssl rand -base64 32");
         }
-        this.key = new SecretKeySpec(sha256(keyText), "AES");
+        this.key = new SecretKeySpec(bytes, "AES");
         this.clock = clock;
     }
 
@@ -77,14 +76,6 @@ class AuthTokenService implements JwtDecoder {
                     .build();
         } catch (ParseException | JOSEException invalid) {
             throw new BadJwtException("Not a login token", invalid);
-        }
-    }
-
-    private static byte[] sha256(String text) {
-        try {
-            return MessageDigest.getInstance("SHA-256").digest(text.getBytes(StandardCharsets.UTF_8));
-        } catch (NoSuchAlgorithmException exception) {
-            throw new IllegalStateException("SHA-256 is not available.", exception);
         }
     }
 }

@@ -51,6 +51,12 @@ test('RATING-01 honors include flags and preserves nullable fields', async () =>
   assert.equal(response.body.nextCursor, null)
 })
 
+test('RATING-01 gives any other hotel the example reviews under its own ID', async () => {
+  const id = '0d3c1f0e-5d0a-4c53-9a64-0f5a1f6c2b11'
+  const { body } = await request(`/partner/v1/providers/${id}/ratings`)
+  assert.deepEqual(body, { ...await fixture('ratings'), providerId: id })
+})
+
 test('RATING-01 returns null averages/percentages and zero counts for providers without reviews', async () => {
   const { status, body } = await request('/partner/v1/providers/provider-13/ratings')
   assert.equal(status, 200)

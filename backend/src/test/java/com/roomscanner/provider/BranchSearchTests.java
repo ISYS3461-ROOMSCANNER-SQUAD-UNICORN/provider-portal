@@ -28,11 +28,11 @@ class BranchSearchTests {
     @Test
     void returnsOneResultPerBranchInTheCity() {
         UUID boston = addCity("US", "Boston");
-        UUID toronto = addCity("CA", "Toronto");
+        UUID whitby = addCity("CA", "Whitby");
         UUID backBay = addBranch(boston, "Back Bay");
         addRoom(backBay, 12000, 3, true);
         addRoom(backBay, 9000, 2, true);
-        addRoom(addBranch(toronto, "Downtown"), 5000, 1, true);
+        addRoom(addBranch(whitby, "Downtown"), 5000, 1, true);
 
         var results = property.searchBranches(searchCity("boston", "US"));
 

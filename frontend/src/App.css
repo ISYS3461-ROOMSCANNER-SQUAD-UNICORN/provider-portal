@@ -1,3 +1,4 @@
+@import "tailwindcss";
 #root { min-height: 100vh; }
 .app-shell { display: grid; grid-template-columns: 240px minmax(0, 1fr); min-height: 100vh; }
 .sidebar { background: #142d32; color: #d8e5e3; padding: 32px 20px; display: flex; flex-direction: column; }

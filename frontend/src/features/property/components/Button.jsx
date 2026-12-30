@@ -18,6 +18,8 @@ function getVariantStyles(variant) {
       return "bg-[#235e55] border-[#235e55] text-white! hover:bg-[#18473f]"
     case "secondary":
       return "bg-white border-[#235e55] text-[#235e55]! hover:bg-[#edf4f0]"
+    case "danger":
+      return "bg-red-700 border-red-700 text-white! hover:bg-red-800"
     default:
       throw new Error(`Invalid variant: ${variant}`)
   }

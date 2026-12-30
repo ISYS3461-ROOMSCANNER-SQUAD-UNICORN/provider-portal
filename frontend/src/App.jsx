@@ -3,7 +3,7 @@ import { NavLink, Route, Routes } from 'react-router'
 import SetupPage from './app/pages/SetupPage.jsx'
 import { AccountsPage } from './features/auth/index.js'
 import { ProfilePage } from './features/profile/index.js'
-import { PropertyPage, BranchFormPage, RoomListingPage } from './features/property/index.js'
+import { PropertyPage, BranchFormPage, RoomListingPage, RoomListingFormPage } from './features/property/index.js'
 import { DiscountsPage } from './features/discounts/index.js'
 import { BookingsPage } from './features/bookings/index.js'
 import { RatingsPage } from './features/ratings/index.js'
@@ -42,7 +42,11 @@ export default function App() {
           <Route path="/properties" element={<PropertyPage />} />
           <Route path="/properties/new" element={<BranchFormPage />} />
           <Route path="/properties/:branchId/edit" element={<BranchFormPage />} />          
+          
+          {/* Properties/Rooms */}
           <Route path="/properties/:branchId/rooms" element={<RoomListingPage />} />
+          <Route path="/properties/:branchId/rooms/new" element={<RoomListingFormPage />} />
+          <Route path="/properties/:branchId/rooms/:roomListingId/edit" element={<RoomListingFormPage />} />
           
           {/* Discounts */}
           <Route path="/discounts" element={<DiscountsPage />} />

@@ -8,6 +8,7 @@ import java.util.UUID;
 public interface PropertyApi {
     List<CountrySummary> countries();
     List<CitySummary> cities(String countryCode);
+    List<AmenitySummary> amenities();
     List<BranchSearchSummary> searchBranches(BranchSearchRequest request);
     boolean branchExists(UUID branchId);
     Optional<BranchCity> branchCity(UUID branchId);

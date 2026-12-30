@@ -37,7 +37,7 @@ export default function useBranchForm(branchId) {
 
   // Get branch info for edit mode
   const { branch, loading, error: branchError } = useGetBranch(branchId)
-  // Input field edits 
+  // Field input edits 
   const [inputEdits, setInputEdits] = useState({})
   // Values in input fields - default empty, prefilled with branch info in edit mode
   const values = { ...(branch ?? EMPTY_BRANCH), ...inputEdits } // Updates everytime inputEdits updates
@@ -58,7 +58,7 @@ export default function useBranchForm(branchId) {
   // Input validation errors
   const errors = validate(values, isEdit)
   // Input validation error count
-  const errorCount = Object.keys(errors).length
+  const fieldErrorCount = Object.keys(errors).length
 
   // Only show errors after the user has tried to save
   const fieldErrors = submitted ? errors : {}
@@ -80,7 +80,7 @@ export default function useBranchForm(branchId) {
     setSubmitError('')
     
     // Input field validation
-    if (errorCount > 0) return
+    if (fieldErrorCount > 0) return
 
     setSaving(true)
     try {
@@ -113,7 +113,7 @@ export default function useBranchForm(branchId) {
   }
 
   return { 
-    values, fieldErrors, errorCount, submitted, submitError, saving, isEdit, loading, error,
+    values, fieldErrors, fieldErrorCount, submitted, submitError, saving, isEdit, loading, error,
     countries, cities,
     handleChange, handleSubmit 
   }

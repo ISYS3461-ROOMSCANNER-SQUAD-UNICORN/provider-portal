@@ -10,4 +10,5 @@ public interface ProviderAccountRepository extends JpaRepository<ProviderAccount
     boolean existsByPhone(String phone);
     Optional<ProviderAccount> findByActivationTokenHash(String activationTokenHash);
     Optional<ProviderAccount> findByEmail(String email);
+    Optional<ProviderAccount> findByPhone(String phone);
 }

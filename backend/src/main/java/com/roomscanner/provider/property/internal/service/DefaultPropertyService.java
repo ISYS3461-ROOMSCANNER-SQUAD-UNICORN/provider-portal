@@ -173,7 +173,7 @@ class DefaultPropertyService implements PropertyApi, PropertyInternalApi {
     }
 
     // --- Room listing ---
-
+    // Helper: Convert RoomListing to RoomListingInternalSummary
     private RoomListingInternalSummary toRoomListingInternalSummary(
         RoomListing room, 
         DiscountSummary discount
@@ -195,7 +195,7 @@ class DefaultPropertyService implements PropertyApi, PropertyInternalApi {
         );
     }
 
-    // Converts amentity codes set to set of Amenity entiteies
+    // Helper: Convert amentity codes set to set of Amenity entities
     private Set<Amenity> amenitiesByCode(Set<String> codes) {
         Set<Amenity> found = new HashSet<>(amenities.findAllById(codes));
         if (found.size() != codes.size()) {
@@ -204,6 +204,7 @@ class DefaultPropertyService implements PropertyApi, PropertyInternalApi {
         return found;
     }
 
+    // Helper: Assign / unassign room listing - discount package
     private void applyDiscount(UUID providerId, UUID roomId, UUID discountPackageId) {
         if (discountPackageId == null) {
             discountApi.clearRoomDiscount(roomId);
@@ -213,7 +214,7 @@ class DefaultPropertyService implements PropertyApi, PropertyInternalApi {
     }
 
     @Override
-    public List<RoomListingInternalSummary> roomsForBranch(UUID providerId, UUID branchId) {
+    public List<RoomListingInternalSummary> roomListingsForBranch(UUID providerId, UUID branchId) {
         // Check if branch exists
         branches.findByIdAndProviderId(branchId, providerId)
             .orElseThrow(() -> new ResponseStatusException(
@@ -234,7 +235,7 @@ class DefaultPropertyService implements PropertyApi, PropertyInternalApi {
     }
 
     @Override
-    public Optional<RoomListingInternalSummary> roomByIdForBranch(UUID providerId, UUID branchId, UUID roomId) {
+    public Optional<RoomListingInternalSummary> roomListingByIdForBranch(UUID providerId, UUID branchId, UUID roomId) {
         // Check if branch exists
         branches.findByIdAndProviderId(branchId, providerId)
             .orElseThrow(() -> new ResponseStatusException(

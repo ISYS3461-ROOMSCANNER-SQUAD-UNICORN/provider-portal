@@ -11,6 +11,8 @@ import java.util.Locale;
 import java.util.Set;
 import java.util.UUID;
 import java.util.Base64;
+import org.hibernate.exception.ConstraintViolationException;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.data.redis.core.ZSetOperations;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -28,11 +30,12 @@ import com.roomscanner.provider.auth.internal.domain.ProviderAccount;
 import com.roomscanner.provider.auth.internal.repository.ProviderAccountRepository;
 import com.roomscanner.provider.auth.LoginRequest;
 import com.roomscanner.provider.auth.LoginResponse;
+import com.roomscanner.provider.platform.InvalidFieldException;
 
 @Service
-@Transactional
 class DefaultAuthService implements AuthApi {
     private static final Duration ACTIVATION_LIFETIME = Duration.ofHours(24);
+    private static final Duration RESEND_WAIT = Duration.ofSeconds(60);
     private static final int MAX_FAILURES = 5;
     private static final Duration FAILURE_WINDOW = Duration.ofSeconds(60);
     private static final Duration LOCKOUT_LENGTH = Duration.ofMinutes(15);
@@ -60,16 +63,20 @@ class DefaultAuthService implements AuthApi {
     }
 
     @Override
+    @Transactional
     public void register(RegisterAccountRequest request) {
         String email = request.email().strip().toLowerCase(Locale.ROOT);
-        if (accounts.existsByEmail(email)) {
-            throw new InvalidFieldException("email", "This email is already registered. Log in or use another email.");
-        }
+        accounts.findByEmail(email).ifPresent(old -> {
+            if (!isPending(old) || old.getActivationExpiresAt().isAfter(Instant.now(clock))) throw emailTaken();
+            remove(old);
+        });
 
         String phone = normalizePhone(request.phone());
-        if (accounts.existsByPhone(phone)) {
-            throw new InvalidFieldException("phone", "This phone number is already registered.");
-        }
+        // An account nobody activated must not block its phone, for example after a typo in the email.
+        accounts.findByPhone(phone).ifPresent(old -> {
+            if (!isPending(old)) throw phoneTaken();
+            remove(old);
+        });
 
         String country = request.countryOfResidence().strip().toUpperCase(Locale.ROOT);
         if (!ISO_COUNTRIES.contains(country)) {
@@ -85,17 +92,24 @@ class DefaultAuthService implements AuthApi {
         account.register(UUID.randomUUID(), email, phone, country, request.companyName().strip(),
                 request.address().strip(), passwordEncoder.encode(request.password()),
                 hashToken(token), now.plus(ACTIVATION_LIFETIME));
-        accounts.saveAndFlush(account);
+        try {
+            accounts.saveAndFlush(account);
+        } catch (DataIntegrityViolationException sameMoment) {
+            // Someone else registered this email or phone between our check and our save.
+            throw sameMoment.getCause() instanceof ConstraintViolationException unique
+                    && "provider_account_phone_key".equals(unique.getConstraintName()) ? phoneTaken() : emailTaken();
+        }
         emailSender.send(email, token);
     }
 
     @Override
+    @Transactional
     public void activate(ActivationRequest request) {
         String tokenHash = hashToken(request.token());
         ProviderAccount account = accounts.findByActivationTokenHash(tokenHash)
                 .orElseThrow(ActivationLinkException::new);
         Instant expiry = account.getActivationExpiresAt();
-        if (!"PENDING_ACTIVATION".equals(account.getStatus())
+        if (!isPending(account)
                 || expiry == null || !expiry.isAfter(Instant.now(clock))) {
             throw new ActivationLinkException();
         }
@@ -104,6 +118,7 @@ class DefaultAuthService implements AuthApi {
     }
 
     @Override
+    @Transactional
     public void resendActivation(ActivationResendRequest request) {
         boolean hasEmail = request.email() != null && !request.email().isBlank();
         boolean hasToken = request.activationToken() != null && !request.activationToken().isBlank();
@@ -117,20 +132,25 @@ class DefaultAuthService implements AuthApi {
             account = accounts.findByEmail(email).orElse(null);
         } else {
             account = accounts.findByActivationTokenHash(hashToken(request.activationToken())).orElse(null);
-            if (account == null || !"PENDING_ACTIVATION".equals(account.getStatus())) {
+            if (account == null || !isPending(account)) {
                 throw new ActivationLinkException();
             }
         }
-        if (account == null || !"PENDING_ACTIVATION".equals(account.getStatus())) {
+        if (account == null || !isPending(account)) {
             return;
         }
 
+        Instant now = Instant.now(clock);
+        // The last link is less than a minute old and still works, so don't flood the mailbox.
+        if (account.getActivationExpiresAt().isAfter(now.plus(ACTIVATION_LIFETIME).minus(RESEND_WAIT))) return;
+
         String token = newActivationToken();
-        account.replaceActivationToken(hashToken(token), Instant.now(clock).plus(ACTIVATION_LIFETIME));
+        account.replaceActivationToken(hashToken(token), now.plus(ACTIVATION_LIFETIME));
         accounts.saveAndFlush(account);
         emailSender.send(account.getEmail(), token);
     }
 
+    /** Not transactional: checking a password and asking Redis must not hold a database connection. */
     @Override
     public LoginResponse login(LoginRequest request) {
         String identifier = request.identifier().strip();
@@ -163,6 +183,23 @@ class DefaultAuthService implements AuthApi {
 
         loginRedis.delete(failuresKey(account));
         return new LoginResponse(tokenService.issue(account.getId()), AuthTokenService.ACCESS_TOKEN_SECONDS);
+    }
+
+    private static boolean isPending(ProviderAccount account) {
+        return "PENDING_ACTIVATION".equals(account.getStatus());
+    }
+
+    private void remove(ProviderAccount old) {
+        accounts.delete(old);
+        accounts.flush(); // before the new account is saved with the same email or phone
+    }
+
+    private static InvalidFieldException emailTaken() {
+        return new InvalidFieldException("email", "This email is already registered. Log in or use another email.");
+    }
+
+    private static InvalidFieldException phoneTaken() {
+        return new InvalidFieldException("phone", "This phone number is already registered.");
     }
 
     private void refuseIfLocked(ProviderAccount account) {

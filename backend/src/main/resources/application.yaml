@@ -12,6 +12,10 @@ spring:
           auth: ${SMTP_AUTH:false}
           starttls:
             enable: ${SMTP_STARTTLS:false}
+          # Give up on a slow mail server after 5 seconds. Without these, it waits forever.
+          connectiontimeout: 5000
+          timeout: 5000
+          writetimeout: 5000
   config:
     import: optional:file:../.env[.properties],optional:file:.env[.properties]
   jpa:
@@ -31,6 +35,12 @@ management:
   endpoint:
     health:
       show-details: never
+  health:
+    mail:
+      enabled: false # a mail problem must not take the whole site down
+logging:
+  level:
+    org.hibernate.engine.jdbc.spi.SqlExceptionHelper: "OFF" # writes emails and phones to the log; the error itself is still thrown
 server:
   port: ${BACKEND_PORT:8080}
   shutdown: graceful

@@ -1,5 +1,6 @@
 package com.roomscanner.provider.platform.internal;
 
+import jakarta.servlet.DispatcherType;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -22,6 +23,8 @@ class SecurityConfiguration {
                 // Safe without form tokens: logins use a header, and browsers never add that by themselves.
                 .csrf(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(requests -> requests
+                        // Spring's own error page, so a crash is a 500 and not a 401. Still closed from outside.
+                        .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                         .requestMatchers("/api/v1/bookings/**", "/api/v1/properties/**").hasRole("RECEPTIONIST")
                         .requestMatchers(HttpMethod.POST,
                                 "/api/v1/accounts/registrations",

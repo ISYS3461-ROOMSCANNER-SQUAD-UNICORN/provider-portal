@@ -59,7 +59,7 @@ export default function LoginPage() {
                   <span className="err" id="login-error">Email, phone or password is wrong</span>
                 )}
               </div>
-              <button className="btn btn-primary btn-block" type="submit" disabled={status === 'loading' || status === 'locked'}>
+              <button className="btn btn-primary btn-block" type="submit" disabled={status === 'loading'}>
                 {status === 'loading' ? 'Logging in…' : 'Log in'}
               </button>
             </form>

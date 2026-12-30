@@ -7,6 +7,8 @@ import java.time.ZoneOffset;
 import java.util.Base64;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.security.oauth2.jwt.BadJwtException;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -32,6 +34,15 @@ class AuthTokenServiceTests {
         String forged = tokens(Base64.getEncoder().encodeToString("another-32-character-key-no-one!".getBytes()), LOGIN).issue(ACCOUNT);
 
         assertThatThrownBy(() -> tokens(KEY, LOGIN).decode(forged)).isInstanceOf(BadJwtException.class);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"{}", "{\"alg\":\"dir\",\"enc\":\"XC20P\"}",
+            "{\"alg\":\"PBES2-HS256+A128KW\",\"enc\":\"A256GCM\",\"p2c\":-1,\"p2s\":\"YQ\"}"})
+    void brokenTokensAreRefusedNotCrashed(String header) {
+        String broken = Base64.getUrlEncoder().withoutPadding().encodeToString(header.getBytes()) + "..YQ.YQ.YQ";
+
+        assertThatThrownBy(() -> tokens(KEY, LOGIN).decode(broken)).isInstanceOf(BadJwtException.class);
     }
 
     @Test

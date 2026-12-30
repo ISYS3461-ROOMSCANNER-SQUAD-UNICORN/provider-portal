@@ -17,7 +17,6 @@ import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.ActiveProfiles;
-import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.context.annotation.Import;
 import org.springframework.test.web.servlet.MockMvc;
@@ -35,7 +34,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
-@TestPropertySource(properties = "management.health.mail.enabled=false")
 @Import(TestInfrastructure.class)
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
 class AuthApiTests {
@@ -141,13 +139,83 @@ class AuthApiTests {
     void fiveWrongPasswordsWithinSixtySecondsLockTheAccountForFifteenMinutes() throws Exception {
         activeAccountToken("frontdesk@example.com", "+16502530000");
 
-        for (int attempt = 0; attempt < 5; attempt++) {
-            mvc.perform(login("frontdesk@example.com", "Wrong12!")).andExpect(status().isUnauthorized());
+        String id = main.queryForObject("SELECT id FROM provider_account", String.class);
+
+        for (int attempt = 1; attempt <= 4; attempt++) {
+            mvc.perform(login("frontdesk@example.com", "Wrong12!"))
+                    .andExpect(jsonPath("$.code").value("AUTHENTICATION_FAILED"));
         }
+        assertThat(loginRedis.getExpire("login-fail:" + id)).isBetween(1L, 60L);
+        mvc.perform(login("frontdesk@example.com", "Wrong12!")).andExpect(jsonPath("$.code").value("ACCOUNT_LOCKED"));
+        assertThat(loginRedis.getExpire("lockout:" + id)).isBetween(840L, 900L);
         mvc.perform(login("+16502530000", "Harbor12!"))
                 .andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.code").value("ACCOUNT_LOCKED"))
                 .andExpect(jsonPath("$.message").value("Too many attempts. Try again in 15 minutes."));
+    }
+
+    @Test
+    void aGoodLoginForgetsEarlierWrongPasswords() throws Exception {
+        activeAccountToken("frontdesk@example.com", "+16502530000");
+
+        for (int round = 0; round < 2; round++) {
+            for (int attempt = 0; attempt < 4; attempt++) mvc.perform(login("frontdesk@example.com", "Wrong12!"));
+            mvc.perform(login("frontdesk@example.com", "Harbor12!")).andExpect(status().isOk());
+        }
+    }
+
+    @Test
+    void loginSaysUnavailableWhenRedisFails() throws Exception {
+        activeAccountToken("frontdesk@example.com", "+16502530000");
+        String id = main.queryForObject("SELECT id FROM provider_account", String.class);
+        loginRedis.opsForValue().set("login-fail:" + id, "not a list"); // makes Redis answer with an error
+
+        mvc.perform(login("frontdesk@example.com", "Wrong12!"))
+                .andExpect(status().isServiceUnavailable())
+                .andExpect(jsonPath("$.code").value("AUTH_UNAVAILABLE"));
+    }
+
+    @Test
+    void anAccountNobodyActivatedDoesNotBlockItsPhone() throws Exception {
+        register();
+        String fixedTypo = REGISTER_BODY.replace("FrontDesk@example.com", "frontdesk2@example.com");
+        mvc.perform(post("/api/v1/accounts/registrations").contentType(MediaType.APPLICATION_JSON).content(fixedTypo))
+                .andExpect(status().isAccepted());
+        assertThat(main.queryForList("SELECT email FROM provider_account", String.class))
+                .containsExactly("frontdesk2@example.com");
+
+        main.update("UPDATE provider_account SET status = 'ACTIVE', activation_token_hash = NULL, activation_expires_at = NULL");
+        mvc.perform(post("/api/v1/accounts/registrations").contentType(MediaType.APPLICATION_JSON).content(REGISTER_BODY))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.details[0].field").value("phone"));
+    }
+
+    @Test
+    void anExpiredRegistrationCanBeMadeAgain() throws Exception {
+        register();
+        main.update("UPDATE provider_account SET activation_expires_at = CURRENT_TIMESTAMP - INTERVAL '1 second'");
+        mvc.perform(post("/api/v1/accounts/registrations").contentType(MediaType.APPLICATION_JSON).content(REGISTER_BODY))
+                .andExpect(status().isAccepted());
+        assertThat(main.queryForObject("SELECT count(*) FROM provider_account", Integer.class)).isEqualTo(1);
+    }
+
+    @Test
+    void twoRegistrationsAtOnceMakeOneAccount() throws Exception {
+        try (var threads = java.util.concurrent.Executors.newFixedThreadPool(2)) {
+            var call = (java.util.concurrent.Callable<Integer>) () -> mvc.perform(post("/api/v1/accounts/registrations")
+                    .contentType(MediaType.APPLICATION_JSON).content(REGISTER_BODY)).andReturn().getResponse().getStatus();
+            var replies = threads.invokeAll(java.util.List.of(call, call));
+            assertThat(java.util.List.of(replies.get(0).get(), replies.get(1).get())).containsExactlyInAnyOrder(202, 400);
+        }
+    }
+
+    @Test
+    void resendWaitsAMinuteBetweenEmails() throws Exception {
+        register();
+        mvc.perform(post("/api/v1/accounts/activation-resends").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"email\":\"frontdesk@example.com\"}"))
+                .andExpect(status().isAccepted());
+        verify(mailSender, times(1)).send(org.mockito.ArgumentMatchers.any(SimpleMailMessage.class));
     }
 
     @Test
@@ -171,6 +239,11 @@ class AuthApiTests {
 
         mvc.perform(post("/api/v1/accounts/registrations").contentType(MediaType.APPLICATION_JSON)
                         .content(REGISTER_BODY.replace("FrontDesk@example.com", "not-an-email")))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.details[0].field").value("email"));
+
+        mvc.perform(post("/api/v1/accounts/registrations").contentType(MediaType.APPLICATION_JSON)
+                        .content(REGISTER_BODY.replace("FrontDesk@example.com", "front!desk@example.com")))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.details[0].field").value("email"));
     }

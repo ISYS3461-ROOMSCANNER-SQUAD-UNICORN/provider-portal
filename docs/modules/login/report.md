@@ -48,9 +48,13 @@ Open the `.drawio` files in draw.io to edit them, then export the pictures again
 - **The live server needs `AUTH_JWE_KEY`:** 32 random bytes from `openssl rand -base64 32`, the same for both backend copies. Without it, the app does not start. Changing it logs everyone out.
 - **Reloading the page logs you out**, because the token is in memory only, as the card asks. After 15 minutes the user must log in again. Longer logins are card #37.
 - **No log out button yet.** That is card #167. A token can't be cancelled before its 15 minutes are over.
-- **Three messages, not one.** Wrong details always give the same message, whether or not the account exists. Locked and not activated have their own messages, as in the mock.
+- **Three messages, not one.** Card #137 asks for one, the mock shows three, and we followed the mock. Wrong details always give the same message, whether or not the account exists. Locked and not activated have their own messages, as in the mock.
 - **No form token (CSRF token).** The login token travels in a header that browsers never add by themselves, so other sites can't use it.
-- **If the login Redis is down**, logging in fails within half a second with "Something went wrong on our side", and pages for people already logged in keep working.
+- **If the login Redis is down**, logging in fails within half a second with "Something went wrong on our side", and pages for people already logged in keep working. After a long outage, logging in can take about 20 seconds to come back.
+- **Someone who typed the wrong email can register again.** An account nobody activated gives up its phone number to the next registration, and its email once the link has expired.
+- **Activation emails are sent at most once a minute** for each account.
+- **Emails allow only letters, digits, "-" and "_" before the @**, as the requirements say. So `john.smith@…` is refused.
+- **A slow mail server is given up on after 5 seconds**, and mail problems don't mark the whole site as down.
 - **`DEV_PROVIDER_ID` is gone.** Register and log in locally instead. The fake CP gives every hotel the same example reviews.
 
 ## How to test it

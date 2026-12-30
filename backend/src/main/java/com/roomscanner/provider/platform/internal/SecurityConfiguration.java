@@ -18,9 +18,18 @@ class SecurityConfiguration {
     @Bean
     SecurityFilterChain scaffoldSecurity(HttpSecurity http, DevLogin devLogin) throws Exception {
         return http
-                .csrf(csrf -> csrf.csrfTokenRepository(new org.springframework.security.web.csrf.CookieCsrfTokenRepository()))
+                .csrf(csrf -> csrf
+                        .csrfTokenRepository(new org.springframework.security.web.csrf.CookieCsrfTokenRepository())
+                        .ignoringRequestMatchers(
+                                "/api/v1/accounts/registrations",
+                                "/api/v1/accounts/activations",
+                                "/api/v1/accounts/activation-resends"))
                 .authorizeHttpRequests(requests -> requests
                         .requestMatchers("/api/v1/bookings/**").hasRole("RECEPTIONIST")
+                        .requestMatchers(HttpMethod.POST,
+                                "/api/v1/accounts/registrations",
+                                "/api/v1/accounts/activations",
+                                "/api/v1/accounts/activation-resends").permitAll()
                         .requestMatchers(HttpMethod.GET, "/actuator/health",
                                 "/api/v1/reference/countries").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/ratings", "/api/v1/ratings/comments")

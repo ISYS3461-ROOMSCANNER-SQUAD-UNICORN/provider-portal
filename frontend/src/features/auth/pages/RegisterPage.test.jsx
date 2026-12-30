@@ -39,6 +39,20 @@ describe('registration screen', () => {
     }))
   })
 
+  it('returns to a clean registration form from the activation notice', async () => {
+    registerAccount.mockResolvedValue(null)
+    render(<MemoryRouter><RegisterPage /></MemoryRouter>)
+    fillRegistration()
+    fireEvent.click(screen.getByRole('button', { name: 'Create account' }))
+
+    expect(await screen.findByRole('heading', { name: 'Check your email' })).toBeInTheDocument()
+    expect(screen.getAllByRole('button', { name: 'Use another email' })).toHaveLength(1)
+    fireEvent.click(screen.getByRole('button', { name: 'Use another email' }))
+
+    expect(screen.getByRole('heading', { name: 'Create your provider account' })).toBeInTheDocument()
+    expect(screen.getByLabelText(/Email/)).toHaveValue('')
+  })
+
   it('marks the password field and prevents an invalid submission', () => {
     render(<MemoryRouter><RegisterPage /></MemoryRouter>)
     fillRegistration({ password: 'password1' })

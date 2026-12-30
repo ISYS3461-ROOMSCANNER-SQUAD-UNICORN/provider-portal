@@ -40,6 +40,10 @@ app:
   mail:
     from: ${MAIL_FROM:no-reply@roomscanner.local}
     base-url: ${APP_BASE_URL:http://127.0.0.1:8081}
+  payment:
+    paypal-url: https://api-m.sandbox.paypal.com
+    # Encrypts the PayPal keys hotels give us. Never commit or change it: saved keys can't be read without it.
+    keys-secret: ${PAYPAL_KEYS_SECRET:}
   cp:
     # Signs our calls to CP. Never commit it; CP only gets the matching public key.
     pp-private-key: ${PP_PRIVATE_KEY:}

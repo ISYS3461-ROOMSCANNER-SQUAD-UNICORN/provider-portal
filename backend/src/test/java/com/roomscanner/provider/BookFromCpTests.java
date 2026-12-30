@@ -6,6 +6,7 @@ import com.roomscanner.provider.booking.BookFromCp.Request;
 import com.roomscanner.provider.booking.internal.repository.BookingShardRouter;
 import com.roomscanner.provider.payment.CaptureVerifier;
 import com.roomscanner.provider.payment.CaptureVerifier.Capture;
+import com.roomscanner.provider.payment.PaymentUnavailableException;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CyclicBarrier;
@@ -121,6 +122,18 @@ class BookFromCpTests extends SignedCpTestSupport {
                 SELECT amount FROM booking.return_payout WHERE quote_id = ? AND currency = 'CAD'
                 """, Integer.class, r.quoteId));
         assertThat(amount).isEqualTo(750);
+    }
+
+    @Test
+    void sameRequestWorksOnceThePaymentCheckIsBack() {
+        listing("US");
+        var r = request("US");
+        doThrow(new PaymentUnavailableException("PayPal is down", null)).when(payments).verify(any(), any(), any());
+        var reply = bookings.create(r);
+        assertThat(reply.status()).isEqualTo(503);
+        assertThat(reply.body().path("code").asText()).isEqualTo("PAYMENT_SERVICE_UNAVAILABLE");
+        doReturn(Optional.of(new Capture(r.quoteId, "payer", 5025, "USD"))).when(payments).verify(any(), any(), any());
+        assertThat(bookings.create(r).status()).isEqualTo(201);
     }
 
     @Test

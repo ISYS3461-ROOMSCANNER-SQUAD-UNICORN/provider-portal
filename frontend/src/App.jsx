@@ -3,7 +3,7 @@ import { Navigate, NavLink, Route, Routes } from 'react-router'
 import SetupPage from './app/pages/SetupPage.jsx'
 import { AccountsPage, ActivatePage, LoginPage, RegisterPage } from './features/auth/index.js'
 import { ProfilePage } from './features/profile/index.js'
-import { PropertyPage } from './features/property/index.js'
+import { PropertyPage, BranchFormPage, RoomListingPage } from './features/property/index.js'
 import { DiscountsPage } from './features/discounts/index.js'
 import { BookingsPage } from './features/bookings/index.js'
 import { RatingsPage } from './features/ratings/index.js'
@@ -52,8 +52,16 @@ function Workspace() {
           <Route path="/" element={<SetupPage />} />
           <Route path="/accounts" element={<AccountsPage />} />
           <Route path="/profile" element={<ProfilePage />} />
+          
+          {/* Properties/Branches */}
           <Route path="/properties" element={<PropertyPage />} />
+          <Route path="/properties/new" element={<BranchFormPage />} />
+          <Route path="/properties/:branchId/edit" element={<BranchFormPage />} />          
+          <Route path="/properties/:branchId/rooms" element={<RoomListingPage />} />
+          
+          {/* Discounts */}
           <Route path="/discounts" element={<DiscountsPage />} />
+          
           <Route path="/bookings/:id" element={<BookingDetailPage />} />
           <Route path="/bookings" element={<BookingsPage />} />
           <Route path="/ratings" element={<RatingsPage />} />

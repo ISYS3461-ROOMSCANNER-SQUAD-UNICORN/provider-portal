@@ -25,3 +25,13 @@ export async function request(path, { baseUrl = API_BASE, signal, headers, ...op
   const body = await response.text()
   return body ? JSON.parse(body) : null
 }
+
+/** Saves a form: the server only accepts changes that carry a fresh form token. */
+export async function save(path, method, body) {
+  const { header, token } = await request('/bookings/form-token')
+  return request(path, {
+    method,
+    headers: { 'Content-Type': 'application/json', [header]: token },
+    body: JSON.stringify(body),
+  })
+}

@@ -204,6 +204,21 @@ class PayoutJobTests {
     }
 
     @Test
+    void aResultTheOtherCopyAlreadySavedIsNotSavedAgain() {
+        String refund = refund("US", true);
+        job.run();
+        when(paypal.check(any(), any())).thenAnswer(call -> {
+            change(refund, "status = 'SUCCEEDED', version = 2"); // the other copy is faster
+            return new Result(Status.SUCCEEDED, null);
+        });
+
+        job.run();
+
+        assertThat(row(refund)).containsEntry("version", 2);
+        assertThat(notices(refund)).isEmpty();
+    }
+
+    @Test
     void theResultIsNotSavedWithoutItsNotice() {
         String refund = refund("US", true);
         job.run();

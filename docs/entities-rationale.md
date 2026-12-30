@@ -2,8 +2,8 @@
 
 **Team:** Provider Portal (PP)
 **Backend:** modular monolith (Spring Boot 3 + Spring Modulith, PostgreSQL, Redis)
-**Prepared:** 26 Nov 2026. **Updated:** 4 Dec 2026 (architecture review, round 5).
-**Status:** Field-level reasons for the data model. It matches the design report (section 3) and the ER diagram (`diagrams/entities-erd.drawio.png`) as of 4 Dec, round 5. Change all three together.
+**Prepared:** 26 Nov 2026. **Updated:** 21 Dec 2026 (migration review fixes; 15 Dec team capacity decision).
+**Status:** Field-level reasons for the data model. The ER diagrams and migrations now include the combined room capacity agreed on 15 Dec, recorded in [D11](decisions.md#d11-how-available-rooms-is-worked-out). The submitted Milestone 1 design report remains the 4 Dec snapshot; its omission of maximum guests is superseded by that decision. Implementation details and migration order are in [database-migrations.md](database-migrations.md).
 
 **Built from:**
 
@@ -23,6 +23,12 @@
 | S07 Google sign-in | Adds `auth_provider`, `google_subject`; `password_hash` becomes optional. |
 | S02, S03 | No effect on data. |
 | S08 PayPal webhook, S09 live receptionist updates | **Dropped 4 Dec.** Payout results come from status checks (§5.3); S09 is not Medium and has the two-instance push problem. |
+
+**Current migration scope:** S06 and S07 remain planned stretch design in this document
+and the ER diagrams. The current database does not create `refresh_token`, `auth_provider`
+or `google_subject`; local accounts require `password_hash`. S06/S07 must add their
+schema with new migrations when those features are implemented. The optional password
+and Google rules in §4.3 describe that later S07 schema, not the current local-only schema.
 
 **How to read each entity:**
 
@@ -59,7 +65,7 @@ These eight rules explain most of the choices below. Use them in the interview.
 | **Booking database: Canada** (PostgreSQL) | Same tables, for branches in Canada | Same. |
 | **Redis: login** (dedicated) | Token revocation list, failed-login counters, lockouts, Google sign-in state (§2.1) | PP-LOGIN-M04 says "dedicated Redis instance". |
 | **Redis: cache** | Rating summaries and statistics from CP, kept 10 minutes (§2.1) | BE-M08, D13, D28. Flushing it must never log anyone out. |
-| **File store: Cloudflare R2** (outside service) | Logo and room image files | A09 (updated 29 Nov). The database stores only the file's key. Both backend instances share it, and the website and CP load images from it by public link. MinIO stands in for it in development. |
+| **File store: Cloudflare R2** (outside service) | Logo and room image files | A09 (updated 29 Nov). The database stores only the file's key. Both backend instances share it, and the website and CP load images from it by public link. S3Mock stands in for it in development. |
 
 **Why the shard key is the branch's country (D27, reasons revised 4 Dec):**
 
@@ -84,12 +90,14 @@ Redis holds what is short-lived, checked often, or safe to lose (R6). It is not 
 | `lockout:{accountId}` | `1` | 15 min | Auth, when 5 failures are left in `login-fail` after the update | Auth, before checking the password | PP-LOGIN-M02 asks us to document the lockout length and recovery: the account unlocks by itself when the key expires. |
 | `oauth-state:{state}` | Where to return after Google sign-in | 10 min | Auth, when sending the user to Google | Auth, when Google sends the user back | Google sign-in (S07) must check that the reply matches a request we started. Kept here, not in the backend's memory, so either backend instance can finish the sign-in (R8, S04). |
 
-**Redis: cache.** Owned by Rating. Holds ratings only.
+**Redis: cache.** Holds ratings (owned by Rating) and search results (owned by Search, #182).
 
 | Key | Value | Expires | Written by / when | Read by / when | Why |
 |---|---|---|---|---|---|
 | `rating:{providerId}` | Overall rating and review count (JSON) | 10 min | Rating, after one batch request to CP (RATING-02) for every provider it didn't have | Event, through Rating, to rank providers. Nothing in search reads it (search results carry no ratings; lecturer, 30 Nov) | BE-M08, D13, D28. An event top-two needs ratings for many providers; asking CP once per provider would be slow. Providers with no reviews are cached too (`null`, 0), so we don't keep asking. |
 | `rating-stats:{providerId}` | Full statistics for the receptionist's ratings page (JSON) | 10 min | Rating, after RATING-01 | Rating, when the ratings page opens | Same reason. PP-RATING-S01/M01 need no real-time updates, so 10 minutes old is acceptable. |
+| `search:version:{country}:{city}` | Random text | 1 hour | Search, on the first search in a city | Search, on every search. Deleted when a room, booking or branch in the city changes, which hides all its pages at once | D28, #182. |
+| `search:page:{version}:{hash of the filters}` | One page of SEARCH-01 results (JSON) | 1 min | Search, after reading the database | Search, when CP repeats the same search | BE-M08, D28, #182. |
 
 **No live messages between backend instances (4 Dec).** CP sends each event request (EVENT-01) down the STOMP connection it already holds, and the copy holding that connection replies (EVENT-02) to CP's own queue on that same connection. Nothing is relayed between copies, so Redis carries no publish/subscribe channels. S09 (live receptionist updates) is dropped.
 
@@ -99,12 +107,12 @@ Redis holds what is short-lived, checked often, or safe to lose (R6). It is not 
 |---|---|---|
 | **When full** | No eviction: never drops keys, refuses new writes instead. Dropping a `revoked:` key would bring a logged-out token back to life. | Drops the least recently used keys. Losing a cached rating only costs one more call to CP. |
 | **Saved to disk** | Yes (append-only file), so a restart keeps the revocation list and lockouts. | No disk. It can be rebuilt from CP, so an empty cache after a restart is fine. |
-| **If it is down** | Logged-in requests and logins are refused with "temporarily unavailable" (503). We cannot check the revocation list, so we do not guess. Wrong passwords still get the normal "wrong details" error when it is up. | Search is unaffected: it uses no ratings. Event ranks providers with no cached rating last. |
+| **If it is down** | Logged-in requests and logins are refused with "temporarily unavailable" (503). We cannot check the revocation list, so we do not guess. Wrong passwords still get the normal "wrong details" error when it is up. | Search reads the database instead. Event ranks providers with no cached rating last. |
 
 - **Buys:** each key has one owner, one job and an expiry, so nothing in Redis needs cleaning up by hand. The revocation list is checked in memory on every request, which is fast.
 - **Costs:** Redis: login is a single point of failure for logging in. That is the price of checking every token (PP-LOGIN-M03/M04); a second copy is out of scope at Medium.
-- **No invalidation on change:** CP does not tell us when ratings change (no real-time requirement), so cached ratings simply expire after 10 minutes. This is the "expiry or invalidation behaviour" BE-M08 asks us to state.
-- **Not cached, on purpose:** search results (D28). They depend on dates, filters and live availability, so a cached page would often be wrong; the spreadsheet's optional search-cache ticket is not needed for BE-M08.
+- **Ratings are not invalidated on change:** CP does not tell us when ratings change (no real-time requirement), so cached ratings simply expire after 10 minutes. This is the "expiry or invalidation behaviour" BE-M08 asks us to state.
+- **Search results can be up to 1 minute old** (D28, #182). A quote hold that runs out clears nothing, so its rooms can come back up to a minute late. BOOK-00 always checks the real numbers, so an old page can never cause a double booking.
 - **Not in Redis, on purpose:** refresh tokens (PostgreSQL, §4.5: a flush would sign everyone out) and quote holds (PostgreSQL, §5.1: must be locked together with bookings).
 
 ---
@@ -302,6 +310,7 @@ Each table has one owner (R2). Other modules call the owner's external service i
 | `name` | text | Shown to customers. | PP-SEARCH-S03 |
 | `bed_type` | enum `BUNK_BED`, `SINGLE_TWIN_BED`, `DOUBLE_BED` (contract codes) | "Offered room types" and CP's bed filter. | PP-SEARCH-S02, CP-SEARCH-S01 |
 | `quantity` | integer > 0 | How many identical rooms exist. Cannot be lowered below the rooms in use (§4.11). | PP-ROOM-S02, SRS §2.4 |
+| `capacity` | integer > 0, required | One combined adult/child guest limit per room. Separate adult and child limits were considered, then the simpler combined field was agreed. No default guest limit is invented. | PP team meeting, 15 Dec 2026, about 17:00–23:15 |
 | `price_per_night` | integer, cents | Whole cents: no rounding errors. | PP-SEARCH-S03, E10 |
 | `currency` | char(3), always `USD` | The contract's money shape carries a currency. Cheap now, painful to add later. | D01, contract §3.2 |
 | `description` | text, optional | Room details page. | PP-ROOM-S03 |
@@ -323,7 +332,6 @@ Each table has one owner (R2). Other modules call the owner's external service i
 - **Not stored, on purpose:**
   - **Available quantity.** It depends on the dates asked for, so it is calculated (D11). A stored number would be wrong for every other date range.
   - **Discount.** Lives in `room_discount`, owned by Discount.
-  - **Maximum guests.** The SRS rule is only `rooms ≤ adults + children` (PP-BOOK-S02). No requirement, no field (R1).
   - **A branch's starting price.** It is the cheapest `price_per_night` among the branch's rooms, whatever dates are asked; search sorts by it. Worked out in the search query, so it can never be out of step.
 - **Rejected: one row per physical room.** More screens and logic with no requirement behind them.
 - **Rejected: a per-date availability table** (room, date, rooms booked), suggested in team review. It is a second copy of what bookings and holds already say, so every booking, cancellation, hold and quantity edit would have to keep it in step. Rooms are in the main database and bookings in the booking databases, so the counter and the bookings could not be saved in one transaction (R3), which is how double-booking creeps in. Counting bookings and live holds under the per-room lock (D11, §7) is always correct. If date-range search ever gets slow, the fix is a cache, not a stored copy.
@@ -375,7 +383,7 @@ Each table has one owner (R2). Other modules call the owner's external service i
 |---|---|---|---|
 | `id` | UUID, key | **Same ID** as the original room. "Retain identity". | PP-ROOM-S04 |
 | `branch_id` | → `branch` | Which property it belonged to. A real link: branches are never deleted. | PP-ROOM-S04 |
-| `name`, `bed_type`, `quantity`, `price_per_night`, `currency` | as in `room_listing` | The preserved record. | PP-ROOM-S04 |
+| `name`, `bed_type`, `quantity`, `capacity`, `price_per_night`, `currency` | as in `room_listing` | The preserved record, including the combined guest capacity agreed on 15 Dec. | PP-ROOM-S04; 15 Dec team meeting |
 | `description` | text, optional | As in `room_listing`. | PP-ROOM-S04 |
 | `amenities` | list of codes (JSON) | Snapshot of the amenity links. | PP-ROOM-S04 |
 | `images` | list of paths (JSON) | Snapshot of the image rows. | PP-ROOM-S04 |
@@ -491,7 +499,7 @@ Each table has one owner (R2). Other modules call the owner's external service i
 
 ### 4.16 `shedlock` (stretch S04)
 
-**Why it exists:** with two backend instances (PP-BOOK-U01), each would run the timed jobs (notice sender, payout sender and status check). This table lets only one run each job at a time.
+**Why it exists:** with two backend instances (PP-BOOK-U01), each would run the timed payout jobs (payout sender and status check). This table lets only one run each job at a time. The notice sender does not use it (21 Dec, #144): both instances run it, and the instance that takes a notice holds its row for 5 minutes, so both never send it at the same time.
 
 | Field | Type | Why it's there |
 |---|---|---|
@@ -499,7 +507,7 @@ Each table has one owner (R2). Other modules call the owner's external service i
 | `lock_until` | timestamp | The lock frees itself if a copy crashes mid-job. |
 | `locked_at`, `locked_by` | timestamp, text | Which copy ran it, for debugging. |
 
-- **Buys:** no double-sent notices, no double payout checks.
+- **Buys:** no double payout sends or checks.
 - **Costs:** one tiny table whose shape is fixed by the ShedLock library.
 - **Rejected: a Redis lock.** Works, but then job safety depends on the cache staying up.
 - **This is plumbing, not a business entity.** It appears in the ER diagram in its own corner.
@@ -697,7 +705,7 @@ Every change is one guarded statement: `UPDATE booking SET status = ?, version =
 | `created_at` | timestamp | Order of events. | |
 
 - **Why it lives in the booking database, not the main one:** the notice is written **in the same transaction** as the status change it reports (R3). Either both are saved or neither is. If the notice were in the main database, a crash between the two saves could confirm a booking and never tell CP.
-- **Delivery (4 Dec):** the first send is tried right after commit. If it fails, the scheduled job retries with growing gaps (10 s, 30 s, 1 min … then every 10 min) and **never gives up**; after 10 failures it is flagged for the team. A notice can be late, not lost. Giving up was rejected: CP records the payout status of a refused booking only from our notices, so a dropped notice would leave it wrong for good, and CP learns of a receptionist's decline or cancellation only when the notice arrives. CP's cached booking list is cleared by each notice and also expires after 10 minutes. CP can always re-read a booking with BOOK-02 or BOOK-05. Contract v0.4 says PP stops after 10 tries; v0.5 retries notices with no limit (§10).
+- **Delivery (4 Dec, updated 21 Dec in #144):** a scheduled job checks for due notices every second, so CP normally hears within a second. If a send fails, it retries with growing gaps (10 s, 30 s, 1 min … then every 10 min) and **never gives up**; after 10 failures it is flagged for the team. A notice can be late, not lost. Giving up was rejected: CP records the payout status of a refused booking only from our notices, so a dropped notice would leave it wrong for good, and CP learns of a receptionist's decline or cancellation only when the notice arrives. CP's cached booking list is cleared by each notice and also expires after 10 minutes. CP can always re-read a booking with BOOK-02 or BOOK-05. Contract v0.4 says PP stops after 10 tries; v0.5 retries notices with no limit (§10).
 - **Order does not matter:** CP keeps the highest booking `version` per booking and, for a payout with no booking, the highest payout `version` per `paymentReference`; it ignores repeats by `event_id`.
 - **Buys:** no lost notices, even if CP or our backend restarts mid-demo.
 - **Costs:** the retry job looks in both booking databases; CP may see a notice twice and must ignore repeats.

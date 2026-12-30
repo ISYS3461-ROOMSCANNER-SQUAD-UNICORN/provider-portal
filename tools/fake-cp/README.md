@@ -70,11 +70,11 @@ and PP permission. The **fake-only convention** is RS256 and `scope=PP_SERVICE`.
 The contract does not yet choose an algorithm or exact permission strings for real CP.
 
 On first startup the fake generates a development signing key in its Docker volume;
-`token.mjs` uses that key to produce test PP tokens. No private key is checked into Git,
+`token.mjs` uses that key to produce test PP tokens. It also accepts passes from the PP
+backend, checked with `PP_PUBLIC_KEY` from `.env`. No private key is checked into Git,
 returned by HTTP, or copied into PP. Missing/invalid/expired tokens receive 401; valid
 tokens without PP permission receive 403. The stub does not change PP's inbound security.
-It neither implements nor configures real PP service-token signing. Later PP clients
-can use the shared `CpConnection` target; their real JWT credentials belong to S1 and
+PP's own signing lives in the backend (`CpClient`); swapping real keys with CP belongs to
 the partner-integration work.
 
 ## Disable for staging/demo

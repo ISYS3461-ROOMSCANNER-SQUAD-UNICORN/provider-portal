@@ -46,6 +46,7 @@ class AuthTokenService implements JwtDecoder {
         var token = new EncryptedJWT(new JWEHeader(JWEAlgorithm.DIR, EncryptionMethod.A256GCM),
                 new JWTClaimsSet.Builder()
                         .subject(accountId.toString())
+                        .claim("role", "PROVIDER")
                         .jwtID(UUID.randomUUID().toString())
                         .issueTime(Date.from(now))
                         .expirationTime(Date.from(now.plusSeconds(ACCESS_TOKEN_SECONDS)))
@@ -63,6 +64,10 @@ class AuthTokenService implements JwtDecoder {
     public Jwt decode(String text) {
         try {
             var token = EncryptedJWT.parse(text);
+            JWEHeader header = token.getHeader();
+            if (!JWEAlgorithm.DIR.equals(header.getAlgorithm()) || !EncryptionMethod.A256GCM.equals(header.getEncryptionMethod())) {
+                throw new BadJwtException("Not one of our tokens");
+            }
             token.decrypt(new DirectDecrypter(key));
             JWTClaimsSet claims = token.getJWTClaimsSet();
             Instant expires = claims.getExpirationTime().toInstant();
@@ -74,8 +79,9 @@ class AuthTokenService implements JwtDecoder {
                     .issuedAt(claims.getIssueTime().toInstant())
                     .expiresAt(expires)
                     .build();
-        } catch (ParseException | JOSEException invalid) {
-            throw new BadJwtException("Not a login token", invalid);
+        } catch (ParseException | JOSEException | RuntimeException invalid) {
+            // RuntimeException too: the library throws several kinds when someone sends a broken token.
+            throw new BadJwtException("Not a valid login token", invalid);
         }
     }
 }

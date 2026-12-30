@@ -1,35 +1,12 @@
-import { request } from '../../../shared/api/client.js'
-import { setSession } from '../../../shared/api/session.js'
+import { save } from '../../../shared/api/client.js'
+import { clearSession, setSession } from '../../../shared/api/session.js'
 
-export function registerAccount(account) {
-  return request('/accounts/registrations', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(account),
-  })
-}
-
-export function activateAccount(activation) {
-  return request('/accounts/activations', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(activation),
-  })
-}
-
-export function resendActivation(target) {
-  return request('/accounts/activation-resends', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(target),
-  })
-}
+export const registerAccount = account => save('/accounts/registrations', 'POST', account)
+export const activateAccount = activation => save('/accounts/activations', 'POST', activation)
+export const resendActivation = target => save('/accounts/activation-resends', 'POST', target)
 
 export async function login(identifier, password) {
-  const { accessToken, expiresIn } = await request('/auth/login', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ identifier, password }),
-  })
+  clearSession() // an old token sent along would make the server refuse the login
+  const { accessToken, expiresIn } = await save('/auth/login', 'POST', { identifier, password })
   setSession(accessToken, expiresIn)
 }

@@ -24,6 +24,15 @@ describe('login screen', () => {
     expect(await screen.findByText('Email, phone or password is wrong')).toBeInTheDocument()
   })
 
+  it('says when the account is locked', async () => {
+    login.mockRejectedValue(new HttpError(401, 'Locked', 'ACCOUNT_LOCKED'))
+    render(<MemoryRouter><LoginPage /></MemoryRouter>)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Log in' }))
+
+    expect(await screen.findByText('Too many attempts. Try again in 15 minutes.')).toBeInTheDocument()
+  })
+
   it('submits email and password through the auth API', async () => {
     login.mockResolvedValue({ accessToken: 'token', expiresIn: 900 })
     render(<MemoryRouter initialEntries={['/login']}><LoginPage /></MemoryRouter>)

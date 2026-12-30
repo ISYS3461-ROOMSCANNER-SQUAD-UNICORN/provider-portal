@@ -107,7 +107,7 @@ Redis holds what is short-lived, checked often, or safe to lose (R6). It is not 
 |---|---|---|
 | **When full** | No eviction: never drops keys, refuses new writes instead. Dropping a `revoked:` key would bring a logged-out token back to life. | Drops the least recently used keys. Losing a cached rating only costs one more call to CP. |
 | **Saved to disk** | Yes (append-only file), so a restart keeps the revocation list and lockouts. | No disk. It can be rebuilt from CP, so an empty cache after a restart is fine. |
-| **If it is down** | Logged-in requests and logins are refused with "temporarily unavailable" (503). We cannot check the revocation list, so we do not guess. Wrong passwords still get the normal "wrong details" error when it is up. | Search reads the database instead. Event ranks providers with no cached rating last. |
+| **If it is down** | Logins are refused with "temporarily unavailable" (503). Until log out is built (#167) there is no revocation list, so people already logged in keep working. After that, their requests are refused too: we cannot check the list, so we do not guess. Wrong passwords still get the normal "wrong details" error when it is up. | Search reads the database instead. Event ranks providers with no cached rating last. |
 
 - **Buys:** each key has one owner, one job and an expiry, so nothing in Redis needs cleaning up by hand. The revocation list is checked in memory on every request, which is fast.
 - **Costs:** Redis: login is a single point of failure for logging in. That is the price of checking every token (PP-LOGIN-M03/M04); a second copy is out of scope at Medium.

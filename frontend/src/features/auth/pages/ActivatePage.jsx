@@ -46,7 +46,6 @@ export default function ActivatePage() {
                 <span className="ico" aria-hidden="true"><MailIcon /></span>
                 <h1>We sent a new link</h1>
                 <p>Check your email. Older links no longer work.</p>
-                <Link className="hint" to="/register">Back to registration</Link>
               </>}
               {activation.status === 'error' && <>
                 <span className="ico" aria-hidden="true"><AlertIcon /></span>
@@ -56,7 +55,7 @@ export default function ActivatePage() {
               </>}
             </div>
           </section>
-          <p className="auth-foot"><Link to="/register">Back to registration</Link></p>
+          <p className="auth-foot">Already activated? <Link to="/login">Log in</Link></p>
         </div>
       </div>
     </main>

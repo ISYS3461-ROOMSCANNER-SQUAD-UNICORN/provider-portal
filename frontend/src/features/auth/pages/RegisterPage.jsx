@@ -4,7 +4,7 @@ import useAccountRegistration from '../hooks/useAccountRegistration.js'
 import './AuthPages.css'
 
 const phoneCodes = [
-  ['US +1', '+1'], ['CA +1', '+1'], ['UK +44', '+44'], ['AU +61', '+61'], ['VN +84', '+84'],
+  ['US/CA +1', '+1'], ['UK +44', '+44'], ['AU +61', '+61'], ['VN +84', '+84'],
 ]
 const residenceCountries = [
   ['United States', 'US'], ['Canada', 'CA'], ['United Kingdom', 'GB'],
@@ -28,7 +28,7 @@ export default function RegisterPage() {
   function validate() {
     const errors = {}
     if (!form.email.trim()) errors.email = 'Enter your email address.'
-    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) errors.email = 'Enter a valid email address.'
+    else if (!/^[A-Za-z0-9_-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+$/.test(form.email.trim())) errors.email = 'Enter a valid email address.'
     if (!form.phone.trim()) errors.phone = 'Enter your phone number.'
     else if (!/^\d{1,12}$/.test(form.phone)) errors.phone = 'Use up to 12 digits after the country code.'
     if (!form.countryOfResidence) errors.countryOfResidence = 'Choose your country of residence.'
@@ -114,7 +114,7 @@ export default function RegisterPage() {
                         className="select" id="phone-code" aria-label="Country calling code"
                         value={form.dialingCode} onChange={event => update('dialingCode', event.target.value)}
                       >
-                        {phoneCodes.map(([label, code], index) => <option key={`${label}-${index}`} value={code}>{label}</option>)}
+                        {phoneCodes.map(([label, code]) => <option key={code} value={code}>{label}</option>)}
                       </select>
                       <input
                         className="input" id="phone" type="tel" inputMode="numeric" autoComplete="tel-national"

@@ -87,13 +87,6 @@ services:
     ports:
       - "127.0.0.1:${REDIS_CACHE_PORT:-6380}:6379"
 
-  mailpit:
-    image: axllent/mailpit:v1.21.0
-    restart: unless-stopped
-    ports:
-      - "127.0.0.1:${SMTP_PORT:-1025}:1025"
-      - "127.0.0.1:${MAILPIT_UI_PORT:-8025}:8025"
-
   backend:
     build: ./backend
     restart: unless-stopped

@@ -15,9 +15,11 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-import org.springframework.dao.DuplicateKeyException;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 
 @Service
 class CustomerBookingService implements CustomerBookings {
@@ -28,14 +30,20 @@ class CustomerBookingService implements CustomerBookings {
     private final BranchLocations locations;
     private final BookingChanges changes;
     private final ObjectMapper json;
+    private final JdbcTemplate main;
+    private final TransactionTemplate coordinator;
 
     CustomerBookingService(BookingShardRouter shards, CustomerBookingStore store, BranchLocations locations,
-                           BookingChanges changes, ObjectMapper json) {
+                           BookingChanges changes, ObjectMapper json,
+                           @Qualifier("mainJdbcTemplate") JdbcTemplate main,
+                           @Qualifier("transactionManager") PlatformTransactionManager manager) {
         this.shards = shards;
         this.store = store;
         this.locations = locations;
         this.changes = changes;
         this.json = json;
+        this.main = main;
+        this.coordinator = new TransactionTemplate(manager);
     }
 
     @Override
@@ -58,22 +66,24 @@ class CustomerBookingService implements CustomerBookings {
         } catch (IllegalArgumentException invalidId) {
             return Optional.empty();
         }
-        try {
-            return shard.write(db -> cancelLocked(shard, db, bookingId, request));
-        } catch (DuplicateKeyException sameIdAtTheSameMoment) {
-            // The row lock covers one booking. This is one request ID used on two bookings at once.
-            throw new CancelRequestConflict();
-        }
+        var other = shards.forBranchCountry(bookingId.startsWith("CA") ? "US" : "CA");
+        // A request ID must be unique across both countries, so the same ID waits here for its turn.
+        return coordinator.execute(tx -> {
+            BookingService.lock(main, "cancel:" + request.requestId());
+            var usedInOtherCountry = other.read(db -> store.cancelRequestHash(db, request.requestId()));
+            return shard.write(db -> cancelLocked(shard, db, bookingId, request, usedInOtherCountry));
+        });
     }
 
-    private Optional<Detail> cancelLocked(BookingDatabase shard, JdbcTemplate db, String bookingId, CancelRequest request) {
+    private Optional<Detail> cancelLocked(BookingDatabase shard, JdbcTemplate db, String bookingId, CancelRequest request,
+                                          Optional<String> usedInOtherCountry) {
         if (!store.lock(db, request.customerId(), bookingId)) return Optional.empty();
         var before = details(List.of(store.find(db, request.customerId(), bookingId).orElseThrow())).getFirst();
 
         // Look for a repeat before the date rule: a repeat still gets its answer after check-in.
         // The booking ID is in the path, so it is part of what must match.
         String hash = RequestFingerprint.of(json, List.of(bookingId, request));
-        var earlierHash = store.cancelRequestHash(db, request.requestId());
+        var earlierHash = store.cancelRequestHash(db, request.requestId()).or(() -> usedInOtherCountry);
         if (earlierHash.isPresent()) {
             if (!earlierHash.get().equals(hash)) throw new CancelRequestConflict();
             return Optional.of(before);

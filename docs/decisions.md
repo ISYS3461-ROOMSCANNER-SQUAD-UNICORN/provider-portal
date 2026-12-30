@@ -614,7 +614,7 @@ Right now each uses a different set of fields, and none include what CP needs fo
 
 - **BOOK-01:** if CP times out, it resends with the same request ID. Same ID and same details → the stored answer. Same ID, different details → `409 DUPLICATE_REQUEST_CONFLICT`. This also holds when the first try ended in money back, so a resend never pays out twice.
 - **One payment, one booking:** a payment already used → the stored answer for the same request, otherwise `409 PAYMENT_ALREADY_USED`.
-- **Cancel (BOOK-03):** the booking stores CP's cancel request ID (unique). A resend gets the same result; different details → `409`.
+- **Cancel (BOOK-03):** the booking stores CP's cancel request ID (unique across both countries' databases). A resend gets the same result; different details → `409`.
 - These checks run inside the room's lock where it matters, so two copies of one request can't both get through.
 
 **Decide with:** CP (they need to know to reuse the request ID on retry)

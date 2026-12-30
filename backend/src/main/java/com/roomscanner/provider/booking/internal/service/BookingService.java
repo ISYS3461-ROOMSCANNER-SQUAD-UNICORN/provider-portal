@@ -94,7 +94,8 @@ class BookingService implements BookFromCp {
         });
     }
 
-    private static void lock(JdbcTemplate db, String key) {
+    /** Same key waits its turn; the lock ends with the transaction. */
+    static void lock(JdbcTemplate db, String key) {
         db.queryForObject("SELECT pg_advisory_xact_lock(hashtextextended(?, 0))", Object.class, key);
     }
 }

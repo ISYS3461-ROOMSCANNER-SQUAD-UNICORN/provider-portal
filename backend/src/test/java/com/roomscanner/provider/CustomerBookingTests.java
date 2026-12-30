@@ -353,6 +353,31 @@ class CustomerBookingTests extends SignedCpTestSupport {
         assertRefundsAndNotices(other, 0);
     }
 
+    @ParameterizedTest
+    @CsvSource({"US, CA", "CA, US"})
+    void requestIdCannotBeReusedForABookingInTheOtherCountry(String country, String otherCountry) throws Exception {
+        String id = stay(country, "CONFIRMED", 5);
+        String other = stay(otherCountry, "CONFIRMED", 5);
+        mvc.perform(cancel(id, owner, id, null)).andExpect(status().isOk());
+
+        mvc.perform(cancel(other, owner, id, null)).andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("DUPLICATE_REQUEST_CONFLICT"));
+        assertRefundsAndNotices(id, 1);
+        assertRefundsAndNotices(other, 0);
+    }
+
+    @Test
+    void oneRequestIdSentToBothCountriesAtOnceCancelsOnlyOneBooking() throws Exception {
+        String american = stay("US", "CONFIRMED", 5);
+        String canadian = stay("CA", "CONFIRMED", 5);
+        try (var threads = Executors.newFixedThreadPool(2)) {
+            var answers = threads.invokeAll(List.of(
+                    () -> mvc.perform(cancel(american, owner, american, null)).andReturn().getResponse().getStatus(),
+                    () -> mvc.perform(cancel(canadian, owner, american, null)).andReturn().getResponse().getStatus()));
+            assertThat(List.of(answers.get(0).get(), answers.get(1).get())).containsExactlyInAnyOrder(200, 409);
+        }
+    }
+
     // The check-in date is today in Kiritimati (UTC+14), but always still ahead at UTC-12.
     @ParameterizedTest
     @CsvSource({"Pacific/Kiritimati, 422, 0", "Etc/GMT+12, 200, 1"})

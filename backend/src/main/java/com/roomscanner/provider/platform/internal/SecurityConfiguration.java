@@ -20,9 +20,9 @@ class SecurityConfiguration {
         return http
                 .csrf(csrf -> csrf.csrfTokenRepository(new org.springframework.security.web.csrf.CookieCsrfTokenRepository()))
                 .authorizeHttpRequests(requests -> requests
-                        .requestMatchers("/api/v1/bookings/**").hasRole("RECEPTIONIST")
+                        .requestMatchers("/api/v1/bookings/**", "/api/v1/properties/**").hasRole("RECEPTIONIST")
                         .requestMatchers(HttpMethod.GET, "/actuator/health",
-                                "/api/v1/reference/countries").permitAll()
+                                "/api/v1/reference/countries", "/api/v1/cities").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/ratings", "/api/v1/ratings/comments")
                                 .hasRole("RECEPTIONIST")
                         .anyRequest().denyAll())

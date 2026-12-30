@@ -41,12 +41,12 @@ class SearchCacheTests {
     @Autowired @Qualifier("cacheRedisTemplate") StringRedisTemplate redis;
     @Autowired @Qualifier("testCacheRedis") GenericContainer<?> redisContainer;
     private UUID boston;
-    private UUID toronto;
+    private UUID cambridge;
 
     @BeforeEach
     void addBranches() {
         boston = addBranch("US", "Boston");
-        toronto = addBranch("CA", "Toronto");
+        cambridge = addBranch("CA", "Cambridge");
     }
 
     @AfterEach
@@ -82,23 +82,23 @@ class SearchCacheTests {
         assertThat(search.searchProviders(boston("nothing")).providers()).isEmpty();
         assertThat(search.searchProviders(new SearchProvidersRequest("Boston", "US", null, null, null, null,
                 null, null, "MjA", null)).providers()).isEmpty(); // starts after 20 results
-        assertThat(price(toronto())).isEqualTo("120.00");
-        assertThat(search.searchProviders(toronto()).providers().get(0).city()).isEqualTo("Toronto");
+        assertThat(price(cambridge())).isEqualTo("120.00");
+        assertThat(search.searchProviders(cambridge()).providers().get(0).city()).isEqualTo("Cambridge");
     }
 
     @Test
     void savedRoomChangeClearsItsCityOnly() {
         price(boston(null));
-        price(toronto());
+        price(cambridge());
 
         inTransaction(() -> {
             changePrice(boston, 5000);
             events.publishEvent(new RoomsChanged(boston));
         });
-        changePrice(toronto, 5000); // not announced
+        changePrice(cambridge, 5000); // not announced
 
         assertThat(price(boston(null))).isEqualTo("50.00");
-        assertThat(price(toronto())).isEqualTo("120.00");
+        assertThat(price(cambridge())).isEqualTo("120.00");
     }
 
     @Test
@@ -148,8 +148,8 @@ class SearchCacheTests {
         return new SearchProvidersRequest("Boston", "US", keyword, null, null, List.of(services), null, null, null, null);
     }
 
-    private static SearchProvidersRequest toronto() {
-        return new SearchProvidersRequest("Toronto", "CA", null, null, null, null, null, null, null, null);
+    private static SearchProvidersRequest cambridge() {
+        return new SearchProvidersRequest("Cambridge", "CA", null, null, null, null, null, null, null, null);
     }
 
     private void inTransaction(Runnable work) {

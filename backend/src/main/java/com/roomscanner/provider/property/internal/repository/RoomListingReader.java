@@ -18,7 +18,7 @@ import org.springframework.stereotype.Repository;
 @Repository
 public class RoomListingReader {
     private static final String BOOKABLE_ROOMS = """
-            SELECT r.id, b.provider_id, b.address, c.name AS city,
+            SELECT r.id, b.provider_id, b.address, c.name AS city, c.country_code,
                    r.name, COALESCE(r.description, '') AS description, r.bed_type,
                    r.quantity, r.price_per_night,
                    ARRAY(SELECT i.file_path FROM room_image i WHERE i.room_id = r.id
@@ -65,7 +65,7 @@ public class RoomListingReader {
     private RoomListingSummary toSummary(ResultSet row) throws SQLException {
         return new RoomListingSummary(
                 row.getObject("id", UUID.class), row.getObject("provider_id", UUID.class),
-                row.getString("address"), row.getString("city"),
+                row.getString("address"), row.getString("city"), row.getString("country_code"),
                 row.getString("name"), row.getString("description"), row.getString("bed_type"),
                 row.getInt("quantity"), row.getInt("price_per_night"),
                 imageUrls(texts(row, "images")), List.of(texts(row, "amenities")));

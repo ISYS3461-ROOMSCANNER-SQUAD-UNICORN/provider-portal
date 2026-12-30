@@ -81,7 +81,10 @@ class PayPalPayoutSender implements PayoutSender {
                                 "currency", payout.currency()))));
     }
 
-    /** A repeat is refused with a link to the batch PayPal already has. Any other refusal is a real no. */
+    /**
+     * A repeat is refused with a link to the batch PayPal already has. PayPal checks this before the balance
+     * and the receiver (sandbox, 31 Dec 2026), so any other refusal means this payout was never paid.
+     */
     private static Optional<String> originalBatch(HttpClientErrorException refused) {
         JsonNode error = refused.getResponseBodyAs(JsonNode.class);
         if (error == null) error = JsonNodeFactory.instance.objectNode();

@@ -13,7 +13,7 @@ import org.springframework.stereotype.Component;
 
 /**
  * Saves an approval, a cancellation with its refund, or a finished refund, and CP's notice.
- * Call inside one write, with the booking row locked and the rules already checked.
+ * Call inside one write. For confirm and cancel, lock the booking row and check the rules first.
  */
 @Component
 class BookingChanges {

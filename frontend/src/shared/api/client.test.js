@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { HttpError, request } from './client.js'
+import { clearSession, setSession } from './session.js'
 
 describe('API client', () => {
   it('preserves the configured API prefix and cancellation signal', async () => {
@@ -19,5 +20,15 @@ describe('API client', () => {
   it('accepts successful replies with an empty body', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('', { status: 202 })))
     await expect(request('/accounts/registrations', { method: 'POST' })).resolves.toBeNull()
+  })
+  it('sends the login token once the user is logged in', async () => {
+    const fetch = vi.fn(async () => new Response('[]'))
+    vi.stubGlobal('fetch', fetch)
+    await request('/bookings')
+    expect(fetch.mock.calls[0][1].headers).not.toHaveProperty('Authorization')
+    setSession('my-token', 900)
+    await request('/bookings')
+    clearSession()
+    expect(fetch.mock.calls[1][1].headers.Authorization).toBe('Bearer my-token')
   })
 })

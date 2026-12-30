@@ -28,7 +28,6 @@ import com.roomscanner.provider.auth.internal.domain.ProviderAccount;
 import com.roomscanner.provider.auth.internal.repository.ProviderAccountRepository;
 import com.roomscanner.provider.auth.LoginRequest;
 import com.roomscanner.provider.auth.LoginResponse;
-import com.roomscanner.provider.auth.AuthTokenService;
 
 @Service
 @Transactional
@@ -144,20 +143,19 @@ class DefaultAuthService implements AuthApi {
         }
 
         if (account == null) {
-            throw new LoginException("Email, phone or password is wrong", false);
+            throw LoginException.wrongDetails();
         }
 
-        String lockoutKey = "lockout:" + account.getId();
-        if (Boolean.TRUE.equals(loginRedis.hasKey(lockoutKey))) {
-            throw new LoginException("Too many attempts. Try again in 15 minutes.", true);
-        }
-
-        if (!"ACTIVE".equals(account.getStatus())) {
-            throw new LoginException("Activate your account first.", false);
+        if (Boolean.TRUE.equals(loginRedis.hasKey("lockout:" + account.getId()))) {
+            throw LoginException.locked();
         }
         if (!passwordEncoder.matches(request.password(), account.getPasswordHash())) {
             recordFailure(account);
-            throw new LoginException("Email, phone or password is wrong", false);
+            throw LoginException.wrongDetails();
+        }
+        // Only after the right password, so strangers can't find out which emails are registered.
+        if (!"ACTIVE".equals(account.getStatus())) {
+            throw LoginException.notActivated();
         }
 
         loginRedis.delete("login-fail:" + account.getId());
@@ -177,7 +175,7 @@ class DefaultAuthService implements AuthApi {
             loginRedis.delete(failureKey);
             loginRedis.opsForValue().set("lockout:" + account.getId(), "1",
                     java.time.Duration.ofMinutes(15));
-            throw new LoginException("Too many attempts. Try again in 15 minutes.", true);
+            throw LoginException.locked();
         }
     }
 

@@ -2,6 +2,8 @@
 # SearchCacheTests turns the cache on for itself.
 # Tests never call any CP, whatever a developer has in .env.
 app:
+  auth:
+    jwe-key: only-for-tests-never-used-on-a-server
   search:
     cache-ttl: 0s
   cp:

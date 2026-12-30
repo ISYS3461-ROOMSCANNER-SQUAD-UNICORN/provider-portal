@@ -1,4 +1,5 @@
 import { request } from '../../../shared/api/client.js'
+import { setSession } from '../../../shared/api/session.js'
 
 export function registerAccount(account) {
   return request('/accounts/registrations', {
@@ -24,30 +25,11 @@ export function resendActivation(target) {
   })
 }
 
-let accessToken = null
-let expiresAt = 0
-
-export function login(identifier, password) {
-  return request('/auth/login', {
+export async function login(identifier, password) {
+  const { accessToken, expiresIn } = await request('/auth/login', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ identifier, password }),
-  }).then(response => {
-    accessToken = response.accessToken
-    expiresAt = Date.now() + response.expiresIn * 1000
-    return response
   })
-}
-
-export function getAccessToken() {
-  if (!accessToken || Date.now() >= expiresAt) {
-    accessToken = null
-    expiresAt = 0
-  }
-  return accessToken
-}
-
-export function clearAccessToken() {
-  accessToken = null
-  expiresAt = 0
+  setSession(accessToken, expiresIn)
 }

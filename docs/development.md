@@ -114,17 +114,20 @@ keys:** the saved keys can't be read without it. Code that saves keys (#168) mus
 
 ### See the ratings page
 
-There is no login yet (#137), so a local setting says whose ratings to show. Put both
-lines in `.env`, run `./scripts/dev.sh`, and open http://127.0.0.1:8081/ratings:
+Put `CP_MOCK_ENABLED=true` in `.env`, run `./scripts/dev.sh`, log in (see below) and open
+http://127.0.0.1:8081/ratings. The fake CP gives every hotel the same example reviews.
+Statistics stay in Redis for 10 minutes; comments always come from CP.
 
-```sh
-CP_MOCK_ENABLED=true
-DEV_PROVIDER_ID=provider-12
-```
+### Log in
 
-Use `provider-13` to see a provider without reviews. The app refuses to start with
-`DEV_PROVIDER_ID` outside the local and test profiles. Statistics stay in Redis for
-10 minutes; comments always come from CP.
+Register at http://127.0.0.1:8081/register, open the link from the email catcher
+(http://127.0.0.1:8025), then log in. The login lasts 15 minutes and is kept in memory only,
+so reloading the page logs you out. Five wrong passwords in 60 seconds lock the account for
+15 minutes.
+
+Login tokens are encrypted with `AUTH_JWE_KEY`. `./scripts/dev.sh` adds a local-only one to
+`.env`. A deployed backend needs its own, from `openssl rand -base64 32`, the same for every
+copy. The app doesn't start without it. Changing it logs everyone out.
 
 ## Native code editing with hot reload
 

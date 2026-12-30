@@ -16,8 +16,8 @@ from that commit. The contract repository is not needed to run this service or C
 | `POST /partner/v1/booking-outcomes` | BOOK-04, booking and booking-less payout outcomes |
 | `GET /healthz` | Local Docker health check; no partner data |
 
-`provider-12` returns the contract's rating example. `provider-13`, and other provider
-IDs, return the no-reviews case. Ratings are fixed fixtures: no figure is derived from
+`provider-13` returns the no-reviews case. Every other provider ID returns the contract's
+rating example, so any hotel you log in as has reviews to show. Ratings are fixed fixtures: no figure is derived from
 another figure. The example contains one comment; pagination also works for larger
 fixtures. Cursor values are opaque to callers.
 

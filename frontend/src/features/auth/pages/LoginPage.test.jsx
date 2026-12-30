@@ -1,11 +1,13 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { login } from '../api/authApi.js'
+import { HttpError } from '../../../shared/api/client.js'
+import { login, resendActivation } from '../api/authApi.js'
 import LoginPage from './LoginPage.jsx'
 
 vi.mock('../api/authApi.js', () => ({
   login: vi.fn(),
+  resendActivation: vi.fn(),
 }))
 
 describe('login screen', () => {
@@ -32,5 +34,19 @@ describe('login screen', () => {
 
     expect(await vi.waitFor(() => expect(login).toHaveBeenCalledWith(
       'frontdesk@example.com', 'Harbor12!'))).toBeTruthy()
+  })
+
+  it('sends a new activation link when the account is not active yet', async () => {
+    login.mockRejectedValue(new HttpError(401, 'Activate your account first.', 'ACTIVATION_REQUIRED'))
+    resendActivation.mockResolvedValue(null)
+    render(<MemoryRouter><LoginPage /></MemoryRouter>)
+
+    fireEvent.change(screen.getByLabelText('Email or phone'), { target: { value: 'frontdesk@example.com' } })
+    fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'Harbor12!' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Log in' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Resend activation link' }))
+
+    expect(await screen.findByText('We sent a new link. Check your email.')).toBeInTheDocument()
+    expect(resendActivation).toHaveBeenCalledWith({ email: 'frontdesk@example.com' })
   })
 })

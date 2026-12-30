@@ -1,11 +1,12 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router'
+import { Link, useLocation, useNavigate } from 'react-router'
 import { HttpError } from '../../../shared/api/client.js'
-import { login } from '../api/authApi.js'
+import { login, resendActivation } from '../api/authApi.js'
 import './AuthPages.css'
 
 export default function LoginPage() {
   const navigate = useNavigate()
+  const location = useLocation()
   const [identifier, setIdentifier] = useState('')
   const [password, setPassword] = useState('')
   const [status, setStatus] = useState('ready')
@@ -22,8 +23,7 @@ export default function LoginPage() {
     setStatus('loading')
     try {
       await login(identifier.trim(), password)
-      setStatus('ready')
-      navigate('/', { replace: true })
+      navigate(location.state?.from ?? '/', { replace: true })
     } catch (failure) {
       if (failure instanceof HttpError && failure.code === 'ACCOUNT_LOCKED') {
         setStatus('locked')
@@ -34,6 +34,16 @@ export default function LoginPage() {
         setStatus('wrong')
         setError('Email, phone or password is wrong')
       }
+    }
+  }
+
+  async function resendLink() {
+    try {
+      await resendActivation({ email: identifier.trim() })
+      setStatus('resent')
+    } catch {
+      setStatus('wrong')
+      setError("We couldn't send the email. Try again.")
     }
   }
 
@@ -65,7 +75,14 @@ export default function LoginPage() {
             {status === 'inactive' && (
               <div className="alert alert-danger" role="alert">
                 <strong>Activate your account first.</strong> Open the link we emailed to you.
+                {/* The server finds the account by email, so there is no button after a phone login. */}
+                {identifier.includes('@') && (
+                  <button className="btn btn-sm" type="button" onClick={resendLink}>Resend activation link</button>
+                )}
               </div>
+            )}
+            {status === 'resent' && (
+              <p className="alert" role="status">We sent a new link. Check your email.</p>
             )}
             <form className="form" onSubmit={submit} noValidate>
               <div className="field">
@@ -89,7 +106,7 @@ export default function LoginPage() {
                   <span className="err" id="login-error">{error}</span>
                 )}
               </div>
-              <button className="btn btn-primary btn-block" type="submit" disabled={status === 'loading'}>
+              <button className="btn btn-primary btn-block" type="submit" disabled={status === 'loading' || status === 'locked'}>
                 {status === 'loading' ? 'Logging in…' : 'Log in'}
               </button>
             </form>

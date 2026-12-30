@@ -11,6 +11,9 @@ import java.util.Locale;
 import java.util.Set;
 import java.util.UUID;
 import java.util.Base64;
+import org.springframework.data.redis.core.StringRedisTemplate;
+import org.springframework.data.redis.core.ZSetOperations;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -23,6 +26,9 @@ import com.roomscanner.provider.auth.AuthApi;
 import com.roomscanner.provider.auth.RegisterAccountRequest;
 import com.roomscanner.provider.auth.internal.domain.ProviderAccount;
 import com.roomscanner.provider.auth.internal.repository.ProviderAccountRepository;
+import com.roomscanner.provider.auth.LoginRequest;
+import com.roomscanner.provider.auth.LoginResponse;
+import com.roomscanner.provider.auth.AuthTokenService;
 
 @Service
 @Transactional
@@ -35,14 +41,20 @@ class DefaultAuthService implements AuthApi {
     private final ActivationEmailSender emailSender;
     private final PasswordEncoder passwordEncoder;
     private final Clock clock;
+    private final StringRedisTemplate loginRedis;
+    private final AuthTokenService tokenService;
     private final PhoneNumberUtil phoneNumbers = PhoneNumberUtil.getInstance();
 
     DefaultAuthService(ProviderAccountRepository accounts, ActivationEmailSender emailSender,
-            PasswordEncoder passwordEncoder, Clock authClock) {
+            PasswordEncoder passwordEncoder, Clock authClock,
+            @Qualifier("loginRedisTemplate") StringRedisTemplate loginRedis,
+            AuthTokenService tokenService) {
         this.accounts = accounts;
         this.emailSender = emailSender;
         this.passwordEncoder = passwordEncoder;
         this.clock = authClock;
+        this.loginRedis = loginRedis;
+        this.tokenService = tokenService;
     }
 
     @Override
@@ -115,6 +127,58 @@ class DefaultAuthService implements AuthApi {
         account.replaceActivationToken(hashToken(token), Instant.now(clock).plus(ACTIVATION_LIFETIME));
         accounts.saveAndFlush(account);
         emailSender.send(account.getEmail(), token);
+    }
+
+    @Override
+    public LoginResponse login(LoginRequest request) {
+        String identifier = request.identifier().strip();
+        ProviderAccount account;
+        if (identifier.contains("@")) {
+            account = accounts.findByEmail(identifier.toLowerCase(Locale.ROOT)).orElse(null);
+        } else {
+            try {
+                account = accounts.findByPhone(normalizePhone(identifier)).orElse(null);
+            } catch (InvalidFieldException exception) {
+                account = null;
+            }
+        }
+
+        if (account == null) {
+            throw new LoginException("Email, phone or password is wrong", false);
+        }
+
+        String lockoutKey = "lockout:" + account.getId();
+        if (Boolean.TRUE.equals(loginRedis.hasKey(lockoutKey))) {
+            throw new LoginException("Too many attempts. Try again in 15 minutes.", true);
+        }
+
+        if (!"ACTIVE".equals(account.getStatus())) {
+            throw new LoginException("Activate your account first.", false);
+        }
+        if (!passwordEncoder.matches(request.password(), account.getPasswordHash())) {
+            recordFailure(account);
+            throw new LoginException("Email, phone or password is wrong", false);
+        }
+
+        loginRedis.delete("login-fail:" + account.getId());
+        String accessToken = tokenService.issue(account.getId());
+        return new LoginResponse(accessToken, AuthTokenService.ACCESS_TOKEN_SECONDS, "Bearer", account.getId().toString());
+    }
+
+    private void recordFailure(ProviderAccount account) {
+        String failureKey = "login-fail:" + account.getId();
+        ZSetOperations<String, String> failures = loginRedis.opsForZSet();
+        long now = Instant.now(clock).toEpochMilli();
+        failures.removeRangeByScore(failureKey, 0, now - 60_000);
+        failures.add(failureKey, UUID.randomUUID().toString(), now);
+        loginRedis.expire(failureKey, java.time.Duration.ofSeconds(60));
+        Long count = failures.size(failureKey);
+        if (count != null && count >= 5) {
+            loginRedis.delete(failureKey);
+            loginRedis.opsForValue().set("lockout:" + account.getId(), "1",
+                    java.time.Duration.ofMinutes(15));
+            throw new LoginException("Too many attempts. Try again in 15 minutes.", true);
+        }
     }
 
     private String normalizePhone(String value) {

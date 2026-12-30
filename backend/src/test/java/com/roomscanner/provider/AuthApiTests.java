@@ -10,6 +10,7 @@ import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMock
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.test.annotation.DirtiesContext;
@@ -49,11 +50,13 @@ class AuthApiTests {
 
     @Autowired MockMvc mvc;
     @Autowired @Qualifier("mainJdbcTemplate") JdbcTemplate main;
+    @Autowired @Qualifier("loginRedisTemplate") StringRedisTemplate loginRedis;
     @MockitoBean JavaMailSender mailSender;
 
     @BeforeEach
     void clearAccountsAndMail() {
         main.update("DELETE FROM provider_account");
+        loginRedis.getConnectionFactory().getConnection().serverCommands().flushDb();
         reset(mailSender);
     }
 
@@ -117,6 +120,44 @@ class AuthApiTests {
         mvc.perform(post("/api/v1/accounts/activations").contentType(MediaType.APPLICATION_JSON)
                         .content("{\"token\":\"" + newToken + "\"}"))
                 .andExpect(status().isNoContent());
+    }
+
+    @Test
+    void loginReturnsA15MinuteJweAndEmailOrPhoneCanIdentifyTheAccount() throws Exception {
+        String token = register();
+        mvc.perform(post("/api/v1/accounts/activations").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"token\":\"" + token + "\"}"))
+                .andExpect(status().isNoContent());
+
+        mvc.perform(post("/api/v1/auth/login").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"identifier\":\"FrontDesk@example.com\",\"password\":\"Harbor12!\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.accessToken").isString())
+                .andExpect(jsonPath("$.expiresIn").value(900))
+                .andExpect(jsonPath("$.tokenType").value("Bearer"));
+
+        mvc.perform(post("/api/v1/auth/login").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"identifier\":\"+16502530000\",\"password\":\"Harbor12!\"}"))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    void fiveWrongPasswordsWithinSixtySecondsLockTheAccountForFifteenMinutes() throws Exception {
+        String token = register();
+        mvc.perform(post("/api/v1/accounts/activations").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"token\":\"" + token + "\"}"))
+                .andExpect(status().isNoContent());
+
+        for (int attempt = 0; attempt < 5; attempt++) {
+            mvc.perform(post("/api/v1/auth/login").contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"identifier\":\"frontdesk@example.com\",\"password\":\"Wrong12!\"}"))
+                    .andExpect(status().isUnauthorized());
+        }
+        mvc.perform(post("/api/v1/auth/login").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"identifier\":\"+16502530000\",\"password\":\"Harbor12!\"}"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.code").value("ACCOUNT_LOCKED"))
+                .andExpect(jsonPath("$.message").value("Too many attempts. Try again in 15 minutes."));
     }
 
     @Test

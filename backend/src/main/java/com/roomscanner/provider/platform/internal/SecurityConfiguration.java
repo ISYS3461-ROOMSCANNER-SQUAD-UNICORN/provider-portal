@@ -23,13 +23,17 @@ class SecurityConfiguration {
                         .ignoringRequestMatchers(
                                 "/api/v1/accounts/registrations",
                                 "/api/v1/accounts/activations",
-                                "/api/v1/accounts/activation-resends"))
+                                "/api/v1/accounts/activation-resends",
+                                "/api/v1/accounts/logins",
+                                "/api/v1/auth/login"))
                 .authorizeHttpRequests(requests -> requests
                         .requestMatchers("/api/v1/bookings/**").hasRole("RECEPTIONIST")
                         .requestMatchers(HttpMethod.POST,
                                 "/api/v1/accounts/registrations",
                                 "/api/v1/accounts/activations",
-                                "/api/v1/accounts/activation-resends").permitAll()
+                                "/api/v1/accounts/activation-resends",
+                                "/api/v1/accounts/logins",
+                                "/api/v1/auth/login").permitAll()
                         .requestMatchers(HttpMethod.GET, "/actuator/health",
                                 "/api/v1/reference/countries").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/ratings", "/api/v1/ratings/comments")
@@ -45,6 +49,7 @@ class SecurityConfiguration {
                         .authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
                 .build();
     }
+
 
     @Bean
     UserDetailsService scaffoldUsers() {

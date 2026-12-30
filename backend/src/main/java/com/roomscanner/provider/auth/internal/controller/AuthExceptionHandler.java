@@ -7,11 +7,13 @@ import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.mail.MailException;
+import org.springframework.data.redis.RedisConnectionFailureException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import com.roomscanner.provider.auth.internal.service.ActivationLinkException;
 import com.roomscanner.provider.auth.internal.service.InvalidFieldException;
+import com.roomscanner.provider.auth.internal.service.LoginException;
 
 @RestControllerAdvice(basePackageClasses = AccountController.class)
 @Order(Ordered.HIGHEST_PRECEDENCE)
@@ -30,6 +32,15 @@ class AuthExceptionHandler {
                 List.of(new AuthErrorDetail(exception.getField(), exception.getMessage())));
     }
 
+    @ExceptionHandler(LoginException.class)
+    ResponseEntity<AuthError> loginFailed(LoginException exception) {
+        String code = exception.locked() ? "ACCOUNT_LOCKED"
+                : exception.getMessage().equals("Activate your account first.")
+                        ? "ACTIVATION_REQUIRED" : "AUTHENTICATION_FAILED";
+        return error(HttpStatus.UNAUTHORIZED, code, exception.getMessage(),
+                List.of(new AuthErrorDetail("password", exception.getMessage())));
+    }
+
     @ExceptionHandler(ActivationLinkException.class)
     ResponseEntity<AuthError> invalidActivationLink(ActivationLinkException exception) {
         return error(HttpStatus.GONE, "ACTIVATION_LINK_EXPIRED", exception.getMessage(),
@@ -41,6 +52,13 @@ class AuthExceptionHandler {
         return error(HttpStatus.SERVICE_UNAVAILABLE, "EMAIL_UNAVAILABLE",
                 "We couldn't send the activation email. Please try again.",
                 List.of(new AuthErrorDetail("email", "The activation email could not be sent.")));
+    }
+
+    @ExceptionHandler(RedisConnectionFailureException.class)
+    ResponseEntity<AuthError> loginStoreUnavailable(RedisConnectionFailureException exception) {
+        return error(HttpStatus.SERVICE_UNAVAILABLE, "AUTH_UNAVAILABLE",
+                "Log in is temporarily unavailable. Please try again.",
+                List.of(new AuthErrorDetail("password", "Log in is temporarily unavailable.")));
     }
 
     private ResponseEntity<AuthError> error(HttpStatus status, String code, String message,

@@ -6,4 +6,6 @@ public interface AuthApi {
     void activate(ActivationRequest request);
 
     void resendActivation(ActivationResendRequest request);
+
+    LoginResponse login(LoginRequest request);
 }

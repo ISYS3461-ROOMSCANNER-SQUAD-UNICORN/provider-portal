@@ -1,8 +1,8 @@
 
-import { request } from '../../../shared/api/client.js'
+import { request, save } from '../../../shared/api/client.js'
 
 // TODO: Flip to false after backend is on
-const USE_MOCK = true
+const USE_MOCK = false
 
 const MOCK_LISTINGS = [
   {
@@ -105,9 +105,9 @@ export function createRoomListing(branchId, payload) {
     return Promise.resolve(newListing)
   }
 
-  return request(
+  return save(
     `/properties/branches/${encodeURIComponent(branchId)}/rooms`,
-    jsonBody('POST', payload)
+    'POST', payload
   )
 }
 
@@ -130,9 +130,9 @@ export function updateRoomListing(branchId, roomListingId, payload) {
     return Promise.resolve(MOCK_LISTINGS[index])
   }
 
-  return request(
+  return save(
     `/properties/branches/${encodeURIComponent(branchId)}/rooms/${encodeURIComponent(roomListingId)}`,
-    jsonBody('PUT', payload)
+    'PUT', payload
   )
 }
 

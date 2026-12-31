@@ -1,5 +1,6 @@
 package com.roomscanner.provider.property.internal.service;
 
+import java.time.ZoneId;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
@@ -7,9 +8,13 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.Map;
 
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.web.server.ResponseStatusException;
 
 import com.roomscanner.provider.discount.DiscountApi;
@@ -22,6 +27,7 @@ import com.roomscanner.provider.property.CitySummary;
 import com.roomscanner.provider.property.CountrySummary;
 import com.roomscanner.provider.property.PropertyApi;
 import com.roomscanner.provider.property.RoomListingSummary;
+import com.roomscanner.provider.property.RoomsInUse;
 import com.roomscanner.provider.property.internal.domain.Amenity;
 import com.roomscanner.provider.property.internal.domain.Branch;
 import com.roomscanner.provider.property.internal.domain.City;
@@ -56,6 +62,9 @@ class DefaultPropertyService implements PropertyApi, PropertyInternalApi {
     private final BranchSearchRepository branchSearch;
     private final RoomListingReader rooms;
 
+    private final RoomsInUse roomsInUse;
+    private final TransactionTemplate mainTransactions;
+
     DefaultPropertyService(
         CountryRepository countries,
         CityRepository cities,
@@ -65,7 +74,10 @@ class DefaultPropertyService implements PropertyApi, PropertyInternalApi {
         DiscountApi discountApi,
 
         BranchSearchRepository branchSearch,
-        RoomListingReader rooms
+        RoomListingReader rooms,
+
+        RoomsInUse roomsInUse,
+        @Qualifier("transactionManager") PlatformTransactionManager mainTransactionManager
     ) {
         this.countries = countries;
         this.cities = cities;
@@ -76,6 +88,9 @@ class DefaultPropertyService implements PropertyApi, PropertyInternalApi {
 
         this.branchSearch = branchSearch;
         this.rooms = rooms;
+
+        this.roomsInUse = roomsInUse;
+        this.mainTransactions = new TransactionTemplate(mainTransactionManager);
     }
 
     // --- Country ---
@@ -278,31 +293,62 @@ class DefaultPropertyService implements PropertyApi, PropertyInternalApi {
     }
 
     @Override
-    @Transactional
+    @Transactional(propagation = Propagation.NEVER)
     public void updateRoomListing(UUID providerId, UUID branchId, UUID roomId, UpdateRoomRequest request) {
         // Check if branch exists
-        branches.findByIdAndProviderId(branchId, providerId)
+        Branch branch = branches.findByIdAndProviderId(branchId, providerId)
             .orElseThrow(() -> new ResponseStatusException(
                 HttpStatus.NOT_FOUND, "Branch not found."
             ));
-        
-        // Get room listing 
-        RoomListing room = roomListings.findByIdAndBranchId(roomId, branchId)
+
+        // Check if listing exists
+        roomListings.findByIdAndBranchId(roomId, branchId)
             .orElseThrow(() -> new ResponseStatusException(
                 HttpStatus.NOT_FOUND, "Room not found."
             ));
         
-        // Update room listing
-        room.setName(request.name());
-        room.setBedType(request.bedType());
-        room.setPricePerNight(request.pricePerNight());
-        room.setQuantity(request.quantity());
-        room.setCapacity(request.capacity());
-        room.setDescription(request.description());
-        room.setAmenities(amenitiesByCode(request.amenityCodes()));
+        // Get branch's city for changeQuality below
+        City city = cities.findById(branch.getCityId())
+            .orElseThrow(() -> new IllegalStateException("Branch " + branchId + " has no city."));
         
+        // For booking: Update roomsInUse's quantity (max bookings for this listing at a time)
+        try {
+            roomsInUse.changeQuantity(
+                city.getCountryCode(),
+                roomId,
+                ZoneId.of(city.getTimeZone()),
+                request.quantity(),
+                () -> mainTransactions.executeWithoutResult(status ->
+                    doRoomListingUpdate(providerId, branchId, roomId, request)) // Start updating listing DB if successful
+            );
+        // Error: current active bookings exceed new quantity
+        } catch (RoomsInUse.InUse inUse) {
+            throw new ResponseStatusException(
+                HttpStatus.CONFLICT,
+                "ROOM_HAS_UPCOMING_BOOKINGS: lower the quantity only when enough upcoming bookings finish or are cancelled."
+            );
+        }
+    }
+
+    // Helper: update the actual DB room listing
+    // Note: Runs inside its own fresh Main transaction, opened by RoomsInUse.changeQuantity callback
+    //       above once booking has confirmed the new quantity covers what's already booked.
+    private void doRoomListingUpdate(UUID providerId, UUID branchId, UUID roomId, UpdateRoomRequest request) {
+        RoomListing roomListing = roomListings.findByIdAndBranchId(roomId, branchId)
+            .orElseThrow(() -> new ResponseStatusException(
+                HttpStatus.NOT_FOUND, "Room not found."
+            ));
+        
+        roomListing.setName(request.name());
+        roomListing.setBedType(request.bedType());
+        roomListing.setPricePerNight(request.pricePerNight());
+        roomListing.setQuantity(request.quantity());
+        roomListing.setCapacity(request.capacity());
+        roomListing.setDescription(request.description());
+        roomListing.setAmenities(amenitiesByCode(request.amenityCodes()));
+
         // Assign discount package to room listing
-        applyDiscount(providerId, room.getId(), request.discountPackageId());
+        applyDiscount(providerId, roomListing.getId(), request.discountPackageId());
     }
     
     @Override

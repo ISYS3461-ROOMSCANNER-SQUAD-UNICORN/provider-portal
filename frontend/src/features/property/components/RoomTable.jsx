@@ -1,4 +1,3 @@
-import { Link } from 'react-router'
 import { Button } from './Button'
 import LoadingSkeleton from './LoadingSkeleton'
 import { RoomTableRow } from './RoomTableRow'

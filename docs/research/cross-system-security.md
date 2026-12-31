@@ -77,7 +77,7 @@ Each backend proves who it is by sending **a JWT token** with every request. The
 PP signs every booking-outcome call (BOOK-04) with its own private key. The sender is `PP_SERVICE`, the audience is `CP_SERVICE`, there is a notification permission, and the token lasts about 1 minute. CP checks it the same way as in section 2 and replies 401 if it fails.
 
 - Retries can be up to 10 minutes apart with no limit (D20), so **every attempt needs a new token**. The `eventId` and the content stay the same.
-- If CP answers 401 or 403, for example because of a key mismatch, PP treats the notice as not delivered. It keeps retrying and raises an alert after 10 failures (D20). **Ask CP** to confirm this.
+- If CP answers 401 or 403, for example because of a key mismatch, PP treats the notice as not delivered. It writes a warning in the log at the first refusal (#217) and keeps retrying (D20). **Ask CP** to confirm this.
 - The token does not sign the message body. HTTPS protects the body in transit. Adding a body hash to the token is possible but not recommended now.
 
 ## 8. How we stop the same request being processed twice

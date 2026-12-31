@@ -307,31 +307,62 @@ class DefaultPropertyService implements PropertyApi, PropertyInternalApi {
     }
 
     @Override
-    @Transactional
+    @Transactional(propagation = Propagation.NEVER)
     public void updateRoomListing(UUID providerId, UUID branchId, UUID roomId, UpdateRoomRequest request) {
         // Check if branch exists
-        branches.findByIdAndProviderId(branchId, providerId)
+        Branch branch = branches.findByIdAndProviderId(branchId, providerId)
             .orElseThrow(() -> new ResponseStatusException(
                 HttpStatus.NOT_FOUND, "Branch not found."
             ));
-        
-        // Get room listing 
-        RoomListing room = roomListings.findByIdAndBranchId(roomId, branchId)
+
+        // Check if listing exists
+        roomListings.findByIdAndBranchId(roomId, branchId)
             .orElseThrow(() -> new ResponseStatusException(
                 HttpStatus.NOT_FOUND, "Room listing not found."
             ));
         
-        // Update room listing
-        room.setName(request.name());
-        room.setBedType(request.bedType());
-        room.setPricePerNight(request.pricePerNight());
-        room.setQuantity(request.quantity());
-        room.setCapacity(request.capacity());
-        room.setDescription(request.description());
-        room.setAmenities(amenitiesByCode(request.amenityCodes()));
+        // Get branch's city for changeQuality below
+        City city = cities.findById(branch.getCityId())
+            .orElseThrow(() -> new IllegalStateException("Branch " + branchId + " has no city."));
         
+        // For booking: Update roomsInUse's quantity (max bookings for this listing at a time)
+        try {
+            roomsInUse.changeQuantity(
+                city.getCountryCode(),
+                roomId,
+                ZoneId.of(city.getTimeZone()),
+                request.quantity(),
+                () -> mainTransactions.executeWithoutResult(status ->
+                    doRoomListingUpdate(providerId, branchId, roomId, request)) // Start updating listing DB if successful
+            );
+        // Error: current active bookings exceed new quantity
+        } catch (RoomsInUse.InUse inUse) {
+            throw new ResponseStatusException(
+                HttpStatus.CONFLICT,
+                "ROOM_HAS_UPCOMING_BOOKINGS: lower the quantity only when enough upcoming bookings finish or are cancelled."
+            );
+        }
+    }
+
+    // Helper: update the actual DB room listing
+    // Note: Runs inside its own fresh Main transaction, opened by RoomsInUse.changeQuantity callback
+    //       above once booking has confirmed the new quantity covers what's already booked.
+    private void doRoomListingUpdate(UUID providerId, UUID branchId, UUID roomId, UpdateRoomRequest request) {
+        RoomListing roomListing = roomListings.findByIdAndBranchId(roomId, branchId)
+            .orElseThrow(() -> new ResponseStatusException(
+                HttpStatus.NOT_FOUND, "Room not found."
+            ));
+        
+        roomListing.setName(request.name());
+        roomListing.setBedType(request.bedType());
+        roomListing.setPricePerNight(request.pricePerNight());
+        roomListing.setQuantity(request.quantity());
+        roomListing.setCapacity(request.capacity());
+        roomListing.setDescription(request.description());
+        roomListing.setAmenities(amenitiesByCode(request.amenityCodes()));
+
         // Assign discount package to room listing
-        applyDiscount(providerId, room.getId(), request.discountPackageId());
+        applyDiscount(providerId, roomListing.getId(), request.discountPackageId());
     }
 
     @Override

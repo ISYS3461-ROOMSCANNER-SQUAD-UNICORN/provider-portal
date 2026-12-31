@@ -202,10 +202,10 @@ function ActivationSent({ registration, onUseAnotherEmail }) {
     <section className="card">
       <div className="card-body empty">
         <span className="ico" aria-hidden="true"><MailIcon /></span>
-        <h1>{registration.status === 'resent' ? 'We sent a new link' : 'Check your email'}</h1>
+        <h1>Check your email</h1>
         <p>
           {registration.status === 'resent'
-            ? <>Check <strong>{registration.email}</strong>. Older links no longer work.</>
+            ? <>Open the most recent activation email sent to <strong>{registration.email}</strong>.</>
             : <>We sent an activation link to <strong>{registration.email}</strong>. Open it within 24 hours to activate your account. You can log in after that.</>}
         </p>
         {registration.formError && <div className="alert alert-danger" role="alert">{registration.formError}</div>}

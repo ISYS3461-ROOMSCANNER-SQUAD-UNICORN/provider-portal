@@ -1,7 +1,7 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { registerAccount } from '../api/authApi.js'
+import { registerAccount, resendActivation } from '../api/authApi.js'
 import RegisterPage from './RegisterPage.jsx'
 
 vi.mock('../api/authApi.js', () => ({
@@ -39,16 +39,19 @@ describe('registration screen', () => {
     }))
   })
 
-  it('returns to a clean registration form from the activation notice', async () => {
+  it.each(['resolve', 'reject'])('keeps the new form when a pending resend settles (%s)', async outcome => {
+    const pending = Promise.withResolvers()
+    resendActivation.mockReturnValue(pending.promise)
     registerAccount.mockResolvedValue(null)
     render(<MemoryRouter><RegisterPage /></MemoryRouter>)
     fillRegistration()
     fireEvent.click(screen.getByRole('button', { name: 'Create account' }))
 
     expect(await screen.findByRole('heading', { name: 'Check your email' })).toBeInTheDocument()
-    expect(screen.getAllByRole('button', { name: 'Use another email' })).toHaveLength(1)
+    fireEvent.click(screen.getByRole('button', { name: 'Resend link' }))
     fireEvent.click(screen.getByRole('button', { name: 'Use another email' }))
 
+    await act(async () => pending[outcome](new Error('Delivery failed')))
     expect(screen.getByRole('heading', { name: 'Create your provider account' })).toBeInTheDocument()
     expect(screen.getByLabelText(/Email/)).toHaveValue('')
   })

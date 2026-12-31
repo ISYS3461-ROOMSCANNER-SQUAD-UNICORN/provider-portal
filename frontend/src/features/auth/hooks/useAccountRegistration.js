@@ -1,7 +1,8 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { registerAccount, resendActivation } from '../api/authApi.js'
 
 export default function useAccountRegistration() {
+  const resendVersion = useRef(0)
   const [status, setStatus] = useState('ready')
   const [email, setEmail] = useState('')
   const [fieldErrors, setFieldErrors] = useState({})
@@ -29,18 +30,21 @@ export default function useAccountRegistration() {
   }
 
   async function resend() {
+    const version = ++resendVersion.current
     setStatus('resending')
     setFormError('')
     try {
       await resendActivation({ email })
-      setStatus('resent')
+      if (version === resendVersion.current) setStatus('resent')
     } catch (error) {
+      if (version !== resendVersion.current) return
       setFormError(error.message || 'We could not send a new link. Try again.')
       setStatus('sent')
     }
   }
 
   function reset() {
+    resendVersion.current++
     setStatus('ready')
     setEmail('')
     setFieldErrors({})

@@ -54,7 +54,7 @@ describe('login screen', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Log in' }))
     fireEvent.click(await screen.findByRole('button', { name: 'Resend activation link' }))
 
-    expect(await screen.findByText('We sent a new link. Check your email.')).toBeInTheDocument()
+    expect(await screen.findByText('Check your inbox for your most recent activation email.')).toBeInTheDocument()
     expect(resendActivation).toHaveBeenCalledWith({ email: 'frontdesk@example.com' })
   })
 

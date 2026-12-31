@@ -28,7 +28,7 @@ describe('activation screen', () => {
     render(<MemoryRouter initialEntries={['/activate?token=expired-token']}><ActivatePage /></MemoryRouter>)
 
     fireEvent.click(await screen.findByRole('button', { name: 'Send a new link' }))
-    expect(await screen.findByRole('heading', { name: 'We sent a new link' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Check your email' })).toBeInTheDocument()
     expect(resendActivation).toHaveBeenCalledWith({ activationToken: 'expired-token' })
   })
 })

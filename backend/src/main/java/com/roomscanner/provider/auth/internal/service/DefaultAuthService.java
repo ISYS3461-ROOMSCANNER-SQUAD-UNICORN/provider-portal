@@ -18,6 +18,8 @@ import org.springframework.data.redis.core.ZSetOperations;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.transaction.annotation.Transactional;
 import com.google.i18n.phonenumbers.NumberParseException;
 import com.google.i18n.phonenumbers.PhoneNumberUtil;
@@ -42,6 +44,7 @@ class DefaultAuthService implements AuthApi {
     private static final Set<String> ISO_COUNTRIES = Set.of(Locale.getISOCountries());
     private static final SecureRandom RANDOM = new SecureRandom();
 
+    private final TransactionTemplate transactions;
     private final ProviderAccountRepository accounts;
     private final ActivationEmailSender emailSender;
     private final PasswordEncoder passwordEncoder;
@@ -53,7 +56,8 @@ class DefaultAuthService implements AuthApi {
     DefaultAuthService(ProviderAccountRepository accounts, ActivationEmailSender emailSender,
             PasswordEncoder passwordEncoder, Clock authClock,
             @Qualifier("loginRedisTemplate") StringRedisTemplate loginRedis,
-            AuthTokenService tokenService) {
+            AuthTokenService tokenService, @Qualifier("transactionManager") PlatformTransactionManager manager) {
+        this.transactions = new TransactionTemplate(manager);
         this.accounts = accounts;
         this.emailSender = emailSender;
         this.passwordEncoder = passwordEncoder;
@@ -63,20 +67,22 @@ class DefaultAuthService implements AuthApi {
     }
 
     @Override
-    @Transactional
     public void register(RegisterAccountRequest request) {
         String email = request.email().strip().toLowerCase(Locale.ROOT);
-        accounts.findByEmail(email).ifPresent(old -> {
-            if (!isPending(old) || old.getActivationExpiresAt().isAfter(Instant.now(clock))) throw emailTaken();
-            remove(old);
-        });
+        String token = newActivationToken();
+        transactions.executeWithoutResult(status -> register(request, email, token));
+        emailSender.send(email, token);
+    }
 
+    private void register(RegisterAccountRequest request, String email, String token) {
         String phone = normalizePhone(request.phone());
-        // An account nobody activated must not block its phone, for example after a typo in the email.
-        accounts.findByPhone(phone).ifPresent(old -> {
+        var matches = accounts.findByEmailOrPhoneOrderById(email, phone);
+        for (var old : matches) {
+            if (old.getEmail().equals(email)
+                    && (!isPending(old) || old.getActivationExpiresAt().isAfter(Instant.now(clock)))) throw emailTaken();
             if (!isPending(old)) throw phoneTaken();
             remove(old);
-        });
+        }
 
         String country = request.countryOfResidence().strip().toUpperCase(Locale.ROOT);
         if (!ISO_COUNTRIES.contains(country)) {
@@ -86,7 +92,6 @@ class DefaultAuthService implements AuthApi {
             throw new InvalidFieldException("repeatPassword", "Passwords don't match. Type the same password again.");
         }
 
-        String token = newActivationToken();
         Instant now = Instant.now(clock);
         var account = new ProviderAccount();
         account.register(UUID.randomUUID(), email, phone, country, request.companyName().strip(),
@@ -99,7 +104,6 @@ class DefaultAuthService implements AuthApi {
             throw sameMoment.getCause() instanceof ConstraintViolationException unique
                     && "provider_account_phone_key".equals(unique.getConstraintName()) ? phoneTaken() : emailTaken();
         }
-        emailSender.send(email, token);
     }
 
     @Override
@@ -118,8 +122,13 @@ class DefaultAuthService implements AuthApi {
     }
 
     @Override
-    @Transactional
     public void resendActivation(ActivationResendRequest request) {
+        String token = newActivationToken();
+        String email = transactions.execute(status -> replaceActivationToken(request, token));
+        if (email != null) emailSender.send(email, token);
+    }
+
+    private String replaceActivationToken(ActivationResendRequest request, String token) {
         boolean hasEmail = request.email() != null && !request.email().isBlank();
         boolean hasToken = request.activationToken() != null && !request.activationToken().isBlank();
         if (hasEmail == hasToken) {
@@ -129,7 +138,7 @@ class DefaultAuthService implements AuthApi {
         ProviderAccount account;
         if (hasEmail) {
             String email = request.email().strip().toLowerCase(Locale.ROOT);
-            account = accounts.findByEmail(email).orElse(null);
+            account = accounts.findLockedByEmail(email).orElse(null);
         } else {
             account = accounts.findByActivationTokenHash(hashToken(request.activationToken())).orElse(null);
             if (account == null || !isPending(account)) {
@@ -137,17 +146,16 @@ class DefaultAuthService implements AuthApi {
             }
         }
         if (account == null || !isPending(account)) {
-            return;
+            return null;
         }
 
         Instant now = Instant.now(clock);
         // The last link is less than a minute old and still works, so don't flood the mailbox.
-        if (account.getActivationExpiresAt().isAfter(now.plus(ACTIVATION_LIFETIME).minus(RESEND_WAIT))) return;
+        if (account.getActivationExpiresAt().isAfter(now.plus(ACTIVATION_LIFETIME).minus(RESEND_WAIT))) return null;
 
-        String token = newActivationToken();
         account.replaceActivationToken(hashToken(token), now.plus(ACTIVATION_LIFETIME));
         accounts.saveAndFlush(account);
-        emailSender.send(account.getEmail(), token);
+        return account.getEmail();
     }
 
     /** Not transactional: checking a password and asking Redis must not hold a database connection. */

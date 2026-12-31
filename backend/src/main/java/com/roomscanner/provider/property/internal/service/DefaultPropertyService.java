@@ -342,7 +342,7 @@ class DefaultPropertyService implements PropertyApi, PropertyInternalApi {
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Branch not found."));
 
         // Get RoomListing object for archiving
-        RoomListing roomListing = roomListings.findByIdAndBranchId(roomId, branchId)
+        roomListings.findByIdAndBranchId(roomId, branchId)
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Room listing not found."));
 
         City city = cities.findById(branch.getCityId())
@@ -356,7 +356,7 @@ class DefaultPropertyService implements PropertyApi, PropertyInternalApi {
                 ZoneId.of(city.getTimeZone()),
                 0,
                 () -> mainTransactions.executeWithoutResult( // Runs doArchive as a transaction
-                            status -> doArchive(branchId, roomListing)) // Callback: start archiving if successful
+                            status -> doArchiveRoomListing(branchId, roomId)) // Callback: start archiving if successful
             );
         // Error: Exists active bookings for this listing
         } catch (RoomsInUse.InUse inUse) {
@@ -370,7 +370,11 @@ class DefaultPropertyService implements PropertyApi, PropertyInternalApi {
     // Helper: Perform actual room listing archival
     // Note: Runs inside Main transaction, opened by RoomsInUse.changeQuantity callback
     //       above once booking has confirmed the room is free to archive.
-    private void doArchive(UUID branchId, RoomListing roomListing) {
+    private void doArchiveRoomListing(UUID branchId, UUID roomId) {
+        // Get room listing
+        RoomListing roomListing = roomListings.findByIdAndBranchId(roomId, branchId)
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Room listing not found."));
+
         // Get room photo entries
         List<RoomImage> photos = roomImages.findByRoomIdOrderBySortOrderAsc(roomListing.getId());
 

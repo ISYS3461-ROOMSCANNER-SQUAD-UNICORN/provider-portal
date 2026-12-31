@@ -614,7 +614,7 @@ Right now each uses a different set of fields, and none include what CP needs fo
 
 - **BOOK-01:** if CP times out, it resends with the same request ID. Same ID and same details → the stored answer. Same ID, different details → `409 DUPLICATE_REQUEST_CONFLICT`. This also holds when the first try ended in money back, so a resend never pays out twice.
 - **One payment, one booking:** a payment already used → the stored answer for the same request, otherwise `409 PAYMENT_ALREADY_USED`.
-- **Cancel (BOOK-03):** the booking stores CP's cancel request ID (unique). A resend gets the same result; different details → `409`.
+- **Cancel (BOOK-03):** the booking stores CP's cancel request ID (unique across both countries' databases). A resend gets the same result; different details → `409`.
 - These checks run inside the room's lock where it matters, so two copies of one request can't both get through.
 
 **Decide with:** CP (they need to know to reuse the request ID on retry)
@@ -645,6 +645,8 @@ Right now each uses a different set of fields, and none include what CP needs fo
 - Both are in contract v0.5.
 
 **🔄 Update (21 Dec 2026, built in #144):** the sender checks for due notices every second instead of sending inside the save, so CP still hears within about a second. Both backend copies run it; the copy that takes a notice holds it for 5 minutes, so the other skips it and the notice sender does not need ShedLock. If a copy stops right after CP accepts, the notice is sent again and CP ignores the repeat by its ID.
+
+**🔄 Update (30 Dec 2026, built in #217):** if CP answers 401 or 403, our key or pass is wrong and waiting won't fix it, so the team is told at the first refusal instead of after 10 failures. It warns when refusals start, not on every try. PP keeps trying with the same gaps.
 
 **Decide with:** CP
 

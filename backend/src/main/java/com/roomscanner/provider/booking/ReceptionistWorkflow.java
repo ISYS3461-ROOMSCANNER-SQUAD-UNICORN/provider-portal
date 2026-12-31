@@ -7,7 +7,8 @@ import java.util.List;
 import java.util.UUID;
 
 public interface ReceptionistWorkflow {
-    enum Decision { APPROVE, DECLINE }
+    /** DECLINE is for a waiting booking, CANCEL for an approved one. */
+    enum Decision { APPROVE, DECLINE, CANCEL }
 
     enum Tab { WAITING, APPROVED, CANCELLED, PAST, ARCHIVED }
 

@@ -74,10 +74,13 @@ class RoomListingController {
         internalProperty.updateRoomListing(provider(principal), branchId, roomListingId, request);
     }
 
-    // // TODO: should answer 409 ROOM_HAS_UPCOMING_BOOKINGS once booking is implemented (see service).
-    // @PostMapping("/{roomId}/archive")
-    // @ResponseStatus(HttpStatus.NO_CONTENT)
-    // void archiveRoom(@PathVariable UUID branchId, @PathVariable UUID roomId) {
-    //     internalProperty.archiveRoom(provider(principal), branchId, roomId);
-    // }
+    @PostMapping("/{roomListingId}/archive")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void archiveRoomListing(
+        Principal principal,
+        @PathVariable UUID branchId, 
+        @PathVariable UUID roomListingId
+    ) {
+        internalProperty.archiveRoomListing(provider(principal), branchId, roomListingId);
+    }
 }

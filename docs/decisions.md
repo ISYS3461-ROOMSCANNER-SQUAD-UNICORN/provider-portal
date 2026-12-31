@@ -646,6 +646,8 @@ Right now each uses a different set of fields, and none include what CP needs fo
 
 **🔄 Update (21 Dec 2026, built in #144):** the sender checks for due notices every second instead of sending inside the save, so CP still hears within about a second. Both backend copies run it; the copy that takes a notice holds it for 5 minutes, so the other skips it and the notice sender does not need ShedLock. If a copy stops right after CP accepts, the notice is sent again and CP ignores the repeat by its ID.
 
+**🔄 Update (30 Dec 2026, built in #217):** if CP answers 401 or 403, our key or pass is wrong and waiting won't fix it, so the team is told at the first refusal instead of after 10 failures. It warns when refusals start, not on every try. PP keeps trying with the same gaps.
+
 **Decide with:** CP
 
 ---

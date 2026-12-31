@@ -1,6 +1,7 @@
 package com.roomscanner.provider.booking.internal.controller;
 
 import com.roomscanner.provider.booking.CustomerBookings;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Positive;
 import java.util.UUID;
@@ -9,6 +10,8 @@ import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
@@ -28,6 +31,12 @@ class CustomerBookingController {
         return bookings.find(customerId, bookingId).orElseThrow(NotFound::new);
     }
 
+    @PostMapping("/partner/v1/bookings/{bookingId}/cancellation-requests")
+    CustomerBookings.Detail cancel(@PathVariable String bookingId,
+                                   @Valid @RequestBody CustomerBookings.CancelRequest request) {
+        return bookings.cancel(bookingId, request).orElseThrow(NotFound::new);
+    }
+
     @GetMapping("/partner/v1/customers/{customerId}/bookings")
     CustomerBookings.Page list(@PathVariable @NotBlank String customerId,
                                @RequestParam(required = false) UUID providerId,
@@ -43,6 +52,20 @@ class CustomerBookingController {
     @ResponseStatus(HttpStatus.NOT_FOUND)
     Error notFound() {
         return new Error("BOOKING_NOT_FOUND", "No booking was found in the authorized customer scope.", UUID.randomUUID());
+    }
+
+    @ExceptionHandler(CustomerBookings.NotCancellable.class)
+    @ResponseStatus(HttpStatus.UNPROCESSABLE_ENTITY)
+    Error notCancellable() {
+        return new Error("BOOKING_NOT_CANCELLABLE",
+                "Customers can cancel only before the check-in date, and only once.", UUID.randomUUID());
+    }
+
+    @ExceptionHandler(CustomerBookings.CancelRequestConflict.class)
+    @ResponseStatus(HttpStatus.CONFLICT)
+    Error conflict() {
+        return new Error("DUPLICATE_REQUEST_CONFLICT",
+                "This requestId was already used with different details.", UUID.randomUUID());
     }
 
     @ExceptionHandler({CustomerBookings.InvalidCursor.class, MethodArgumentTypeMismatchException.class,

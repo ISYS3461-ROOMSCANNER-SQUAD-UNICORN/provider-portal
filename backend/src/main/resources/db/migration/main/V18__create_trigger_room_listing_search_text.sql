@@ -45,6 +45,7 @@ BEGIN
                 WHEN 'MOTEL_HOSTEL' THEN 'motel hostel'
                 WHEN 'HOMESTAY' THEN 'homestay home stay'
                 ELSE ''
+            END
             ), 'C')
 
         -- Amenities
@@ -60,11 +61,7 @@ $$ LANGUAGE plpgsql;
 
 -- Trigger 1: inserts / updates in table room_listing (on specific columns)
 CREATE TRIGGER room_listing_search_text_trigger 
-    BEFORE INSERT OR UPDATE OF
-        name,
-        description,
-        bed_type,
-        provider_category
+    BEFORE INSERT OR UPDATE 
     ON room_listing FOR EACH ROW EXECUTE PROCEDURE room_listing_search_text_update();
 
 
@@ -77,7 +74,8 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql;
 
-CREATE TRIGGER room_amenity_join_room_listing_trigger AFTER INSERT OR UPDATE OR DELETE
+CREATE TRIGGER room_amenity_join_room_listing_trigger 
+    AFTER INSERT OR UPDATE OR DELETE
     ON room_amenity FOR EACH ROW EXECUTE PROCEDURE room_amenity_join_room_listing();
 
 -- Trigger 3: branch name updates in table branch
@@ -96,7 +94,7 @@ CREATE TRIGGER branch_join_room_listings_trigger AFTER UPDATE
     ON branch FOR EACH ROW EXECUTE PROCEDURE branch_join_room_listings();
 
 -- Trigger 4: company name updates in table provider_account
-CREATE FUNCTION provider_account_touch_room_listings() RETURNS trigger AS $$
+CREATE FUNCTION provider_account_join_room_listings() RETURNS trigger AS $$
 BEGIN
     IF NEW.company_name IS DISTINCT FROM OLD.company_name THEN
         -- Indirectly activate trigger 1
@@ -107,5 +105,6 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql;
 
-CREATE TRIGGER provider_account_touch_room_listings_trigger AFTER UPDATE
-    ON provider_account FOR EACH ROW EXECUTE PROCEDURE provider_account_touch_room_listings();
+CREATE TRIGGER provider_account_join_room_listings_trigger 
+    AFTER UPDATE
+    ON provider_account FOR EACH ROW EXECUTE PROCEDURE provider_account_join_room_listings();

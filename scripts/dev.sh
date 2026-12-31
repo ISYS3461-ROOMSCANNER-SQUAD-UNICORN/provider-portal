@@ -17,15 +17,22 @@ if ! grep -q '^PAYPAL_KEYS_SECRET=.' .env; then
     printf '\nPAYPAL_KEYS_SECRET=%s\n' "$(openssl rand -base64 32)" >> .env
     printf '%s\n' "Added a local-only secret for encrypting hotels' PayPal keys to .env."
 fi
-if ! grep -q '^AUTH_JWE_KEY=.\{32\}' .env; then
-    printf '\nAUTH_JWE_KEY=%s\n' "$(openssl rand -base64 32)" >> .env
-    printf '%s\n' "Added a local-only key for encrypting login tokens to .env."
-fi
 docker info >/dev/null 2>&1 || {
     printf '%s\n' "Start Docker Desktop, then run this command again." >&2
     exit 1
 }
 # Compose parses .env quoting/interpolation. Never source .env as shell commands.
+login_key=$(docker compose config --environment | sed -n 's/^AUTH_JWE_KEY=//p' | tr -d '\r')
+# Java accepts standard base64 with or without its final padding character.
+if ! printf '%s\n' "$login_key" | grep -Eq '^[A-Za-z0-9+/]{43}=?$'; then
+    if [ "${AUTH_JWE_KEY+x}" = x ]; then
+        printf '%s\n' "AUTH_JWE_KEY in your shell overrides .env. Unset it or set it to 32 bytes in base64." >&2
+        exit 1
+    fi
+    login_key=$(openssl rand -base64 32)
+    printf '\nAUTH_JWE_KEY=%s\n' "$login_key" >> .env
+    printf '%s\n' "Added a local-only key for encrypting login tokens to .env."
+fi
 mock_enabled=$(docker compose config --environment | sed -n 's/^CP_MOCK_ENABLED=//p')
 case "${mock_enabled:-false}" in
     true)

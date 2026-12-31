@@ -1,5 +1,6 @@
 package com.roomscanner.provider.property.internal.service;
 
+import java.time.ZoneId;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
@@ -7,11 +8,16 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.Map;
 
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.web.server.ResponseStatusException;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.roomscanner.provider.discount.DiscountApi;
 import com.roomscanner.provider.discount.DiscountSummary;
 import com.roomscanner.provider.property.AmenitySummary;
@@ -22,9 +28,12 @@ import com.roomscanner.provider.property.CitySummary;
 import com.roomscanner.provider.property.CountrySummary;
 import com.roomscanner.provider.property.PropertyApi;
 import com.roomscanner.provider.property.RoomListingSummary;
+import com.roomscanner.provider.property.RoomsInUse;
 import com.roomscanner.provider.property.internal.domain.Amenity;
+import com.roomscanner.provider.property.internal.domain.ArchivedRoomListing;
 import com.roomscanner.provider.property.internal.domain.Branch;
 import com.roomscanner.provider.property.internal.domain.City;
+import com.roomscanner.provider.property.internal.domain.RoomImage;
 import com.roomscanner.provider.property.internal.domain.RoomListing;
 import com.roomscanner.provider.property.internal.dto.BranchInternalSummary;
 import com.roomscanner.provider.property.internal.dto.CreateBranchRequest;
@@ -33,10 +42,12 @@ import com.roomscanner.provider.property.internal.dto.RoomListingInternalSummary
 import com.roomscanner.provider.property.internal.dto.UpdateBranchRequest;
 import com.roomscanner.provider.property.internal.dto.UpdateRoomRequest;
 import com.roomscanner.provider.property.internal.repository.AmenityRepository;
+import com.roomscanner.provider.property.internal.repository.ArchivedRoomRepository;
 import com.roomscanner.provider.property.internal.repository.BranchRepository;
 import com.roomscanner.provider.property.internal.repository.BranchSearchRepository;
 import com.roomscanner.provider.property.internal.repository.CityRepository;
 import com.roomscanner.provider.property.internal.repository.CountryRepository;
+import com.roomscanner.provider.property.internal.repository.RoomImageRepository;
 import com.roomscanner.provider.property.internal.repository.RoomListingReader;
 import com.roomscanner.provider.property.internal.repository.RoomListingRepository;
 import com.roomscanner.provider.property.internal.serviceInterface.PropertyInternalApi;
@@ -51,10 +62,16 @@ class DefaultPropertyService implements PropertyApi, PropertyInternalApi {
     private final BranchRepository branches;
     private final AmenityRepository amenities;
     private final RoomListingRepository roomListings;
+    private final ArchivedRoomRepository archivedRoomListings;
+    private final RoomImageRepository roomImages;
     private final DiscountApi discountApi;
+    private final ObjectMapper json;
 
     private final BranchSearchRepository branchSearch;
     private final RoomListingReader rooms;
+
+    private final RoomsInUse roomsInUse;
+    private final TransactionTemplate mainTransactions;
 
     DefaultPropertyService(
         CountryRepository countries,
@@ -62,20 +79,32 @@ class DefaultPropertyService implements PropertyApi, PropertyInternalApi {
         BranchRepository branches,
         AmenityRepository amenities,
         RoomListingRepository roomListings,
+        ArchivedRoomRepository archivedRoomListings,
+        RoomImageRepository roomImages,
         DiscountApi discountApi,
+        ObjectMapper json,
 
         BranchSearchRepository branchSearch,
-        RoomListingReader rooms
+        RoomListingReader rooms,
+
+        RoomsInUse roomsInUse,
+        @Qualifier("transactionManager") PlatformTransactionManager mainTransactionManager
     ) {
         this.countries = countries;
         this.cities = cities;
         this.branches = branches;
         this.amenities = amenities;
         this.roomListings = roomListings;
+        this.archivedRoomListings = archivedRoomListings;
+        this.roomImages = roomImages;
         this.discountApi = discountApi;
+        this.json = json;
 
         this.branchSearch = branchSearch;
         this.rooms = rooms;
+
+        this.roomsInUse = roomsInUse;
+        this.mainTransactions = new TransactionTemplate(mainTransactionManager);
     }
 
     // --- Country ---
@@ -289,7 +318,7 @@ class DefaultPropertyService implements PropertyApi, PropertyInternalApi {
         // Get room listing 
         RoomListing room = roomListings.findByIdAndBranchId(roomId, branchId)
             .orElseThrow(() -> new ResponseStatusException(
-                HttpStatus.NOT_FOUND, "Room not found."
+                HttpStatus.NOT_FOUND, "Room listing not found."
             ));
         
         // Update room listing
@@ -303,6 +332,69 @@ class DefaultPropertyService implements PropertyApi, PropertyInternalApi {
         
         // Assign discount package to room listing
         applyDiscount(providerId, room.getId(), request.discountPackageId());
+    }
+
+    @Override
+    @Transactional(propagation = Propagation.NEVER)
+    public void archiveRoomListing(UUID providerId, UUID branchId, UUID roomId) {
+        // Validate branch ID
+        Branch branch = branches.findByIdAndProviderId(branchId, providerId)
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Branch not found."));
+
+        // Get RoomListing object for archiving
+        RoomListing roomListing = roomListings.findByIdAndBranchId(roomId, branchId)
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Room listing not found."));
+
+        City city = cities.findById(branch.getCityId())
+            .orElseThrow(() -> new IllegalStateException("Branch " + branchId + " has no city."));
+
+        // Change quantity of roomsInUse to 0 to lock / prevent booking for archiving
+        try {
+            roomsInUse.changeQuantity(
+                city.getCountryCode(),
+                roomId,
+                ZoneId.of(city.getTimeZone()),
+                0,
+                () -> mainTransactions.executeWithoutResult( // Runs doArchive as a transaction
+                            status -> doArchive(branchId, roomListing)) // Callback: start archiving if successful
+            );
+        // Error: Exists active bookings for this listing
+        } catch (RoomsInUse.InUse inUse) {
+            throw new ResponseStatusException(
+                HttpStatus.CONFLICT,
+                "ROOM_HAS_UPCOMING_BOOKINGS: cancel or finish upcoming bookings before archiving this room."
+            );
+        }
+    }
+
+    // Helper: Perform actual room listing archival
+    // Note: Runs inside Main transaction, opened by RoomsInUse.changeQuantity callback
+    //       above once booking has confirmed the room is free to archive.
+    private void doArchive(UUID branchId, RoomListing roomListing) {
+        // Get room photo entries
+        List<RoomImage> photos = roomImages.findByRoomIdOrderBySortOrderAsc(roomListing.getId());
+
+        // Write to room listing archive
+        archivedRoomListings.save(new ArchivedRoomListing(
+            roomListing.getBranchId(),
+            roomListing.getName(),
+            roomListing.getBedType(),
+            roomListing.getQuantity(),
+            roomListing.getCapacity(),
+            roomListing.getPricePerNight(),
+            roomListing.getCurrency(),
+            roomListing.getDescription(),
+            json.valueToTree(roomListing.getAmenities().stream().map(Amenity::getCode).toList()),
+            json.valueToTree(photos.stream().map(RoomImage::getFilePath).toList()),
+            roomListing.getCreatedAt()
+        ));
+
+        // Clear the room listing - discount 
+        discountApi.clearRoomDiscount(roomListing.getId());
+        
+        roomImages.deleteAll(photos);
+        roomListing.setAmenities(Set.of()); // clears room_amenity rows so the room_listing row can be deleted
+        roomListings.delete(roomListing);
     }
     
     @Override

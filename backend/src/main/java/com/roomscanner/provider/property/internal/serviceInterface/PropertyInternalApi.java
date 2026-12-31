@@ -24,4 +24,5 @@ public interface PropertyInternalApi {
     Optional<RoomListingInternalSummary> roomListingByIdForBranch(UUID providerId, UUID branchId, UUID roomListingId);
     void createRoomListing(UUID providerId, UUID branchId, CreateRoomRequest request);
     void updateRoomListing(UUID providerId, UUID branchId, UUID roomListingId, UpdateRoomRequest request);
+    void archiveRoomListing(UUID providerId, UUID branchId, UUID roomListingId);
 }

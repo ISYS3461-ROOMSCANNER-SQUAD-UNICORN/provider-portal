@@ -35,7 +35,7 @@ export default function LoginPage() {
               <div className="alert alert-danger" role="alert">Something went wrong on our side. Please try again.</div>
             )}
             {status === 'resent' && (
-              <p className="alert" role="status">We sent a new link. Check your email.</p>
+              <p className="alert" role="status">Check your inbox for your most recent activation email.</p>
             )}
             <form className="form" onSubmit={submit} noValidate>
               <div className="field">

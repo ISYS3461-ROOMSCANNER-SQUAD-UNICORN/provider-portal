@@ -44,8 +44,8 @@ export default function ActivatePage() {
               </>}
               {activation.status === 'resent' && <>
                 <span className="ico" aria-hidden="true"><MailIcon /></span>
-                <h1>We sent a new link</h1>
-                <p>Check your email. Older links no longer work.</p>
+                <h1>Check your email</h1>
+                <p>Open your most recent activation email.</p>
               </>}
               {activation.status === 'error' && <>
                 <span className="ico" aria-hidden="true"><AlertIcon /></span>

@@ -55,15 +55,6 @@ const MOCK_LISTINGS = [
   },
 ]
 
-// Every call sends JSON.
-function jsonBody(method, body) {
-  return {
-    method,
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
-  }
-}
-
 // All rooms of one branch
 export function loadRoomListings(branchId, signal) {
   if (USE_MOCK) {

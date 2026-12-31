@@ -1,6 +1,5 @@
 import { Link } from 'react-router'
 import { Archive, Pencil } from 'lucide-react'
-import { Button } from './Button'
 
 const BED_TYPE_LABELS = {
   BUNK_BED: 'Bunk',

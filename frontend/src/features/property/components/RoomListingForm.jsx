@@ -177,7 +177,7 @@ export function RoomListingForm() {
       </Card>
       
       {/* Input: Room photos */}
-      {/* <Card title="Photos">
+      <Card title="Photos (WIP)">
         <label className="flex cursor-pointer flex-col items-center gap-2 rounded-[10px] border-2 border-dashed border-gray-300 px-4 py-8 text-center">
           <span>Choose photos</span>
           <span className="text-sm text-gray-500">JPG, PNG or WebP. The first photo is the cover.</span>
@@ -205,7 +205,7 @@ export function RoomListingForm() {
             ))}
           </ul>
         )}
-      </Card> */}
+      </Card>
       
       {/* Input: Amenities */}
       <Card title="Amenities">
@@ -230,7 +230,7 @@ export function RoomListingForm() {
       </Card>
       
       {/* Input: Discount package */}
-      <Card title="Discount">
+      <Card title="Discount (WIP)">
         <FormField id="discountPackageId" label="Discount package" hint="Only Premium customers get the discount.">
           <select
             id="discountPackageId"

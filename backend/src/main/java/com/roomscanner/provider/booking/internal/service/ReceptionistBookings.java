@@ -1,7 +1,5 @@
 package com.roomscanner.provider.booking.internal.service;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.roomscanner.provider.booking.CustomerBookings.Detail;
 import com.roomscanner.provider.booking.ReceptionistWorkflow;
 import com.roomscanner.provider.booking.internal.repository.BookingDatabase;
@@ -11,7 +9,6 @@ import com.roomscanner.provider.property.BranchLocations;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
-import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -30,14 +27,14 @@ class ReceptionistBookings implements ReceptionistWorkflow {
     private final BookingShardRouter shards;
     private final CustomerBookingStore bookings;
     private final BranchLocations locations;
-    private final ObjectMapper json;
+    private final BookingChanges changes;
 
     public ReceptionistBookings(BookingShardRouter shards, CustomerBookingStore bookings,
-                               BranchLocations locations, ObjectMapper json) {
+                               BranchLocations locations, BookingChanges changes) {
         this.shards = shards;
         this.bookings = bookings;
         this.locations = locations;
-        this.json = json;
+        this.changes = changes;
     }
 
     public Detail get(UUID provider, String id) {
@@ -97,40 +94,24 @@ class ReceptionistBookings implements ReceptionistWorkflow {
         return shard.write(db -> {
             lockBooking(db, provider, id);
             var before = detail(db, provider, id);
-            boolean decline = decision == Decision.DECLINE;
-            String status = decline ? "CANCELLED" : "CONFIRMED";
             var booking = before.booking();
-            if (status.equals(booking.bookingStatus())
-                    && (!decline || "RECEPTIONIST".equals(booking.cancelledBy()))) return before;
-            if (!"PENDING_RECEPTIONIST".equals(booking.bookingStatus())) {
+            boolean alreadyDone = switch (decision) {
+                case APPROVE -> "CONFIRMED".equals(booking.bookingStatus());
+                case DECLINE, CANCEL -> "RECEPTIONIST".equals(booking.cancelledBy());
+            };
+            if (alreadyDone) return before;
+
+            String requiredStatus = decision == Decision.CANCEL ? "CONFIRMED" : "PENDING_RECEPTIONIST";
+            if (!requiredStatus.equals(booking.bookingStatus())) {
                 throw new ResponseStatusException(HttpStatus.CONFLICT, "Booking already decided");
             }
-            db.update("""
-                    UPDATE booking.booking SET status = ?, cancelled_by = ?, decided_at = statement_timestamp(),
-                        updated_at = statement_timestamp(), version = version + 1 WHERE id = ?
-                    """, status, decline ? "RECEPTIONIST" : null, id);
-            if (decline) {
-                db.update("""
-                        INSERT INTO booking.return_payout (id, quote_id, booking_id, payment_reference,
-                            attempt_no, amount, currency, payer_paypal_account_id)
-                        SELECT ?, quote_id, id, payment_reference, 1, total_paid, currency, payer_paypal_account_id
-                        FROM booking.booking WHERE id = ?
-                        """, shard.newId(), id);
+            // A waiting booking can be declined at any time; an approved one only until check-in (D06).
+            if (decision == Decision.CANCEL && !before.beforeCheckIn()) {
+                throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY,
+                        "Approved bookings can only be cancelled before the check-in date");
             }
-            var after = detail(db, provider, id);
-            var event = UUID.randomUUID();
-            String type = decline ? "BOOKING_CANCELLED" : "BOOKING_CONFIRMED";
-            var payload = json.createObjectNode().put("eventId", event.toString()).put("eventType", type)
-                    .put("occurredAt", Instant.now().truncatedTo(ChronoUnit.MILLIS).toString()).putNull("returnPayout");
-            ObjectNode bookingPayload = json.valueToTree(after);
-            bookingPayload.put("createdAt", after.booking().createdAt().truncatedTo(ChronoUnit.MILLIS).toString());
-            bookingPayload.put("updatedAt", after.booking().updatedAt().truncatedTo(ChronoUnit.MILLIS).toString());
-            payload.set("booking", bookingPayload);
-            db.update("""
-                    INSERT INTO booking.outgoing_message (id, type, booking_id, quote_id, payload)
-                    VALUES (?, ?, ?, ?, ?::jsonb)
-                    """, event, type, id, booking.quoteId(), payload.toString());
-            return after;
+            if (decision == Decision.APPROVE) return changes.confirm(db, before);
+            return changes.cancel(shard, db, before, "RECEPTIONIST");
         });
     }
 

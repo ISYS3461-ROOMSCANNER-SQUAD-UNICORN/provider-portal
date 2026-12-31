@@ -2,10 +2,15 @@ package com.roomscanner.provider;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.roomscanner.provider.booking.internal.repository.BookingShardRouter;
+import com.roomscanner.provider.property.RoomsInUse;
 import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.sql.Timestamp;
+import java.util.HashMap;
 import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.Executors;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -22,9 +27,13 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.hamcrest.Matchers.nullValue;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @SpringBootTest
@@ -36,6 +45,7 @@ class CustomerBookingTests extends SignedCpTestSupport {
     @Autowired MockMvc mvc;
     @Autowired ObjectMapper json;
     @Autowired BookingShardRouter router;
+    @Autowired RoomsInUse rooms;
     @Autowired @Qualifier("mainJdbcTemplate") JdbcTemplate main;
     final String owner = UUID.randomUUID().toString();
     final UUID provider = UUID.randomUUID();
@@ -244,5 +254,205 @@ class CustomerBookingTests extends SignedCpTestSupport {
                     .isEqualTo(decline ? 1 : 0);
             return null;
         });
+    }
+
+    /** A booking whose check-in is this many days after today. New York and Toronto share one clock. */
+    private String stay(String country, String status, int daysUntilCheckIn) {
+        String id = seed(country, owner, provider, 0);
+        router.forId(id).write(db -> db.update("UPDATE booking.booking SET status = ? WHERE id = ?", status, id));
+        setCheckIn(id, LocalDate.now(ZoneId.of("America/Toronto")).plusDays(daysUntilCheckIn));
+        return id;
+    }
+
+    private void setCheckIn(String id, LocalDate checkIn) {
+        router.forId(id).write(db -> db.update("UPDATE booking.booking SET check_in = ?, check_out = ? WHERE id = ?",
+                checkIn, checkIn.plusDays(2), id));
+    }
+
+    private MockHttpServletRequestBuilder cancel(String id, String customer, String requestId, String reason) throws Exception {
+        var body = new HashMap<String, String>(); // Map.of refuses the null reason
+        body.put("customerId", customer);
+        body.put("requestId", requestId);
+        body.put("reason", reason);
+        return post("/partner/v1/bookings/{id}/cancellation-requests", id).header("Authorization", cpAuthorization())
+                .contentType("application/json").content(json.writeValueAsBytes(body));
+    }
+
+    private void assertRefundsAndNotices(String id, int expected) {
+        for (String table : List.of("return_payout", "outgoing_message")) {
+            int saved = router.forId(id).read(db -> db.queryForObject(
+                    "SELECT count(*) FROM booking." + table + " WHERE booking_id = ?", Integer.class, id));
+            assertThat(saved).as(table).isEqualTo(expected);
+        }
+    }
+
+    @ParameterizedTest
+    @CsvSource({"US, PENDING", "CA, CONFIRMED"})
+    void customerCancelSavesTheRefundAndNoticeAndFreesTheRoom(String country, String status) throws Exception {
+        String id = stay(country, status, 1);
+        var row = router.forId(id).read(db -> db.queryForMap(
+                "SELECT room_id, check_in, check_out, payment_reference FROM booking.booking WHERE id = ?", id));
+        var room = (UUID) row.get("room_id");
+        var from = ((java.sql.Date) row.get("check_in")).toLocalDate();
+        var to = ((java.sql.Date) row.get("check_out")).toLocalDate();
+        assertThat(rooms.freeRooms(country, room, from, to, 1)).isZero();
+
+        mvc.perform(cancel(id, owner, id, "Change of plans")).andExpect(status().isOk())
+                .andExpect(jsonPath("$.bookingId").value(id))
+                .andExpect(jsonPath("$.bookingStatus").value("CANCELLED"))
+                .andExpect(jsonPath("$.cancelledBy").value("CUSTOMER"))
+                .andExpect(jsonPath("$.paymentStatus").value("CAPTURED"))
+                .andExpect(jsonPath("$.returnPayoutStatus").value("PENDING"))
+                .andExpect(jsonPath("$.version").value(2));
+
+        assertThat(rooms.freeRooms(country, room, from, to, 1)).isEqualTo(1);
+        router.forId(id).read(db -> {
+            assertThat(db.queryForMap("""
+                    SELECT p.amount = b.total_paid AS full_amount, p.payment_reference = b.payment_reference AS same_payment,
+                           p.payer_paypal_account_id AS payer, p.attempt_no, b.cancel_reason
+                    FROM booking.return_payout p JOIN booking.booking b ON b.id = p.booking_id WHERE b.id = ?
+                    """, id)).containsEntry("full_amount", true).containsEntry("same_payment", true)
+                    .containsEntry("payer", "private").containsEntry("attempt_no", 1)
+                    .containsEntry("cancel_reason", "Change of plans");
+            assertThat(db.queryForMap("""
+                    SELECT n.type, n.payload->'booking'->>'cancelledBy' AS by, n.payload->'booking'->>'version' AS version,
+                           n.payload->'booking'->>'returnPayoutReference' = p.id AS same_payout
+                    FROM booking.outgoing_message n JOIN booking.return_payout p USING (booking_id) WHERE booking_id = ?
+                    """, id)).containsEntry("type", "BOOKING_CANCELLED").containsEntry("by", "CUSTOMER")
+                    .containsEntry("version", "2").containsEntry("same_payout", true);
+            return null;
+        });
+    }
+
+    @Test
+    void repeatedCancelGivesTheSameAnswerEvenAfterCheckIn() throws Exception {
+        String id = stay("US", "CONFIRMED", 5);
+        String first = mvc.perform(cancel(id, owner, id, null)).andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+        mvc.perform(cancel(id, owner, id, null)).andExpect(status().isOk()).andExpect(content().string(first));
+
+        setCheckIn(id, LocalDate.of(2026, 12, 1));
+        mvc.perform(cancel(id, owner, id, null)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.bookingStatus").value("CANCELLED"));
+        assertRefundsAndNotices(id, 1);
+    }
+
+    @Test
+    void requestIdCannotBeReusedAndBookingCannotBeCancelledTwice() throws Exception {
+        String id = stay("US", "CONFIRMED", 5);
+        String other = stay("US", "CONFIRMED", 5);
+        mvc.perform(cancel(id, owner, id, null)).andExpect(status().isOk());
+
+        mvc.perform(cancel(id, owner, id, "Now with a reason")).andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("DUPLICATE_REQUEST_CONFLICT"));
+        mvc.perform(cancel(other, owner, id, null)).andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("DUPLICATE_REQUEST_CONFLICT"));
+        mvc.perform(cancel(id, owner, "another-" + id, null)).andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.code").value("BOOKING_NOT_CANCELLABLE"));
+        assertRefundsAndNotices(id, 1);
+        assertRefundsAndNotices(other, 0);
+    }
+
+    @ParameterizedTest
+    @CsvSource({"US, CA", "CA, US"})
+    void requestIdCannotBeReusedForABookingInTheOtherCountry(String country, String otherCountry) throws Exception {
+        String id = stay(country, "CONFIRMED", 5);
+        String other = stay(otherCountry, "CONFIRMED", 5);
+        mvc.perform(cancel(id, owner, id, null)).andExpect(status().isOk());
+
+        mvc.perform(cancel(other, owner, id, null)).andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("DUPLICATE_REQUEST_CONFLICT"));
+        assertRefundsAndNotices(id, 1);
+        assertRefundsAndNotices(other, 0);
+    }
+
+    @Test
+    void oneRequestIdSentToBothCountriesAtOnceCancelsOnlyOneBooking() throws Exception {
+        String american = stay("US", "CONFIRMED", 5);
+        String canadian = stay("CA", "CONFIRMED", 5);
+        try (var threads = Executors.newFixedThreadPool(2)) {
+            var answers = threads.invokeAll(List.of(
+                    () -> mvc.perform(cancel(american, owner, american, null)).andReturn().getResponse().getStatus(),
+                    () -> mvc.perform(cancel(canadian, owner, american, null)).andReturn().getResponse().getStatus()));
+            assertThat(List.of(answers.get(0).get(), answers.get(1).get())).containsExactlyInAnyOrder(200, 409);
+        }
+    }
+
+    // The check-in date is today in Kiritimati (UTC+14), but always still ahead at UTC-12.
+    @ParameterizedTest
+    @CsvSource({"Pacific/Kiritimati, 422, 0", "Etc/GMT+12, 200, 1"})
+    void lastDayToCancelFollowsThePropertysCalendar(String zone, int expectedStatus, int refunds) throws Exception {
+        String id = stay("US", "CONFIRMED", 0);
+        main.update("UPDATE city SET time_zone = ? WHERE id = ?", zone, us);
+        setCheckIn(id, LocalDate.now(ZoneId.of("Pacific/Kiritimati")));
+        mvc.perform(cancel(id, owner, id, null)).andExpect(status().is(expectedStatus));
+        assertRefundsAndNotices(id, refunds);
+    }
+
+    @Test
+    void waitingBookingCannotBeCancelledByTheCustomerAfterCheckIn() throws Exception {
+        String id = stay("CA", "PENDING", -1);
+        mvc.perform(cancel(id, owner, id, null)).andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.code").value("BOOKING_NOT_CANCELLABLE"));
+    }
+
+    @Test
+    void cancelChecksTheOwnerThePassAndTheBody() throws Exception {
+        String id = stay("US", "CONFIRMED", 5);
+        for (String unknown : List.of(router.forBranchCountry("US").newId(), "not-an-id")) {
+            mvc.perform(cancel(unknown, owner, id, null)).andExpect(status().isNotFound());
+        }
+        mvc.perform(cancel(id, "someone-else", id, null)).andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.code").value("BOOKING_NOT_FOUND"));
+        mvc.perform(cancel(id, owner, " ", null)).andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"));
+        mvc.perform(post("/partner/v1/bookings/{id}/cancellation-requests", id)
+                .contentType("application/json").content("{}")).andExpect(status().isUnauthorized());
+        assertRefundsAndNotices(id, 0);
+    }
+
+    @ParameterizedTest
+    @CsvSource({"same-, same-, 200", "first-, second-, 422"})
+    void twoCancelsAtTheSameMomentPayBackOnce(String request, String otherRequest, int loserStatus) throws Exception {
+        String id = stay("US", "CONFIRMED", 5);
+        try (var threads = Executors.newFixedThreadPool(2)) {
+            var answers = threads.invokeAll(List.of(
+                    () -> mvc.perform(cancel(id, owner, request + id, null)).andReturn().getResponse().getStatus(),
+                    () -> mvc.perform(cancel(id, owner, otherRequest + id, null)).andReturn().getResponse().getStatus()));
+            assertThat(List.of(answers.get(0).get(), answers.get(1).get())).containsExactlyInAnyOrder(200, loserStatus);
+        }
+        assertRefundsAndNotices(id, 1);
+    }
+
+    @Test
+    void nothingIsSavedWhenTheNoticeCannotBeSaved() throws Exception {
+        String id = stay("US", "CONFIRMED", 5);
+        var usDatabase = router.forId(id);
+        usDatabase.write(db -> db.update(
+                "ALTER TABLE booking.outgoing_message ADD CONSTRAINT refuse_notice CHECK (booking_id <> '" + id + "')"));
+        try {
+            assertThatThrownBy(() -> mvc.perform(cancel(id, owner, id, null))).hasStackTraceContaining("refuse_notice");
+        } finally {
+            usDatabase.write(db -> db.update("ALTER TABLE booking.outgoing_message DROP CONSTRAINT refuse_notice"));
+        }
+        assertThat(usDatabase.<String>read(db -> db.queryForObject(
+                "SELECT status FROM booking.booking WHERE id = ?", String.class, id))).isEqualTo("CONFIRMED");
+        assertRefundsAndNotices(id, 0);
+    }
+
+    @ParameterizedTest
+    @CsvSource({"CANCEL, CONFIRMED, 1, 200, 1, RECEPTIONIST", "CANCEL, CONFIRMED, 0, 422, 0,",
+            "CANCEL, PENDING, 1, 409, 0,", "DECLINE, CONFIRMED, 1, 409, 0,"})
+    void receptionistCancelsApprovedBookingsOnlyBeforeCheckIn(String decision, String statusBefore, int daysUntilCheckIn,
+            int expectedStatus, int refunds, String cancelledBy) throws Exception {
+        String id = stay("CA", statusBefore, daysUntilCheckIn);
+        var request = post("/api/v1/bookings/{id}/decision", id).with(csrf())
+                .with(user(provider.toString()).roles("RECEPTIONIST"))
+                .contentType("application/json").content("{\"decision\":\"" + decision + "\"}");
+        mvc.perform(request).andExpect(status().is(expectedStatus));
+        mvc.perform(request).andExpect(status().is(expectedStatus)); // A second click changes nothing.
+        assertRefundsAndNotices(id, refunds);
+        assertThat(router.forId(id).<String>read(db -> db.queryForObject(
+                "SELECT cancelled_by FROM booking.booking WHERE id = ?", String.class, id))).isEqualTo(cancelledBy);
     }
 }

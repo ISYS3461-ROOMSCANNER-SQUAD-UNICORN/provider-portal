@@ -42,6 +42,23 @@ public class CustomerBookingStore {
         return db.query(SELECT + " AND b.customer_id = ? AND b.id = ?", this::snapshot, customer, id).stream().findFirst();
     }
 
+    /** Locks the customer's booking so two cancels wait for each other. False when it isn't theirs. */
+    public boolean lock(JdbcTemplate db, String customer, String id) {
+        return !db.queryForList("SELECT id FROM booking.booking WHERE customer_id = ? AND id = ? FOR UPDATE",
+                String.class, customer, id).isEmpty();
+    }
+
+    /** Fingerprint of the cancel already saved under this request ID, for any booking in this database. */
+    public Optional<String> cancelRequestHash(JdbcTemplate db, String requestId) {
+        return db.queryForList("SELECT cancel_request_hash FROM booking.booking WHERE cancel_request_id = ?",
+                String.class, requestId).stream().findFirst();
+    }
+
+    public void saveCancelRequest(JdbcTemplate db, String id, String requestId, String hash, String reason) {
+        db.update("UPDATE booking.booking SET cancel_request_id = ?, cancel_request_hash = ?, cancel_reason = ? WHERE id = ?",
+                requestId, hash, reason, id);
+    }
+
     public Optional<Snapshot> forProvider(JdbcTemplate db, UUID provider, String id) {
         return db.query(SELECT + " AND b.provider_id = ? AND b.id = ?", this::snapshot, provider, id)
                 .stream().findFirst();

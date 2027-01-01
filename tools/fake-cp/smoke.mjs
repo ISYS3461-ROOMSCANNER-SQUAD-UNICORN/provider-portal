@@ -20,16 +20,29 @@ for (const name of ['booking-outcome', 'payout-outcome']) {
   assert.deepEqual(call('POST', '/booking-outcomes', event), expected)
   assert.deepEqual(call('POST', '/booking-outcomes', event), expected)
 }
-// With DEV_PROVIDER_ID set, also check that PP itself calls the fake with its own signed pass.
-const devProvider = execFileSync('docker', ['compose', 'exec', '-T', 'backend', 'sh', '-c', 'printf %s "$DEV_PROVIDER_ID"'], { encoding: 'utf8' })
-if (devProvider === 'provider-12') {
-  const own = path => JSON.parse(execFileSync('docker', ['compose', 'exec', '-T', 'backend', 'curl', '--fail-with-body',
-    '--silent', '--show-error', '--max-time', '10', 'http://127.0.0.1:8080/api/v1' + path], { encoding: 'utf8' }))
-  const { overall, subcategories, presetFeedback, comments } = await fixture('ratings')
-  const statistics = own('/ratings')
-  assert.deepEqual({ overall: statistics.overall, subcategories: statistics.subcategories,
-    presetFeedback: statistics.presetFeedback }, { overall, subcategories, presetFeedback })
-  assert.deepEqual(own('/ratings/comments').comments, comments)
-  console.log('PASS: rating statistics and comments through the PP backend, signed with its own key.')
+
+// A new hotel registers, opens the emailed link, logs in and sees its ratings. PP signs its own call to the fake.
+function fromBackend(url, { input, loginToken } = {}) {
+  const args = ['compose', 'exec', '-T', 'backend', 'curl', '--fail-with-body', '--silent', '--show-error', '--max-time', '10', url]
+  if (loginToken) args.push('-H', `Authorization: Bearer ${loginToken}`)
+  if (input) args.push('-H', 'Content-Type: application/json', '--data-binary', JSON.stringify(input))
+  const reply = execFileSync('docker', args, { encoding: 'utf8' })
+  return reply && JSON.parse(reply)
 }
+const portal = 'http://127.0.0.1:8080/api/v1'
+const mail = 'http://mailpit:8025/api/v1'
+const email = `smoke-${Date.now()}@example.com`
+const password = 'Smoke-test-1'
+fromBackend(`${portal}/accounts/registrations`, { input: { email, password, repeatPassword: password,
+  phone: `+1212${2000000 + Date.now() % 7000000}`, countryOfResidence: 'US', companyName: 'Smoke Test Hotel', address: '1 Main St' } })
+const [message] = fromBackend(`${mail}/search?query=to:${email}`).messages
+const [, activation] = /activate\?token=([\w-]+)/.exec(fromBackend(`${mail}/message/${message.ID}`).Text)
+fromBackend(`${portal}/accounts/activations`, { input: { token: activation } })
+const { accessToken } = fromBackend(`${portal}/auth/login`, { input: { identifier: email, password } })
+const { overall, subcategories, presetFeedback, comments } = await fixture('ratings')
+const statistics = fromBackend(`${portal}/ratings`, { loginToken: accessToken })
+assert.deepEqual({ overall: statistics.overall, subcategories: statistics.subcategories,
+  presetFeedback: statistics.presetFeedback }, { overall, subcategories, presetFeedback })
+assert.deepEqual(fromBackend(`${portal}/ratings/comments`, { loginToken: accessToken }).comments, comments)
+console.log('PASS: register, activate, log in, then ratings through the PP backend, signed with its own key.')
 console.log('PASS: backend-container HTTP access to fake CP, contract ratings, booking and booking-less payout acknowledgments, duplicate delivery.')

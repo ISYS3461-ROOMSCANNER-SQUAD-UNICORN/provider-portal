@@ -1,6 +1,21 @@
 spring:
   application:
     name: provider-portal
+  mail:
+    host: ${SMTP_HOST:localhost}
+    port: ${SMTP_PORT:1025}
+    username: ${SMTP_USERNAME:}
+    password: ${SMTP_PASSWORD:}
+    properties:
+      mail:
+        smtp:
+          auth: ${SMTP_AUTH:false}
+          starttls:
+            enable: ${SMTP_STARTTLS:false}
+          # Give up on a slow mail server after 5 seconds. Without these, it waits forever.
+          connectiontimeout: 5000
+          timeout: 5000
+          writetimeout: 5000
   config:
     import: optional:file:../.env[.properties],optional:file:.env[.properties]
   jpa:
@@ -20,10 +35,22 @@ management:
   endpoint:
     health:
       show-details: never
+  health:
+    mail:
+      enabled: false # a mail problem must not take the whole site down
+logging:
+  level:
+    org.hibernate.engine.jdbc.spi.SqlExceptionHelper: "OFF" # writes emails and phones to the log; the error itself is still thrown
 server:
   port: ${BACKEND_PORT:8080}
   shutdown: graceful
 app:
+  auth:
+    # Encrypts login tokens. Never commit it. Changing it logs everyone out.
+    jwe-key: ${AUTH_JWE_KEY:}
+  mail:
+    from: ${MAIL_FROM:no-reply@roomscanner.local}
+    base-url: ${APP_BASE_URL:http://127.0.0.1:8081}
   payment:
     paypal-url: https://api-m.sandbox.paypal.com
     # Encrypts the PayPal keys hotels give us. Never commit or change it: saved keys can't be read without it.

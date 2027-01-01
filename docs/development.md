@@ -44,9 +44,8 @@ Default addresses:
 | Email catcher (Mailpit): every email the app sends | http://127.0.0.1:8025 (SMTP on 1025) |
 | Photo storage (S3Mock, stands in for Cloudflare R2) | http://127.0.0.1:9090, bucket roomscanner-images |
 
-Their settings are ready in `application-local.yaml` (`spring.mail.*`, `app.storage.*`),
-but no code uses them yet. Add `spring-boot-starter-mail` or the AWS S3 client when you
-need them. Use path-style S3 calls so the same code works on R2. MinIO is not used:
+Activation emails go to Mailpit. The photo storage settings (`app.storage.*`) are ready in
+`application-local.yaml`; add the AWS S3 client when you need it. Use path-style S3 calls so the same code works on R2. MinIO is not used:
 its image is no longer on Docker Hub.
 
 All published Compose ports bind to loopback. Change host ports in .env if another
@@ -114,17 +113,21 @@ keys:** the saved keys can't be read without it. Code that saves keys (#168) mus
 
 ### See the ratings page
 
-There is no login yet (#137), so a local setting says whose ratings to show. Put both
-lines in `.env`, run `./scripts/dev.sh`, and open http://127.0.0.1:8081/ratings:
+Put `CP_MOCK_ENABLED=true` in `.env`, run `./scripts/dev.sh`, log in (see below) and open
+http://127.0.0.1:8081/ratings. The fake CP gives every hotel the same example reviews.
+Statistics stay in Redis for 10 minutes; comments always come from CP.
 
-```sh
-CP_MOCK_ENABLED=true
-DEV_PROVIDER_ID=provider-12
-```
+### Log in
 
-Use `provider-13` to see a provider without reviews. The app refuses to start with
-`DEV_PROVIDER_ID` outside the local and test profiles. Statistics stay in Redis for
-10 minutes; comments always come from CP.
+Register at http://127.0.0.1:8081/register, open the link from the email catcher
+(http://127.0.0.1:8025), then log in. The login lasts 15 minutes and is kept in memory only,
+so reloading the page logs you out. Five wrong passwords in 60 seconds lock the account for
+15 minutes.
+
+Login tokens are encrypted with `AUTH_JWE_KEY`. `./scripts/dev.sh` adds a local-only one to
+`.env`. A deployed backend needs its own, from `openssl rand -base64 32`, the same for every
+copy. The app doesn't start without it. It also needs `SMTP_HOST`, `MAIL_FROM` and `APP_BASE_URL`
+to send activation emails. Changing `AUTH_JWE_KEY` logs everyone out.
 
 ## Native code editing with hot reload
 
@@ -152,6 +155,7 @@ npm run dev
 ```
 
 Open http://127.0.0.1:5173. Vite proxies /api and /actuator/health to the backend.
+Start the backend with `APP_BASE_URL=http://127.0.0.1:5173`, so the links in activation emails open here.
 Frontend changes have hot reload; restart the backend after Java changes.
 
 Spring's local profile reads the ignored root .env. For a custom backend port, also
@@ -251,9 +255,8 @@ no eviction; cache Redis has an LRU memory limit. Cache keys and TTLs are owned 
 
 GET /actuator/health checks all three databases and both Redis connections but does not
 publish connection details. GET /api/v1/reference/countries exposes only public reference
-data. All other requests, including /partner/v1/**, are denied. Real login/JWE, partner
-authentication, access rules and CSRF handling are S1/integration implementation work.
-The scaffold supplies no fake login or permissive production fallback.
+data. Hotel pages need a login token, and /partner/v1/** needs a pass signed by CP.
+Everything else is denied.
 
 The country API is internal to the PP website. It does not amend the CP API contract.
 Google, PayPal, R2, email and the real CP system are not required to start the scaffold.
@@ -289,7 +292,7 @@ Troubleshooting:
 - Port busy: change only this project's ports in .env; do not stop unrelated projects.
 - Database authentication failure after changing .env: an existing PostgreSQL volume keeps
   its original password. Restore that local password, or deliberately reset disposable data.
-- API 401/403: only the two reference/health GET routes are currently open.
+- API 401: log in again. The login lasts 15 minutes and ends when you reload the page.
 - npm engine error: run nvm use at the repository root.
 - Docker socket unavailable: start Docker Desktop and verify docker info.
 - Container app changes not visible: rerun ./scripts/dev.sh to rebuild the images.

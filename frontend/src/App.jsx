@@ -1,7 +1,8 @@
 import BookingDetailPage from './features/bookings/pages/BookingDetailPage.jsx'
-import { NavLink, Route, Routes } from 'react-router'
+import { useSyncExternalStore } from 'react'
+import { Navigate, NavLink, Route, Routes, useLocation } from 'react-router'
 import SetupPage from './app/pages/SetupPage.jsx'
-import { AccountsPage } from './features/auth/index.js'
+import { AccountsPage, ActivatePage, LoginPage, RegisterPage } from './features/auth/index.js'
 import { ProfilePage } from './features/profile/index.js'
 import { PropertyPage, BranchFormPage, RoomListingPage } from './features/property/index.js'
 import { DiscountsPage } from './features/discounts/index.js'
@@ -9,6 +10,7 @@ import { BookingsPage } from './features/bookings/index.js'
 import { RatingsPage } from './features/ratings/index.js'
 import { SubscriptionPage } from './features/subscription/index.js'
 import './App.css'
+import { getAccessToken, subscribe } from './shared/api/session.js'
 
 const links = [
   ['/', 'Overview'], ['/accounts', 'Accounts'], ['/profile', 'Profile'],
@@ -17,6 +19,22 @@ const links = [
 ]
 
 export default function App() {
+  return (
+    <Routes>
+      <Route path="/register" element={<RegisterPage />} />
+      <Route path="/activate" element={<ActivatePage />} />
+      <Route path="/login" element={<LoginPage />} />
+      <Route path="/*" element={<Workspace />} />
+    </Routes>
+  )
+}
+
+function Workspace() {
+  const loggedIn = useSyncExternalStore(subscribe, getAccessToken) !== null
+  const { pathname, search } = useLocation()
+  if (!loggedIn) {
+    return <Navigate to="/login" replace state={{ from: pathname + search }} />
+  }
   return (
     <div className="app-shell">
       <a className="skip-link" href="#main-content">Skip to content</a>

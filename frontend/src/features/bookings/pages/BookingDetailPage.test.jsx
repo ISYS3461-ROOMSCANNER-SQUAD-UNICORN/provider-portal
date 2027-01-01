@@ -6,9 +6,7 @@ import BookingDetailPage from './BookingDetailPage.jsx'
 it('confirms a decline before submitting the decision and shows the pending return payout', async () => {
   const sale = { bookingId: 'sample', bookingStatus: 'PENDING_RECEPTIONIST', totalPaid: { currency: 'USD', amount: 10 } }
   const fetch = vi.fn(async (url, options) => {
-    if (url.endsWith('form-token')) return Response.json({ header: 'X-XSRF-TOKEN', token: 'test' })
     if (url.endsWith('decision')) {
-      expect(options.headers['X-XSRF-TOKEN']).toBe('test')
       expect(JSON.parse(options.body)).toEqual({ decision: 'DECLINE' })
       return Response.json({ ...sale, bookingStatus: 'CANCELLED', returnPayoutStatus: 'PENDING' })
     }

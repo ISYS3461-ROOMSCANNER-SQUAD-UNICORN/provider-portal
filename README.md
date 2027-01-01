@@ -18,8 +18,8 @@ Start Docker Desktop, then run from this directory:
 ./scripts/dev.sh
 ```
 
-Open **http://127.0.0.1:8081**. The overview loads service-country data from PostgreSQL
-through the backend and checks infrastructure health. The script prepares an ignored
+Open **http://127.0.0.1:8081**, register a hotel, open the link in the email and log in
+(see "Log in" in [docs/development.md](docs/development.md)). The script prepares an ignored
 local .env if needed. Existing .env files and database volumes are preserved.
 
 ```sh
@@ -38,9 +38,8 @@ docker compose down
 - Dockerfiles, local Compose, environment examples, health checks and CI verification.
 - Loading, error, retry and responsive shell states; existing HTML mockups preserved.
 
-Feature routes are implementation workspaces. Authentication, partner APIs, booking
-routing/business tables, payments and the full M2 demo dataset remain feature work.
-All backend routes except public health and country reference GETs are closed by default.
+Every hotel page needs a login. Only register, activate, log in, health and the country and
+city lists are open. Everything else is closed by default. The board shows what is still to build.
 
 ## Build and test
 

@@ -93,10 +93,16 @@ services:
     environment:
       SPRING_PROFILES_ACTIVE: local
       BACKEND_PORT: "8080"
+      SMTP_HOST: mailpit
+      SMTP_PORT: "1025"
+      SMTP_AUTH: "false"
+      SMTP_STARTTLS: "false"
+      MAIL_FROM: ${MAIL_FROM:-no-reply@roomscanner.local}
+      APP_BASE_URL: ${APP_BASE_URL:-http://127.0.0.1:${FRONTEND_PORT:-8081}}
       CP_MOCK_ENABLED: ${CP_MOCK_ENABLED:-false}
       CP_BASE_URL: ${CP_BASE_URL:-}
       PP_PRIVATE_KEY: ${PP_PRIVATE_KEY:-}
-      DEV_PROVIDER_ID: ${DEV_PROVIDER_ID:-}
+      AUTH_JWE_KEY: ${AUTH_JWE_KEY:-}
       CP_PUBLIC_KEY: ${CP_PUBLIC_KEY:-}
       PAYPAL_KEYS_SECRET: ${PAYPAL_KEYS_SECRET:-}
       STORAGE_PUBLIC_URL: ${STORAGE_PUBLIC_URL:-}
@@ -123,6 +129,7 @@ services:
       db-booking-ca: { condition: service_healthy }
       redis-login: { condition: service_healthy }
       redis-cache: { condition: service_healthy }
+      mailpit: { condition: service_started }
     healthcheck:
       test: ["CMD", "curl", "--fail", "--silent", "http://127.0.0.1:8080/actuator/health"]
       interval: 10s

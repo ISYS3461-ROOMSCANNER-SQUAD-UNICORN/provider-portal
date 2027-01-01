@@ -35,9 +35,5 @@ export default function useArchiveRoomListing(branchId, removeRoom) {
     }
   }
 
-  function clearResult() {
-    setResult(null)
-  }
-
-  return { target, loading, result, askToArchive, cancel, confirm, clearResult }
+  return { target, loading, result, askToArchive, cancel, confirm }
 }

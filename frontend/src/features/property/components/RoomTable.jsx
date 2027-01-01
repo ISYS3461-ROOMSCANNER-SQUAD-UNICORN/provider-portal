@@ -1,63 +1,52 @@
-import { Button } from './Button'
+import { Link } from 'react-router'
+import { BedDouble, Plus } from 'lucide-react'
+import { Alert } from './Alert'
 import LoadingSkeleton from './LoadingSkeleton'
 import { RoomTableRow } from './RoomTableRow'
 
-// Table rows are borderless inside a white section, with inset separators (mock's .table)
-const TABLE_BODY =
-  'pp:[&>tr+tr>td]:border-t pp:[&>tr+tr>td]:border-line ' +
-  'pp:[&>tr:hover>td]:bg-raised pp:[&_td]:px-5 pp:[&_td]:py-5 pp:[&_td]:align-middle ' +
-  'pp:[&>tr>td:first-child]:pl-8 pp:[&>tr>td:last-child]:pr-8'
-
-export function RoomTable({
-    branchId, branchName, branchAddress,
-    rooms, loading, error, retry,
-    onArchive
-}) {
+export function RoomTable({ branchId, rooms, loading, error, retry, onArchive }) {
   if (loading) {
-    return <LoadingSkeleton />
+    return <LoadingSkeleton label="Loading rooms" />
   }
 
   if (error) {
     return (
-      <section role="alert" className="pp:rounded-[12px] pp:bg-card pp:p-6" data-state="error">
-        <p className="pp:mb-3 pp:text-text">
-          <strong className="pp:font-semibold">Couldn't load rooms for this branch.</strong> Check your connection and try again.
-        </p>
-        <Button type="button" variant="secondary" onClick={retry}>
-          Try again
-        </Button>
-      </section>
+      <Alert title="Couldn't load rooms for this branch.">
+        Check your connection and try again.
+        <button type="button" className="btn btn-sm" onClick={retry}>Try again</button>
+      </Alert>
     )
   }
 
   if (rooms.length === 0) {
     return (
-      <section className="pp:rounded-[12px] pp:bg-card pp:py-16 pp:text-center" data-state="empty">
-        <p className="pp:text-[16px] pp:text-text-2">No rooms in this branch yet. Add one above to get started!</p>
+      <section className="card">
+        <div className="empty">
+          <span className="ico"><BedDouble aria-hidden="true" /></span>
+          <h2>No rooms in this branch</h2>
+          <p>Add a room with its price, quantity, photos and amenities. Customers can book it once it's saved.</p>
+          <Link className="btn" to={`/properties/${branchId}/rooms/new`}><Plus aria-hidden="true" />Add room</Link>
+        </div>
       </section>
     )
   }
 
   return (
-    <section className="pp:overflow-x-auto pp:rounded-[12px] pp:bg-card" data-state="ready">
-      <table className="pp:w-full pp:border-collapse pp:text-left pp:text-[16px] pp:text-text pp:[font-variant-numeric:tabular-nums]">
-        <thead className="pp:text-[13px] pp:font-medium pp:text-text-2">
+    <section className="card table-wrap">
+      <table className="table">
+        <thead>
           <tr>
-            <th className="pp:px-5 pp:pb-3 pp:pt-6 pp:pl-8 pp:font-medium">Room</th>
-            <th className="pp:px-5 pp:pb-3 pp:pt-6 pp:text-right pp:font-medium">Price / night</th>
-            <th className="pp:px-5 pp:pb-3 pp:pt-6 pp:text-right pp:font-medium">Quantity</th>
-            <th className="pp:px-5 pp:pb-3 pp:pt-6 pp:font-medium">Amenities</th>
-            <th className="pp:px-5 pp:pb-3 pp:pt-6 pp:font-medium">Discount</th>
-            <th className="pp:px-5 pp:pb-3 pp:pt-6 pp:pr-8 pp:text-right pp:font-medium">Actions</th>
+            <th>Room</th>
+            <th className="r">Price / night</th>
+            <th className="r">Quantity</th>
+            <th>Amenities</th>
+            <th>Discount</th>
+            <th aria-label="Actions" />
           </tr>
         </thead>
-        <tbody className={TABLE_BODY}>
+        <tbody>
           {rooms.map((room) => (
-            <RoomTableRow
-              key={room.id}
-              branchId={branchId} branchName={branchName} branchAddress={branchAddress}
-              room={room} onArchive={onArchive}
-            />
+            <RoomTableRow key={room.id} branchId={branchId} room={room} onArchive={onArchive} />
           ))}
         </tbody>
       </table>

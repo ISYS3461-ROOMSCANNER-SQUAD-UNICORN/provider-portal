@@ -1,41 +1,36 @@
-import { useLocation, useParams } from 'react-router'
+import { useParams } from 'react-router'
 import '../property.css'
 import { Breadcrumbs } from '../components/Breadcrumbs.jsx'
 import { PageHeader } from '../components/PageHeader.jsx'
 import { RoomListingForm } from '../components/RoomListingForm.jsx'
 import useGetBranch from '../hooks/useGetBranch'
+import useGetRoomListing from '../hooks/useGetRoomListing'
 
 export default function RoomListingFormPage() {
   const { branchId, roomListingId } = useParams()
-  // The list page sends the branch name along when it links here.
-  // After refresh or a typed URL there is no state, so fetch the branch instead.
-  const location = useLocation()
-  const passedName = location.state?.branchName
-  const passedAddress = location.state?.branchAddress
-
-  // Passing undefined as the id makes the hook skip the request
-  const { branch } = useGetBranch(passedName ? undefined : branchId)
-  const branchName = passedName ?? branch?.name
-  const branchAddress = passedAddress ?? branch?.address
+  const { branch } = useGetBranch(branchId)
+  const saved = useGetRoomListing(branchId, roomListingId) // in add mode this loads nothing
   const isEdit = Boolean(roomListingId)
-  const title = isEdit ? 'Edit room' : 'Add room'
-  const description = isEdit
-    ? `${branchName ?? ''}. Changes apply to new bookings. Existing bookings keep their price.`
-    : `${branchName ?? ''}. One listing covers all identical rooms, so set how many you have.`
+  const roomName = saved.roomListing?.name ?? 'room' // until the room has loaded
 
   return (
-    <div className="pp-root pp:flex pp:flex-col pp:gap-6">
+    <div className="property-page">
       <Breadcrumbs
         items={[
           { label: 'Properties', to: '/properties' },
-          { label: branchName ?? 'Rooms', to: `/properties/${branchId}/rooms` },
-          { label: title },
+          { label: branch?.name ?? 'Rooms', to: `/properties/${branchId}/rooms` },
+          { label: isEdit ? roomName : 'New room' },
         ]}
       />
-      <PageHeader title={title} description={branchName ? description : branchAddress} />
+      <PageHeader
+        title={isEdit ? `Edit ${roomName}` : 'Add room'}
+        description={(branch ? `${branch.name}. ` : '') + (isEdit
+          ? 'Changes apply to new bookings. Existing bookings keep their price.'
+          : 'One listing covers all identical rooms, so set how many you have.')}
+      />
 
       {/* key: a different room (or add vs edit) starts a fresh form with no leftover edits */}
-      <RoomListingForm key={roomListingId ?? 'new'} />
+      <RoomListingForm key={roomListingId ?? 'new'} saved={saved} />
     </div>
   )
 }

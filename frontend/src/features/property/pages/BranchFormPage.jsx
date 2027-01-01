@@ -1,15 +1,22 @@
 import { useParams } from 'react-router'
-import FeatureWorkspace from '../../../shared/components/FeatureWorkspace.jsx'
+import '../property.css'
+import { Breadcrumbs } from '../components/Breadcrumbs.jsx'
 import { BranchForm } from '../components/BranchForm.jsx'
+import { PageHeader } from '../components/PageHeader.jsx'
 
 export default function BranchFormPage() {
   const { branchId } = useParams()
-  const title = branchId ? "Edit branch" : "Add branch"
+  const isEdit = Boolean(branchId)
+  const title = isEdit ? 'Edit branch' : 'Add branch'
+  const description = isEdit
+    ? 'Changes show on the Customer Portal right away.'
+    : 'A branch is one property at one address. You add rooms to it next.'
 
   return (
-    <div>
-      <FeatureWorkspace title={title} description="Branches, rooms, amenities and images." slice="S2" />
-      <BranchForm key={branchId ?? 'new'}></BranchForm>  
+    <div className="pp-root pp:flex pp:flex-col pp:gap-6">
+      <Breadcrumbs items={[{ label: 'Properties', to: '/properties' }, { label: title }]} />
+      <PageHeader title={title} description={description} />
+      <BranchForm key={branchId ?? 'new'}></BranchForm>
     </div>
   )
 }

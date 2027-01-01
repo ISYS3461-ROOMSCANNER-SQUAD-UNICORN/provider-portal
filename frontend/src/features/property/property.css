@@ -1,0 +1,79 @@
+/*
+  Property feature styles, fully separate from App.css and index.css.
+  - Tailwind is imported with the "pp:" prefix, so class names can't collide with the app's.
+  - "important" makes each utility win over the app's plain element rules (h1, a, button...).
+  - Colors follow the device setting (light or dark), as in the mock's tokens.css.
+  Use classes like: pp:flex pp:bg-card pp:hover:bg-fill
+*/
+@import "tailwindcss" prefix(pp) important;
+
+/* Light colors, radii and shadows from the Provider Portal mock (tokens.css).
+   With the "pp" prefix, Tailwind names these variables --pp-color-*. */
+@theme {
+  --color-page: #F5F5F7;
+  --color-card: #FFFFFF;
+  --color-raised: #F2F2F7;
+  --color-fill: rgb(120 120 128 / 0.12);
+  --color-fill-hover: rgb(120 120 128 / 0.2);
+  --color-line: #E5E5EA;
+  --color-line-strong: #D2D2D7;
+  --color-text: #1D1D1F;
+  --color-text-2: #6E6E73;
+  --color-text-3: #6E6E73;
+  --color-accent: #FF2D78;
+  --color-accent-fill: #E11D74;
+  --color-accent-fill-hover: #BE185D;
+  --color-accent-text: #BE185D;
+  --color-accent-strong: #BE185D;
+  --color-accent-tint: #FFF0F5;
+  --color-st-cancelled: #FF3B30;
+  --color-tag-bg: rgb(120 120 128 / 0.12);
+  --color-tag-text: #3A3A3C;
+  --color-danger-text: #D70015;
+  --color-danger-tint: #FFF1F0;
+  --color-success-text: #1A7F37;
+  --color-success-tint: #EFFAF2;
+  --color-on-fill: #FFFFFF;
+  --color-scrim: rgb(0 0 0 / 0.32);
+  --shadow-float: 0 20px 48px rgb(0 0 0 / 0.16), 0 2px 8px rgb(0 0 0 / 0.06);
+}
+
+/* Base type and colors for everything inside a property page. Pages put this class on their root element. */
+.pp-root {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", Roboto, sans-serif;
+  font-size: 16px;
+  line-height: 1.47;
+  letter-spacing: -0.01em;
+  color: var(--pp-color-text);
+  background: var(--pp-color-page);
+  color-scheme: light dark;
+}
+
+/* Dark colors, from the mock's tokens.css. Applies when the device is in dark mode. */
+@media (prefers-color-scheme: light) {
+  .pp-root {
+    --pp-color-page: #000000;
+    --pp-color-card: #1C1C1E;
+    --pp-color-raised: #2C2C2E;
+    --pp-color-fill: rgb(118 118 128 / 0.24);
+    --pp-color-fill-hover: rgb(118 118 128 / 0.32);
+    --pp-color-line: #38383A;
+    --pp-color-line-strong: #48484A;
+    --pp-color-text: #F5F5F7;
+    --pp-color-text-2: #98989D;
+    --pp-color-text-3: #98989D;
+    --pp-color-accent: #FF5C93;
+    --pp-color-accent-text: #FF5C93;
+    --pp-color-accent-strong: #FF5C93;
+    --pp-color-accent-tint: rgb(255 45 120 / 0.14);
+    --pp-color-st-cancelled: #FF453A;
+    --pp-color-tag-bg: rgb(118 118 128 / 0.24);
+    --pp-color-tag-text: #E5E5EA;
+    --pp-color-danger-text: #FF6961;
+    --pp-color-danger-tint: rgb(255 69 58 / 0.14);
+    --pp-color-success-text: #30D158;
+    --pp-color-success-tint: rgb(48 209 88 / 0.14);
+    --pp-color-scrim: rgb(0 0 0 / 0.5);
+    --pp-shadow-float: 0 20px 48px rgb(0 0 0 / 0.6);
+  }
+}

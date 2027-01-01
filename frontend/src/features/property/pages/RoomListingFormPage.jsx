@@ -1,5 +1,7 @@
 import { useLocation, useParams } from 'react-router'
-import FeatureWorkspace from '../../../shared/components/FeatureWorkspace.jsx'
+import '../property.css'
+import { Breadcrumbs } from '../components/Breadcrumbs.jsx'
+import { PageHeader } from '../components/PageHeader.jsx'
 import { RoomListingForm } from '../components/RoomListingForm.jsx'
 import useGetBranch from '../hooks/useGetBranch'
 
@@ -15,15 +17,23 @@ export default function RoomListingFormPage() {
   const { branch } = useGetBranch(passedName ? undefined : branchId)
   const branchName = passedName ?? branch?.name
   const branchAddress = passedAddress ?? branch?.address
-  const title = roomListingId ? 'Edit room' : 'Add room'
+  const isEdit = Boolean(roomListingId)
+  const title = isEdit ? 'Edit room' : 'Add room'
+  const description = isEdit
+    ? `${branchName ?? ''}. Changes apply to new bookings. Existing bookings keep their price.`
+    : `${branchName ?? ''}. One listing covers all identical rooms, so set how many you have.`
 
   return (
-    <div>
-      <FeatureWorkspace 
-        title={`${title}:${branchName}`} 
-        description={branchAddress} slice="S2" 
+    <div className="pp-root pp:flex pp:flex-col pp:gap-6">
+      <Breadcrumbs
+        items={[
+          { label: 'Properties', to: '/properties' },
+          { label: branchName ?? 'Rooms', to: `/properties/${branchId}/rooms` },
+          { label: title },
+        ]}
       />
-      
+      <PageHeader title={title} description={branchName ? description : branchAddress} />
+
       {/* key: a different room (or add vs edit) starts a fresh form with no leftover edits */}
       <RoomListingForm key={roomListingId ?? 'new'} />
     </div>

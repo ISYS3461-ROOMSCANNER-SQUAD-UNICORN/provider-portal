@@ -1,8 +1,11 @@
 import { Link, useParams } from 'react-router'
-import FeatureWorkspace from '../../../shared/components/FeatureWorkspace.jsx'
+import { Pencil, Plus } from 'lucide-react'
+import '../property.css'
 import { Alert } from '../components/Alert.jsx'
 import { ArchiveRoomDialog } from '../components/ArchiveRoomDialog.jsx'
+import { Breadcrumbs } from '../components/Breadcrumbs.jsx'
 import { Button } from '../components/Button.jsx'
+import { PageHeader } from '../components/PageHeader.jsx'
 import { RoomTable } from '../components/RoomTable.jsx'
 import useArchiveRoomListing from '../hooks/useArchiveRoomListing'
 import useGetBranch from '../hooks/useGetBranch'
@@ -21,23 +24,31 @@ export default function RoomListingPage() {
   const roomArchiveResult = archive.result // Result from archiving a room
 
   return (
-    <div className="flex flex-col gap-6">
-      <FeatureWorkspace
-        title={branch?.name ?? 'Rooms'}
-        description={branch?.address}
-        slice="S2"
+    <div className="pp-root pp:flex pp:flex-col pp:gap-6">
+      <Breadcrumbs
+        items={[
+          { label: 'Properties', to: '/properties' },
+          { label: branch?.name ?? 'Rooms' },
+        ]}
       />
 
-      {/* Buttons */}
-      <div className="flex justify-end gap-3">
-        <Button as={Link} to={`/properties/${branchId}/edit`} variant="secondary">
-          Edit branch
-        </Button>
-        <Button as={Link} to={`/properties/${branchId}/rooms/new`} 
-                state={{ branchName: branch?.name, branchAddress: branch?.address }}>
-          Add room
-        </Button>
-      </div>
+      <PageHeader
+        title={branch?.name ?? 'Rooms'}
+        description={branch?.address ? `${branch.address} · ${branch.timeZone}` : undefined}
+        actions={
+          <>
+            <Button as={Link} to={`/properties/${branchId}/edit`} variant="secondary">
+              <Pencil aria-hidden="true" />
+              Edit branch
+            </Button>
+            <Button as={Link} to={`/properties/${branchId}/rooms/new`}
+                    state={{ branchName: branch?.name, branchAddress: branch?.address }}>
+              <Plus aria-hidden="true" />
+              Add room
+            </Button>
+          </>
+        }
+      />
 
       {/* Archive result message */}
       {roomArchiveResult?.type === 'archived' && (

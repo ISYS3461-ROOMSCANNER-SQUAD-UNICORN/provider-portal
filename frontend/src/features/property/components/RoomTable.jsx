@@ -2,6 +2,12 @@ import { Button } from './Button'
 import LoadingSkeleton from './LoadingSkeleton'
 import { RoomTableRow } from './RoomTableRow'
 
+// Table rows are borderless inside a white section, with inset separators (mock's .table)
+const TABLE_BODY =
+  'pp:[&>tr+tr>td]:border-t pp:[&>tr+tr>td]:border-line ' +
+  'pp:[&>tr:hover>td]:bg-raised pp:[&_td]:px-5 pp:[&_td]:py-5 pp:[&_td]:align-middle ' +
+  'pp:[&>tr>td:first-child]:pl-8 pp:[&>tr>td:last-child]:pr-8'
+
 export function RoomTable({
     branchId, branchName, branchAddress,
     rooms, loading, error, retry,
@@ -13,9 +19,9 @@ export function RoomTable({
 
   if (error) {
     return (
-      <section role="alert" className="rounded-xl bg-white p-6" data-state="error">
-        <p className="mb-3">
-          <strong>Couldn't load rooms for this branch.</strong> Check your connection and try again.
+      <section role="alert" className="pp:rounded-[12px] pp:bg-card pp:p-6" data-state="error">
+        <p className="pp:mb-3 pp:text-text">
+          <strong className="pp:font-semibold">Couldn't load rooms for this branch.</strong> Check your connection and try again.
         </p>
         <Button type="button" variant="secondary" onClick={retry}>
           Try again
@@ -26,26 +32,26 @@ export function RoomTable({
 
   if (rooms.length === 0) {
     return (
-      <p className="py-12 text-center text-base text-gray-500" data-state="empty">
-        No rooms in this branch yet. Add one above to get started!
-      </p>
+      <section className="pp:rounded-[12px] pp:bg-card pp:py-16 pp:text-center" data-state="empty">
+        <p className="pp:text-[16px] pp:text-text-2">No rooms in this branch yet. Add one above to get started!</p>
+      </section>
     )
   }
 
   return (
-    <section className="overflow-x-auto rounded-xl bg-white" data-state="ready">
-      <table className="w-full border-collapse text-left text-base text-gray-900">
-        <thead>
-          <tr className="border-b border-[#dfe6e6] text-[13px] font-medium text-gray-500">
-            <th className="px-6 py-4">Room</th>
-            <th className="px-6 py-4">Price / night</th>
-            <th className="px-6 py-4">Quantity</th>
-            <th className="px-6 py-4">Amenities</th>
-            <th className="px-6 py-4">Discount</th>
-            <th className="px-6 py-4">Actions</th>
+    <section className="pp:overflow-x-auto pp:rounded-[12px] pp:bg-card" data-state="ready">
+      <table className="pp:w-full pp:border-collapse pp:text-left pp:text-[16px] pp:text-text pp:[font-variant-numeric:tabular-nums]">
+        <thead className="pp:text-[13px] pp:font-medium pp:text-text-2">
+          <tr>
+            <th className="pp:px-5 pp:pb-3 pp:pt-6 pp:pl-8 pp:font-medium">Room</th>
+            <th className="pp:px-5 pp:pb-3 pp:pt-6 pp:text-right pp:font-medium">Price / night</th>
+            <th className="pp:px-5 pp:pb-3 pp:pt-6 pp:text-right pp:font-medium">Quantity</th>
+            <th className="pp:px-5 pp:pb-3 pp:pt-6 pp:font-medium">Amenities</th>
+            <th className="pp:px-5 pp:pb-3 pp:pt-6 pp:font-medium">Discount</th>
+            <th className="pp:px-5 pp:pb-3 pp:pt-6 pp:pr-8 pp:text-right pp:font-medium">Actions</th>
           </tr>
         </thead>
-        <tbody className="[&>tr]:border-b [&>tr]:border-[#dfe6e6] [&>tr:last-child]:border-b-0 [&>tr:hover]:bg-[#edf4f0] [&_td]:px-6 [&_td]:py-4 [&_td]:align-middle">
+        <tbody className={TABLE_BODY}>
           {rooms.map((room) => (
             <RoomTableRow
               key={room.id}

@@ -1,9 +1,12 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
-import FeatureWorkspace from '../../../shared/components/FeatureWorkspace.jsx'
+import { Plus } from 'lucide-react'
+import '../property.css'
 import { Alert } from '../components/Alert.jsx'
+import { Breadcrumbs } from '../components/Breadcrumbs.jsx'
 import { BranchTable } from '../components/BranchTable.jsx'
 import { Button } from '../components/Button.jsx'
+import { PageHeader } from '../components/PageHeader.jsx'
 
 export default function PropertyPage() {
   const location = useLocation()
@@ -16,16 +19,27 @@ export default function PropertyPage() {
   // Then clear from location so page refresh doesn't show it again if no new location.state.successMessage
   useEffect(() => {
     if (location.state?.successMessage) {
-      navigate(location.pathname, { 
-        replace: true, 
-        state: null 
+      navigate(location.pathname, {
+        replace: true,
+        state: null
       })
     }
   }, [location, navigate])
 
   return (
-    <div className="flex flex-col gap-6">
-      <FeatureWorkspace title="Properties" description="Branches, rooms, amenities and images." slice="S2" />
+    <div className="pp-root pp:flex pp:flex-col pp:gap-6">
+      <Breadcrumbs items={[{ label: 'Properties' }]} />
+
+      <PageHeader
+        title="Properties"
+        description="Each branch is one property at one address. Add rooms to a branch so customers can book them."
+        actions={
+          <Button as={Link} to="/properties/new">
+            <Plus aria-hidden="true" />
+            Add branch
+          </Button>
+        }
+      />
 
       {/* Success message (sent from Branch form) */}
       {successMessage && (
@@ -33,13 +47,6 @@ export default function PropertyPage() {
           {successMessage}
         </Alert>
       )}
-
-      {/* Button: Add branch */}
-      <div className="flex justify-end">
-        <Button as={Link} to={`/properties/new`}>
-          Add branch
-        </Button>
-      </div>
 
       {/* Table: branches */}
       <BranchTable />

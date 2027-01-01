@@ -9,3 +9,6 @@ app:
   cp:
     mock-enabled: false
     base-url: ""
+  # Tests never call PayPal. PayoutJobTests runs the job itself, against a stand-in.
+  payouts:
+    poll-ms: 3600000

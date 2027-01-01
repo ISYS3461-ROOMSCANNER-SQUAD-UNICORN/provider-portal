@@ -136,17 +136,25 @@ public class BookingStore {
                 VALUES (?, ?, ?, 1, ?, ?, ?, ?, ?, ?)
                 """, id, r.quoteId, r.paymentReference, payment.cents(), payment.currency(),
                 payment.payerAccountId(), code, r.requestId, hash);
-        UUID event = UUID.randomUUID();
-        var notice = json.createObjectNode().put("eventId", event.toString()).put("eventType", "PAYOUT_UPDATED")
-                .putNull("booking").put("occurredAt", java.time.Instant.now().toString());
-        notice.putObject("returnPayout").put("returnPayoutReference", id).put("quoteId", r.quoteId)
-                .put("paymentReference", r.paymentReference).put("status", "PENDING")
-                .putNull("failureCause").put("version", 1).set("amount", money(payment.cents(), payment.currency()));
-        db.update("""
-                INSERT INTO booking.outgoing_message (id, type, quote_id, payload)
-                VALUES (?, 'PAYOUT_UPDATED', ?, ?::jsonb)
-                """, event, r.quoteId, notice.toString());
+        saveReturnPayoutNotice(db, id);
         return previous(db, r, hash).orElseThrow();
+    }
+
+    /** Tells CP about a payout that has no booking (BOOK-04). */
+    public void saveReturnPayoutNotice(JdbcTemplate db, String payoutId) {
+        db.query("SELECT * FROM booking.return_payout WHERE id = ?", rs -> {
+            UUID event = UUID.randomUUID();
+            var notice = json.createObjectNode().put("eventId", event.toString()).put("eventType", "PAYOUT_UPDATED")
+                    .putNull("booking").put("occurredAt", java.time.Instant.now().toString());
+            notice.putObject("returnPayout").put("returnPayoutReference", payoutId).put("quoteId", rs.getString("quote_id"))
+                    .put("paymentReference", rs.getString("payment_reference")).put("status", rs.getString("status"))
+                    .put("failureCause", rs.getString("failure_cause")).put("version", rs.getInt("version"))
+                    .set("amount", money(rs.getInt("amount"), rs.getString("currency")));
+            db.update("""
+                    INSERT INTO booking.outgoing_message (id, type, quote_id, payload)
+                    VALUES (?, 'PAYOUT_UPDATED', ?, ?::jsonb)
+                    """, event, rs.getString("quote_id"), notice.toString());
+        }, payoutId);
     }
 
     private ObjectNode money(int cents, String currency) {

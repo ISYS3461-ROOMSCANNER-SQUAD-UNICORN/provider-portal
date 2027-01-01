@@ -179,6 +179,8 @@ With A, the separate "get discount policy" request (DISCOUNT-01) is no longer ne
 
 **Decide with:** PP only
 
+**🔄 Update (31 Dec 2026, #161):** built. The payout job runs every 30 seconds, on one backend copy at a time: it sends saved refunds and asks PayPal about each one until it succeeds or fails.
+
 ---
 
 ### D06. Cancellation rules

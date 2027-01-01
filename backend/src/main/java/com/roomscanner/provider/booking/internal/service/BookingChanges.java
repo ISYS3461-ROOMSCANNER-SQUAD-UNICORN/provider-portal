@@ -12,8 +12,8 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
 
 /**
- * Saves an approval or a cancellation, the refund it needs and CP's notice.
- * Call inside one write, with the booking row locked and the rules already checked.
+ * Saves an approval, a cancellation with its refund, or a finished refund, and CP's notice.
+ * Call inside one write. For confirm and cancel, lock the booking row and check the rules first.
  */
 @Component
 class BookingChanges {
@@ -35,6 +35,14 @@ class BookingChanges {
         saveStatus(db, before, "CANCELLED", cancelledBy);
         saveFullRefund(db, before, shard.newId());
         return saveNotice(db, before, "BOOKING_CANCELLED");
+    }
+
+    /** Call after saving the refund's result. */
+    void refundFinished(JdbcTemplate db, Detail before) {
+        db.update("""
+                UPDATE booking.booking SET updated_at = statement_timestamp(), version = version + 1 WHERE id = ?
+                """, before.booking().bookingId());
+        saveNotice(db, before, "PAYOUT_UPDATED");
     }
 
     private void saveStatus(JdbcTemplate db, Detail before, String status, String cancelledBy) {

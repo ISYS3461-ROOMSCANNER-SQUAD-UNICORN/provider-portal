@@ -1,30 +1,31 @@
-import { Link } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import { Pencil } from 'lucide-react'
-import { Button } from './Button'
 
-// Field names follow the backend's BranchInternalSummary:
-// id, name, address, cityId, cityName, countryCode, timeZone (timeZone must be added on the backend)
+// Field names follow the backend's BranchInternalSummary
 export function BranchTableRow({ branch }) {
+  const navigate = useNavigate()
+  const roomsPath = `/properties/${branch.id}/rooms`
+
+  // The whole row opens the rooms, except its own links
+  function openRooms(e) {
+    if (!e.target.closest('a')) navigate(roomsPath)
+  }
+
   return (
-    <tr>
+    <tr className="link" onClick={openRooms}>
       <td>
-        <span className="pp:font-semibold pp:text-text">{branch.name}</span>
-        
+        <Link className="strong" to={roomsPath}>{branch.name}</Link>
+        <div className="hint">{branch.cityName}, {branch.countryName}</div>
       </td>
-      <td className="pp:text-text">{branch.address}</td>
-      <td className="pp:font-semibold pp:text-text">{branch.cityName}, {branch.countryCode}</td>
-      <td className="pp:text-text-2">{branch.timeZone}</td>
-      <td>
-        <div className="pp:flex pp:items-center pp:justify-end pp:gap-2">
-          <Button as={Link} to={`/properties/${branch.id}/rooms`} variant="secondary" size="sm">
-            View rooms
-          </Button>
-          <Link
-            to={`/properties/${branch.id}/edit`}
-            aria-label={`Edit ${branch.name}`}
-            className="pp:inline-flex pp:size-10 pp:items-center pp:justify-center pp:rounded-[10px] pp:text-accent-text pp:hover:bg-fill"
-          >
-            <Pencil className="pp:size-4" aria-hidden="true" />
+      <td>{branch.address}</td>
+      <td className="muted">{branch.timeZone}</td>
+      {/* TODO: show the number once the branch list returns it */}
+      <td className="r muted" title="The number of rooms isn't available yet">—</td>
+      <td className="r">
+        <div className="actions">
+          <Link className="btn btn-sm" to={roomsPath}>View rooms</Link>
+          <Link className="btn btn-ghost btn-sm icon-btn" to={`/properties/${branch.id}/edit`} aria-label={`Edit ${branch.name}`}>
+            <Pencil aria-hidden="true" />
           </Link>
         </div>
       </td>

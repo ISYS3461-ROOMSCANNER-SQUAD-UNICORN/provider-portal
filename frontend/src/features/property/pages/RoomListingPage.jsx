@@ -4,12 +4,12 @@ import '../property.css'
 import { Alert } from '../components/Alert.jsx'
 import { ArchiveRoomDialog } from '../components/ArchiveRoomDialog.jsx'
 import { Breadcrumbs } from '../components/Breadcrumbs.jsx'
-import { Button } from '../components/Button.jsx'
 import { PageHeader } from '../components/PageHeader.jsx'
 import { RoomTable } from '../components/RoomTable.jsx'
 import useArchiveRoomListing from '../hooks/useArchiveRoomListing'
 import useGetBranch from '../hooks/useGetBranch'
 import useGetRoomListings from '../hooks/useGetRoomListings'
+import useSavedName from '../hooks/useSavedName'
 
 export default function RoomListingPage() {
   // Owning branch's info
@@ -19,12 +19,14 @@ export default function RoomListingPage() {
   // Get room listings
   const { roomListings, loading, error, retry, removeRoom } = useGetRoomListings(branchId)
 
+  const savedName = useSavedName()
+
   // Room listing archiving
   const archive = useArchiveRoomListing(branchId, removeRoom)
   const roomArchiveResult = archive.result // Result from archiving a room
 
   return (
-    <div className="pp-root pp:flex pp:flex-col pp:gap-6">
+    <div className="property-page">
       <Breadcrumbs
         items={[
           { label: 'Properties', to: '/properties' },
@@ -34,44 +36,36 @@ export default function RoomListingPage() {
 
       <PageHeader
         title={branch?.name ?? 'Rooms'}
-        description={branch?.address ? `${branch.address} · ${branch.timeZone}` : undefined}
+        description={branch && `${branch.address} · ${branch.timeZone}`}
         actions={
           <>
-            <Button as={Link} to={`/properties/${branchId}/edit`} variant="secondary">
-              <Pencil aria-hidden="true" />
-              Edit branch
-            </Button>
-            <Button as={Link} to={`/properties/${branchId}/rooms/new`}
-                    state={{ branchName: branch?.name, branchAddress: branch?.address }}>
-              <Plus aria-hidden="true" />
-              Add room
-            </Button>
+            <Link className="btn" to={`/properties/${branchId}/edit`}><Pencil aria-hidden="true" />Edit branch</Link>
+            <Link className="btn btn-primary" to={`/properties/${branchId}/rooms/new`}><Plus aria-hidden="true" />Add room</Link>
           </>
         }
       />
 
+      {savedName && <Alert variant="success" title={`${savedName} saved.`}>Customers see the changes now.</Alert>}
+
       {/* Archive result message */}
       {roomArchiveResult?.type === 'archived' && (
-        <Alert variant="success" title={`${roomArchiveResult.roomName} archived.`} onDismiss={archive.clearResult}>
+        <Alert variant="success" title={`${roomArchiveResult.roomName} archived.`}>
           It no longer shows in search. Past bookings still show it.
         </Alert>
       )}
       {roomArchiveResult?.type === 'blocked' && (
-        <Alert title={`Couldn't archive ${roomArchiveResult.roomName}.`} onDismiss={archive.clearResult}>
-          This room has upcoming bookings. Cancel or finish them first. <Link to="/bookings">View bookings</Link>
+        <Alert title={`Couldn't archive ${roomArchiveResult.roomName}.`}>
+          This room has upcoming bookings. Cancel or finish them first.
+          <Link className="btn btn-sm" to="/bookings">View bookings</Link>
         </Alert>
       )}
       {roomArchiveResult?.type === 'failed' && (
-        <Alert title={`Couldn't archive ${roomArchiveResult.roomName}.`} onDismiss={archive.clearResult}>
-          Check your connection and try again.
-        </Alert>
+        <Alert title={`Couldn't archive ${roomArchiveResult.roomName}.`}>Check your connection and try again.</Alert>
       )}
 
       {/* Table: rooms */}
       <RoomTable
         branchId={branchId}
-        branchName={branch?.name}
-        branchAddress={branch?.address}
         rooms={roomListings}
         loading={loading}
         error={error}

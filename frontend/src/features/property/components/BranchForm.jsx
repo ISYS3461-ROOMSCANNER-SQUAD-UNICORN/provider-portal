@@ -1,23 +1,18 @@
 import { Link, useParams } from 'react-router'
+import { Clock } from 'lucide-react'
 import { Alert } from './Alert.jsx'
-import { Button } from './Button.jsx'
 import { FormField } from './FormField.jsx'
 import useBranchForm from '../hooks/useBranchForm'
 import LoadingSkeleton from './LoadingSkeleton.jsx'
 
-const inputClass =
-  'pp:h-11 pp:w-full pp:rounded-[10px] pp:border pp:border-line-strong pp:bg-card pp:px-3.5 pp:text-[16px] pp:text-text pp:outline-none ' +
-  'pp:placeholder:text-text-3 pp:placeholder:opacity-80 ' +
-  'pp:focus:border-accent pp:focus:ring-4 pp:focus:ring-accent/20 ' +
-  'pp:aria-invalid:border-st-cancelled ' +
-  // Not "read-only:" here: CSS counts every <select> as read-only, so it would grey out the dropdowns too.
-  // [&[readonly]]: only matches elements that really have the readonly attribute.
-  'pp:[&[readonly]]:bg-raised pp:[&[readonly]]:text-text-2 pp:disabled:bg-raised pp:disabled:text-text-2'
+// "America/New_York" -> "America/New_York (Eastern Time)"
+function timeZoneLabel(timeZone) {
+  const name = new Intl.DateTimeFormat('en-US', { timeZone, timeZoneName: 'longGeneric' })
+    .formatToParts().find((part) => part.type === 'timeZoneName').value
+  return `${timeZone} (${name})`
+}
 
-// Whole form is one borderless white section, like the mock's .card
-const SECTION = 'pp:rounded-[12px] pp:bg-card'
-
-export function BranchForm() {
+export function BranchForm({ saved }) {
   // Get branch Id from URL param (verifying )
   const { branchId } = useParams()
 
@@ -27,14 +22,14 @@ export function BranchForm() {
     values, // Values in input fields
     fieldErrors, // Input value errors
     fieldErrorCount, // Input value error count
-    submitted, submitError, // Submit status and errors
+    submitCount, submitError, // Submit status and errors
     saving, // Save branch status
     isEdit, // Edit mode (true if editing existing branch, false if creating a branch)
     loading, // Loading status: get edit branch info
     error, // Error from any of the three backend requests: branch, countries, cities
     countries, cities, // Options for the country and city dropdowns
     handleChange, handleSubmit
-  } = useBranchForm(branchId)
+  } = useBranchForm(branchId, saved)
 
   const selectedCity = cities.find((city) => String(city.id) === values.cityId)
   // The picked city wins; the saved time zone only applies while a city is still set
@@ -42,160 +37,98 @@ export function BranchForm() {
 
   // Edit mode: wait for getting edit branch info before showing the form.
   if (loading) {
-    return <LoadingSkeleton />
+    return <LoadingSkeleton label="Loading branch form" />
   }
 
   // Backend error: for displaying error returned from backend
   if (error) {
+    const missing = error.status === 404
     return (
-      <div className={`${SECTION} pp:p-8`}>
-        <p className="pp:mb-4 pp:text-text">
-          <strong className="pp:font-semibold">
-            {error.status === 404 ? error.message : "Couldn't load this form."}
-          </strong>{' '}
-          <br />
-          {error.status === 404
-            ? 'It may have been removed, or the link is wrong.'
-            : 'Check your connection and try again.'}
-        </p>
-        <Button as={Link} to="/properties" variant="secondary">
-          Back to branches
-        </Button>
-      </div>
+      <Alert title={missing ? error.message : "Couldn't load this form."}>
+        {missing ? 'It may have been removed, or the link is wrong.' : 'Check your connection and try again.'}
+        <Link className="btn btn-sm" to="/properties">Back to properties</Link>
+      </Alert>
     )
   }
 
   return (
-    <div className="pp:grid pp:grid-cols-1 pp:items-start pp:gap-6 pp:lg:grid-cols-3">
-      <form
-        noValidate
-        onSubmit={handleSubmit}
-        className={`${SECTION} pp:lg:col-span-2`}
-      >
-        <div className="pp:flex pp:flex-col pp:gap-6 pp:p-8">
-          {/* Error summary */}
-          {submitted && fieldErrorCount > 0 && (
-            <Alert title={fieldErrorCount === 1 ? '1 field needs fixing.' : `${fieldErrorCount} fields need fixing.`}>
+    <div className="split">
+      <form className="card" noValidate onSubmit={handleSubmit}>
+        <div className="card-body form">
+          {/* Error summary. The key shows it again each time Save is pressed. */}
+          {submitCount > 0 && fieldErrorCount > 0 && (
+            <Alert key={submitCount} focus title={fieldErrorCount === 1 ? '1 field needs fixing.' : `${fieldErrorCount} fields need fixing.`}>
               Nothing was saved.
             </Alert>
           )}
           {/* The server could not save it */}
-          {submitError && (
-            <Alert title="Couldn't save the branch.">
-              {submitError} Nothing was saved.
-            </Alert>
-          )}
+          {submitError && <Alert focus title="Couldn't save the branch.">{submitError} Nothing was saved.</Alert>}
 
           {/* Branch name */}
           <FormField
-            id="name"
-            label="Branch name"
-            required
-            hint="Customers see this next to your hotel name."
-            error={fieldErrors.name}
+            id="name" label="Branch name" required
+            hint="Customers see this next to your hotel name." error={fieldErrors.name}
           >
             <input
-              id="name"
-              name="name"
-              className={inputClass}
-              placeholder="e.g. New York Midtown"
-              value={values.name}
-              onChange={handleChange}
-              aria-invalid={Boolean(fieldErrors.name)}
+              className="input" id="name" name="name" placeholder="e.g. New York Midtown"
+              value={values.name} onChange={handleChange}
+              aria-invalid={Boolean(fieldErrors.name)} aria-describedby={fieldErrors.name && 'name-err'}
             />
           </FormField>
 
           {/* Street address */}
           <FormField id="address" label="Street address" required error={fieldErrors.address}>
             <input
-              id="address"
-              name="address"
-              className={inputClass}
-              placeholder="Street, number, ZIP or postal code"
-              value={values.address}
-              onChange={handleChange}
-              aria-invalid={Boolean(fieldErrors.address)}
+              className="input" id="address" name="address" placeholder="Street, number, ZIP or postal code"
+              value={values.address} onChange={handleChange}
+              aria-invalid={Boolean(fieldErrors.address)} aria-describedby={fieldErrors.address && 'address-err'}
             />
           </FormField>
 
           {/* Country and city (locked when editing if the branch has rooms) */}
-          <div className="pp:grid pp:grid-cols-1 pp:gap-6 pp:md:grid-cols-2">
+          <div className="grid-2">
             {isEdit && values.hasRoomListings ? (
               <>
                 <FormField id="countryCode" label="Country">
-                  <input
-                    id="countryCode"
-                    className={inputClass}
-                    value={values.countryName}
-                    readOnly
-                  />
+                  <input className="input" id="countryCode" value={values.countryName} readOnly />
                 </FormField>
                 <FormField
-                  id="cityId"
-                  label="City"
-                  hint="This branch has room listings! To open in another country or city, add a new branch."
+                  id="cityId" label="City"
+                  hint="Locked because this branch has rooms. To open in another city, add a new branch."
                 >
-                  <input
-                    id="cityId"
-                    className={inputClass}
-                    value={values.cityName ?? ''}
-                    readOnly
-                  />
+                  <input className="input" id="cityId" value={values.cityName ?? ''} readOnly />
                 </FormField>
               </>
             ) : (
               <>
                 <FormField
-                  id="countryCode"
-                  label="Country"
-                  required
-                  hint="RoomScanner serves the USA and Canada only."
-                  error={fieldErrors.countryCode}
+                  id="countryCode" label="Country" required
+                  hint="RoomScanner serves the USA and Canada only." error={fieldErrors.countryCode}
                 >
                   <select
-                    id="countryCode"
-                    name="countryCode"
-                    className={inputClass}
-                    value={values.countryCode}
-                    onChange={handleChange}
-                    aria-invalid={Boolean(fieldErrors.countryCode)}
+                    className="select" id="countryCode" name="countryCode"
+                    value={values.countryCode} onChange={handleChange}
+                    aria-invalid={Boolean(fieldErrors.countryCode)} aria-describedby={fieldErrors.countryCode && 'countryCode-err'}
                   >
                     <option value="">Choose a country</option>
-                    {countries.map((country) => (
-                      <option key={country.code} value={country.code}>
-                        {country.name}
-                      </option>
-                    ))}
+                    {countries.map((country) => <option key={country.code} value={country.code}>{country.name}</option>)}
                   </select>
                 </FormField>
 
                 <FormField
-                  id="cityId"
-                  label="City"
-                  required
-                  hint="Can't be changed once the branch has room listings."
-                  error={fieldErrors.cityId}
+                  id="cityId" label="City" required
+                  hint="Can't be changed once the branch has rooms." error={fieldErrors.cityId}
                 >
                   <select
-                    id="cityId"
-                    name="cityId"
-                    className={inputClass}
-                    value={values.cityId}
-                    onChange={handleChange}
-                    disabled={!values.countryCode}
-                    aria-invalid={Boolean(fieldErrors.cityId)}
+                    className="select" id="cityId" name="cityId"
+                    value={values.cityId} onChange={handleChange} disabled={!values.countryCode}
+                    aria-invalid={Boolean(fieldErrors.cityId)} aria-describedby={fieldErrors.cityId && 'cityId-err'}
                   >
-                    <option value="">
-                      {values.countryCode ? 'Choose a city' : 'Choose a country first'}
-                    </option>
+                    <option value="">{values.countryCode ? 'Choose a city' : 'Choose a country first'}</option>
                     {cities
                       // Filters cities with the same countryCode -> prevents old cities entries from lingering
                       .filter((city) => city.countryCode === values.countryCode)
-                      .map((city) => (
-                        <option key={city.id} value={city.id}>
-                          {city.name}
-                        </option>
-                    ))}
+                      .map((city) => <option key={city.id} value={city.id}>{city.name}</option>)}
                   </select>
                 </FormField>
               </>
@@ -203,42 +136,31 @@ export function BranchForm() {
           </div>
 
           {/* Time zone: set from the city, never typed */}
-          <div className="pp:flex pp:flex-col pp:gap-2">
-            <span className="pp:text-[14px] pp:font-medium pp:text-text">Time zone</span>
-            <span className={displayTimeZone ? 'pp:text-text' : 'pp:text-text-2'}>
-              {displayTimeZone ?? 'Shown after you choose a city'}
-            </span>
-            <span className="pp:text-[14px] pp:text-text-3">
-              Set from the city. Booking dates use this time zone.
-            </span>
+          <div className="field">
+            <span className="label">Time zone</span>
+            <div className={displayTimeZone ? 'row' : 'row muted'}>
+              <Clock aria-hidden="true" />
+              {displayTimeZone ? timeZoneLabel(displayTimeZone) : 'Shown after you choose a city'}
+            </div>
+            <span className="hint">Set from the city. Booking dates use this time zone.</span>
           </div>
         </div>
 
         {/* Buttons */}
-        <div className="pp:flex pp:items-center pp:justify-end pp:gap-2 pp:px-8 pp:pb-8 pp:pt-2">
-          <Button as={Link} to="/properties" variant="ghost">
-            Cancel
-          </Button>
-          <Button type="submit" disabled={saving}>
+        <div className="card-foot">
+          <Link className="btn btn-ghost" to="/properties">Cancel</Link>
+          <button type="submit" className="btn btn-primary" disabled={saving} aria-busy={saving}>
+            {saving && <span className="spinner" aria-hidden="true" />}
             {saving ? 'Saving…' : isEdit ? 'Save changes' : 'Save branch'}
-          </Button>
+          </button>
         </div>
       </form>
 
-      {/* Aside: helper copy, matching the mock's "Before you save" card */}
-      <aside className={`${SECTION} pp:flex pp:flex-col pp:gap-3 pp:p-6`}>
-        <h2 className="pp:text-[20px] pp:font-semibold pp:text-text">Before you save</h2>
-        <p className="pp:text-[16px] pp:text-text-2">
-          Pick the city from the list so customers searching that city find this branch.
-        </p>
-        <p className="pp:text-[16px] pp:text-text-2">
-          Need a city that isn't listed? Contact the RoomScanner team. Only USA and Canada cities are available.
-        </p>
-        {isEdit && (
-          <Link to={`/properties/${branchId}/rooms`} className="pp:text-[16px] pp:font-medium pp:text-accent-text pp:no-underline pp:hover:underline">
-            View rooms in this branch
-          </Link>
-        )}
+      <aside className="card card-pad stack">
+        <h2>Before you save</h2>
+        <p className="muted">Pick the city from the list so customers searching that city find this branch.</p>
+        <p className="muted">Need a city that isn't listed? Contact the RoomScanner team. Only USA and Canada cities are available.</p>
+        {isEdit && <Link to={`/properties/${branchId}/rooms`}>View rooms in this branch</Link>}
       </aside>
     </div>
   )

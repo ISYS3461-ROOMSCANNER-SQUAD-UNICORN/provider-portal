@@ -1,79 +1,177 @@
-/*
-  Property feature styles, fully separate from App.css and index.css.
-  - Tailwind is imported with the "pp:" prefix, so class names can't collide with the app's.
-  - "important" makes each utility win over the app's plain element rules (h1, a, button...).
-  - Colors follow the device setting (light or dark), as in the mock's tokens.css.
-  Use classes like: pp:flex pp:bg-card pp:hover:bg-fill
-*/
-@import "tailwindcss" prefix(pp) important;
+/* Copied from the mocks (shared/mocks/_design/mock.css), scoped to the property pages
+   because the app shell doesn't use the shared design yet. Same class names as the mocks. */
+@import url('../../shared/mocks/_design/tokens.css');
 
-/* Light colors, radii and shadows from the Provider Portal mock (tokens.css).
-   With the "pp" prefix, Tailwind names these variables --pp-color-*. */
-@theme {
-  --color-page: #F5F5F7;
-  --color-card: #FFFFFF;
-  --color-raised: #F2F2F7;
-  --color-fill: rgb(120 120 128 / 0.12);
-  --color-fill-hover: rgb(120 120 128 / 0.2);
-  --color-line: #E5E5EA;
-  --color-line-strong: #D2D2D7;
-  --color-text: #1D1D1F;
-  --color-text-2: #6E6E73;
-  --color-text-3: #6E6E73;
-  --color-accent: #FF2D78;
-  --color-accent-fill: #E11D74;
-  --color-accent-fill-hover: #BE185D;
-  --color-accent-text: #BE185D;
-  --color-accent-strong: #BE185D;
-  --color-accent-tint: #FFF0F5;
-  --color-st-cancelled: #FF3B30;
-  --color-tag-bg: rgb(120 120 128 / 0.12);
-  --color-tag-text: #3A3A3C;
-  --color-danger-text: #D70015;
-  --color-danger-tint: #FFF1F0;
-  --color-success-text: #1A7F37;
-  --color-success-tint: #EFFAF2;
-  --color-on-fill: #FFFFFF;
-  --color-scrim: rgb(0 0 0 / 0.32);
-  --shadow-float: 0 20px 48px rgb(0 0 0 / 0.16), 0 2px 8px rgb(0 0 0 / 0.06);
-}
+.property-page {
+  color-scheme: light; color: var(--text);
+  font: var(--fs-md)/1.47 var(--font); letter-spacing: -0.01em;
 
-/* Base type and colors for everything inside a property page. Pages put this class on their root element. */
-.pp-root {
-  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", Roboto, sans-serif;
-  font-size: 16px;
-  line-height: 1.47;
-  letter-spacing: -0.01em;
-  color: var(--pp-color-text);
-  background: var(--pp-color-page);
-  color-scheme: light dark;
-}
+  h1, h2, h3 { margin: 0; color: var(--text); font-family: var(--font-display); }
+  h1 { font-size: var(--fs-xl); line-height: 1.14; letter-spacing: -0.022em; font-weight: 700; }
+  h2 { font-size: var(--fs-lg); line-height: 1.29; letter-spacing: -0.022em; font-weight: 600; }
+  h3 { font-size: var(--fs-md); line-height: inherit; letter-spacing: inherit; font-weight: 600; }
+  p { margin: 0; }
+  a { color: var(--accent-text); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .num, table { font-variant-numeric: tabular-nums; }
+  .muted { color: var(--text-2); }
+  .hint { color: var(--text-3); font-size: var(--fs-sm); letter-spacing: -0.005em; }
+  svg.lucide { width: 18px; height: 18px; stroke-width: 1.75; flex: none; }
+  :focus-visible { outline: 3px solid color-mix(in srgb, var(--accent) 55%, transparent); outline-offset: 1px; border-radius: var(--r-sm); }
 
-/* Dark colors, from the mock's tokens.css. Applies when the device is in dark mode. */
-@media (prefers-color-scheme: light) {
-  .pp-root {
-    --pp-color-page: #000000;
-    --pp-color-card: #1C1C1E;
-    --pp-color-raised: #2C2C2E;
-    --pp-color-fill: rgb(118 118 128 / 0.24);
-    --pp-color-fill-hover: rgb(118 118 128 / 0.32);
-    --pp-color-line: #38383A;
-    --pp-color-line-strong: #48484A;
-    --pp-color-text: #F5F5F7;
-    --pp-color-text-2: #98989D;
-    --pp-color-text-3: #98989D;
-    --pp-color-accent: #FF5C93;
-    --pp-color-accent-text: #FF5C93;
-    --pp-color-accent-strong: #FF5C93;
-    --pp-color-accent-tint: rgb(255 45 120 / 0.14);
-    --pp-color-st-cancelled: #FF453A;
-    --pp-color-tag-bg: rgb(118 118 128 / 0.24);
-    --pp-color-tag-text: #E5E5EA;
-    --pp-color-danger-text: #FF6961;
-    --pp-color-danger-tint: rgb(255 69 58 / 0.14);
-    --pp-color-success-text: #30D158;
-    --pp-color-success-tint: rgb(48 209 88 / 0.14);
-    --pp-color-scrim: rgb(0 0 0 / 0.5);
-    --pp-shadow-float: 0 20px 48px rgb(0 0 0 / 0.6);
+  /* Page top. The mock has the crumbs in its top bar; here they sit under the app's own. */
+  .crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); padding: var(--s5) 0 var(--s8); color: var(--text-2); }
+  .crumbs a { color: var(--text-2); }
+  .crumbs b { color: var(--text); font-weight: 600; }
+  .page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--s4); margin-bottom: var(--s10); flex-wrap: wrap; }
+  .page-head .sub { color: var(--text-2); margin-top: var(--s3); font-size: var(--fs-lg); line-height: 1.4; letter-spacing: -0.015em; max-width: 64ch; }
+  .actions { display: flex; gap: var(--s2); flex-wrap: wrap; align-items: center; }
+
+  /* Sections */
+  .card { background: var(--card); border-radius: var(--r-md); box-shadow: var(--shadow-card); overflow: hidden; }
+  .card-pad { padding: var(--s8); }
+  .card-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s4); padding: var(--s8) var(--s8) var(--s4); flex-wrap: wrap; }
+  .card-body { padding: var(--s3) var(--s8) var(--s8); }
+  .card-head + .card-body { padding-top: 0; }
+  .card-foot { display: flex; justify-content: flex-end; gap: var(--s2); padding: var(--s4) var(--s8) var(--s8); }
+  .stack { display: flex; flex-direction: column; gap: var(--s8); }
+  .row { display: flex; gap: var(--s3); align-items: center; flex-wrap: wrap; }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s8); }
+  .split { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: var(--s8); align-items: start; }
+  .divider { height: 1px; background: var(--line); border: 0; margin: var(--s4) 0; }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    height: 40px; padding: 0 18px; border-radius: 10px; border: 0;
+    background: var(--fill); color: var(--text); font: 500 var(--fs-md)/1 var(--font); letter-spacing: -0.01em; cursor: pointer;
+    text-decoration: none; white-space: nowrap;
+    transition: background var(--t-fast), transform var(--t-fast) var(--ease-out), opacity var(--t-fast);
+  }
+  .btn svg.lucide { width: 16px; height: 16px; }
+  .btn:hover { background: var(--fill-hover); text-decoration: none; }
+  .btn:active { transform: scale(0.97); }
+  .btn-primary { background: var(--accent-fill); color: var(--on-fill); }
+  .btn-primary:hover { background: var(--accent-fill-hover); }
+  .btn-ghost { background: transparent; color: var(--accent-text); }
+  .btn-ghost:hover { background: var(--fill); }
+  .btn-danger-solid { background: var(--st-cancelled); color: var(--on-fill); }
+  .btn-danger-solid:hover { background: var(--danger-text); }
+  .btn-sm { height: 32px; padding: 0 14px; font-size: var(--fs-sm); border-radius: 8px; }
+  .icon-btn { width: 40px; padding: 0; }
+  .btn:disabled { opacity: 0.4; pointer-events: none; }
+  .btn[aria-busy="true"] { opacity: 0.6; }
+
+  /* Tags */
+  .tag { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px 0 9px; border-radius: 6px; background: var(--tag-bg); color: var(--tag-text); font-size: var(--fs-xs); font-weight: 500; white-space: nowrap; letter-spacing: 0; }
+  .tag.accent { background: var(--accent-tint); color: var(--accent-strong); }
+  .tag.accent::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+
+  /* Tables. Scrolls sideways at any width, so the row buttons are never cut off. */
+  .table-wrap { overflow-x: auto; }
+  .table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: var(--fs-md); }
+  .table th { text-align: left; font-weight: 500; color: var(--text-2); font-size: var(--fs-xs); padding: var(--s6) var(--s5) var(--s3); white-space: nowrap; letter-spacing: 0; }
+  .table td { padding: 20px var(--s5); vertical-align: middle; box-shadow: inset 0 1px 0 var(--line); }
+  .table th:first-child, .table td:first-child { padding-left: var(--s8); }
+  .table th:last-child, .table td:last-child { padding-right: var(--s8); }
+  .table td:first-child { box-shadow: inset var(--s8) 0 0 var(--card), inset 0 1px 0 var(--line); }
+  .table td:last-child { box-shadow: inset calc(-1 * var(--s8)) 0 0 var(--card), inset 0 1px 0 var(--line); }
+  .table td .hint { display: block; margin-top: 2px; }
+  .table tbody tr { transition: background var(--t-fast); }
+  .table tbody tr.link { cursor: pointer; }
+  .table tbody tr.link:hover td { background: var(--raised); }
+  .table tbody tr.link:hover td:is(:first-child, :last-child) { box-shadow: inset 0 1px 0 var(--line); }
+  .table .r { text-align: right; }
+  .table .strong { font-weight: 600; color: var(--text); }
+  .table a.strong:hover { color: var(--accent-text); text-decoration: none; }
+  .table .actions { justify-content: flex-end; flex-wrap: nowrap; }
+
+  /* Key/value rows. Narrower first column than the mock, where the price runs out of its card. */
+  .kv { display: grid; grid-template-columns: minmax(0, 1fr) auto; margin: 0; }
+  .kv dt, .kv dd { padding: 18px 0; box-shadow: inset 0 -1px 0 var(--line); }
+  .kv dt { color: var(--text-2); padding-right: var(--s4); }
+  .kv dd { margin: 0; }
+  .kv dt:last-of-type, .kv dd:last-of-type { box-shadow: none; }
+
+  /* Forms */
+  .form { display: flex; flex-direction: column; gap: var(--s6); }
+  .field { display: flex; flex-direction: column; gap: var(--s2); }
+  .field > label, .label { font-size: var(--fs-sm); font-weight: 500; color: var(--text); }
+  .field .req { color: var(--accent-text); }
+  .input, .select, .textarea {
+    width: 100%; height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--line-strong);
+    background: var(--card); color: var(--text); font: var(--fs-md)/1.4 var(--font); letter-spacing: -0.01em;
+    transition: border-color var(--t-fast), box-shadow var(--t-fast);
+  }
+  .select { appearance: none; padding-right: 32px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%236E6E73' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 4.5 6 7.5 9 4.5'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; }
+  .select:disabled { opacity: 0.7; cursor: not-allowed; }
+  .textarea { height: auto; min-height: 96px; padding: 10px 12px; resize: vertical; }
+  .input::placeholder, .textarea::placeholder { color: var(--text-3); opacity: 0.8; }
+  .input:focus, .select:focus, .textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 18%, transparent); }
+  .input[aria-invalid="true"], .select[aria-invalid="true"] { border-color: var(--st-cancelled); }
+  .input[readonly] { background: var(--raised); color: var(--text-2); }
+  .field .err { font-size: var(--fs-sm); color: var(--danger-text); display: flex; gap: 6px; align-items: center; }
+  .field .err svg.lucide { width: 14px; height: 14px; }
+  .chips { display: flex; flex-wrap: wrap; gap: var(--s2); }
+  .chip { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 14px; border-radius: 999px; border: 0; font: 500 var(--fs-sm)/1 var(--font); letter-spacing: normal; cursor: pointer; background: var(--fill); color: var(--text); }
+  .chip.on { background: var(--accent-fill); color: var(--on-fill); }
+  .drop { border: 1.5px dashed var(--line-strong); border-radius: var(--r-md); padding: var(--s8) var(--s6); text-align: center; color: var(--text-2); font-size: var(--fs-sm); background: var(--raised); }
+  .drop .stack { align-items: center; gap: var(--s2); }
+  .thumb { width: 72px; height: 52px; border-radius: var(--r-sm); background: var(--raised); display: grid; place-items: center; color: var(--text-3); flex: none; }
+  .thumb.cover { width: 100%; height: 140px; }
+
+  /* Messages and states */
+  .alert { display: flex; gap: var(--s3); align-items: flex-start; padding: var(--s5) var(--s6); border-radius: var(--r-md); }
+  > .alert { margin-bottom: var(--s4); }
+  .alert:focus { outline: none; } /* focused by the page, never by the user */
+  .alert svg.lucide { margin-top: 2px; }
+  .alert strong { font-weight: 600; }
+  .alert .btn { display: flex; width: max-content; margin-top: 8px; }
+  .alert-danger { background: var(--danger-tint); color: var(--danger-text); }
+  .alert-success { background: var(--success-tint); color: var(--success-text); }
+  .empty { text-align: center; padding: var(--s12) var(--s6); color: var(--text-2); display: flex; flex-direction: column; align-items: center; gap: var(--s2); }
+  .empty .ico { width: 52px; height: 52px; border-radius: 14px; background: var(--fill); display: grid; place-items: center; color: var(--text-2); margin-bottom: var(--s2); }
+  .empty .ico svg.lucide { width: 24px; height: 24px; }
+  .empty p { max-width: 42ch; }
+  .skeleton { display: block; height: 12px; border-radius: 6px; background: var(--fill); animation: property-pulse 1.6s ease-in-out infinite; }
+  .spinner { width: 16px; height: 16px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; animation: property-spin 0.8s linear infinite; }
+
+  /* Dialog */
+  .dialog { margin: auto; border: 0; padding: 0; border-radius: var(--r-lg); background: var(--card); color: var(--text); width: min(440px, calc(100vw - 32px)); box-shadow: var(--shadow-float); }
+  .dialog::backdrop { background: var(--scrim); backdrop-filter: blur(2px); }
+  .dlg-body { padding: var(--s6) var(--s6) var(--s4); display: flex; flex-direction: column; gap: var(--s3); }
+  .dlg-foot { display: flex; justify-content: flex-end; gap: var(--s2); padding: var(--s2) var(--s6) var(--s6); }
+
+  @media (max-width: 900px) {
+    .grid-2, .split { grid-template-columns: minmax(0, 1fr); }
+    .card-pad { padding: var(--s5); }
+    .card-head { padding: var(--s5) var(--s5) var(--s3); }
+    .card-body { padding: var(--s2) var(--s5) var(--s5); }
+    .card-foot { padding: var(--s3) var(--s5) var(--s5); }
+    .stack, .grid-2, .split { gap: var(--s5); }
+    .kv { grid-template-columns: 1fr; }
+    .kv dt { padding-bottom: 0; box-shadow: none; font-size: var(--fs-sm); }
+    .kv dd { padding-top: 2px; }
+    .table td, .table th { white-space: nowrap; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .skeleton, .spinner { animation: none; }
+    .btn, .input, .select, .textarea, .table tbody tr { transition: none; }
+    .btn:active { transform: none; }
+  }
+
+  /* The app shell is light only, so a dark page inside it looks broken. These are the light values
+     from tokens.css. Delete this block once the shell uses the tokens. */
+  @media (prefers-color-scheme: dark) {
+    --card: #FFFFFF; --raised: #F2F2F7; --fill: rgba(120, 120, 128, 0.12); --fill-hover: rgba(120, 120, 128, 0.2);
+    --line: #E5E5EA; --line-strong: #D2D2D7; --text: #1D1D1F; --text-2: #6E6E73; --text-3: #6E6E73;
+    --accent: #FF2D78; --accent-text: #BE185D; --accent-strong: #BE185D; --accent-tint: #FFF0F5;
+    --st-cancelled: #FF3B30; --tag-bg: rgba(120, 120, 128, 0.12); --tag-text: #3A3A3C;
+    --danger-text: #D70015; --danger-tint: #FFF1F0; --success-text: #1A7F37; --success-tint: #EFFAF2;
+    --scrim: rgba(0, 0, 0, 0.32); --shadow-float: 0 20px 48px rgba(0, 0, 0, 0.16), 0 2px 8px rgba(0, 0, 0, 0.06);
   }
 }
+
+@keyframes property-pulse { 50% { opacity: 0.45; } }
+@keyframes property-spin { to { transform: rotate(360deg); } }

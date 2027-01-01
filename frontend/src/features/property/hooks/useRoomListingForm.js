@@ -3,15 +3,14 @@ import { useNavigate } from 'react-router'
 import { createRoomListing, updateRoomListing } from '../api/roomListings'
 import useGetAmenities from './useGetAmenities'
 import useGetDiscountPackages from './useGetDiscountPackages'
-import useGetRoomListing from './useGetRoomListing'
 
 // Empty form for "Add room". Everything is a string, because that is what inputs give us.
 const EMPTY_ROOM = {
   name: '',
   bedType: '',
   pricePerNight: '', // typed in dollars
-  quantity: '',
-  capacity: '',
+  quantity: '1',
+  capacity: '2',
   description: '',
   amenityCodes: [],
   discountPackageId: '',
@@ -50,34 +49,43 @@ function validate(values) {
   return errors
 }
 
-// Basic error messages, matching the pattern used by useBranchForm
+// What went wrong, in plain words
 function errorMess(err) {
-  if (err.status === 400) return err.message // the server's own validation message
-  if (err.status >= 500) return 'Server error.'
+  // Only the quantity can conflict: fewer rooms than are already booked
+  if (err.status === 409) {
+    return 'More rooms than this are already booked. Enter a higher quantity, or wait until some of those bookings finish or are cancelled.'
+  }
+  if (err.status === 404) return 'This room or branch no longer exists.'
+  if (err.status >= 500) return 'Something went wrong on our side. Try again in a few minutes.'
+  if (err.status) return 'Check the details and try again.'
   return 'Check your connection and try again.'
 }
 
-export default function useRoomListingForm(branchId, roomListingId) {
+// saved: what useGetRoomListing returned for this room
+export default function useRoomListingForm(branchId, roomListingId, { roomListing, loading: roomLoading, error: roomError }) {
   const navigate = useNavigate()
   const isEdit = Boolean(roomListingId)
 
   // Data the form needs
-  const { roomListing, loading: roomLoading, error: roomError } = useGetRoomListing(branchId, roomListingId)
   const { amenities, loading: amenityLoading, error: amenitiesError } = useGetAmenities()
-  const { packages, loading: discountPackageLoading, error: packagesError } = useGetDiscountPackages()
+  const { packages: activePackages, loading: discountPackageLoading, error: packagesError } = useGetDiscountPackages()
   // One error/loading for the whole form
   const lookUpError = roomError ?? amenitiesError ?? packagesError
   const loading = roomLoading || amenityLoading || discountPackageLoading
+
+  // Always offer the discount the room already has, so the form shows what is really saved
+  const currentDiscount = roomListing?.discount
+  const packages = !currentDiscount || activePackages.some((pkg) => pkg.id === currentDiscount.id)
+    ? activePackages
+    : [currentDiscount, ...activePackages]
+  const canChooseDiscount = activePackages.length > 0
 
   // Input field edits 
   const [inputEdits, setInputEdits] = useState({})
   const values = { ...(roomListing ? toFormValues(roomListing) : EMPTY_ROOM), ...inputEdits }
 
-  // Photos picked on this page. They are not sent yet: the backend will process and store them later.
-  const [photos, setPhotos] = useState([])
-
   // Form status
-  const [submitted, setSubmitted] = useState(false)
+  const [submitCount, setSubmitCount] = useState(0) // how often the user pressed Save
   const [saving, setSaving] = useState(false)
   const [submitError, setSubmitError] = useState('')
 
@@ -85,7 +93,7 @@ export default function useRoomListingForm(branchId, roomListingId) {
   const errors = validate(values)
   const fieldErrorCount = Object.keys(errors).length
   // Only show errors after the user has tried to save
-  const fieldErrors = submitted ? errors : {}
+  const fieldErrors = submitCount > 0 ? errors : {}
 
   function handleChange(e) {
     const { name, value } = e.target
@@ -99,20 +107,12 @@ export default function useRoomListingForm(branchId, roomListingId) {
     setInputEdits((current) => ({ ...current, amenityCodes: next }))
   }
 
-  function addPhotos(files) {
-    setPhotos((current) => [...current, ...Array.from(files)])
-  }
-
-  function removePhoto(index) {
-    setPhotos((current) => current.filter((_, i) => i !== index))
-  }
-
   async function handleSubmit(e) {
     e.preventDefault()
 
     if (saving) return // Prevent duplicate submission
 
-    setSubmitted(true)
+    setSubmitCount((count) => count + 1)
     setSubmitError('')
 
     if (fieldErrorCount > 0) return
@@ -136,11 +136,8 @@ export default function useRoomListingForm(branchId, roomListingId) {
       } else {
         await createRoomListing(branchId, payload)
       }
-      navigate(`/properties/${branchId}/rooms`, {
-        state: { successMessage: `Room ${payload.name} saved.` },
-      })
+      navigate(`/properties/${branchId}/rooms`, { state: { savedName: payload.name } })
     } catch (err) {
-      console.log(err)
       setSubmitError(errorMess(err))
     } finally {
       setSaving(false)
@@ -148,8 +145,8 @@ export default function useRoomListingForm(branchId, roomListingId) {
   }
 
   return {
-    values, fieldErrors, fieldErrorCount, submitted, submitError, saving, isEdit, loading, lookUpError,
-    amenities, packages, photos,
-    handleChange, toggleAmenity, addPhotos, removePhoto, handleSubmit,
+    values, fieldErrors, fieldErrorCount, submitCount, submitError, saving, isEdit, loading, lookUpError,
+    amenities, packages, canChooseDiscount,
+    handleChange, toggleAmenity, handleSubmit,
   }
 }

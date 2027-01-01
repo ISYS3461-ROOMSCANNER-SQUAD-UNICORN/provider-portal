@@ -9,9 +9,10 @@ export function BranchTableRow({ branch }) {
     <tr>
       <td>
         <span className="pp:font-semibold pp:text-text">{branch.name}</span>
-        <div className="pp:mt-0.5 pp:text-[14px] pp:text-text-3">{branch.cityName}, {branch.countryCode}</div>
+        
       </td>
       <td className="pp:text-text">{branch.address}</td>
+      <td className="pp:font-semibold pp:text-text">{branch.cityName}, {branch.countryCode}</td>
       <td className="pp:text-text-2">{branch.timeZone}</td>
       <td>
         <div className="pp:flex pp:items-center pp:justify-end pp:gap-2">

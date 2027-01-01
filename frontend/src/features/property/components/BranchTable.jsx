@@ -46,6 +46,7 @@ export function BranchTable() {
           <tr>
             <th className="pp:px-5 pp:pb-3 pp:pt-6 pp:pl-8 pp:font-medium">Branch</th>
             <th className="pp:px-5 pp:pb-3 pp:pt-6 pp:font-medium">Address</th>
+            <th className="pp:px-5 pp:pb-3 pp:pt-6 pp:font-medium">City</th>
             <th className="pp:px-5 pp:pb-3 pp:pt-6 pp:font-medium">Time zone</th>
             <th className="pp:px-5 pp:pb-3 pp:pt-6 pp:pr-8 pp:text-right pp:font-medium">Actions</th>
           </tr>

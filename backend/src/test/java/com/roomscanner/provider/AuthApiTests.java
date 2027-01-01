@@ -13,6 +13,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.data.redis.core.StringRedisTemplate;
+import org.springframework.mail.MailSendException;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.test.annotation.DirtiesContext;
@@ -23,6 +24,8 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.reset;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -216,6 +219,30 @@ class AuthApiTests {
                         .content("{\"email\":\"frontdesk@example.com\"}"))
                 .andExpect(status().isAccepted());
         verify(mailSender, times(1)).send(org.mockito.ArgumentMatchers.any(SimpleMailMessage.class));
+    }
+
+    @Test
+    void registeringAgainWorksAfterTheEmailFailed() throws Exception {
+        doThrow(new MailSendException("down")).doNothing().when(mailSender).send(any(SimpleMailMessage.class));
+        var registration = post("/api/v1/accounts/registrations").contentType(MediaType.APPLICATION_JSON).content(REGISTER_BODY);
+
+        mvc.perform(registration).andExpect(status().isServiceUnavailable())
+                .andExpect(jsonPath("$.code").value("EMAIL_UNAVAILABLE"));
+        assertThat(main.queryForObject("SELECT count(*) FROM provider_account", Integer.class)).isZero();
+        mvc.perform(registration).andExpect(status().isAccepted());
+    }
+
+    @Test
+    void resendingFromTheSameLinkWorksAfterTheEmailFailed() throws Exception {
+        String oldToken = register();
+        main.update("UPDATE provider_account SET activation_expires_at = CURRENT_TIMESTAMP - INTERVAL '1 second'");
+        doThrow(new MailSendException("down")).doNothing().when(mailSender).send(any(SimpleMailMessage.class));
+        var resend = post("/api/v1/accounts/activation-resends").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"activationToken\":\"" + oldToken + "\"}");
+
+        mvc.perform(resend).andExpect(status().isServiceUnavailable());
+        mvc.perform(resend).andExpect(status().isAccepted());
+        verify(mailSender, times(3)).send(any(SimpleMailMessage.class)); // register, failed resend, good resend
     }
 
     @Test

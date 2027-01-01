@@ -11,11 +11,13 @@ import java.util.Locale;
 import java.util.Set;
 import java.util.UUID;
 import java.util.Base64;
+import java.util.function.Consumer;
 import org.hibernate.exception.ConstraintViolationException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.data.redis.core.ZSetOperations;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.mail.MailException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
@@ -71,7 +73,7 @@ class DefaultAuthService implements AuthApi {
         String email = request.email().strip().toLowerCase(Locale.ROOT);
         String token = newActivationToken();
         transactions.executeWithoutResult(status -> register(request, email, token));
-        emailSender.send(email, token);
+        sendOrUndo(email, token, accounts::delete);
     }
 
     private void register(RegisterAccountRequest request, String email, String token) {
@@ -124,11 +126,26 @@ class DefaultAuthService implements AuthApi {
     @Override
     public void resendActivation(ActivationResendRequest request) {
         String token = newActivationToken();
-        String email = transactions.execute(status -> replaceActivationToken(request, token));
-        if (email != null) emailSender.send(email, token);
+        PreviousLink old = transactions.execute(status -> replaceActivationToken(request, token));
+        if (old == null) return;
+        sendOrUndo(old.email(), token, account -> account.replaceActivationToken(old.tokenHash(), old.expiresAt()));
     }
 
-    private String replaceActivationToken(ActivationResendRequest request, String token) {
+    private record PreviousLink(String email, String tokenHash, Instant expiresAt) {}
+
+    /** If the email fails, undo what we just saved, so the hotel can simply try again. */
+    private void sendOrUndo(String email, String token, Consumer<ProviderAccount> undo) {
+        try {
+            emailSender.send(email, token);
+        } catch (MailException failed) {
+            // Finds nothing if the account was activated or got a newer link meanwhile, so that is never undone.
+            transactions.executeWithoutResult(status ->
+                    accounts.findByActivationTokenHash(hashToken(token)).ifPresent(undo));
+            throw failed;
+        }
+    }
+
+    private PreviousLink replaceActivationToken(ActivationResendRequest request, String token) {
         boolean hasEmail = request.email() != null && !request.email().isBlank();
         boolean hasToken = request.activationToken() != null && !request.activationToken().isBlank();
         if (hasEmail == hasToken) {
@@ -153,9 +170,10 @@ class DefaultAuthService implements AuthApi {
         // The last link is less than a minute old and still works, so don't flood the mailbox.
         if (account.getActivationExpiresAt().isAfter(now.plus(ACTIVATION_LIFETIME).minus(RESEND_WAIT))) return null;
 
+        var old = new PreviousLink(account.getEmail(), account.getActivationTokenHash(), account.getActivationExpiresAt());
         account.replaceActivationToken(hashToken(token), now.plus(ACTIVATION_LIFETIME));
         accounts.saveAndFlush(account);
-        return account.getEmail();
+        return old;
     }
 
     /** Not transactional: checking a password and asking Redis must not hold a database connection. */

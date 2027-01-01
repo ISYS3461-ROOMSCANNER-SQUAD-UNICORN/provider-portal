@@ -1,29 +1,31 @@
-import { Link } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import { Pencil } from 'lucide-react'
-import { Button } from './Button'
 
-// Field names follow the backend's BranchInternalSummary:
-// id, name, address, cityId, cityName, countryCode, timeZone (timeZone must be added on the backend)
+// Field names follow the backend's BranchInternalSummary
 export function BranchTableRow({ branch }) {
+  const navigate = useNavigate()
+  const roomsPath = `/properties/${branch.id}/rooms`
+
+  // The whole row opens the rooms, except its own links
+  function openRooms(e) {
+    if (!e.target.closest('a')) navigate(roomsPath)
+  }
+
   return (
-    <tr className="link">
+    <tr className="link" onClick={openRooms}>
       <td>
-        {branch.name}
-        <div className="text-sm text-gray-500">{branch.cityName}, {branch.countryCode}</div>
+        <Link className="strong" to={roomsPath}>{branch.name}</Link>
+        <div className="hint">{branch.cityName}, {branch.countryName}</div>
       </td>
       <td>{branch.address}</td>
-      <td>{branch.timeZone}</td>
-      <td>
-        <div className="flex items-center justify-start gap-2">
-          <Button as={Link} to={`/properties/${branch.id}/rooms`} variant="secondary">
-            Rooms
-          </Button>
-          <Link
-            to={`/properties/${branch.id}/edit`}
-            aria-label={`Edit ${branch.name}`}
-            className="inline-flex size-10 items-center justify-center rounded-[10px] text-[#235e55]! hover:bg-[#edf4f0]"
-          >
-            <Pencil className="size-4" aria-hidden="true" />
+      <td className="muted">{branch.timeZone}</td>
+      {/* TODO: show the number once the branch list returns it */}
+      <td className="r muted" title="The number of rooms isn't available yet">—</td>
+      <td className="r">
+        <div className="actions">
+          <Link className="btn btn-sm" to={roomsPath}>View rooms</Link>
+          <Link className="btn btn-ghost btn-sm icon-btn" to={`/properties/${branch.id}/edit`} aria-label={`Edit ${branch.name}`}>
+            <Pencil aria-hidden="true" />
           </Link>
         </div>
       </td>

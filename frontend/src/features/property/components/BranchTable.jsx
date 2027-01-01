@@ -1,51 +1,53 @@
+import { Link } from 'react-router'
+import { Building2, Plus } from 'lucide-react'
 import useGetBranches from '../hooks/useGetBranches'
+import { Alert } from './Alert'
 import { BranchTableRow } from './BranchTableRow'
-import { Button } from './Button'
 import LoadingSkeleton from './LoadingSkeleton'
 
 export function BranchTable() {
   const { branches, loading, error, retry } = useGetBranches()
 
   if (loading) {
-    return <LoadingSkeleton />
+    return <LoadingSkeleton label="Loading branches" />
   }
 
   if (error) {
     return (
-      <section role="alert" className="rounded-xl bg-white p-6" data-state="error">
-        <p className="mb-3">
-          <strong>Couldn't load your branches.</strong> Check your connection and try again.
-        </p>
-        <Button type="button" variant="secondary" onClick={retry}>
-          Try again
-        </Button>
-      </section>
+      <Alert title="Couldn't load your branches.">
+        Check your connection and try again.
+        <button type="button" className="btn btn-sm" onClick={retry}>Try again</button>
+      </Alert>
     )
   }
 
   if (branches.length === 0) {
     return (
-      <p className="py-12 text-center text-base text-gray-500" data-state="empty">
-        No branches yet. Add one above to get started!
-      </p>
+      <section className="card">
+        <div className="empty">
+          <span className="ico"><Building2 aria-hidden="true" /></span>
+          <h2>No branches yet</h2>
+          <p>Add your first branch, then add rooms to it. Branches can be in the USA or Canada.</p>
+          <Link className="btn" to="/properties/new"><Plus aria-hidden="true" />Add branch</Link>
+        </div>
+      </section>
     )
   }
 
   return (
-    <section className="overflow-x-auto rounded-xl bg-white" data-state="ready">
-      <table className="w-full border-collapse text-left text-base text-gray-900">
+    <section className="card table-wrap">
+      <table className="table">
         <thead>
-          <tr className="border-b border-[#dfe6e6] text-[13px] font-medium text-gray-500">
-            <th className="px-6 py-4">Branch</th>
-            <th className="px-6 py-4">Address</th>
-            <th className="px-6 py-4">Time zone</th>
-            <th className="px-6 py-4">Actions</th>
+          <tr>
+            <th>Branch</th>
+            <th>Address</th>
+            <th>Time zone</th>
+            <th className="r">Rooms</th>
+            <th aria-label="Actions" />
           </tr>
         </thead>
-        <tbody className="[&>tr]:border-b [&>tr]:border-[#dfe6e6] [&>tr:last-child]:border-b-0 [&>tr:hover]:bg-[#edf4f0] [&_td]:px-6 [&_td]:py-4 [&_td]:align-middle">
-          {branches.map((branch) => (
-            <BranchTableRow key={branch.id} branch={branch} />
-          ))}
+        <tbody>
+          {branches.map((branch) => <BranchTableRow key={branch.id} branch={branch} />)}
         </tbody>
       </table>
     </section>

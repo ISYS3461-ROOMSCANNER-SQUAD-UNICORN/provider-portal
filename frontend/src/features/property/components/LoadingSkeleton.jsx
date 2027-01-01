@@ -1,13 +1,12 @@
-export default function LoadingSkeleton() {
+// label says what is loading, for screen readers
+export default function LoadingSkeleton({ label }) {
   return (
-    <div
-      className="flex animate-pulse flex-col gap-4 rounded-xl border border-[#dfe6e6] bg-white p-8"
-      aria-busy="true"
-      aria-label="Loading"
-    >
-      <span className="h-11 rounded bg-gray-200" />
-      <span className="h-11 rounded bg-gray-200" />
-      <span className="h-11 w-2/3 rounded bg-gray-200" />
-    </div>
+    <section className="card" aria-busy="true" aria-label={label}>
+      <div className="card-body stack">
+        <span className="skeleton" style={{ width: '40%' }} />
+        <span className="skeleton" />
+        <span className="skeleton" style={{ width: '85%' }} />
+      </div>
+    </section>
   )
 }

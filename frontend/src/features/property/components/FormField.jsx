@@ -1,16 +1,18 @@
-// Form Field component: label on top, hint or error below
+import { CircleAlert } from 'lucide-react'
+
+// Form Field component: label on top, hint or error below.
+// The input inside points at the error with aria-describedby={`${id}-err`}.
 export function FormField({ id, label, required, hint, error, children }) {
   return (
-    <div className="flex flex-col gap-2">
-      <label htmlFor={id} className="text-sm font-medium text-gray-900">
-        {label}
-        {required && <span className="ml-1 text-[#235e55]">*</span>}
+    <div className="field">
+      <label htmlFor={id}>
+        {label} {required && <span className="req">*</span>}
       </label>
       {children}
       {error ? (
-        <span className="text-sm text-red-700">{error}</span>
+        <span className="err" id={`${id}-err`}><CircleAlert aria-hidden="true" />{error}</span>
       ) : (
-        hint && <span className="text-sm text-gray-500">{hint}</span>
+        hint && <span className="hint">{hint}</span>
       )}
     </div>
   )

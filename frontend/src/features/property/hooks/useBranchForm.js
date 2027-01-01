@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
-import useGetBranch from './useGetBranch'
 import useGetCountries from './useGetCountries'
 import useGetCities from './useGetCities'
 import { createBranch, updateBranch } from '../api/branches'
@@ -31,13 +30,12 @@ function errorMess(error) {
   return 'An unexpected error occurred.'
 }
 
-export default function useBranchForm(branchId) {
+// saved: what useGetBranch returned for this branch
+export default function useBranchForm(branchId, { branch, loading, error: branchError }) {
   const navigate = useNavigate()
   const isEdit = Boolean(branchId)
 
-  // Get branch info for edit mode
-  const { branch, loading, error: branchError } = useGetBranch(branchId)
-  // Input field edits 
+  // Field input edits 
   const [inputEdits, setInputEdits] = useState({})
   // Values in input fields - default empty, prefilled with branch info in edit mode
   const values = { ...(branch ?? EMPTY_BRANCH), ...inputEdits } // Updates everytime inputEdits updates
@@ -50,7 +48,7 @@ export default function useBranchForm(branchId) {
   const error = branchError ?? countriesError ?? citiesError
 
   // Submission status
-  const [submitted, setSubmitted] = useState(false)
+  const [submitCount, setSubmitCount] = useState(0) // how often the user pressed Save
   const [submitError, setSubmitError] = useState('')
   // 
   const [saving, setSaving] = useState(false)
@@ -58,10 +56,10 @@ export default function useBranchForm(branchId) {
   // Input validation errors
   const errors = validate(values, isEdit)
   // Input validation error count
-  const errorCount = Object.keys(errors).length
+  const fieldErrorCount = Object.keys(errors).length
 
   // Only show errors after the user has tried to save
-  const fieldErrors = submitted ? errors : {}
+  const fieldErrors = submitCount > 0 ? errors : {}
 
   function handleChange(e) {
     const { name, value } = e.target
@@ -76,15 +74,14 @@ export default function useBranchForm(branchId) {
 
   async function handleSubmit(e) {
     e.preventDefault()
-    setSubmitted(true)
+    setSubmitCount((count) => count + 1)
     setSubmitError('')
     
     // Input field validation
-    if (errorCount > 0) return
+    if (fieldErrorCount > 0) return
 
     setSaving(true)
     try {
-      let successMessage = null
       const branchValues = {
           name: values.name, 
           address: values.address, 
@@ -93,17 +90,11 @@ export default function useBranchForm(branchId) {
       // Add mode: call service createBrach()
       if (!isEdit) {
         await createBranch(branchValues)
-        successMessage = `Branch ${values.name} created successfully!`
       // Edit mode: call service updateBranch()
       } else {
         await updateBranch(branchId, branchValues)
-        successMessage = `Branch ${values.name} updated successfully!`
       }
-      navigate('/properties', {
-        state: {
-          successMessage: successMessage
-        }
-      })
+      navigate('/properties', { state: { savedName: values.name.trim() } })
     } catch(err) {
       // console.log(err)
       setSubmitError(errorMess(err))
@@ -113,7 +104,7 @@ export default function useBranchForm(branchId) {
   }
 
   return { 
-    values, fieldErrors, errorCount, submitted, submitError, saving, isEdit, loading, error,
+    values, fieldErrors, fieldErrorCount, submitCount, submitError, saving, isEdit, loading, error,
     countries, cities,
     handleChange, handleSubmit 
   }

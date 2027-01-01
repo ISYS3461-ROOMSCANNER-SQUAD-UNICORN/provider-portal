@@ -1,45 +1,26 @@
-import { useEffect, useState } from 'react'
-import { Link, useLocation, useNavigate } from 'react-router'
-import FeatureWorkspace from '../../../shared/components/FeatureWorkspace.jsx'
+import { Link } from 'react-router'
+import { Plus } from 'lucide-react'
+import '../property.css'
 import { Alert } from '../components/Alert.jsx'
+import { Breadcrumbs } from '../components/Breadcrumbs.jsx'
 import { BranchTable } from '../components/BranchTable.jsx'
-import { Button } from '../components/Button.jsx'
+import { PageHeader } from '../components/PageHeader.jsx'
+import useSavedName from '../hooks/useSavedName'
 
 export default function PropertyPage() {
-  const location = useLocation()
-  const navigate = useNavigate()
-
-  // Branch form sends a message here after saving (location state)
-  // Copy to new state successMessage
-  const [successMessage, setSuccessMessage] = useState(() => location.state?.successMessage ?? null)
-
-  // Then clear from location so page refresh doesn't show it again if no new location.state.successMessage
-  useEffect(() => {
-    if (location.state?.successMessage) {
-      navigate(location.pathname, { 
-        replace: true, 
-        state: null 
-      })
-    }
-  }, [location, navigate])
+  const savedName = useSavedName()
 
   return (
-    <div className="flex flex-col gap-6">
-      <FeatureWorkspace title="Properties" description="Branches, rooms, amenities and images." slice="S2" />
+    <div className="property-page">
+      <Breadcrumbs items={[{ label: 'Properties' }]} />
 
-      {/* Success message (sent from Branch form) */}
-      {successMessage && (
-        <Alert variant="success" onDismiss={() => setSuccessMessage(null)}>
-          {successMessage}
-        </Alert>
-      )}
+      <PageHeader
+        title="Properties"
+        description="Each branch is one property at one address. Add rooms to a branch so customers can book them."
+        actions={<Link className="btn btn-primary" to="/properties/new"><Plus aria-hidden="true" />Add branch</Link>}
+      />
 
-      {/* Button: Add branch */}
-      <div className="flex justify-end">
-        <Button as={Link} to={`/properties/new`}>
-          Add branch
-        </Button>
-      </div>
+      {savedName && <Alert variant="success" title={`${savedName} saved.`} />}
 
       {/* Table: branches */}
       <BranchTable />

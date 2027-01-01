@@ -9,6 +9,7 @@ import java.util.UUID;
 import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
@@ -27,6 +28,7 @@ import com.roomscanner.provider.property.CitySummary;
 import com.roomscanner.provider.property.CountrySummary;
 import com.roomscanner.provider.property.PropertyApi;
 import com.roomscanner.provider.property.RoomListingSummary;
+import com.roomscanner.provider.property.RoomsChanged;
 import com.roomscanner.provider.property.RoomsInUse;
 import com.roomscanner.provider.property.internal.domain.Amenity;
 import com.roomscanner.provider.property.internal.domain.Branch;
@@ -64,6 +66,7 @@ class DefaultPropertyService implements PropertyApi, PropertyInternalApi {
 
     private final RoomsInUse roomsInUse;
     private final TransactionTemplate mainTransactions;
+    private final ApplicationEventPublisher events;
 
     DefaultPropertyService(
         CountryRepository countries,
@@ -77,7 +80,8 @@ class DefaultPropertyService implements PropertyApi, PropertyInternalApi {
         RoomListingReader rooms,
 
         RoomsInUse roomsInUse,
-        @Qualifier("transactionManager") PlatformTransactionManager mainTransactionManager
+        @Qualifier("transactionManager") PlatformTransactionManager mainTransactionManager,
+        ApplicationEventPublisher events
     ) {
         this.countries = countries;
         this.cities = cities;
@@ -91,6 +95,7 @@ class DefaultPropertyService implements PropertyApi, PropertyInternalApi {
 
         this.roomsInUse = roomsInUse;
         this.mainTransactions = new TransactionTemplate(mainTransactionManager);
+        this.events = events;
     }
 
     // --- Country ---
@@ -185,6 +190,13 @@ class DefaultPropertyService implements PropertyApi, PropertyInternalApi {
         branch.setName(request.name());
         branch.setAddress(request.address());
         branch.setCityId(request.cityId());
+        updateSearch(branchId);
+    }
+
+    // Helper: Call at the end of any save that changes what CP can search for
+    private void updateSearch(UUID branchId) {
+        roomListings.rebuildSearchText(branchId);
+        events.publishEvent(new RoomsChanged(branchId)); // Search forgets its saved results after the commit
     }
 
     // --- Room listing ---
@@ -290,6 +302,7 @@ class DefaultPropertyService implements PropertyApi, PropertyInternalApi {
         roomListings.saveAndFlush(room); // flush so the room has an id before the discount is set
 
         applyDiscount(providerId, room.getId(), request.discountPackageId());
+        updateSearch(branchId);
     }
 
     @Override
@@ -349,6 +362,7 @@ class DefaultPropertyService implements PropertyApi, PropertyInternalApi {
 
         // Assign discount package to room listing
         applyDiscount(providerId, roomListing.getId(), request.discountPackageId());
+        updateSearch(branchId);
     }
     
     @Override
